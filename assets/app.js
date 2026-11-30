@@ -644,7 +644,7 @@
         '<div class="member-top">' +
           '<div class="member-avatar ' + esc(id) + '">' + esc(m.short || '·') + '</div>' +
           '<div><h3 class="member-name">' + esc(m.name) + '</h3><div class="member-role">' + esc(m.role || '') + '</div></div>' +
-          '<span class="member-status' + (m.status && m.status.indexOf('대기') >= 0 ? ' away' : '') + '">' + esc(m.status || '대기 중') + '</span>' +
+          (m.status ? '<span class="member-status' + (m.status.indexOf('대기') >= 0 ? ' away' : '') + '">' + esc(m.status) + '</span>' : '') +
         '</div>' +
         (m.desc ? '<p class="member-desc">' + esc(m.desc) + '</p>' : '') +
         '<ul class="member-facts">' +
