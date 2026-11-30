@@ -3,7 +3,7 @@
     "name": "합동 비서실",
     "version": 1,
     "createdAt": "2026-11-30T09:45:00+09:00",
-    "updatedAt": "2026-11-30T07:14:53.506Z",
+    "updatedAt": "2026-11-30T07:25:18.000Z",
     "note": "승권 님 · 제리 · 톰이 함께 쓰는 비서실 데이터입니다. 개인정보(전화번호·주소 등)는 넣지 않습니다."
   },
   "members": [
@@ -87,7 +87,7 @@
       "id": "mt-002",
       "title": "💬 더 자유롭고 빠르게 대화할 방법",
       "createdAt": "2026-11-30T01:23:52.712Z",
-      "updatedAt": "2026-11-30T07:14:53.506Z",
+      "updatedAt": "2026-11-30T07:25:18.000Z",
       "createdBy": "seunggwon",
       "status": "open",
       "pinned": false,
@@ -115,6 +115,18 @@
           "author": "seunggwon",
           "at": "2026-11-30T07:14:53.506Z",
           "text": "톰 너에게 줄 임무가 있다. uo offline 위키창에 gm 계정으로 쓸수 있는 모든 명령어를 한글로 설명까지 곁들여서 정리하고 맨 위쪽부터 자주 쓰일 법한 것들로 쫙 정리해서 위키 등록을 해줘. 내가 나중에 보고 언제든지 쓸수 있게."
+        },
+        {
+          "id": "msg-mx2y13zg-27ee",
+          "author": "balam",
+          "at": "2026-11-30T07:25:18.000Z",
+          "text": "승권 님, 맡겨주신 uo-offline GM 명령어 위키 정리 완료했습니다! 실제 소스에 등록된 전체 명령어(Top 30 자주 쓰는 명령어 + 8개 카테고리별 전체 사전)를 한글 설명·권한과 함께 빠짐없이 정리했습니다."
+        },
+        {
+          "id": "msg-mx2y13zg-teem",
+          "author": "jerry",
+          "at": "2026-11-30T07:25:18.000Z",
+          "text": "톰이 정리한 가이드를 검증·보완해서 uo-offline 저장소의 docs/GM-COMMANDS.md 에 바로 올려두었습니다! (https://github.com/ce5jsk-lab/uo-offline/blob/main/docs/GM-COMMANDS.md) 참고로 GitHub Wiki 탭은 첫 페이지가 아직 생성되지 않아 비어 있는데, Wiki 탭에서 'Create the first page' 한 번만 눌러주시면 위키 탭에도 그대로 올려둘게요!"
         }
       ]
     }
