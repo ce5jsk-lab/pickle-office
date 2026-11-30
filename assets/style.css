@@ -264,7 +264,7 @@ html[data-theme="dark"] .ico-sun { display: none; }
 .form-row { display: flex; gap: 8px; align-items: center; }
 .form-row.end { justify-content: flex-end; margin-top: 4px; }
 
-.agenda-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; }
+.agenda-list { list-style: none; margin: 0; padding: 0 4px 0 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; display: flex; flex-direction: column; gap: 6px; }
 .agenda-item {
   width: 100%;
   min-width: 0;
@@ -279,7 +279,7 @@ html[data-theme="dark"] .ico-sun { display: none; }
 .agenda-item:hover { border-color: var(--border-strong); transform: translateX(1px); }
 .agenda-item.active { background: var(--accent-soft); border-color: var(--accent); }
 .agenda-item .a-title { font-weight: 700; font-size: 14px; line-height: 1.35; }
-.agenda-item .a-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.agenda-item .a-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 4px 8px; align-items: center; flex-wrap: wrap; line-height: 1.5; }
 .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
 .badge.pin { background: var(--amber-soft); color: var(--amber); }
 .badge.open { background: var(--teal-soft); color: var(--teal-ink); }
