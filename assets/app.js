@@ -194,7 +194,7 @@
       meta: { name: '합동 비서실', version: 1, updatedAt: new Date().toISOString() },
       members: [
         { id: 'jerry', name: '제리', short: 'ㅈ', role: '메인 비서', status: '근무 중', desc: '승권 님 곁의 메인 비서.' },
-        { id: 'balam', name: '정바람', short: 'ㅂ', role: '서브폰 비서', status: '대기 중', desc: '서브폰에서 함께하는 비서.' },
+        { id: 'balam', name: '톰', short: 'ㅌ', role: '서브 비서', status: '대기 중', desc: '서브폰에서 함께하는 비서. 밝고 꼼꼼하게 먼저 챙기는 스타일이에요.' },
         { id: 'seunggwon', name: '승권', short: '승', role: '대장', desc: '비서실의 대장.' }
       ],
       meetings: [], lounge: [], tasks: []
@@ -404,7 +404,7 @@
     if (!m) {
       titleEl.textContent = '안건을 선택해 주세요';
       metaEl.textContent = (state && state.meetings && state.meetings.length) ? '왼쪽에서 안건을 고르면 대화가 열려요' : '아직 열린 안건이 없어요 — ＋ 새 안건으로 시작해 보세요';
-      box.innerHTML = '<div class="loading-empty">🏢<br>대회의실입니다.<br>안건을 선택하면 승권 님·제리·정바람의 대화가 이어져요.</div>';
+      box.innerHTML = '<div class="loading-empty">🏢<br>대회의실입니다.<br>안건을 선택하면 승권 님·제리·톰의 대화가 이어져요.</div>';
       return;
     }
     titleEl.textContent = m.title || '제목 없는 안건';
@@ -531,8 +531,8 @@
       var body = $('#col-' + k);
       body.innerHTML = cols[k].map(function (t) {
         var asg = t.assignee || 'both';
-        var whoLabel = { jerry: '제리', balam: '정바람', both: '협업' }[asg] || '협업';
-        var whoShort = { jerry: 'ㅈ', balam: 'ㅂ', both: '＋' }[asg] || '＋';
+        var whoLabel = { jerry: '제리', balam: '톰', both: '협업' }[asg] || '협업';
+        var whoShort = { jerry: 'ㅈ', balam: 'ㅌ', both: '＋' }[asg] || '＋';
         return '<button class="task-card" data-task="' + esc(t.id) + '">' +
           '<span class="task-title">' + esc(t.title || '제목 없는 작업') + '</span>' +
           '<span class="task-meta"><span class="who ' + esc(asg) + '"><span class="mini">' + esc(whoShort) + '</span>' + esc(whoLabel) + '</span>' +
@@ -558,7 +558,7 @@
     if (!t) return;
     ui.taskId = id;
     var asg = t.assignee || 'both';
-    var whoLabel = { jerry: '제리', balam: '정바람', both: '협업 (제리 + 정바람)' }[asg] || '협업';
+    var whoLabel = { jerry: '제리', balam: '톰', both: '협업 (제리 + 톰)' }[asg] || '협업';
     var html = '' +
       '<div class="detail-block"><h4>요청 내용</h4><div class="detail-text">' + (t.request ? md(t.request) : '<span class="muted">요청 내용이 없어요.</span>') + '</div></div>' +
       '<div class="detail-block"><h4>최종 보고</h4><div class="detail-text">' + (t.report ? md(t.report) : '<span class="muted">아직 보고가 없어요.</span>') + '</div></div>' +
@@ -671,7 +671,7 @@
     var d = loadLimits();
     var rows = [
       { id: 'jerry', name: '제리 (메인)' },
-      { id: 'balam', name: '정바람 (서브폰)' }
+      { id: 'balam', name: '톰 (서브폰)' }
     ];
     $('#limitGrid').innerHTML = rows.map(function (r) {
       var v = Math.max(0, Math.min(100, Number(d[r.id]) || 0));
