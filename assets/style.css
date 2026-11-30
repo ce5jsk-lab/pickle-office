@@ -141,6 +141,7 @@ code {
 .icon-btn.spin svg { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 html[data-theme="light"] .ico-moon { display: none; }
+html[data-theme="dark"] .ico-sun { display: none; }
 
 /* ---------- 탭 ---------- */
 .tabs {
@@ -263,9 +264,10 @@ html[data-theme="light"] .ico-moon { display: none; }
 .form-row { display: flex; gap: 8px; align-items: center; }
 .form-row.end { justify-content: flex-end; margin-top: 4px; }
 
-.agenda-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.agenda-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; }
 .agenda-item {
   width: 100%;
+  min-width: 0;
   text-align: left;
   border: 1px solid transparent;
   background: var(--surface-2);
