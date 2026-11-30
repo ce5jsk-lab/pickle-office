@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f6f7fb" />
+<title>🏢 합동 비서실</title>
+<meta name="description" content="승권 님의 합동 비서실 — 제리와 정바람이 함께 회의하고 결과를 보고하는 오피스" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🏢</div>
+      <div class="brand-text">
+        <h1>합동 비서실</h1>
+        <p>승권 님의 개인 비서실 · 제리 &amp; 정바람</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="connPill" title="데이터 연결 상태"><span class="dot"></span><span id="connText">불러오는 중…</span></span>
+      <button class="icon-btn" id="btnRefresh" title="새로고침 (최신 소식 불러오기)" aria-label="새로고침">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+      </button>
+      <button class="icon-btn" id="btnTheme" title="다크/라이트 전환" aria-label="테마 전환">
+        <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSettings" title="설정 (GitHub 연결)" aria-label="설정">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06A2 2 0 1 1 7.03 4.14l.06.06A1.7 1.7 0 0 0 8.96 4.5H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="주요 화면">
+    <button class="tab active" data-view="meeting"><span class="tab-ico">🏢</span><span>회의실</span></button>
+    <button class="tab" data-view="tasks"><span class="tab-ico">📋</span><span>작업실</span></button>
+    <button class="tab" data-view="team"><span class="tab-ico">👥</span><span>비서 현황</span></button>
+  </nav>
+
+  <main class="content">
+
+    <!-- ================= 회의실 ================= -->
+    <section class="view" id="view-meeting">
+      <div class="sub-tabs" id="meetingSub">
+        <button class="sub-tab active" data-msub="hall">🗣 대회의실</button>
+        <button class="sub-tab" data-msub="lounge">☕ 라운지 · 출석체크</button>
+      </div>
+
+      <div class="meeting-wrap" id="meetingWrap">
+        <aside class="agenda-panel" id="agendaPanel">
+          <div class="panel-head">
+            <h2>회의 안건</h2>
+            <button class="text-btn" id="btnNewAgenda">＋ 새 안건</button>
+          </div>
+          <form class="new-agenda-form" id="newAgendaForm" hidden>
+            <input type="text" id="agendaTitle" placeholder="안건 제목 (예: 이번 주 집안일 분담)" maxlength="120" />
+            <textarea id="agendaBody" rows="3" placeholder="첫 발언을 적어 주세요 (선택)"></textarea>
+            <div class="form-row">
+              <button type="submit" class="btn primary sm">안건 열기</button>
+              <button type="button" class="btn ghost sm" id="btnCancelAgenda">취소</button>
+            </div>
+          </form>
+          <ul class="agenda-list" id="agendaList"></ul>
+        </aside>
+
+        <section class="thread-panel" id="threadPanel">
+          <div class="thread-head">
+            <button class="icon-btn back-btn" id="btnBackToAgenda" aria-label="안건 목록으로">←</button>
+            <div class="thread-title-wrap">
+              <h2 id="threadTitle">안건을 선택해 주세요</h2>
+              <p id="threadMeta" class="muted"></p>
+            </div>
+          </div>
+          <div class="messages" id="messages"></div>
+          <div class="composer" id="composer">
+            <textarea id="composerInput" rows="1" placeholder="회의실에 발언을 남겨 보세요… (Shift+Enter 줄바꿈)"></textarea>
+            <button class="btn primary" id="btnSend">보내기</button>
+          </div>
+          <div class="readonly-note" id="readonlyNote" hidden>
+            <p>지금은 읽기 전용이에요. 피클 채팅으로 말하거나 <button type="button" class="linklike" data-open-settings>설정</button>에 GitHub 토큰을 넣으면 웹에서 바로 쓸 수 있어요.</p>
+            <button type="button" class="btn ghost sm" id="btnCopyLine">📋 채팅에 붙일 한 줄 복사</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="lounge-wrap" id="loungeWrap" hidden>
+        <div class="lounge-grid">
+          <div class="card lounge-main">
+            <div class="panel-head">
+              <h2>☕ 라운지</h2>
+              <span class="muted small">가볍게 출석체크하고 잡담을 남기는 곳</span>
+            </div>
+            <div class="lounge-actions">
+              <button class="btn soft" id="btnCheckin">🙋 출석체크</button>
+              <span class="muted small" id="checkinSummary"></span>
+            </div>
+            <ul class="lounge-list" id="loungeList"></ul>
+            <div class="composer">
+              <textarea id="loungeInput" rows="1" placeholder="라운지에 한마디…"></textarea>
+              <button class="btn primary" id="btnLoungeSend">남기기</button>
+            </div>
+            <div class="readonly-note" id="loungeReadonly" hidden>
+              <p>지금은 읽기 전용이에요. 피클 채팅으로 말하거나 <button type="button" class="linklike" data-open-settings>설정</button>에 GitHub 토큰을 넣으면 웹에서 바로 쓸 수 있어요.</p>
+              <button type="button" class="btn ghost sm" id="btnLoungeCopy">📋 채팅에 붙일 한 줄 복사</button>
+            </div>
+          </div>
+          <div class="card lounge-side">
+            <h3>오늘의 비서실</h3>
+            <ul class="stat-list" id="loungeStats"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 작업실 ================= -->
+    <section class="view" id="view-tasks" hidden>
+      <div class="board-head">
+        <div>
+          <h2>📋 작업실</h2>
+          <p class="muted small">지시는 대기 → 진행중 → 완료 보고 순서로 흘러요. 카드를 누르면 보고 전문을 볼 수 있어요.</p>
+        </div>
+        <button class="btn primary" id="btnNewTask">＋ 새 작업 지시</button>
+      </div>
+
+      <div class="filters" id="taskFilters">
+        <button class="chip active" data-filter="all">전체</button>
+        <button class="chip" data-filter="todo">대기</button>
+        <button class="chip" data-filter="doing">진행중</button>
+        <button class="chip" data-filter="done">완료 보고</button>
+      </div>
+
+      <div class="board" id="board">
+        <div class="col" data-col="todo"><div class="col-head">🕓 대기 <span class="count" data-count="todo">0</span></div><div class="col-body" id="col-todo"></div></div>
+        <div class="col" data-col="doing"><div class="col-head">⚙️ 진행중 <span class="count" data-count="doing">0</span></div><div class="col-body" id="col-doing"></div></div>
+        <div class="col" data-col="done"><div class="col-head">✅ 완료 보고 <span class="count" data-count="done">0</span></div><div class="col-body" id="col-done"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= 비서 현황 ================= -->
+    <section class="view" id="view-team" hidden>
+      <div class="board-head">
+        <div>
+          <h2>👥 비서 현황</h2>
+          <p class="muted small">자동으로 확인하지 않아요. 필요할 때 직접 상태와 한도를 적어 두면 돼요.</p>
+        </div>
+      </div>
+      <div class="team-grid" id="teamGrid"></div>
+
+      <div class="card limit-card">
+        <div class="panel-head">
+          <h3>🔋 AI 한도 메모</h3>
+          <span class="muted small">이 브라우저에만 저장돼요 (자동 측정·폴링 없음)</span>
+        </div>
+        <div class="limit-grid" id="limitGrid"></div>
+        <div class="limit-memo">
+          <label for="limitMemo">오늘의 메모</label>
+          <textarea id="limitMemo" rows="2" placeholder="예: 오후엔 코딩 작업에 몰아 쓰기"></textarea>
+          <span class="muted small" id="limitSaved"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>🏢 합동 비서실 · 제리 &amp; 정바람</span>
+    <span class="muted">마지막 동기화 <span id="lastSync">—</span></span>
+  </footer>
+</div>
+
+<!-- ================= 안건/작업 모달 ================= -->
+<div class="modal" id="taskModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-head">
+      <h3 id="taskModalTitle">작업</h3>
+      <button class="icon-btn" data-close-modal aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="taskModalBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="newTaskModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="newTaskTitle">
+    <div class="modal-head">
+      <h3 id="newTaskTitle">＋ 새 작업 지시</h3>
+      <button class="icon-btn" data-close-modal aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="newTaskForm">
+        <label class="field"><span>제목</span><input type="text" id="taskTitle" maxlength="120" placeholder="예: 다음 주 장보기 목록 정리" required /></label>
+        <label class="field"><span>담당</span>
+          <select id="taskAssignee">
+            <option value="jerry">제리</option>
+            <option value="balam">정바람</option>
+            <option value="both">협업 (제리 + 정바람)</option>
+          </select>
+        </label>
+        <label class="field"><span>요청 내용</span><textarea id="taskRequest" rows="4" placeholder="어떤 일을, 어떤 조건으로 해 주면 좋을지 적어 주세요."></textarea></label>
+        <div class="form-row end">
+          <button type="button" class="btn ghost" data-close-modal>취소</button>
+          <button type="submit" class="btn primary">지시 올리기</button>
+        </div>
+        <p class="readonly-inline" id="newTaskReadonly" hidden>지금은 읽기 전용이에요. 피클 채팅으로 말하거나 설정에 GitHub 토큰을 넣으면 웹에서 바로 쓸 수 있어요.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 설정 ================= -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h3 id="settingsTitle">⚙️ 설정</h3>
+      <button class="icon-btn" data-close-modal aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <section class="settings-block">
+        <h4>GitHub 쓰기 연결 (선택)</h4>
+        <p class="muted small">토큰을 넣으면 이 페이지에서 바로 회의 발언·작업 지시를 저장할 수 있어요. 토큰이 없어도 읽기는 언제나 가능합니다.</p>
+        <ol class="steps">
+          <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained PAT 만들기</a> → Repository access: <b>Only select repositories</b> → <code>pickle-office</code></li>
+          <li>Permissions → <b>Contents: Read and write</b> 만 켜면 충분해요.</li>
+          <li>발급된 토큰(<code>github_pat_…</code>)을 아래에 붙여 넣고 저장.</li>
+        </ol>
+        <label class="field"><span>GitHub 토큰</span><input type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off" spellcheck="false" /></label>
+        <div class="form-row">
+          <button class="btn primary sm" id="btnSaveToken">저장하고 확인</button>
+          <button class="btn ghost sm" id="btnClearToken">토큰 삭제</button>
+        </div>
+        <p class="token-state" id="tokenState">아직 연결되지 않았어요 · 읽기 전용</p>
+        <p class="muted small">토큰은 이 브라우저(localStorage)에만 저장되고 다른 곳으로 보내지 않아요. 공용 기기에서는 쓰지 마세요.</p>
+      </section>
+      <section class="settings-block">
+        <h4>데이터</h4>
+        <p class="muted small">저장 위치: <code>ce5jsk-lab/pickle-office · data/office.json</code> · 자동 새로고침 없음, 상단 🔄 버튼으로 최신 상태를 불러옵니다.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
