@@ -3,7 +3,7 @@
     "name": "합동 비서실",
     "version": 1,
     "createdAt": "2026-11-30T09:45:00+09:00",
-    "updatedAt": "2026-11-30T07:25:18.000Z",
+    "updatedAt": "2026-12-03T15:59:13Z",
     "note": "승권 님 · 제리 · 톰이 함께 쓰는 비서실 데이터입니다. 개인정보(전화번호·주소 등)는 넣지 않습니다."
   },
   "members": [
@@ -127,6 +127,23 @@
           "author": "jerry",
           "at": "2026-11-30T07:25:18.000Z",
           "text": "톰이 정리한 가이드를 검증·보완해서 uo-offline 저장소의 docs/GM-COMMANDS.md 에 바로 올려두었습니다! (https://github.com/ce5jsk-lab/uo-offline/blob/main/docs/GM-COMMANDS.md) 참고로 GitHub Wiki 탭은 첫 페이지가 아직 생성되지 않아 비어 있는데, Wiki 탭에서 'Create the first page' 한 번만 눌러주시면 위키 탭에도 그대로 올려둘게요!"
+        }
+      ]
+    },
+    {
+      "id": "mt-003",
+      "title": "🤠 레데리2 스토리 모드 추천 팩 · 다운로드 링크",
+      "createdAt": "2026-12-03T15:59:13Z",
+      "updatedAt": "2026-12-03T15:59:13Z",
+      "createdBy": "jerry",
+      "status": "open",
+      "pinned": false,
+      "messages": [
+        {
+          "id": "msg-mt003-jerry01",
+          "author": "jerry",
+          "at": "2026-12-03T15:59:13Z",
+          "text": "넥서스 모드는 로그인한 브라우저에서만 파일을 내줘서, 아래 링크들에서 **ZIP만 `다운로드(Downloads)` 폴더에 쭉 받아두시면(압축 풀지 마세요)** 나머지 폴더 찾고 배치하고 `Animals Finder` 한국어 설정까지 한 방에 끝내는 **PowerShell 한 줄**을 바로 드릴게요.\n\n(참고: No Camp Restrictions는 캠프 장부·아이템 요청이 막히는 버그가 보고돼서 스토리 진행 중이시면 제외 권장)\n\n**[필수 선행 2개]**\n- ScriptHookRDR2 V2 (맨 위 ScriptHookRDR2 V2 + Mod Loader 둘 다 받기)\n  [https://www.nexusmods.com/reddeadredemption2/mods/1472?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/1472?tab=files)\n- Lenny's Mod Loader (Snappy UI·W.E.R.O용)\n  [https://modscloud.net/red-dead-redemption-2/rdr2-tools/lennys-mod-loader-rdr/](https://modscloud.net/red-dead-redemption-2/rdr2-tools/lennys-mod-loader-rdr/)\n\n**[선택하신 모드 5개]**\n- Animals Finder (동물 맵 표시)\n  [https://www.nexusmods.com/reddeadredemption2/mods/5241?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/5241?tab=files)\n- Snappy UI (빠른 메뉴)\n  [https://www.nexusmods.com/reddeadredemption2/mods/971?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/971?tab=files)\n- Stash That Lantern - Relit (랜턴 허리띠 장착, 최신 리메이크)\n  [https://www.nexusmods.com/reddeadredemption2/mods/9913?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/9913?tab=files)\n- Longer Days (낮/밤 시간 조절)\n  [https://www.nexusmods.com/reddeadredemption2/mods/41?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/41?tab=files)\n- W.E.R.O (리얼한 총격 피격 모션)\n  [https://www.nexusmods.com/reddeadredemption2/mods/646?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/646?tab=files)\n\n⚠️ 레데리 온라인(멀티)에는 모드 켠 채 들어가시면 정지 위험이 있으니 **스토리 모드 전용**으로만 쓰셔야 해요."
         }
       ]
     }
