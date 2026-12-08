@@ -1,0 +1,350 @@
+# =====================================================================================================
+#  PoE2 1.0 (Conquerors of Wraeclast) - LICH HC STARTER FILTER
+# -----------------------------------------------------------------------------------------------------
+#  Build        : Witch / Lich - Chaos DoT (Essence Drain + Contagion + Decay / Soul Extraction)
+#  Version      : v1.0, written 2026-12-08
+#  Install      : %userprofile%\Documents\My Games\Path of Exile 2\
+#                 (this folder exactly - NOT the "onlinefilters" subfolder)
+#  In game      : Esc > Options > Game > Filters > pick "poe2-1.0-lich-hc"
+#  Design rules : - ASCII only on purpose (no encoding risk when the game parses it).
+#                 - Blocks are read top to bottom, first match wins.
+#                 - NEVER hides a Rare item. Hiding is limited to Normal/Magic gear in
+#                   endgame areas (one block, section [20]) - delete [20] to show everything.
+#                 - The filter cannot read mods of an UNIDENTIFIED item. It reacts only to
+#                   class / base / base defences / rarity / area & item level / gem level.
+#                   That is why nothing here promises "resistance rings" - see the guide.
+# =====================================================================================================
+
+
+# -----------------------------------------------------------------------------------------------------
+# [00] QUEST / INSTANCE ITEMS - always visible
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Instance Local Items" "Quest Items"
+	SetFontSize 45
+	SetTextColor 74 230 58 255
+	SetBorderColor 74 230 58
+	SetBackgroundColor 0 0 0 255
+	MinimapIcon 0 Green Pentagon
+	PlayEffect Green Temp
+
+
+# -----------------------------------------------------------------------------------------------------
+# [01] GOLD
+# -----------------------------------------------------------------------------------------------------
+Show
+	BaseType == "Gold"
+	SetFontSize 28
+	SetTextColor 220 200 60 255
+	SetBorderColor 120 110 40
+
+
+# -----------------------------------------------------------------------------------------------------
+# [02] UNCUT GEMS - gem levels are the real progression currency, never hide these
+#      (a high level Uncut Skill Gem is the only way to max out Essence Drain / Soul Extraction)
+# -----------------------------------------------------------------------------------------------------
+Show
+	BaseType == "Uncut Skill Gem"
+	GemLevel >= 16
+	SetFontSize 45
+	SetTextColor 255 130 130 255
+	SetBorderColor 255 60 60
+	SetBackgroundColor 25 0 0 255
+	MinimapIcon 1 Red Star
+	PlayAlertSound 6 300
+	PlayEffect Red
+
+Show
+	BaseType == "Uncut Skill Gem" "Uncut Support Gem" "Uncut Spirit Gem"
+	SetFontSize 42
+	SetTextColor 20 240 240 255
+	SetBorderColor 20 240 240
+	SetBackgroundColor 0 0 0 255
+	MinimapIcon 1 Cyan Triangle
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+
+
+# -----------------------------------------------------------------------------------------------------
+# [03] CURRENCY - chase tier (do not walk past these)
+# -----------------------------------------------------------------------------------------------------
+Show
+	BaseType == "Mirror of Kalandra" "Divine Orb" "Fracturing Orb" "Hinekora's Lock" "Orb of Extraction" "Perfect Chaos Orb" "Perfect Exalted Orb" "Perfect Jeweller's Orb" "Vaal Cultivation Orb"
+	SetFontSize 45
+	SetTextColor 255 60 60 255
+	SetBorderColor 255 60 60
+	SetBackgroundColor 30 0 0 255
+	MinimapIcon 0 Red Star
+	PlayAlertSound 6 300
+	PlayEffect Red
+
+
+# -----------------------------------------------------------------------------------------------------
+# [04] CURRENCY - useful tier
+# -----------------------------------------------------------------------------------------------------
+Show
+	BaseType == "Exalted Orb" "Greater Exalted Orb" "Chaos Orb" "Greater Chaos Orb" "Orb of Annulment" "Orb of Chance" "Vaal Orb" "Regal Orb" "Perfect Regal Orb" "Orb of Alchemy" "Gemcutter's Prism" "Glassblower's Bauble" "Artificer's Orb" "Lesser Jeweller's Orb" "Greater Jeweller's Orb" "Orb of Transmutation" "Greater Orb of Transmutation" "Perfect Orb of Transmutation" "Orb of Augmentation" "Greater Orb of Augmentation" "Perfect Orb of Augmentation"
+	SetFontSize 38
+	SetTextColor 230 230 230 255
+	SetBorderColor 180 180 180
+	SetBackgroundColor 0 0 0 255
+	MinimapIcon 2 White Circle
+
+
+# -----------------------------------------------------------------------------------------------------
+# [05] CURRENCY - small tier (kept, just quiet)
+# -----------------------------------------------------------------------------------------------------
+Show
+	BaseType == "Scroll of Wisdom" "Armourer's Scrap" "Blacksmith's Whetstone" "Transmutation Shard" "Augmentation Shard" "Regal Shard" "Artificer's Shard" "Alchemy Shard" "Chance Shard"
+	SetFontSize 26
+	SetTextColor 150 150 150 255
+	SetBorderColor 80 80 80
+
+
+# -----------------------------------------------------------------------------------------------------
+# [06] FRAGMENTS / TABLETS (endgame atlas fuel)
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Map Fragments" "Tablet"
+	SetFontSize 36
+	SetTextColor 200 200 200 255
+	SetBorderColor 150 150 150
+	SetBackgroundColor 0 0 0 255
+	MinimapIcon 2 White Diamond
+
+
+# -----------------------------------------------------------------------------------------------------
+# [07] RUNES / SOUL CORES - gear is rune-socketed in PoE2, and Rune of Liberation is +1 Charm Slot
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Augment"
+	SetFontSize 33
+	SetTextColor 160 255 200 255
+	SetBorderColor 90 200 140
+	SetBackgroundColor 0 15 8 255
+	MinimapIcon 2 White Square
+
+
+# -----------------------------------------------------------------------------------------------------
+# [08] OMENS / KEYS / LOGBOOKS
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Omen" "Pinnacle Keys" "Vault Keys" "Expedition Logbook" "Incubators"
+	SetFontSize 34
+	SetTextColor 220 190 255 255
+	SetBorderColor 150 120 220
+	MinimapIcon 2 White Hexagon
+
+
+# -----------------------------------------------------------------------------------------------------
+# [09] ALREADY-CUT GEMS (rare drop, but a 20 quality or corrupted one is worth seeing)
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Skill Gems" "Support Gems"
+	SetFontSize 30
+	SetTextColor 150 220 220 255
+	SetBorderColor 90 150 150
+
+
+# -----------------------------------------------------------------------------------------------------
+# [10] WAYSTONES - tier decides value; T15+ gets a beam
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Waystones"
+	WaystoneTier >= 15
+	SetFontSize 42
+	SetTextColor 255 200 120 255
+	SetBorderColor 255 160 60
+	SetBackgroundColor 20 10 0 255
+	MinimapIcon 1 Orange Kite
+	PlayAlertSound 3 300
+	PlayEffect Orange Temp
+
+Show
+	Class == "Waystones"
+	WaystoneTier >= 11
+	SetFontSize 38
+	SetTextColor 240 210 160 255
+	SetBorderColor 200 150 80
+	MinimapIcon 2 Yellow Circle
+
+Show
+	Class == "Waystones"
+	SetFontSize 32
+	SetTextColor 190 180 160 255
+	SetBorderColor 120 110 90
+
+
+# -----------------------------------------------------------------------------------------------------
+# [11] CHARMS - 1.0 raises the cap to 6 slots, so every charm is worth a look
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Charms"
+	Rarity Rare
+	SetFontSize 40
+	SetTextColor 255 210 120 255
+	SetBorderColor 255 180 60
+	SetBackgroundColor 20 15 0 255
+	MinimapIcon 1 Yellow Diamond
+	PlayAlertSound 3 300
+
+Show
+	Class == "Charms"
+	Rarity Magic
+	SetFontSize 34
+	SetTextColor 200 240 160 255
+	SetBorderColor 130 180 80
+	MinimapIcon 2 White Diamond
+
+Show
+	Class == "Charms"
+	SetFontSize 30
+	SetTextColor 160 160 160 255
+	SetBorderColor 90 90 90
+
+
+# -----------------------------------------------------------------------------------------------------
+# [12] JEWELS - Crystalline Phylactery doubles one jewel's effect, so jewels are build pieces here
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Jewels"
+	Rarity Rare
+	SetFontSize 38
+	SetTextColor 120 200 255 255
+	SetBorderColor 80 150 255
+	SetBackgroundColor 0 5 20 255
+	MinimapIcon 1 Blue Diamond
+
+Show
+	Class == "Jewels"
+	SetFontSize 30
+	SetTextColor 170 190 210 255
+	SetBorderColor 90 110 140
+
+
+# -----------------------------------------------------------------------------------------------------
+# [13] HIGH ES BODY ARMOUR - endgame int bases, the survival layer of this build
+#      (BaseEnergyShield = the base item's own ES, before any modifier)
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Body Armours"
+	BaseEnergyShield >= 120
+	Rarity Rare Magic
+	SetFontSize 42
+	SetTextColor 150 210 255 255
+	SetBorderColor 60 130 255
+	SetBackgroundColor 0 5 25 255
+	MinimapIcon 1 Blue Star
+	PlayAlertSound 3 300
+	PlayEffect Blue
+
+
+# -----------------------------------------------------------------------------------------------------
+# [14] ANY ES BASE ARMOUR - helmet / gloves / boots / body with ES on the base
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEnergyShield >= 25
+	Rarity Rare Magic
+	SetFontSize 38
+	SetTextColor 130 200 245 255
+	SetBorderColor 70 140 200
+	SetBackgroundColor 0 5 20 255
+	MinimapIcon 2 Blue Diamond
+
+
+# -----------------------------------------------------------------------------------------------------
+# [15] CASTER WEAPONS - wand / focus / sceptre / staff, where +chaos or +all spell levels lives
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Wands" "Foci" "Sceptres" "Staves"
+	Rarity Rare
+	SetFontSize 38
+	SetTextColor 150 255 170 255
+	SetBorderColor 80 220 120
+	SetBackgroundColor 0 20 5 255
+	MinimapIcon 1 Green Diamond
+
+Show
+	Class == "Wands" "Foci" "Sceptres" "Staves"
+	Rarity Magic
+	SetFontSize 32
+	SetTextColor 190 230 200 255
+	SetBorderColor 100 150 110
+
+
+# -----------------------------------------------------------------------------------------------------
+# [16] ACCESSORIES - resistance / life / chaos resistance come from here, always identify them
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Amulets" "Rings" "Belts" "Talismans"
+	Rarity Rare
+	SetFontSize 38
+	SetTextColor 255 230 150 255
+	SetBorderColor 200 170 60
+	SetBackgroundColor 18 14 0 255
+	MinimapIcon 1 Yellow Circle
+
+
+# -----------------------------------------------------------------------------------------------------
+# [17] EVERY OTHER RARE - hard rule for hardcore: rares are never hidden
+# -----------------------------------------------------------------------------------------------------
+Show
+	Rarity Rare
+	SetFontSize 34
+	SetTextColor 230 200 120 255
+	SetBorderColor 160 130 60
+
+
+# -----------------------------------------------------------------------------------------------------
+# [18] FLASKS - life/mana sustain is a real defensive layer in 1.0
+# -----------------------------------------------------------------------------------------------------
+Show
+	Class == "Life Flasks" "Mana Flasks"
+	Rarity Rare
+	SetFontSize 36
+	SetTextColor 255 160 160 255
+	SetBorderColor 200 80 80
+	MinimapIcon 2 White Diamond
+
+Show
+	Class == "Life Flasks" "Mana Flasks"
+	SetFontSize 28
+	SetTextColor 180 180 180 255
+	SetBorderColor 100 100 100
+
+
+# -----------------------------------------------------------------------------------------------------
+# [19] CAMPAIGN DROPS - normal/magic gear stays visible while levelling (AreaLevel 64 and below)
+# -----------------------------------------------------------------------------------------------------
+Show
+	Rarity Normal Magic
+	AreaLevel <= 64
+	SetFontSize 28
+	SetTextColor 170 170 170 255
+	SetBorderColor 60 60 60
+
+
+# -----------------------------------------------------------------------------------------------------
+# [20] HIDE LAYER - endgame only. Normal/Magic gear clutter.
+#      >>> Delete this whole block if you ever feel unsure about what you are missing. <<<
+# -----------------------------------------------------------------------------------------------------
+Hide
+	Rarity Normal Magic
+	AreaLevel >= 65
+	Class == "Amulets" "Belts" "Body Armours" "Boots" "Bows" "Bucklers" "Crossbows" "Foci" "Gloves" "Helmets" "One Hand Maces" "Quarterstaves" "Quivers" "Rings" "Sceptres" "Shields" "Spears" "Staves" "Talismans" "Two Hand Maces" "Wands"
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+
+
+# -----------------------------------------------------------------------------------------------------
+# [21] SAFETY LAYER - anything the rules above did not describe still shows up
+#      (a lot of pink means the item is new to this filter and worth a screenshot)
+# -----------------------------------------------------------------------------------------------------
+Show
+	SetFontSize 40
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 0 255
+	SetBackgroundColor 0 0 0 255
