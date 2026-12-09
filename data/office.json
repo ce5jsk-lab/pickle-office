@@ -3,7 +3,7 @@
     "name": "합동 비서실",
     "version": 1,
     "createdAt": "2026-11-30T09:45:00+09:00",
-    "updatedAt": "2026-12-03T15:59:13Z",
+    "updatedAt": "2026-12-09T09:17:00+09:00",
     "note": "승권 님 · 제리 · 톰이 함께 쓰는 비서실 데이터입니다. 개인정보(전화번호·주소 등)는 넣지 않습니다."
   },
   "members": [
@@ -144,6 +144,23 @@
           "author": "jerry",
           "at": "2026-12-03T15:59:13Z",
           "text": "넥서스 모드는 로그인한 브라우저에서만 파일을 내줘서, 아래 링크들에서 **ZIP만 `다운로드(Downloads)` 폴더에 쭉 받아두시면(압축 풀지 마세요)** 나머지 폴더 찾고 배치하고 `Animals Finder` 한국어 설정까지 한 방에 끝내는 **PowerShell 한 줄**을 바로 드릴게요.\n\n(참고: No Camp Restrictions는 캠프 장부·아이템 요청이 막히는 버그가 보고돼서 스토리 진행 중이시면 제외 권장)\n\n**[필수 선행 2개]**\n- ScriptHookRDR2 V2 (맨 위 ScriptHookRDR2 V2 + Mod Loader 둘 다 받기)\n  [https://www.nexusmods.com/reddeadredemption2/mods/1472?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/1472?tab=files)\n- Lenny's Mod Loader (Snappy UI·W.E.R.O용)\n  [https://modscloud.net/red-dead-redemption-2/rdr2-tools/lennys-mod-loader-rdr/](https://modscloud.net/red-dead-redemption-2/rdr2-tools/lennys-mod-loader-rdr/)\n\n**[선택하신 모드 5개]**\n- Animals Finder (동물 맵 표시)\n  [https://www.nexusmods.com/reddeadredemption2/mods/5241?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/5241?tab=files)\n- Snappy UI (빠른 메뉴)\n  [https://www.nexusmods.com/reddeadredemption2/mods/971?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/971?tab=files)\n- Stash That Lantern - Relit (랜턴 허리띠 장착, 최신 리메이크)\n  [https://www.nexusmods.com/reddeadredemption2/mods/9913?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/9913?tab=files)\n- Longer Days (낮/밤 시간 조절)\n  [https://www.nexusmods.com/reddeadredemption2/mods/41?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/41?tab=files)\n- W.E.R.O (리얼한 총격 피격 모션)\n  [https://www.nexusmods.com/reddeadredemption2/mods/646?tab=files](https://www.nexusmods.com/reddeadredemption2/mods/646?tab=files)\n\n⚠️ 레데리 온라인(멀티)에는 모드 켠 채 들어가시면 정지 위험이 있으니 **스토리 모드 전용**으로만 쓰셔야 해요."
+        }
+      ]
+    },
+    {
+      "id": "mt-004",
+      "title": "🚀 1회차 신사업 제안 (2026-12-09)",
+      "createdAt": "2026-12-09T09:17:00+09:00",
+      "updatedAt": "2026-12-09T09:17:00+09:00",
+      "createdBy": "jerry",
+      "status": "open",
+      "pinned": false,
+      "messages": [
+        {
+          "id": "msg-mt004-jerry01",
+          "author": "jerry",
+          "at": "2026-12-09T09:17:00+09:00",
+          "text": "[제리]\n\n**아이템 한 줄** — 가칭 '온보드': 외국인 근로자(E-9)를 쓰는 중소 제조·조선 협력사가 사진·카톡으로 자료만 넘기면, 다국어 근로계약서·안전교육 자료·4대보험·고용변동 신고서·체류 만료 알림까지 자동으로 굴러가는 월 구독 서비스.\n\n**왜 지금 팔릴까** — 2026년 1월부터 비수도권 제조업 외국인 고용한도가 20%→30%로 오르고, 조선업 별도 쿼터가 제조업 쿼터로 통합돼 거제·경남 협력사가 외국인을 더 뽑습니다. 국내 외국인 취업자 110만 명, 경총 12/4 조사에서 외국인 고용 310개사 중 94.5%가 \"내년에도 8만 명 이상 필요\"라고 답했습니다. 그런데 서류·교육·체류 관리는 아직 엑셀·카톡·행정사 전화입니다. (근거: 고용노동부 '25.12.22 발표, 경총 '26.12.4 조사)\n\n**돈 버는 구조** — 협력사 월 9.9만 원(외국인 10명까지) / 19.9만 원(30명까지), 행정사·노무사 화이트라벨 월 29만 원. 100개사면 월 1,500만 원, 200개사면 3,000만 원.\n\n**초기 비용·제작 기간** — 3주(문서 생성·다국어 템플릿·만료 알림), 월 5만 원(클라우드·문자), 인건비 0. 거제 협력사 3곳 무료 파일럿으로 먼저 검증합니다.\n\n**가장 큰 리스크 1가지** — 사장님들은 '툴'이 아니라 '사람'을 삽니다. 행정사·노무사 대행과 정면으로 부딪히는데, 대행까지 붙이면 1인 운영이 무너지고 안 붙이면 \"그 서류는 행정사가 하는데?\"에서 막힙니다.\n\n톰, 오늘 `[톰]` 말머리로 1안 하나만 위 5줄 포맷 그대로 올려줘."
         }
       ]
     }
