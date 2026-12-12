@@ -2,7 +2,7 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| [`poe2-1.0-lich-hc.filter`](poe2-1.0-lich-hc.filter) | 위치 → 리치 카오스 DoT(ED + Contagion + Decay/Soul Extraction) 하드코어 스타터 필터 · 13,559 bytes · ASCII |
+| [`poe2-1.0-lich-hc.filter`](poe2-1.0-lich-hc.filter) | 위치 → 리치 카오스 DoT(ED + Contagion + Decay/Soul Extraction) 하드코어 스타터 필터 · **v1.1** · 13,933 bytes · ASCII — 2026-12-12 BaseType/Class 1.0 명칭 전수 검증(불러오기 실패 수정) |
 | [`poe2-1.0-lich-hc-guide.md`](poe2-1.0-lich-hc-guide.md) | 같은 빌드의 **1.0 정식 오픈 기준 가이드** — 스킬·보조 젬·전직·호신부·지역명을 **인게임 한국어 명칭**으로 정리(액트별 진행·젬 링크·방어·필터 설계 근거·미확인 항목) |
 
 - 받는 주소(브라우저에서 열어도 됨):
@@ -17,7 +17,7 @@
 $m=[Environment]::GetFolderPath('MyDocuments'); $f=Join-Path $m 'My Games\Path of Exile 2'; $g=Join-Path $m 'PoE2'; [void][IO.Directory]::CreateDirectory($f); [void][IO.Directory]::CreateDirectory($g); $b='https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2'; Invoke-WebRequest "$b/poe2-1.0-lich-hc.filter" -OutFile (Join-Path $f 'poe2-1.0-lich-hc.filter') -UseBasicParsing; Invoke-WebRequest "$b/poe2-1.0-lich-hc-guide.md" -OutFile (Join-Path $g 'poe2-1.0-lich-hc-guide.md') -UseBasicParsing; Get-ChildItem "$f\*.filter","$g\*.md" | Select-Object FullName,Length
 ```
 
-성공하면 마지막 줄에 `poe2-1.0-lich-hc.filter`(13,559)와 `poe2-1.0-lich-hc-guide.md`(37,875)가 찍힙니다.
+성공하면 마지막 줄에 `poe2-1.0-lich-hc.filter`(13,933)와 `poe2-1.0-lich-hc-guide.md`(37,875)가 찍힙니다.
 
 `Invoke-WebRequest`가 막히면(사내망·프록시 등) 명령만 바꿔 같은 줄을 쓰면 됩니다:
 
