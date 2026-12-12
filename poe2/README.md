@@ -40,7 +40,7 @@ curl.exe -L --create-dirs -o "$env:USERPROFILE\Documents\My Games\Path of Exile 
 1.0에는 GGG 공식 **빌드 플래너**가 있습니다. `.build` 파일을 아래 폴더에 넣으면 게임이 읽습니다.
 
 - 폴더(필터 폴더와 다릅니다): `%userprofile%\Documents\My Games\Path of Exile 2\BuildPlanner`
-- 게임에서 `Esc → 빌드 플래너`(Build Planner) 패널에서 목록 확인 — 파일을 새로 넣었으면 클라이언트를 한 번 재시작하세요.
+- 인게임 **빌드 플래너** 패널에서 목록을 확인합니다. 파일을 새로 넣었으면 클라이언트를 한 번 재시작하세요(게임이 폴더를 감시하다가 다시 읽습니다).
 
 ```powershell
 $b='https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2'; $d=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'My Games\Path of Exile 2\BuildPlanner'; [void][IO.Directory]::CreateDirectory($d); Invoke-WebRequest "$b/poe2-1.0-lich-hc.build" -OutFile (Join-Path $d 'poe2-1.0-lich-hc.build') -UseBasicParsing; Get-ChildItem "$d\*.build" | Select-Object FullName,Length
