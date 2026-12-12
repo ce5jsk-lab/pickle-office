@@ -4,7 +4,7 @@
 | --- | --- |
 | [`poe2-1.0-lich-hc.filter`](poe2-1.0-lich-hc.filter) | 위치 → 리치 카오스 DoT(ED + Contagion + Decay/Soul Extraction) 하드코어 스타터 필터 · **v1.1** · 13,933 bytes · ASCII — 2026-12-12 BaseType/Class 1.0 명칭 전수 검증(불러오기 실패 수정) |
 | [`poe2-1.0-lich-hc-guide.md`](poe2-1.0-lich-hc-guide.md) | 같은 빌드의 **1.0 정식 오픈 기준 가이드** — 스킬·보조 젬·전직·호신부·지역명을 **인게임 한국어 명칭**으로 정리(액트별 진행·젬 링크·방어·필터 설계 근거·미확인 항목) |
-| [`poe2-1.0-lich-hc.build`](poe2-1.0-lich-hc.build) | 같은 빌드의 **인게임 빌드 플래너 파일** — GGG 공식 `.build` 규격(JSON). 패시브 항목 101개(전직 8 · 초반 46 · 엔드게임 전용 47, 초반 43개는 엔드게임에도 유지 → 엔드게임 90포인트), 스킬 7링크, 장비 13칸 안내를 한국어 툴팁으로. **1~44레벨 초반용 / 45레벨 리스펙 이후 엔드게임용**을 `level_interval`로 분리 |
+| [`poe2-1.0-lich-hc.build`](poe2-1.0-lich-hc.build) | 같은 빌드의 **인게임 빌드 플래너 파일** — GGG 공식 `.build` 규격(JSON). 패시브 항목 101개(전직 8 · 초반 46 · 엔드게임 전용 47, 초반 43개는 엔드게임에도 유지 → 엔드게임 90포인트), 스킬 7링크, 장비 13칸 안내를 한국어 툴팁으로. **1~44레벨 초반용 / 45레벨 리스펙 이후 엔드게임용**을 `level_interval`로 분리 · 2026-12-12 인게임 불러오기 실패 수정(`Flask2` → `Flask1` + `slot_x: 1`) |
 
 - 받는 주소(브라우저에서 열어도 됨):
   - <https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-lich-hc.filter>
@@ -46,7 +46,9 @@ curl.exe -L --create-dirs -o "$env:USERPROFILE\Documents\My Games\Path of Exile 
 $b='https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2'; $d=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'My Games\Path of Exile 2\BuildPlanner'; [void][IO.Directory]::CreateDirectory($d); Invoke-WebRequest "$b/poe2-1.0-lich-hc.build" -OutFile (Join-Path $d 'poe2-1.0-lich-hc.build') -UseBasicParsing; Get-ChildItem "$d\*.build" | Select-Object FullName,Length
 ```
 
-성공하면 `poe2-1.0-lich-hc.build`(24,561)가 찍힙니다.
+성공하면 `poe2-1.0-lich-hc.build`(24,656)가 찍힙니다.
+
+> 슬롯 id는 게임 `Inventories` 테이블 id만 씁니다. 플라스크는 **`Flask1` 하나에 `slot_x`로 칸을 나눕니다**(0=생명력, 1=마나) — `Flask2`는 없는 id라 인게임에서 `Unrecognised inventory_id: 'Flask2'` 오류가 났고, 2026-12-12에 고쳤습니다. 호신부도 같은 방식(`Charm1` + `slot_x`)입니다.
 
 ### 이 파일이 보여 주는 것
 

@@ -744,6 +744,7 @@
     {
       "inventory_id": "Charm1",
       "slot_x": 0,
+      "slot_y": 0,
       "level_interval": [
         1,
         100
@@ -752,6 +753,8 @@
     },
     {
       "inventory_id": "Flask1",
+      "slot_x": 0,
+      "slot_y": 0,
       "level_interval": [
         1,
         100
@@ -759,7 +762,9 @@
       "additional_text": "<gold>{생명력 플라스크}\n<grey>{HC: 1.0 타락한 피는 '과잉 생명력 회복'으로 지워집니다. 타락한 피가 보이면 즉시 플라스크. 출혈 호신부로 지워지지 않습니다.}"
     },
     {
-      "inventory_id": "Flask2",
+      "inventory_id": "Flask1",
+      "slot_x": 1,
+      "slot_y": 0,
       "level_interval": [
         1,
         100
