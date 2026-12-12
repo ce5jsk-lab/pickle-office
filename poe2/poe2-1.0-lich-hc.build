@@ -1,0 +1,770 @@
+{
+  "name": "리치 카오스 DoT — 하드코어 (PoE2 1.0)",
+  "author": "정승권",
+  "link": "https://github.com/ce5jsk-lab/pickle-office/blob/main/poe2/poe2-1.0-lich-hc-guide.md",
+  "description": "위치 → 리치. 정수 흡수 · 전염 · 부패 → 영혼 추출로 굴리는 카오스 지속피해 빌드. 1~44레벨은 ES · 생명력 · 기절/저항 · 핵심 딜로 안전하고 빠르게 캠페인을 넘기고, 45레벨 리스펙으로 초반 전용 노드를 정리한 뒤 카오스 · 저주 · ES 엔드게임 트리로 갑니다. 하드코어 기준 — 딜 10% 손해 보고 안 죽는 쪽. 엔드게임 패시브 90포인트.",
+  "ascendancy": "Witch3",
+  "passives": [
+    {
+      "id": "AscendancyWitch3Small6_",
+      "additional_text": "<silver>{1차 시련 → 영혼 없는 형상} 생명력 소형 노드를 거쳐 올라갑니다."
+    },
+    {
+      "id": "AscendancyWitch3Notable5",
+      "additional_text": "<gold>{영혼 없는 형상}\n마나 문제를 통째로 해결합니다 — 기본 마나 재생 대신 1초마다 최대 생명력의 6%만큼 마나 회복.\n부작용: 받는 피해의 10%가 에너지 보호막을 통과합니다. 생명력 1,000 이상 유지 + 생명력 플라스크 상시 대기.\n<grey>{HC: 정수 흡수 + 전염 + 제웅을 동시에 굴려도 마나가 마르지 않습니다.}"
+    },
+    {
+      "id": "AscendancyWitch3Small5",
+      "additional_text": "<silver>{2차 시련 → 영원한 생} 생명력 소형 노드 경유."
+    },
+    {
+      "id": "AscendancyWitch3Notable6",
+      "additional_text": "<gold>{영원한 생}\nES가 있는 동안 생명력이 변하지 않습니다 = ES가 곧 생명력.\nES가 0이 되면 원래대로 돌아가고, ES가 있는 동안에는 생명력 플라스크 회복도 들어가지 않습니다.\n<grey>{HC: ES가 깨진 순간이 가장 위험합니다. 후퇴해서 재충전부터.}"
+    },
+    {
+      "id": "AscendancyWitch3Small2",
+      "additional_text": "<silver>{3차 시련 → 영혼 파열 · 끊이지 않는 불협화음} 저주 범위 소형 노드."
+    },
+    {
+      "id": "AscendancyWitch3Notable2",
+      "additional_text": "<gold>{영혼 파열}\n저주받은 적이 죽을 때 33% 확률로 폭발해 최대 생명력의 1/4을 카오스 피해로 줍니다. 무리 정리에 큰 몫.\n<grey>{끊이지 않는 불협화음으로 가는 길목이라 함께 찍힙니다.}"
+    },
+    {
+      "id": "AscendancyWitch3Small1",
+      "additional_text": "<silver>{저주 범위} 소형 노드 — 절망이 더 넓게 깔립니다."
+    },
+    {
+      "id": "AscendancyWitch3Notable9",
+      "additional_text": "<gold>{끊이지 않는 불협화음}\n저주 무한 지속 + 저주 1개 추가 → 절망 + 쇠약화 2저주.\n<grey>{HC: 두 번째 저주(쇠약화)가 곧 생존입니다. 전직 포인트가 더 생기면 섬뜩한 강화 → 결정화된 성구함 순서로.}"
+    },
+    {
+      "id": "elemental14",
+      "level_interval": [
+        1,
+        44
+      ],
+      "additional_text": "<grey>{초반 원소 피해 — 원소의 힘으로 가는 길.}"
+    },
+    {
+      "id": "cold2",
+      "level_interval": [
+        1,
+        44
+      ],
+      "additional_text": "<grey>{초반 원소 피해 — 원소의 힘으로 가는 길.}"
+    },
+    {
+      "id": "cold34",
+      "level_interval": [
+        1,
+        44
+      ],
+      "additional_text": "<gold>{원소의 힘 — 초반 전용}\n모든 원소 저항 +3%, 원소 피해 20%. 액트 1~4에서 저항이 모자랄 때 체감이 큽니다.\n<grey>{45레벨 리스펙에서 이 3포인트를 카오스 쪽으로 돌립니다.}"
+    },
+    "energy_shield15",
+    "spells18",
+    "energy_shield14",
+    "intelligence11",
+    "intelligence21",
+    "spells15",
+    "energy_shield_recovery19",
+    "intelligence12",
+    "intelligence20",
+    "spell_criticals2__",
+    "energy_shield_recovery20",
+    "intelligence13",
+    "intelligence19",
+    "spell_criticals1",
+    "attributes39",
+    "intelligence18",
+    "intelligence26",
+    {
+      "id": "witch_sorceress_notable1",
+      "additional_text": "<gold>{미가공된 힘 — 공통}\n주문 피해 20% + 지능 10. 지능은 보조 젬 요구치를 채워 줍니다."
+    },
+    {
+      "id": "witch_sorceress_notable2",
+      "additional_text": "<gold>{순수한 에너지 — 공통}\n최대 에너지 보호막 30% + 지능 10. 리치에게 ES는 생명력입니다."
+    },
+    "attributes2",
+    {
+      "id": "energy_shield10_",
+      "additional_text": "<grey>{최대 ES의 일부를 기절·상태이상 한계치에 추가 — HC에서 굳지 않게.}"
+    },
+    "energy_shield_recovery24",
+    "intelligence17",
+    "intelligence81",
+    {
+      "id": "chaos13",
+      "additional_text": "<grey>{여기서부터 카오스 피해. 45레벨 리스펙 뒤 이 구간이 딜의 중심이 됩니다.}"
+    },
+    {
+      "id": "energy_shield37",
+      "additional_text": "<gold>{완화 방패 — 공통 · HC 핵심}\n최대 ES 28% + 최대 ES의 12%를 기절·상태이상 한계치에 추가 → 맞아도 굳지 않습니다."
+    },
+    {
+      "id": "energy_shield_recovery14",
+      "additional_text": "<gold>{신속한 재충전 — 공통 · HC 핵심}\nES 재충전 속도 12%, 재충전 시작 12% 단축. ES 빌드는 재충전이 곧 회복입니다."
+    },
+    "intelligence84",
+    "life_recoup12",
+    "strength95",
+    "chaos14",
+    "intelligence29",
+    "intelligence85",
+    "life_recoup11",
+    "chaos1",
+    "chaos15",
+    {
+      "id": "decay4",
+      "additional_text": "<grey>{1.0 신규 부패 노드 — 정수 흡수·전염이 부여하는 부패를 강화.}"
+    },
+    {
+      "id": "life_recoup16",
+      "additional_text": "<gold>{주입된 육체 — 공통}\n최대 생명력 +20, 받은 피해의 10%를 생명력으로 회수(recoup).\n영혼 없는 형상이 ES로 못 막는 10%를 되돌려 받는 층입니다."
+    },
+    {
+      "id": "templar_druid_notable2",
+      "additional_text": "<gold>{헌신적인 보호자 — 공통 · HC}\n방어도 15%가 원소 피해에도 적용 + ES 재충전 시작 10%. 초반 생존력이 크게 올라갑니다."
+    },
+    "chaos17",
+    "chaos2",
+    "duration13",
+    {
+      "id": "duration15",
+      "additional_text": "<gold>{대지 접지 — 공통}\n기절 한계치 16% + 스킬 지속시간 16%. HC에서 기절은 곧 사망입니다."
+    },
+    {
+      "id": "attributes38",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence16",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence27",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence37",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence6",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence79",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "attributes21",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "curses8",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence32",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence38",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "attributes57",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "curses9",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "decay3_",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence2",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence33_",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "chaos12",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "chaos34__",
+      "level_interval": [
+        45,
+        100
+      ],
+      "additional_text": "<gold>{광기로의 추락 — 엔드게임}\n카오스 피해 29% + 방어도·회피·ES 20%. 공격과 방어를 함께 가져갑니다."
+    },
+    {
+      "id": "curses7",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "decay6",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence34",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence46",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence49",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence57",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "attributes14",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "chaos37",
+      "level_interval": [
+        45,
+        100
+      ],
+      "additional_text": "<gold>{지속되는 공포 — 엔드게임}\n카오스 피해 29% + 스킬 지속시간 15%."
+    },
+    {
+      "id": "curses6",
+      "level_interval": [
+        45,
+        100
+      ],
+      "additional_text": "<gold>{통제 구역 — 엔드게임}\n저주 범위 20% + 저주 효과 10%, 저주받은 적 감속. 절망이 넓게 깔립니다."
+    },
+    {
+      "id": "decay1",
+      "level_interval": [
+        45,
+        100
+      ],
+      "additional_text": "<gold>{강령시종 — 엔드게임}\n죽인 적의 부패를 3m 안 다른 적에게 20% 옮깁니다. 1.0 부패 확산 담당."
+    },
+    {
+      "id": "intelligence47",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence56",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "spells6",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "chaos3",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "energy_shield_recovery32_",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence45",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "spells4",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "chaos16",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "energy_shield_recovery33",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "intelligence58",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "spells31",
+      "level_interval": [
+        45,
+        100
+      ],
+      "additional_text": "<gold>{지속되는 주문 — 엔드게임}\n주문 피해 20% + 스킬 지속시간 15%."
+    },
+    {
+      "id": "chaos18_",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "energy_shield_recovery18",
+      "level_interval": [
+        45,
+        100
+      ],
+      "additional_text": "<gold>{든든한 결계 — 엔드게임 · HC}\n카오스 저항 +8% + ES 재충전 시작 12%. 이 빌드의 최대 약점인 카오스 저항을 노드로도 보완합니다."
+    },
+    {
+      "id": "intelligence59",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "chaos36",
+      "level_interval": [
+        45,
+        100
+      ],
+      "additional_text": "<gold>{공허 — 엔드게임}\n카오스 피해 29% + 저주받은 적의 카오스 저항 -3%."
+    },
+    {
+      "id": "chaos7",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "chaos9",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "chaos10",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "chaos11",
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "chaos31",
+      "level_interval": [
+        45,
+        100
+      ],
+      "additional_text": "<gold>{어둠의 등장 — 엔드게임}\n모든 카오스 스킬 +1레벨. DoT는 젬 레벨이 곧 딜이라 후반 딜이 여기서 한 번 뜁니다."
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemContagion",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{주력 1 · 전염}\n이동하면서 시전. 1.0에서 부패를 스스로 부여하고, 퍼진 횟수마다 주는 피해가 증폭됩니다(최대 300%).\n몹 무리에 먼저 뿌리고 정수 흡수를 겹치면 화면이 정리됩니다.\n<grey>{HC: 서서 쏘지 말고 돌면서. 보조 젬 등급은 캐릭터 레벨이 아니라 아이템 레벨로 열립니다. 순수 부패 특화로 갈 때만 부패 보조(등급 3)를 추가하세요.}",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+          "level_interval": [
+            1,
+            100
+          ],
+          "additional_text": "<grey>{범위 확대 I — 효과 범위 35% 증가. 맵 클리어 속도.}"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemProfanity",
+          "level_interval": [
+            1,
+            100
+          ],
+          "additional_text": "<grey>{불경 — 시전 시 5m 내 시신 1구를 소모해 카오스 피해 증폭.}"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemUnleash",
+          "level_interval": [
+            1,
+            44
+          ],
+          "additional_text": "<grey>{촉발 — 초반 캐스팅 편의용. 45레벨 리스펙 때 다른 보조로 교체합니다.}"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
+          "level_interval": [
+            1,
+            100
+          ],
+          "additional_text": "<grey>{고통 격화 I — 지속피해 30% 증폭, 대신 지속시간 30% 감소.}"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemEssenceDrain",
+      "level_interval": [
+        6,
+        100
+      ],
+      "additional_text": "<gold>{주력 2 · 정수 흡수}\n젬 3 · 6레벨 · 지능 14. 부패를 4초간 부여하고 지속피해를 남깁니다.\n만피 적 판정을 받기 좋게 정수 흡수를 먼저 쏘고 전염을 겹치세요.\n<grey>{HC: 이동 시전 가능. 보스전에서도 발을 멈추지 마세요.}",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemZenith",
+          "level_interval": [
+            1,
+            100
+          ],
+          "additional_text": "<grey>{북극성 I — 마나가 최대치의 90% 이상일 때 주문 피해 증가.}"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
+          "level_interval": [
+            1,
+            100
+          ],
+          "additional_text": "<grey>{고통 격화 I — 지속피해 30% 증폭, 지속시간 30% 감소.}"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemIntenseAgony",
+          "level_interval": [
+            16,
+            100
+          ],
+          "additional_text": "<grey>{격렬한 고통 — 만피 적에게 거는 디버프 지속피해를 크게 증폭. 보스 첫 타격용.}"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemAcrimony",
+          "level_interval": [
+            16,
+            100
+          ],
+          "additional_text": "<grey>{신랄 — 비-상태이상 지속피해 증폭 + 적 생명력 재생 감소.}"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemChain",
+          "level_interval": [
+            31,
+            100
+          ],
+          "additional_text": "<grey>{연쇄 I — 선택. 투사체/연쇄 스킬이 추가로 연쇄. 지속피해에는 영향 없음.}"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemEnfeeble",
+      "level_interval": [
+        6,
+        100
+      ],
+      "additional_text": "<gold>{보조 저주 · 쇠약화}\n액트 2에서 습득(젬 3 · 6레벨). 끊이지 않는 불협화음으로 저주 2개가 되면 절망과 함께 상시 유지합니다.\n<grey>{HC: 절망이 딜, 쇠약화가 생존. 보스 앞에서 둘 다 미리 깔아 두세요.}"
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemWitheringPresence",
+      "level_interval": [
+        10,
+        100
+      ],
+      "additional_text": "<gold>{정신력 30 · 고사시키는 존재}\n1.42~1.74초마다 주변 적에게 위축(6초)을 겁니다. 위축 10중첩 = 받는 지속피해 +50%.\n<grey>{이 빌드 최고의 정신력 선택. 액트 5 역병 걸린 지하실에서 정신력 +40을 먹으면 방어 오라까지 가능.}"
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemDarkEffigy",
+      "level_interval": [
+        31,
+        100
+      ],
+      "additional_text": "<gold>{단일 딜 · 어둠의 제웅}\n31레벨(젬 9 · 지능 57) 개방. 카오스 지속피해가 걸린 적만 쏘는 토템. 1.0에서 마나 소모 -70%.\n<grey>{HC 경고: 토템이 쓰는 스킬 비용은 내 마나에서 나갑니다. 보스전엔 마나 플라스크를 먼저 확인. 토템은 원소 저항 +75%·카오스 저항 +35%라 생각보다 단단합니다.}",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+          "level_interval": [
+            31,
+            100
+          ],
+          "additional_text": "<grey>{범위 확대 I — 사거리 밖 적까지 닿게.}"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemOverabundance",
+          "level_interval": [
+            31,
+            100
+          ],
+          "additional_text": "<grey>{과잉 I — 제한 +1로 제웅 2개. 지속시간은 줄어듭니다.}"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemDespair",
+      "level_interval": [
+        31,
+        100
+      ],
+      "additional_text": "<gold>{저주 · 절망}\n31레벨(젬 9 · 지능 57). 1.5초 지연 후 적용되니 보스에 미리 깔아야 합니다. 카오스 저항 -49~-41%.\n<grey>{HC: 지연을 무시하고 딜하면 '왜 안 죽지' 하다 오래 서 있게 됩니다.}",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemDecayingHex",
+          "level_interval": [
+            33,
+            100
+          ],
+          "additional_text": "<grey>{쇠퇴의 사술 — 저주만 걸어도 부정한 부패가 발동. 부패 공급 자동화.}"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemInspiration",
+          "level_interval": [
+            31,
+            100
+          ],
+          "additional_text": "<grey>{효율 I — 소모 30% 감소. 토템까지 굴리면 마나가 빨리 마릅니다.}"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSoulExtraction",
+      "level_interval": [
+        41,
+        100
+      ],
+      "additional_text": "<gold>{폭딜 · 영혼 추출}\n41레벨(젬 11 · 지능 74) 개방. 적의 부패를 태워 막대한 추가 카오스 피해를 넣습니다.\n<grey>{HC 경고: 채널 중 이동 속도가 크게 깎입니다(약 -70%). '2초 채널 → 끊고 무빙'을 손에 익히세요. 보스 슬램 모션이 보이면 즉시 해제. 딜 20% 부족한 게 캐릭터가 죽는 것보다 낫습니다.}",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemBurgeon",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "<grey>{급성장 I — 채널 1초당 주는 피해 10% 증폭(최대 40%).}"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemDerange",
+          "level_interval": [
+            45,
+            100
+          ],
+          "additional_text": "<grey>{분란 — 비-상태이상 지속피해 증폭, 대신 마나 소모만큼 ES 추가 소모. ES 재충전 세팅일 때만.}"
+        }
+      ]
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{마법봉 — 카오스/전체 스킬 레벨이 가장 큰 딜 스탯}\n1. 카오스 스킬 레벨 또는 전체 주문 스킬 레벨\n2. 시전 속도\n3. 주문 피해\n4. 지능, 마나\n<grey>{HC: 생명력·ES가 붙은 마법봉이면 더 좋습니다. 초점구 슬롯을 포기하는 지팡이는 비추천.}"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{초점구 — ES와 저항을 여기서 채웁니다}\n1. 최대 ES / ES 증가\n2. 화염·냉기·번개 저항 (75% 캡)\n3. 카오스 저항\n4. 시전 속도, 정신력\n<grey>{HC: 저항이 모자라면 액트가 바뀔 때마다 여기부터 손보세요.}"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{투구}\nES 증가 → 생명력 → 저항 → 카오스 저항 순.\n<grey>{HC: 기절·상태이상 한계치가 붙으면 금상첨화.}"
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{몸통 — ES가 곧 생명력}\n1. 기본 ES가 높은 베이스 (120 이상)\n2. ES 증가%\n3. 생명력, 저항\n<grey>{HC: 액트 4까지 ES 1,500~2,000, 얼리 맵 3,000+. ES가 깨지면 후퇴가 정답입니다.}"
+    },
+    {
+      "inventory_id": "Gloves1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{장갑}\nES → 시전 속도 → 저항 → 생명력.\n<grey>{HC: 시전 속도는 딜이자 생존(빨리 때리고 빨리 이동).}"
+    },
+    {
+      "inventory_id": "Boots1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{장화 — 이동 속도가 HC 생존률}\n30% 이동 속도 → ES → 저항 → 생명력.\n<grey>{HC: 이동 속도 25% 미만 장화는 후반에 교체하세요.}"
+    },
+    {
+      "inventory_id": "Belt1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{벨트 — 호신부 슬롯을 늘리는 자리}\n1. 호신부 슬롯 +1~2\n2. 생명력, ES\n3. 저항 (특히 카오스 저항)\n<grey>{HC: 벨트 암시에서 호신부 칸을 노리세요.}"
+    },
+    {
+      "inventory_id": "Amulet1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{목걸이}\n카오스 스킬 레벨 → ES → 지능 → 저항 → 생명력.\n<grey>{HC: 여기서 카오스 저항이 나오면 반지 부담이 줄어듭니다.}"
+    },
+    {
+      "inventory_id": "Ring1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{반지 1}\n카오스 저항 → 화염·냉기·번개 저항 → ES → 생명력.\n<grey>{HC: 카오스 저항을 0% 이하로 두지 마세요. 가능하면 30~75%.}"
+    },
+    {
+      "inventory_id": "Ring2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{반지 2}\n카오스 저항 → 화염·냉기·번개 저항 → ES → 생명력.\n<grey>{반지·목걸이·벨트는 미감정으로 떨어지니 전부 감정해서 직접 확인.}"
+    },
+    {
+      "inventory_id": "Charm1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{호신부 6칸 — 1.0 최대 3 → 6칸}\n1. 지혈 호신부 (출혈)\n2. 돌 호신부 (기절)\n3. 해동 호신부 (동결·냉각)\n4. 접지 호신부 (감전)\n5. 해독 호신부 (중독)\n6. 소화 호신부 (점화) 또는 저항 계열\n<grey>{HC: 어떤 호신부가 '무엇을 풀어 주는지'만 알아도 즉사 구간에서 삽니다.}"
+    },
+    {
+      "inventory_id": "Flask1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{생명력 플라스크}\n<grey>{HC: 1.0 타락한 피는 '과잉 생명력 회복'으로 지워집니다. 타락한 피가 보이면 즉시 플라스크. 출혈 호신부로 지워지지 않습니다.}"
+    },
+    {
+      "inventory_id": "Flask2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<gold>{마나 플라스크}\n<grey>{HC: 어둠의 제웅이 쏠 때마다 내 마나가 나갑니다. 보스전엔 마나 플라스크가 생명줄.}"
+    }
+  ]
+}
