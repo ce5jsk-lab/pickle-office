@@ -2,7 +2,8 @@
 #  PoE2 1.0 (Conquerors of Wraeclast) - LICH HC STARTER FILTER
 # -----------------------------------------------------------------------------------------------------
 #  Build        : Witch / Lich - Chaos DoT (Essence Drain + Contagion + Decay / Soul Extraction)
-#  Version      : v1.0, written 2026-12-08
+#  Version      : v1.1, 2026-12-12 - every BaseType/Class name checked against PoE2 1.0
+#                 (Augmentation Shard removed, Shields split into 1.0 classes)
 #  Install      : %userprofile%\Documents\My Games\Path of Exile 2\
 #                 (this folder exactly - NOT the "onlinefilters" subfolder)
 #  In game      : Esc > Options > Game > Filters > pick "poe2-1.0-lich-hc"
@@ -83,7 +84,7 @@ Show
 # [04] CURRENCY - useful tier
 # -----------------------------------------------------------------------------------------------------
 Show
-	BaseType == "Exalted Orb" "Greater Exalted Orb" "Chaos Orb" "Greater Chaos Orb" "Orb of Annulment" "Orb of Chance" "Vaal Orb" "Regal Orb" "Perfect Regal Orb" "Orb of Alchemy" "Gemcutter's Prism" "Glassblower's Bauble" "Artificer's Orb" "Lesser Jeweller's Orb" "Greater Jeweller's Orb" "Orb of Transmutation" "Greater Orb of Transmutation" "Perfect Orb of Transmutation" "Orb of Augmentation" "Greater Orb of Augmentation" "Perfect Orb of Augmentation"
+	BaseType == "Exalted Orb" "Greater Exalted Orb" "Chaos Orb" "Greater Chaos Orb" "Orb of Annulment" "Orb of Chance" "Vaal Orb" "Regal Orb" "Greater Regal Orb" "Perfect Regal Orb" "Orb of Alchemy" "Gemcutter's Prism" "Glassblower's Bauble" "Artificer's Orb" "Lesser Jeweller's Orb" "Greater Jeweller's Orb" "Orb of Transmutation" "Greater Orb of Transmutation" "Perfect Orb of Transmutation" "Orb of Augmentation" "Greater Orb of Augmentation" "Perfect Orb of Augmentation"
 	SetFontSize 38
 	SetTextColor 230 230 230 255
 	SetBorderColor 180 180 180
@@ -95,7 +96,7 @@ Show
 # [05] CURRENCY - small tier (kept, just quiet)
 # -----------------------------------------------------------------------------------------------------
 Show
-	BaseType == "Scroll of Wisdom" "Armourer's Scrap" "Blacksmith's Whetstone" "Transmutation Shard" "Augmentation Shard" "Regal Shard" "Artificer's Shard" "Alchemy Shard" "Chance Shard"
+	BaseType == "Scroll of Wisdom" "Armourer's Scrap" "Blacksmith's Whetstone" "Transmutation Shard" "Regal Shard" "Artificer's Shard" "Alchemy Shard" "Chance Shard"
 	SetFontSize 26
 	SetTextColor 150 150 150 255
 	SetBorderColor 80 80 80
@@ -328,11 +329,13 @@ Show
 # -----------------------------------------------------------------------------------------------------
 # [20] HIDE LAYER - endgame only. Normal/Magic gear clutter.
 #      >>> Delete this whole block if you ever feel unsure about what you are missing. <<<
+#      (1.0 split Shields into Tower Shields / Crest Shields / Targes; Bucklers unchanged.
+#       Swords, Daggers and Traps are new 1.0 classes and are listed too.)
 # -----------------------------------------------------------------------------------------------------
 Hide
 	Rarity Normal Magic
 	AreaLevel >= 65
-	Class == "Amulets" "Belts" "Body Armours" "Boots" "Bows" "Bucklers" "Crossbows" "Foci" "Gloves" "Helmets" "One Hand Maces" "Quarterstaves" "Quivers" "Rings" "Sceptres" "Shields" "Spears" "Staves" "Talismans" "Two Hand Maces" "Wands"
+	Class == "Amulets" "Belts" "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" "Rings" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Traps" "Two Hand Maces" "Two Hand Swords" "Wands"
 	SetFontSize 18
 	SetBorderColor 0 0 0 0
 	SetBackgroundColor 20 20 0 0
