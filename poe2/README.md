@@ -2,7 +2,7 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| [`poe2-1.0-lich-hc.filter`](poe2-1.0-lich-hc.filter) | 위치 → 리치 카오스 DoT(ED + Contagion + Decay/Soul Extraction) 하드코어 스타터 필터 · **v1.1** · 13,933 bytes · ASCII — 2026-12-12 BaseType/Class 1.0 명칭 전수 검증(불러오기 실패 수정) |
+| [`poe2-1.0-lich-hc.filter`](poe2-1.0-lich-hc.filter) | 위치 → 리치 카오스 DoT(ED + Contagion + Decay/Soul Extraction) 하드코어 스타터 필터 · **v1.2** · 16,141 bytes · ASCII — 2026-12-12 BaseType/Class 1.0 명칭 전수 검증(불러오기 실패 수정) + **마법(파랑)/일반(흰회색) 색상 분리**(Rare 노랑 유지) |
 | [`poe2-1.0-lich-hc-guide.md`](poe2-1.0-lich-hc-guide.md) | 같은 빌드의 **1.0 정식 오픈 기준 가이드** — 스킬·보조 젬·전직·호신부·지역명을 **인게임 한국어 명칭**으로 정리(액트별 진행·젬 링크·방어·필터 설계 근거·미확인 항목) |
 | [`poe2-1.0-lich-hc-leveling.build`](poe2-1.0-lich-hc-leveling.build) | ⭐ **초반 1~44레벨 트리** — `"위치 리치 HC - 초반 (1~44)"`. 패시브 38 + 전직 8 = 46항목, 레벨 구간 없음(그대로 찍으면 됨) · 15,263 bytes |
 | [`poe2-1.0-lich-hc-endgame.build`](poe2-1.0-lich-hc-endgame.build) | ⭐ **엔드게임 45~100레벨 트리(최종형)** — `"위치 리치 HC - 엔드게임 (45~100)"`. 패시브 97 + 전직 8 = 105항목, 초반 38포인트를 그대로 포함 · 19,663 bytes |

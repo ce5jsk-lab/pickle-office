@@ -2,8 +2,9 @@
 #  PoE2 1.0 (Conquerors of Wraeclast) - LICH HC STARTER FILTER
 # -----------------------------------------------------------------------------------------------------
 #  Build        : Witch / Lich - Chaos DoT (Essence Drain + Contagion + Decay / Soul Extraction)
-#  Version      : v1.1, 2026-12-12 - every BaseType/Class name checked against PoE2 1.0
-#                 (Augmentation Shard removed, Shields split into 1.0 classes)
+#  Version      : v1.2, 2026-12-12 - Magic and Normal are now different colours at a
+#                 glance (Magic = blue, Normal = white/grey). v1.1 checked every
+#                 BaseType/Class name against PoE2 1.0.
 #  Install      : %userprofile%\Documents\My Games\Path of Exile 2\
 #                 (this folder exactly - NOT the "onlinefilters" subfolder)
 #  In game      : Esc > Options > Game > Filters > pick "poe2-1.0-lich-hc"
@@ -11,6 +12,11 @@
 #                 - Blocks are read top to bottom, first match wins.
 #                 - NEVER hides a Rare item. Hiding is limited to Normal/Magic gear in
 #                   endgame areas (one block, section [20]) - delete [20] to show everything.
+#                 - Rarity colours: Magic = blue text + blue border + navy background,
+#                   Normal = white text + grey border + black background, Rare = yellow
+#                   (the high-ES / caster highlight blocks keep their own brighter blue).
+#                   Two rarity fallbacks just before [21] keep this true for every item
+#                   no earlier rule describes.
 #                 - The filter cannot read mods of an UNIDENTIFIED item. It reacts only to
 #                   class / base / base defences / rarity / area & item level / gem level.
 #                   That is why nothing here promises "resistance rings" - see the guide.
@@ -192,16 +198,19 @@ Show
 Show
 	Class == "Charms"
 	Rarity Magic
-	SetFontSize 34
-	SetTextColor 200 240 160 255
-	SetBorderColor 130 180 80
+	SetFontSize 32
+	SetTextColor 125 180 255 255
+	SetBorderColor 55 115 240
+	SetBackgroundColor 0 10 32 255
 	MinimapIcon 2 White Diamond
 
 Show
 	Class == "Charms"
-	SetFontSize 30
-	SetTextColor 160 160 160 255
-	SetBorderColor 90 90 90
+	Rarity Normal
+	SetFontSize 26
+	SetTextColor 222 222 222 255
+	SetBorderColor 72 72 76
+	SetBackgroundColor 10 10 12 255
 
 
 # -----------------------------------------------------------------------------------------------------
@@ -218,9 +227,19 @@ Show
 
 Show
 	Class == "Jewels"
+	Rarity Magic
 	SetFontSize 30
-	SetTextColor 170 190 210 255
-	SetBorderColor 90 110 140
+	SetTextColor 125 180 255 255
+	SetBorderColor 55 115 240
+	SetBackgroundColor 0 10 32 255
+
+Show
+	Class == "Jewels"
+	Rarity Normal
+	SetFontSize 26
+	SetTextColor 222 222 222 255
+	SetBorderColor 72 72 76
+	SetBackgroundColor 10 10 12 255
 
 
 # -----------------------------------------------------------------------------------------------------
@@ -230,7 +249,7 @@ Show
 Show
 	Class == "Body Armours"
 	BaseEnergyShield >= 120
-	Rarity Rare Magic
+	Rarity Rare
 	SetFontSize 42
 	SetTextColor 150 210 255 255
 	SetBorderColor 60 130 255
@@ -239,6 +258,15 @@ Show
 	PlayAlertSound 3 300
 	PlayEffect Blue
 
+Show
+	Class == "Body Armours"
+	BaseEnergyShield >= 120
+	Rarity Magic
+	SetFontSize 34
+	SetTextColor 125 180 255 255
+	SetBorderColor 55 115 240
+	SetBackgroundColor 0 10 32 255
+
 
 # -----------------------------------------------------------------------------------------------------
 # [14] ANY ES BASE ARMOUR - helmet / gloves / boots / body with ES on the base
@@ -246,12 +274,21 @@ Show
 Show
 	Class == "Body Armours" "Helmets" "Gloves" "Boots"
 	BaseEnergyShield >= 25
-	Rarity Rare Magic
+	Rarity Rare
 	SetFontSize 38
 	SetTextColor 130 200 245 255
 	SetBorderColor 70 140 200
 	SetBackgroundColor 0 5 20 255
 	MinimapIcon 2 Blue Diamond
+
+Show
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEnergyShield >= 25
+	Rarity Magic
+	SetFontSize 32
+	SetTextColor 125 180 255 255
+	SetBorderColor 55 115 240
+	SetBackgroundColor 0 10 32 255
 
 
 # -----------------------------------------------------------------------------------------------------
@@ -269,9 +306,10 @@ Show
 Show
 	Class == "Wands" "Foci" "Sceptres" "Staves"
 	Rarity Magic
-	SetFontSize 32
-	SetTextColor 190 230 200 255
-	SetBorderColor 100 150 110
+	SetFontSize 34
+	SetTextColor 150 205 255 255
+	SetBorderColor 80 150 255
+	SetBackgroundColor 0 12 34 255
 
 
 # -----------------------------------------------------------------------------------------------------
@@ -310,20 +348,40 @@ Show
 
 Show
 	Class == "Life Flasks" "Mana Flasks"
-	SetFontSize 28
-	SetTextColor 180 180 180 255
-	SetBorderColor 100 100 100
+	Rarity Magic
+	SetFontSize 30
+	SetTextColor 125 180 255 255
+	SetBorderColor 55 115 240
+	SetBackgroundColor 0 10 32 255
+
+Show
+	Class == "Life Flasks" "Mana Flasks"
+	Rarity Normal
+	SetFontSize 26
+	SetTextColor 222 222 222 255
+	SetBorderColor 72 72 76
+	SetBackgroundColor 10 10 12 255
 
 
 # -----------------------------------------------------------------------------------------------------
 # [19] CAMPAIGN DROPS - normal/magic gear stays visible while levelling (AreaLevel 64 and below)
+#      Magic is BLUE, Normal is WHITE/GREY - never the same colour again.
 # -----------------------------------------------------------------------------------------------------
 Show
-	Rarity Normal Magic
+	Rarity Magic
 	AreaLevel <= 64
-	SetFontSize 28
-	SetTextColor 170 170 170 255
-	SetBorderColor 60 60 60
+	SetFontSize 30
+	SetTextColor 125 180 255 255
+	SetBorderColor 55 115 240
+	SetBackgroundColor 0 10 32 255
+
+Show
+	Rarity Normal
+	AreaLevel <= 64
+	SetFontSize 26
+	SetTextColor 222 222 222 255
+	SetBorderColor 72 72 76
+	SetBackgroundColor 10 10 12 255
 
 
 # -----------------------------------------------------------------------------------------------------
@@ -343,8 +401,27 @@ Hide
 
 
 # -----------------------------------------------------------------------------------------------------
+# [20b] RARITY FALLBACKS - Magic and Normal keep their colours even for items/or areas
+#      no earlier rule described. They sit AFTER [20], so endgame clutter is still hidden.
+# -----------------------------------------------------------------------------------------------------
+Show
+	Rarity Magic
+	SetFontSize 28
+	SetTextColor 125 180 255 255
+	SetBorderColor 55 115 240
+	SetBackgroundColor 0 10 32 255
+
+Show
+	Rarity Normal
+	SetFontSize 24
+	SetTextColor 222 222 222 255
+	SetBorderColor 72 72 76
+	SetBackgroundColor 10 10 12 255
+
+
+# -----------------------------------------------------------------------------------------------------
 # [21] SAFETY LAYER - anything the rules above did not describe still shows up
-#      (a lot of pink means the item is new to this filter and worth a screenshot)
+#      (pink border = new/unknown item worth a screenshot; uniques also land here)
 # -----------------------------------------------------------------------------------------------------
 Show
 	SetFontSize 40
