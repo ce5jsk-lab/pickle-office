@@ -1,5 +1,11 @@
 # 🏹 PoE2 1.0 린치 HC 스타터 — 파일 내려받기
 
+> **이 폴더의 1.0 하드코어 빌드 2종**
+> 1. 🏹 **린치 카오스 DoT** — 아래 본문(2026-12-12 작성, v2.1)
+> 2. ❄️ **데드아이 얼음 화살(Ice Shot) + 얼음의 전령** — [맨 아래 새 섹션](#-새-빌드-레이더--데드아이-얼음-화살-hc-10-2026-12-13) (2026-12-13 추가)
+>
+> 두 빌드의 파일은 이름이 달라 서로 덮어쓰지 않습니다.
+
 | 파일 | 내용 |
 | --- | --- |
 | [`poe2-1.0-lich-hc.filter`](poe2-1.0-lich-hc.filter) | 위치 → 리치 카오스 DoT(ED + Contagion + Decay/Soul Extraction) 하드코어 스타터 필터 · **v1.2** · 16,141 bytes · ASCII — 2026-12-12 BaseType/Class 1.0 명칭 전수 검증(불러오기 실패 수정) + **마법(파랑)/일반(흰회색) 색상 분리**(Rare 노랑 유지) |
@@ -88,3 +94,68 @@ v2.0은 구 `.build`의 노드를 그대로 옮기지 않고, **GGG 1.0 트리 �
 > 노드·젬 이름은 **poe2db.tw/kr 1.0 명칭**을 그대로 씁니다(예: Focus = **집중구**, Body Armour = **갑옷**). 2026-12-12에 `초점구`·`몸통` 표기를 공식 명칭으로 고쳤습니다.
 > 통합본의 젬 `level_interval`은 **그 레벨에 추천되는 구간**이고, 두 갈래 파일에는 레벨 구간이 없습니다(파일 자체가 한 구간).
 > 슬롯 id는 게임 `Inventories` 테이블 id만 씁니다. 플라스크는 **`Flask1` 하나에 `slot_x`로 칸을 나눕니다**(0=생명력, 1=마나) — `Flask2`는 없는 id라 인게임에서 `Unrecognised inventory_id: 'Flask2'` 오류가 났고, 2026-12-12에 고쳤습니다. 호신부도 같은 방식(`Charm1` + `slot_x`)입니다.
+
+---
+
+## ❄️ 새 빌드: 레이더 → 데드아이 얼음 화살 HC (1.0) — 2026-12-13
+
+**1.0 리그 '정복자들' / 하드코어 / 레인저 → 데드아이(Deadeye)**
+얼음 화살(Ice Shot)의 **파편 7개**로 무리를 얼리고, **얼음의 전령(Herald of Ice)** 으로 부수는 빌드입니다.
+인보커가 1.0에서 C티어(5개 리스트 전부)로 내려가, 같은 '얼음 파쇄' 손맛을 유지하면서 **1.0에서 검증되고 HC에 안전한** 최상위 후보로 데드아이를 골랐습니다(상세 근거는 가이드 0장).
+
+| 파일 | 내용 |
+| --- | --- |
+| [`poe2-1.0-ice-shot-hc-guide.md`](poe2-1.0-ice-shot-hc-guide.md) | **완전 가이드** · 54,012 bytes — 왜 데드아이인가(1.0 티어·HC 사망률 비교) + 메커니즘 교실(파쇄·전령 연쇄 0.2 이후 규칙·동결 소모) + 전직 순서 + **1.0 트리에서 재계산한 27개 마일스톤(30p/112p)** + 액트 1~6 지역·레벨·보상 표 + 레벨별 젬 전환 + 등급별 HC 체크포인트 + 최종 링크표 + 정신력 예산 + 보스 5단계 루틴 + 장비·제작 + HC 생존 규칙·죽음 Top 8 + 레벨 순 체크리스트 + 한↔영 대조 + **폴시르케른 판단(부록 C)** |
+| [`poe2-1.0-ice-shot-hc-leveling.build`](poe2-1.0-ice-shot-hc-leveling.build) | ⭐ **초반 1~44레벨 트리** — `"레이더 데드아이 얼음 화살 HC - 초반 (1~44)"`. 패시브 30 + 전직 8 = 38항목 · 21,194 bytes |
+| [`poe2-1.0-ice-shot-hc-endgame.build`](poe2-1.0-ice-shot-hc-endgame.build) | ⭐ **엔드게임 45~100레벨(최종형)** — `"레이더 데드아이 얼음 화살 HC - 엔드게임 (45~100)"`. 패시브 **112** + 전직 8 = 120항목, 초반 30p 그대로 포함 · 27,674 bytes |
+| [`poe2-1.0-ice-shot-hc.build`](poe2-1.0-ice-shot-hc.build) | 통합본(1~100) — 트리는 엔드게임과 같고 **젬 레벨 구간**까지 한 파일에 · 30,124 bytes |
+
+- 받는 주소(브라우저에서 열어도 됨):
+  - <https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-ice-shot-hc-leveling.build>
+  - <https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-ice-shot-hc-endgame.build>
+  - <https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-ice-shot-hc.build>
+  - <https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-ice-shot-hc-guide.md>
+
+### PC에 바로 받기 (Windows PowerShell)
+
+**한 줄로 빌드 파일 3개 모두** — 인게임 빌드 플래너 폴더로 들어갑니다.
+
+```powershell
+$b='https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2'; $d=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'My Games\Path of Exile 2\BuildPlanner'; [void][IO.Directory]::CreateDirectory($d); 'poe2-1.0-ice-shot-hc-leveling.build','poe2-1.0-ice-shot-hc-endgame.build','poe2-1.0-ice-shot-hc.build' | ForEach-Object { Invoke-WebRequest "$b/$_" -OutFile (Join-Path $d $_) -UseBasicParsing }; Get-ChildItem "$d\*.build" | Select-Object Name,Length
+```
+
+성공하면 `poe2-1.0-ice-shot-hc-leveling.build`(21,194) · `poe2-1.0-ice-shot-hc-endgame.build`(27,674) · `poe2-1.0-ice-shot-hc.build`(30,124)가 찍힙니다.
+
+**가이드만** `Documents\PoE2`로:
+
+```powershell
+$g=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PoE2'; [void][IO.Directory]::CreateDirectory($g); Invoke-WebRequest 'https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-ice-shot-hc-guide.md' -OutFile (Join-Path $g 'poe2-1.0-ice-shot-hc-guide.md') -UseBasicParsing; Get-ChildItem "$g\poe2-1.0-ice-shot-hc-guide.md" | Select-Object FullName,Length
+```
+
+`Invoke-WebRequest`가 막히면(사내망·프록시 등):
+
+```powershell
+curl.exe -L --create-dirs -o "$env:USERPROFILE\Documents\My Games\Path of Exile 2\BuildPlanner\poe2-1.0-ice-shot-hc-endgame.build" https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-ice-shot-hc-endgame.build
+```
+
+### 어느 파일을 고르면 되나 (새 빌드)
+
+| 상황 | 파일 |
+| --- | --- |
+| 캠페인 1~44레벨을 따라 찍는다 | `poe2-1.0-ice-shot-hc-leveling.build` |
+| 45레벨 이후 최종 트리(112p)를 본다 | `poe2-1.0-ice-shot-hc-endgame.build` |
+| 젬 레벨 구간까지 한 파일에서 보고 싶다 | `poe2-1.0-ice-shot-hc.build` |
+
+두 파일은 **겹쳐도 충돌하지 않습니다.** 초반 30포인트는 엔드게임 112포인트에 그대로 들어 있어서, 초반 트리를 찍고 나서 엔드게임 파일의 남은 노드를 이어 찍으면 됩니다(리스펙 없음).
+
+### 이 빌드에서 놓치면 안 되는 3가지
+
+1. **31레벨 전환** — 번개 화살 → **얼음 화살**, 천둥의 전령 → **얼음의 전령**(정신력 30). 9등급 미가공 스킬 젬이 필요합니다.
+2. **38레벨 2차 전직 = 끝없는 탄약** → 4차까지 **투사체 근접성 전문화 → 끝없는 탄약 → 몰려드는 바람 → 신기루 명사수**.
+3. **폴시르케른은 필수가 아닙니다.** 1.0 1티어 세팅에 없습니다(아이스 샷이 스스로 열림). 초반 편의용으로만 — 가이드 부록 C.
+
+### 검증 상태
+
+- `.build` 3종: JSON 스키마 · **레인저 시작점(50459)에서 전직/패시브 사슬이 끊김 없이 이어지는지** · GGG 1.0 트리 export 교차 확인 · 인벤토리 id 중복/`Flask2` 부재 · 초반 파일이 엔드게임의 접두부인지 — **전부 통과**(`tree-export/validate_ranger.py`).
+- 젬·보조 젬 ID는 poe2db.tw/kr 1.0 페이지와 실제 배포되는 Fubgun `.build` 파일에서 추출했습니다.
+- 인게임 미확인 항목은 가이드 부록 D에 모아 두었습니다.
