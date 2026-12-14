@@ -247,7 +247,7 @@
         14,
         100
       ],
-      "additional_text": "<gold>{주력 · 얼음 화살 (Ice Shot)}\n파편 7개(고정) + 끝없는 탄약(+1투사체) + 빠른 손가락(초과 확률) → 한 번에 화면 절반이 얼어붙고 부서집니다.\n<grey>{최종 링크(6링크): 얼음 화살 → 원소 병기 II → 얼음 쐐기 II → 빠른 공격 II → 갈래 → (여유 시) 관통/원거리 사격 II.}",
+      "additional_text": "<gold>{주력 · 얼음 화살 (Ice Shot)}\n파편 7개(고정) + 끝없는 탄약(+1투사체) + 빠른 손가락(초과 확률) → 한 번에 화면 절반이 얼어붙고 부서집니다.\n<grey>{최종 링크(6링크 = 스킬 + 보조 5칸): 얼음 화살 → 원소 병기 II → 얼음 쐐기 II → 빠른 공격 II → 동결 → 갈래.}",
       "support_skills": [
         {
           "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
@@ -255,7 +255,7 @@
             16,
             100
           ],
-          "additional_text": "<grey>{원소 병기 II — 공격 원소 피해 증폭(1등급보다 강함). Fubgun도 III는 쓰지 않습니다(마나 부담).}"
+          "additional_text": "<grey>{원소 병기 II — 원소 병기 I의 상위 등급(2등급 · 아이템 16).}"
         },
         {
           "id": "Metadata/Items/Gems/SupportGemIceBiteTwo",
@@ -263,7 +263,7 @@
             33,
             100
           ],
-          "additional_text": "<grey>{얼음 쐐기 II — 동결 후 추가 냉기 피해.}"
+          "additional_text": "<grey>{얼음 쐐기 II — 동결시킨 적에게 추가 냉기 피해. 3등급(아이템 33)부터.}"
         },
         {
           "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
@@ -271,30 +271,30 @@
             45,
             100
           ],
-          "additional_text": "<grey>{빠른 공격 II — 공격 속도.}"
+          "additional_text": "<grey>{빠른 공격 II — 공격 속도(원문 액트 4부터 1등급에서 교체).}"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemGlaciation",
+          "level_interval": [
+            45,
+            100
+          ],
+          "additional_text": "<grey>{동결 — 동결 축적 50% 증폭 · 소모 배율 120%. 2등급(아이템 16)부터. HC에서 첫 동결이 빨라집니다.}"
         },
         {
           "id": "Metadata/Items/Gems/SupportGemFork",
           "level_interval": [
-            33,
+            63,
             100
           ],
-          "additional_text": "<grey>{갈래 — 파편이 적을 맞고 갈라져 옆으로 퍼집니다. 화면 정리 핵심.}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemLongshotTwo",
-          "level_interval": [
-            33,
-            100
-          ],
-          "additional_text": "<grey>{원거리 사격 II — 멀수록 피해 증가. HC에서 거리 유지와 시너지.}"
+          "additional_text": ""
         }
       ]
     },
     {
       "id": "Metadata/Items/Gem/SkillGemSnipe",
       "level_interval": [
-        24,
+        6,
         100
       ],
       "additional_text": "<gold>{보스 마무리 · 저격 (Snipe)}\n동결된 보스에게 '연발 사격 → 완벽한 저격'이 이 빌드의 보스 킬 루틴입니다.\n<grey>{최종: 범위 집중 · 원소 집중 · 기회의 창 II · 근접 전투 II · 원소 병기 II.}",
@@ -302,34 +302,10 @@
         {
           "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
           "level_interval": [
-            1,
+            6,
             100
           ],
-          "additional_text": "<grey>{범위 집중 — 단일딜.}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemElementalFocus",
-          "level_interval": [
-            33,
-            100
-          ],
-          "additional_text": "<grey>{원소 집중 — 원소 피해 증폭(대신 상태이상 유발 불가, 이미 얼어 있는 보스에게만).}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemWindowOfOpportunityTwo",
-          "level_interval": [
-            55,
-            100
-          ],
-          "additional_text": "<grey>{기회의 창 II — 완벽 타이밍 판정 확대.}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo",
-          "level_interval": [
-            55,
-            100
-          ],
-          "additional_text": "<grey>{근접 전투 II — 가까운 적에게 피해 증가.}"
+          "additional_text": ""
         },
         {
           "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
@@ -337,7 +313,31 @@
             16,
             100
           ],
-          "additional_text": "<grey>{원소 병기 II.}"
+          "additional_text": "<grey>{원소 병기 II — 원소 병기 I의 상위 등급(2등급 · 아이템 16).}"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemWindowOfOpportunityTwo",
+          "level_interval": [
+            45,
+            100
+          ],
+          "additional_text": ""
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemElementalFocus",
+          "level_interval": [
+            45,
+            100
+          ],
+          "additional_text": "<grey>{원소 집중 — 원소 피해 증폭(대신 상태이상 유발 불가). 폭발·저격 딜용.}"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo",
+          "level_interval": [
+            63,
+            100
+          ],
+          "additional_text": ""
         }
       ]
     },
@@ -347,23 +347,39 @@
         41,
         100
       ],
-      "additional_text": "<gold>{보스 딜 증폭 · 회오리 사격 (Tornado Shot) — 41레벨부터}\n보스 발밑에 회오리를 깔면, 그 회오리로 들어간 화살이 링 모양 복제 투사체로 되돌아옵니다. 저격 전에 깔아 두세요.\n<grey>{최종: 지속시간 연장 II · 과잉 II · 빠른 공격 II.}",
+      "additional_text": "<gold>{보스 딜 증폭 · 회오리 사격 (Tornado Shot) — 41레벨부터}\n보스 발밑에 회오리를 깔면, 그 회오리로 들어간 화살이 링 모양 복제 투사체로 되돌아옵니다. 저격 전에 깔아 두세요.\n<grey>{최종: 과잉 II · 내구도 · 지속시간 연장 II · 빠른 공격 II.}",
       "support_skills": [
-        {
-          "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
-          "level_interval": [
-            33,
-            100
-          ],
-          "additional_text": "<grey>{지속시간 연장 II — 회오리 유지.}"
-        },
         {
           "id": "Metadata/Items/Gems/SupportGemOverabundanceTwo",
           "level_interval": [
-            45,
+            41,
             100
           ],
-          "additional_text": "<grey>{과잉 II — 제한 +1.}"
+          "additional_text": ""
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemDurability",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "<grey>{내구도 — 회오리 사격의 회오리가 더 오래 버팁니다.}"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": ""
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "<grey>{빠른 공격 II — 공격 속도(원문 액트 4부터 1등급에서 교체).}"
         }
       ]
     },
@@ -373,7 +389,7 @@
         31,
         100
       ],
-      "additional_text": "<gold>{버프 · 얼음촉 화살 (Ice-Tipped Arrows) — 31레벨부터}\n4회 공격 동안 물리 피해를 100% 냉기로 전환 + 명중 시 얼음 파편 발동. 보스전 시작 전에 한 번 누르세요.\n<grey>{최종: 범위 확대 II · 원소 병기 II · 짧은 퓨즈 I · 원거리 사격 II.}",
+      "additional_text": "<gold>{버프 · 얼음촉 화살 (Ice-Tipped Arrows) — 31레벨부터}\n4회 공격 동안 물리 피해를 100% 냉기로 전환 + 명중 시 얼음 파편 발동. 보스전 시작 전에 한 번 누르세요.\n<grey>{최종: 범위 확대 II · 원소 병기 II · 짧은 퓨즈 I · 원소 집중 · 원거리 사격 II.}",
       "support_skills": [
         {
           "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
@@ -381,23 +397,39 @@
             33,
             100
           ],
-          "additional_text": "<grey>{범위 확대 II.}"
+          "additional_text": ""
         },
         {
-          "id": "Metadata/Items/Gem/SupportGemExpedite",
-          "level_interval": [
-            16,
-            100
-          ],
-          "additional_text": "<grey>{짧은 퓨즈 I — 파편 기폭이 빨라집니다.}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemLongshotTwo",
+          "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
           "level_interval": [
             33,
             100
           ],
-          "additional_text": "<grey>{원거리 사격 II.}"
+          "additional_text": "<grey>{원소 병기 II — 원소 병기 I의 상위 등급(2등급 · 아이템 16).}"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemExpedite",
+          "level_interval": [
+            33,
+            100
+          ],
+          "additional_text": ""
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemElementalFocus",
+          "level_interval": [
+            45,
+            100
+          ],
+          "additional_text": "<grey>{원소 집중 — 원소 피해 증폭(대신 상태이상 유발 불가). 폭발·저격 딜용.}"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemLongshotTwo",
+          "level_interval": [
+            63,
+            100
+          ],
+          "additional_text": ""
         }
       ]
     },
@@ -407,39 +439,39 @@
         22,
         100
       ],
-      "additional_text": "<gold>{보스 준비 · 동결의 징표 (Freezing Mark)}\n<grey>{무기 세트 2에 두고 20초마다 갱신. 최종: 착취의 징표 II · 충전된 징표 · 영원한 징표 · 지속시간 연장 II.}",
+      "additional_text": "<gold>{보스 준비 · 동결의 징표 (Freezing Mark)}\n<grey>{무기 세트 2에 두고 20초마다 갱신. 최종: 지속시간 연장 II · 영원한 징표 · 효율 II · 충전된 징표.}",
       "support_skills": [
         {
-          "id": "Metadata/Items/Gems/SupportGemMarkOfSiphoningTwo",
+          "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
           "level_interval": [
             45,
             100
           ],
-          "additional_text": "<grey>{착취의 징표 II — 징표 소모 시 마나 회복.}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemChargedMark",
-          "level_interval": [
-            55,
-            100
-          ],
-          "additional_text": "<grey>{충전된 징표 — 징표가 감전도 유발.}"
+          "additional_text": ""
         },
         {
           "id": "Metadata/Items/Gems/SupportGemEternalMark",
           "level_interval": [
-            33,
+            45,
             100
           ],
-          "additional_text": "<grey>{영원한 징표.}"
+          "additional_text": ""
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+          "id": "Metadata/Items/Gems/SupportGemInspirationTwo",
           "level_interval": [
-            33,
+            45,
             100
           ],
-          "additional_text": "<grey>{지속시간 연장 II.}"
+          "additional_text": "<grey>{효율 II — 마나 소모 감소(1등급의 상위).}"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemChargedMark",
+          "level_interval": [
+            45,
+            100
+          ],
+          "additional_text": ""
         }
       ]
     },
@@ -452,38 +484,38 @@
       "additional_text": "<gold>{보스 폭딜 · 연발 사격 (Barrage)}\n<grey>{최종: 재사용 대기시간 회복 II · 영속적인 충전 · 빠른 시전 II.}",
       "support_skills": [
         {
-          "id": "Metadata/Items/Gems/SupportGemIngenuityTwo",
-          "level_interval": [
-            45,
-            100
-          ],
-          "additional_text": "<grey>{재사용 대기시간 회복 II.}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemPerpetualCharge",
-          "level_interval": [
-            1,
-            100
-          ],
-          "additional_text": "<grey>{영속적인 충전.}"
-        },
-        {
           "id": "Metadata/Items/Gems/SupportGemArcaneTempoTwo",
           "level_interval": [
             45,
             100
           ],
-          "additional_text": "<grey>{빠른 시전 II — 연발 사격 자체가 빨라집니다.}"
+          "additional_text": ""
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemIngenuityTwo",
+          "level_interval": [
+            45,
+            100
+          ],
+          "additional_text": ""
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPerpetualCharge",
+          "level_interval": [
+            14,
+            100
+          ],
+          "additional_text": ""
         }
       ]
     },
     {
       "id": "Metadata/Items/Gems/SkillGemHeraldOfIce",
       "level_interval": [
-        31,
+        15,
         100
       ],
-      "additional_text": "<gold>{핵심 오라 · 얼음의 전령 (Herald of Ice) — 정신력 30}\n<grey>{최종: 범위 확대 II · 원소 병기 II · 원거리 사격 II · 냉기 조율. 폭발 반경이 넓어질수록 연쇄가 길게 이어집니다.}",
+      "additional_text": "<gold>{핵심 오라 · 얼음의 전령 (Herald of Ice) — 정신력 30}\n<grey>{최종: 범위 확대 II · 원소 병기 II · 원소 집중 · 냉기 조율 · 냉기 관통. 폭발 반경이 넓어질수록 연쇄가 길게 이어집니다.}",
       "support_skills": [
         {
           "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
@@ -491,7 +523,7 @@
             33,
             100
           ],
-          "additional_text": "<grey>{범위 확대 II.}"
+          "additional_text": ""
         },
         {
           "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
@@ -499,23 +531,31 @@
             16,
             100
           ],
-          "additional_text": "<grey>{원소 병기 II.}"
+          "additional_text": "<grey>{원소 병기 II — 원소 병기 I의 상위 등급(2등급 · 아이템 16).}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemLongshotTwo",
+          "id": "Metadata/Items/Gems/SupportGemElementalFocus",
           "level_interval": [
-            33,
+            45,
             100
           ],
-          "additional_text": "<grey>{원거리 사격 II.}"
+          "additional_text": "<grey>{원소 집중 — 원소 피해 증폭(대신 상태이상 유발 불가). 폭발·저격 딜용.}"
         },
         {
           "id": "Metadata/Items/Gems/SupportGemColdInfusion",
           "level_interval": [
-            1,
+            45,
             100
           ],
-          "additional_text": "<grey>{냉기 조율 — 피해 25% 추가 냉기.}"
+          "additional_text": ""
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+          "level_interval": [
+            63,
+            100
+          ],
+          "additional_text": "<grey>{냉기 관통 — 얼음 폭발이 적의 냉기 저항을 일부 무시합니다.}"
         }
       ]
     },
@@ -543,15 +583,23 @@
         10,
         100
       ],
-      "additional_text": "<gold>{HC 생존 오라 · 바람의 무희 (Wind Dancer) — 정신력 30}\n<grey>{최종: 밀어내기(넉백) 보조. 맞았을 때 더 멀리 밀어냅니다.}",
+      "additional_text": "<gold>{HC 생존 오라 · 바람의 무희 (Wind Dancer) — 정신력 30}\n<grey>{최종: 실명 II · 밀어내기. 적 명중을 떨어뜨리고, 맞았을 때 더 멀리 밀어냅니다(HC 표준).}",
       "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBlindTwo",
+          "level_interval": [
+            45,
+            100
+          ],
+          "additional_text": "<grey>{실명 II — 적 명중 감소(1등급의 상위). HC 바람의 무희 표준 보조.}"
+        },
         {
           "id": "Metadata/Items/Gems/SupportGemBludgeon",
           "level_interval": [
             33,
             100
           ],
-          "additional_text": "<grey>{밀어내기 — 강풍 폭발에 넉백 추가.}"
+          "additional_text": ""
         }
       ]
     },
@@ -569,7 +617,17 @@
         1,
         100
       ],
-      "additional_text": "<gold>{이동기 · 탈출 사격 (Escape Shot)}"
+      "additional_text": "<gold>{이동기 · 탈출 사격 (Escape Shot)}",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempo",
+          "level_interval": [
+            1,
+            100
+          ],
+          "additional_text": "<grey>{빠른 공격 I — 공격 속도.}"
+        }
+      ]
     },
     {
       "id": "Metadata/Items/Gems/SkillGemLightningArrow",
@@ -611,7 +669,15 @@
             1,
             31
           ],
-          "additional_text": "<grey>{범위 집중 — 폭발 피해 증가.}"
+          "additional_text": ""
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPrimalArmament",
+          "level_interval": [
+            1,
+            31
+          ],
+          "additional_text": "<grey>{원소 병기 I — 공격 원소 피해 증폭. 폭발 피해도 같이 올라갑니다.}"
         }
       ]
     },
@@ -622,6 +688,24 @@
         31
       ],
       "additional_text": "<gold>{동결 버튼 · 얼어붙는 포화 (Freezing Salvo) — 6레벨부터}\n봉인을 모았다가 한 번에 쏘아 냉각 34~68%·동결 축적 34~68% 증폭. 정예·보스의 동결 게이지를 순식간에 채웁니다.\n<grey>{얼음 화살로 갈아탄 뒤에도 '동결이 안 걸리는 단단한 놈'에게 한 번씩 씁니다.}"
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemElectrocutingArrow",
+      "level_interval": [
+        14,
+        45
+      ],
+      "additional_text": "<gold>{보조 딜 · 전기 처형의 화살 (Electrocuting Arrow) — 14~44레벨}\n단일 대상에게 감전을 쌓는 화살입니다. 액트 1 보스 콤보에서 한 발 박아 두면 감전으로 받는 피해가 늘어납니다.\n<grey>{원문 액트 1 콤보: 피뢰침 3~4개 → 서리 폭탄(원소 노출) → 전기 처형의 화살 1발 → 번개 화살 연사. 45레벨에 회오리 사격이 들어오면 이 스킬은 뺍니다.}",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempo",
+          "level_interval": [
+            14,
+            45
+          ],
+          "additional_text": "<grey>{빠른 공격 I — 공격 속도.}"
+        }
+      ]
     },
     {
       "id": "Metadata/Items/Gems/SkillGemFrostBomb",
@@ -635,9 +719,27 @@
       "id": "Metadata/Items/Gems/SkillGemHeraldOfThunder",
       "level_interval": [
         10,
-        31
+        15
       ],
-      "additional_text": "<gold>{초반 오라 · 천둥의 전령 (Herald of Thunder) — 10~30레벨 (정신력 30)}\n얼음의 전령이 없을 때 쓰는 오라. 적을 처치하면 번개가 튑니다.\n<grey>{31레벨에 얼음의 전령으로 교체합니다(정신력이 하나뿐).}"
+      "additional_text": "<gold>{초반 오라 · 천둥의 전령 (Herald of Thunder) — 10~14레벨 (정신력 30)}\n얼음의 전령이 없을 때 쓰는 오라. 적을 처치하면 번개가 튑니다.\n<grey>{15레벨(액트 1 지오너 직후)에 얼음의 전령으로 교체합니다 — 정신력은 하나뿐이고, 이 빌드의 첫 번째 분기점입니다(가이드 4-1).}",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+          "level_interval": [
+            10,
+            15
+          ],
+          "additional_text": ""
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPrimalArmament",
+          "level_interval": [
+            10,
+            15
+          ],
+          "additional_text": "<grey>{원소 병기 I — 공격 원소 피해 증폭. 폭발 피해도 같이 올라갑니다.}"
+        }
+      ]
     }
   ],
   "inventory_slots": [
