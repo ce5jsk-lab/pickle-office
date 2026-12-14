@@ -342,7 +342,7 @@
       ]
     },
     {
-      "id": "Metadata/Items/Gems/SkillGemTornadoShot",
+      "id": "Metadata/Items/Gem/SkillGemTornadoShot",
       "level_interval": [
         41,
         100
@@ -384,7 +384,7 @@
           "additional_text": "<grey>{범위 확대 II.}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemExpedite",
+          "id": "Metadata/Items/Gem/SupportGemExpedite",
           "level_interval": [
             16,
             100
@@ -616,7 +616,7 @@
       ]
     },
     {
-      "id": "Metadata/Items/Gems/SkillGemFreezingSalvo",
+      "id": "Metadata/Items/Gem/SkillGemFreezingSalvo",
       "level_interval": [
         6,
         31

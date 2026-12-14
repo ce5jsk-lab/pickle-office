@@ -196,7 +196,7 @@
       ]
     },
     {
-      "id": "Metadata/Items/Gems/SkillGemFreezingSalvo",
+      "id": "Metadata/Items/Gem/SkillGemFreezingSalvo",
       "level_interval": [
         6,
         31

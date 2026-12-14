@@ -106,10 +106,11 @@ v2.0은 구 `.build`의 노드를 그대로 옮기지 않고, **GGG 1.0 트리 �
 | 파일 | 내용 |
 | --- | --- |
 | [`poe2-1.0-ice-shot-hc-guide.md`](poe2-1.0-ice-shot-hc-guide.md) | **완전 가이드 v3.0 (김김두부 저격 콤보 HC 믹스)** · 80,167 bytes — 왜 데드아이인가(1.0 티어·HC 사망률 비교) + **0-4 믹스 장(원문 레벨 구간·보스 콤보·HC 보강 6곳)** + 메커니즘 교실(파쇄·전령 연쇄 0.2 이후 규칙·동결 소모 2/3회) + **HC 전직 순서(몰려드는 바람 1차)** + **1.0 트리에서 재계산한 27개 마일스톤(30p/112p)** + **무기 세트 2 활용(3-2a)** + 액트 1~6 지역·레벨·보상 표 + **15레벨 전환 레벨링** + 등급별 HC 체크포인트 + 최종 링크표 + 정신력 예산 + 보스 콤보 6단계 + **14엑잘 장바구니(6-5)·상점 정규식(6-6)** + HC 생존 규칙·죽음 Top 8 + **7-3 저격 콤보 HC 안전 규칙** + 레벨 순 체크리스트 + 한↔영 대조 + 폴시르케른 판단(부록 C) + **부록 F 원문↔1.0 대조표** |
-| [`poe2-1.0-ice-shot-hc-leveling.build`](poe2-1.0-ice-shot-hc-leveling.build) | ⭐ **초반 1~44레벨 트리** — `"레이더 데드아이 얼음 화살 HC - 초반 (1~44)"`. 패시브 30 + 전직 8 = 38항목 · 21,194 bytes |
-| [`poe2-1.0-ice-shot-hc-endgame.build`](poe2-1.0-ice-shot-hc-endgame.build) | ⭐ **엔드게임 45~100레벨(최종형)** — `"레이더 데드아이 얼음 화살 HC - 엔드게임 (45~100)"`. 패시브 **112** + 전직 8 = 120항목, 초반 30p 그대로 포함 · 27,674 bytes |
-| [`poe2-1.0-ice-shot-hc.build`](poe2-1.0-ice-shot-hc.build) | 통합본(1~100) — 트리는 엔드게임과 같고 **젬 레벨 구간**까지 한 파일에 · 30,124 bytes |
+| [`poe2-1.0-ice-shot-hc-leveling.build`](poe2-1.0-ice-shot-hc-leveling.build) | ⭐ **초반 1~44레벨 트리** — `"레이더 데드아이 얼음 화살 HC - 초반 (1~44)"`. 패시브 30 + 전직 8 = 38항목 · 21,193 bytes |
+| [`poe2-1.0-ice-shot-hc-endgame.build`](poe2-1.0-ice-shot-hc-endgame.build) | ⭐ **엔드게임 45~100레벨(최종형)** — `"레이더 데드아이 얼음 화살 HC - 엔드게임 (45~100)"`. 패시브 **112** + 전직 8 = 120항목, 초반 30p 그대로 포함 · 27,672 bytes |
+| [`poe2-1.0-ice-shot-hc.build`](poe2-1.0-ice-shot-hc.build) | 통합본(1~100) — 트리는 엔드게임과 같고 **젬 레벨 구간**까지 한 파일에 · 30,121 bytes |
 
+> 젬 `id`(metadata 경로)는 2026-12-14에 `poe2db.tw/kr` 1.0 데이터와 1:1 대조해 전수 확인했습니다. 같은 젬이라도 게임 안 경로가 `Metadata/Items/Gem/...`과 `Metadata/Items/Gems/...`로 갈려 있어, `회오리 사격`·`얼어붙는 포화`·`짧은 퓨즈 I`은 `Gem/`(단수)으로 고쳤습니다 — 인게임 `Unrecognised skill: ...` 오류의 원인이었습니다.
 - 받는 주소(브라우저에서 열어도 됨):
   - <https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-ice-shot-hc-leveling.build>
   - <https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-ice-shot-hc-endgame.build>
@@ -124,7 +125,7 @@ v2.0은 구 `.build`의 노드를 그대로 옮기지 않고, **GGG 1.0 트리 �
 $b='https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2'; $d=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'My Games\Path of Exile 2\BuildPlanner'; [void][IO.Directory]::CreateDirectory($d); 'poe2-1.0-ice-shot-hc-leveling.build','poe2-1.0-ice-shot-hc-endgame.build','poe2-1.0-ice-shot-hc.build' | ForEach-Object { Invoke-WebRequest "$b/$_" -OutFile (Join-Path $d $_) -UseBasicParsing }; Get-ChildItem "$d\*.build" | Select-Object Name,Length
 ```
 
-성공하면 `poe2-1.0-ice-shot-hc-leveling.build`(21,194) · `poe2-1.0-ice-shot-hc-endgame.build`(27,674) · `poe2-1.0-ice-shot-hc.build`(30,124)가 찍힙니다.
+성공하면 `poe2-1.0-ice-shot-hc-leveling.build`(21,193) · `poe2-1.0-ice-shot-hc-endgame.build`(27,672) · `poe2-1.0-ice-shot-hc.build`(30,121)가 찍힙니다.
 
 **가이드만** `Documents\PoE2`로:
 
