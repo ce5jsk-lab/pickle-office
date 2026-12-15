@@ -4,85 +4,85 @@
   "ascendancy": "Ranger1",
   "inventory_slots": [
     {
-      "additional_text": "Warden Bow\n1. Adds 1 to 4 Lightning Damage\n2. 5% increased Attack Speed\n3. 40% increased Physical Damage\n\n<gold>{활 — 피해의 중심}\n1. 높은 물리/원소 추가 피해\n2. 공격 속도\n3. 활 스킬 피해 증가\n<red>{교체 기준: 새 활의 기본 피해가 눈에 띄게 높으면 옵션 하나가 아쉬워도 교체하십시오.}\n<grey>{31~41 구간은 33레벨 전후 베이스 활을 꼭 확인하십시오.}",
+      "additional_text": "<gold>{활 — 피해의 중심}\n1. 높은 물리/원소 추가 피해\n2. 공격 속도\n3. 활 스킬 피해 증가\n<red>{교체 기준: 새 활의 기본 피해가 눈에 띄게 높으면 옵션 하나가 아쉬워도 교체하십시오.}\n<grey>{31~41 구간은 33레벨 전후 베이스 활을 꼭 확인하십시오.}",
       "inventory_id": "Weapon1",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Changeling Talisman\n\nThis is only needed if you're going to use <rgb(242, 191, 67)>{Pounce} for movement early on, It's not needed at all and more so an advance thing to do.\n\n<gold>{보조 무기 세트}\n<grey>{초반 이동용 선택 사항입니다. 패드에서는 무기 스왑이 번거로우면 비워 두셔도 됩니다.}",
+      "additional_text": "<gold>{보조 무기 세트}\n<grey>{초반 이동용 선택 사항입니다. 패드에서는 무기 스왑이 번거로우면 비워 두셔도 됩니다.}",
       "inventory_id": "Weapon2",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Broadhead Quiver\n1. Adds 1 to 3 Physical Damage to Attacks\n2. +1 to Level of all Projectile Skills\n\n<gold>{화살통 — 두 번째 무기}\n1. 투사체 스킬 레벨 / 활 스킬 피해\n2. 공격에 추가 피해(냉기·물리 우선)\n3. 생명력·저항\n<red>{추가 피해만 보고 생명력·저항을 크게 잃지 마십시오.}",
+      "additional_text": "<gold>{화살통 — 두 번째 무기}\n1. 투사체 스킬 레벨 / 활 스킬 피해\n2. 공격에 추가 피해(냉기·물리 우선)\n3. 생명력·저항\n<red>{추가 피해만 보고 생명력·저항을 크게 잃지 마십시오.}",
       "inventory_id": "Offhand1",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Felt Cap\n1. +10 to maximum Life\n2. +5 to Dexterity\n\n<gold>{투구}\n1. 생명력\n2. 부족한 원소 저항\n3. 회피/에너지 보호막\n<grey>{후반에는 에너지 보호막 투구가 생존에 도움이 됩니다.}",
+      "additional_text": "<gold>{투구}\n1. 생명력\n2. 부족한 원소 저항\n3. 회피/에너지 보호막\n<grey>{후반에는 에너지 보호막 투구가 생존에 도움이 됩니다.}",
       "inventory_id": "Helm1",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Leather Vest\n1. +10 to maximum Life\n2. +6% to Fire Resistance\n3. +6% to Cold Resistance\n\n<gold>{갑옷 — 하드코어 생존의 절반}\n1. 생명력\n2. 원소 저항\n3. 회피/에너지 보호막\n4. 정신력 30 이상이면 대박입니다\n<red>{정신력 갑옷은 버리지 마십시오. 지속 스킬을 하나 더 켤 수 있습니다.}",
+      "additional_text": "<gold>{갑옷 — 하드코어 생존의 절반}\n1. 생명력\n2. 원소 저항\n3. 회피/에너지 보호막\n4. 정신력 30 이상이면 대박입니다\n<red>{정신력 갑옷은 버리지 마십시오. 지속 스킬을 하나 더 켤 수 있습니다.}",
       "inventory_id": "BodyArmour1",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Bound Bracers\n1. Adds 1 to 3 Physical Damage to Attacks\n2. 5% increased Attack Speed\n3. Adds 1 to 2 Cold damage to Attacks\n\n<gold>{장갑}\n1. 공격 속도\n2. 공격에 추가 냉기/물리 피해\n3. 생명력·저항\n<grey>{공격 속도가 있으면 얼음 화살과 저격 충전이 모두 편해집니다.}",
+      "additional_text": "<gold>{장갑}\n1. 공격 속도\n2. 공격에 추가 냉기/물리 피해\n3. 생명력·저항\n<grey>{공격 속도가 있으면 얼음 화살과 저격 충전이 모두 편해집니다.}",
       "inventory_id": "Gloves1",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Embossed Boots\n1. 10% increased Movement Speed\n\n<gold>{장화 — 이동 속도가 생존입니다}\n1. 이동 속도\n2. 생명력·저항\n3. 회피\n<red>{이동 속도가 없는 장화는 교체 후보입니다.}",
+      "additional_text": "<gold>{장화 — 이동 속도가 생존입니다}\n1. 이동 속도\n2. 생명력·저항\n3. 회피\n<red>{이동 속도가 없는 장화는 교체 후보입니다.}",
       "inventory_id": "Boots1",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Lapis Amulet\n1. +10 to maximum Life\n2. +5 to Strength\n\n<gold>{목걸이}\n1. 투사체 스킬 레벨\n2. 정신력 30 이상\n3. 생명력·저항\n<red>{정신력이 붙으면 지속 스킬 조합이 달라지니 꼭 확인하십시오.}",
+      "additional_text": "<gold>{목걸이}\n1. 투사체 스킬 레벨\n2. 정신력 30 이상\n3. 생명력·저항\n<red>{정신력이 붙으면 지속 스킬 조합이 달라지니 꼭 확인하십시오.}",
       "inventory_id": "Amulet1",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Rawhide Belt\n1. +10 to maximum Life\n2. +5 to Strength\n\n<gold>{허리띠}\n1. 생명력\n2. 원소 저항\n3. 힘/속성 요구 충족\n<grey>{호신부 칸이 늘어나면 더 좋습니다.}",
+      "additional_text": "<gold>{허리띠}\n1. 생명력\n2. 원소 저항\n3. 힘/속성 요구 충족\n<grey>{호신부 칸이 늘어나면 더 좋습니다.}",
       "inventory_id": "Belt1",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Iron Ring\n1. Adds 1 to 3 Fire damage to Attacks\n2. Adds 1 to 2 Cold damage to Attacks\n\n<gold>{반지 1}\n1. 공격에 추가 피해(냉기·물리 우선)\n2. 생명력\n3. 부족한 원소 저항\n<red>{저항이 음수라면 추가 피해보다 저항 반지가 먼저입니다.}",
+      "additional_text": "<gold>{반지 1}\n1. 공격에 추가 피해(냉기·물리 우선)\n2. 생명력\n3. 부족한 원소 저항\n<red>{저항이 음수라면 추가 피해보다 저항 반지가 먼저입니다.}",
       "inventory_id": "Ring1",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Iron Ring\n1. Adds 1 to 3 Physical Damage to Attacks\n2. Adds 1 to 4 Lightning damage to Attacks\n\n<gold>{반지 2}\n1. 공격에 추가 피해(냉기·물리 우선)\n2. 생명력\n3. 부족한 원소 저항\n<red>{두 반지 합쳐서 저항 구멍을 메우는 자리입니다.}",
+      "additional_text": "<gold>{반지 2}\n1. 공격에 추가 피해(냉기·물리 우선)\n2. 생명력\n3. 부족한 원소 저항\n<red>{두 반지 합쳐서 저항 구멍을 메우는 자리입니다.}",
       "inventory_id": "Ring2",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Greater Life Flask\n1. 20% of Recovery applied Instantly\n\n<gold>{생명력 플라스크}\n즉시 회복 옵션을 우선하십시오. 레벨 구간이 오르면 상위 플라스크로 교체하십시오.",
+      "additional_text": "<gold>{생명력 플라스크}\n즉시 회복 옵션을 우선하십시오. 레벨 구간이 오르면 상위 플라스크로 교체하십시오.",
       "inventory_id": "Flask1",
       "slot_x": 0,
       "slot_y": 0
     },
     {
-      "additional_text": "Greater Mana Flask\n\n<gold>{마나 플라스크}\n얼음 화살은 마나를 많이 씁니다. 회복량/충전 속도를 보십시오.",
+      "additional_text": "<gold>{마나 플라스크}\n얼음 화살은 마나를 많이 씁니다. 회복량/충전 속도를 보십시오.",
       "inventory_id": "Flask1",
       "slot_x": 1,
       "slot_y": 0
     },
     {
-      "additional_text": "Sapphire Charm\n\n<gold>{호신부}\n1순위 해동, 2순위 지혈, 3순위 기절 관련\n<red>{하드코어에서는 동결 해제가 생명줄입니다.}",
+      "additional_text": "<gold>{호신부}\n1순위 해동, 2순위 지혈, 3순위 기절 관련\n<red>{하드코어에서는 동결 해제가 생명줄입니다.}",
       "inventory_id": "Charm1",
       "slot_x": 0,
       "slot_y": 0
