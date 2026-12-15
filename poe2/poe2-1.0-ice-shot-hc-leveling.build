@@ -215,14 +215,6 @@
           "additional_text": "<grey>{[5칸 · 완벽한 쥬얼러] 갈래 — 투사체가 갈라짐 · 갈라진 뒤 피해 30% 감폭 — 3등급(아이템 33)}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
-          "level_interval": [
-            14,
-            100
-          ],
-          "additional_text": "<grey>{[대안] 범위 집중 — 범위는 줄고 범위 피해는 증가 · 1등급 — 보스 단일딜용}"
-        },
-        {
           "id": "Metadata/Items/Gems/SupportGemColdInfusion",
           "level_interval": [
             14,
@@ -231,7 +223,7 @@
           "additional_text": "<grey>{[대안] 냉기 조율 — 피해 25%를 추가 냉기로 획득 · 화염·번개 피해 50% 감폭 · 1등급}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+          "id": "Metadata/Items/Gems/SupportGemFirePenetration",
           "level_interval": [
             16,
             100
@@ -313,7 +305,7 @@
           "additional_text": "<grey>{[5칸 · 완벽한 쥬얼러] 근접 전투 II — 1m 안 적에게 30% 증폭(3.5m 밖이면 사라짐) · 5등급(아이템 55) — HC 7m 운용과 상충하니 5칸이 남을 때만}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+          "id": "Metadata/Items/Gems/SupportGemFirePenetration",
           "level_interval": [
             16,
             100
@@ -379,7 +371,7 @@
           "additional_text": "<grey>{[3칸 · 하위 쥬얼러] 범위 확대 I — 효과 범위 증가 · 1등급}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+          "id": "Metadata/Items/Gems/SupportGemFirePenetration",
           "level_interval": [
             16,
             31
@@ -461,7 +453,7 @@
           "additional_text": "<grey>{[3칸 · 하위 쥬얼러] 내구도 I — 설치물이 더 오래 유지 · 2등급(아이템 16)}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+          "id": "Metadata/Items/Gems/SupportGemFirePenetration",
           "level_interval": [
             16,
             31
@@ -567,7 +559,7 @@
           "additional_text": "<grey>{[대안] 범위 확대 I — 효과 범위 증가 · 1등급}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+          "id": "Metadata/Items/Gems/SupportGemFirePenetration",
           "level_interval": [
             16,
             31
@@ -649,7 +641,7 @@
           "additional_text": "<grey>{[대안] 힘줄 절단 — 명중 시 힘줄 절단 유발 · 2등급(아이템 16)}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+          "id": "Metadata/Items/Gems/SupportGemFirePenetration",
           "level_interval": [
             16,
             45
@@ -663,14 +655,6 @@
             45
           ],
           "additional_text": "<grey>{[대안] 범위 확대 I — 효과 범위 증가 · 1등급}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemPrecision",
-          "level_interval": [
-            14,
-            45
-          ],
-          "additional_text": "<grey>{[대안] 정밀함 I — 정확도 증가 · 1등급}"
         }
       ]
     },
@@ -813,7 +797,7 @@
           "additional_text": "<grey>{[4칸 · 상위 쥬얼러] 냉기 조율 — 피해 25%를 추가 냉기로 획득 · 1등급}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+          "id": "Metadata/Items/Gems/SupportGemFirePenetration",
           "level_interval": [
             16,
             100
@@ -827,22 +811,6 @@
             100
           ],
           "additional_text": "<grey>{[대안] 정밀함 I — 유지형 버프 정확도 증가 · 1등급}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemIceBite",
-          "level_interval": [
-            15,
-            32
-          ],
-          "additional_text": "<grey>{[대안] 얼음 쐐기 I — 동결시킨 적에게 추가 냉기 피해 · 1등급}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemIceBiteTwo",
-          "level_interval": [
-            33,
-            100
-          ],
-          "additional_text": "<grey>{[대안] 얼음 쐐기 II — 동결시킨 적에게 추가 냉기 피해 · 3등급(아이템 33)}"
         },
         {
           "id": "Metadata/Items/Gems/SupportGemColdMastery",
@@ -885,14 +853,6 @@
             15
           ],
           "additional_text": "<grey>{[대안] 정밀함 I — 유지형 버프 정확도 증가 · 1등급}"
-        },
-        {
-          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
-          "level_interval": [
-            10,
-            15
-          ],
-          "additional_text": "<grey>{[대안] 원소 관통 — 원소 저항 관통 · 2등급(아이템 16) — 16레벨 이후 구간용}"
         }
       ]
     },
@@ -945,7 +905,7 @@
           "additional_text": "<grey>{[4칸 · 상위 쥬얼러] 원소 집중 — 원소 피해 증폭 · 대신 상태이상 유발 불가 · 3등급(아이템 33)}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+          "id": "Metadata/Items/Gems/SupportGemFirePenetration",
           "level_interval": [
             31,
             100
@@ -1215,7 +1175,7 @@
           "additional_text": "<grey>{[대안] 힘줄 절단 — 명중 시 힘줄 절단 유발 · 2등급(아이템 16)}"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+          "id": "Metadata/Items/Gems/SupportGemFirePenetration",
           "level_interval": [
             41,
             100

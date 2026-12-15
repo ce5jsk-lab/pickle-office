@@ -105,17 +105,29 @@ v2.0은 구 `.build`의 노드를 그대로 옮기지 않고, **GGG 1.0 트리 �
 
 | 파일 | 내용 |
 | --- | --- |
-| [`poe2-1.0-ice-shot-hc-guide.md`](poe2-1.0-ice-shot-hc-guide.md) | **완전 가이드 v3.2 (김김두부 저격 콤보 HC 믹스)** · 95,170 bytes — **0-5 실전 우선순위 장(주얼러 오브 1~4순위 표·정신력 30→120·미가공 젬 등급별 사용처·장비 교체 순서)** + 왜 데드아이인가(1.0 티어·HC 사망률 비교) + **0-4 믹스 장(원문 레벨 구간·보스 콤보·HC 보강 6곳)** + 메커니즘 교실(파쇄·전령 연쇄 0.2 이후 규칙·동결 소모 2/3회) + **HC 전직 순서(몰려드는 바람 1차)** + **1.0 트리에서 재계산한 27개 마일스톤(55p/112p) + 3-2b 레벨별 실제 포인트 표(퀘스트 보상 포함)** + **무기 세트 2 활용(3-2a)** + 액트 1~6 지역·레벨·보상 표 + **15레벨 전환 레벨링** + 등급별 HC 체크포인트 + 최종 링크표 + 정신력 예산 + 보스 콤보 6단계 + **14엑잘 장바구니(6-5)·상점 정규식(6-6)** + HC 생존 규칙·죽음 Top 8 + **7-3 저격 콤보 HC 안전 규칙** + 레벨 순 체크리스트 + 한↔영 대조 + 폴시르케른 판단(부록 C) + **부록 F 원문↔1.0 대조표** |
-| [`poe2-1.0-ice-shot-hc-leveling.build`](poe2-1.0-ice-shot-hc-leveling.build) | ⭐ **초반 1~44레벨 트리** — `"레이더 데드아이 얼음 화살 HC - 초반 (1~44)"`. 패시브 **55**(레벨업 43 + 액트 1~3 퀘스트 12) + 전직 8 = 63항목 · 스킬 16 · 62,245 bytes |
-| [`poe2-1.0-ice-shot-hc-endgame.build`](poe2-1.0-ice-shot-hc-endgame.build) | ⭐ **엔드게임 45~100레벨(최종형)** — `"레이더 데드아이 얼음 화살 HC - 엔드게임 (45~100)"`. 패시브 **112** + 전직 8 = 120항목, 초반 55p 그대로 포함 · 스킬 11 · 52,249 bytes |
-| [`poe2-1.0-ice-shot-hc.build`](poe2-1.0-ice-shot-hc.build) | 통합본(1~100) — 트리는 엔드게임과 같고 **젬 레벨 구간**까지 한 파일에 · 스킬 17 · 68,287 bytes |
+| [`poe2-1.0-ice-shot-hc-guide.md`](poe2-1.0-ice-shot-hc-guide.md) | **완전 가이드 v3.2.1 (김김두부 저격 콤보 HC 믹스)** · 96,596 bytes — **0-5 실전 우선순위 장(주얼러 오브 1~4순위 표·정신력 30→120·미가공 젬 등급별 사용처·장비 교체 순서)** + 왜 데드아이인가(1.0 티어·HC 사망률 비교) + **0-4 믹스 장(원문 레벨 구간·보스 콤보·HC 보강 6곳)** + 메커니즘 교실(파쇄·전령 연쇄 0.2 이후 규칙·동결 소모 2/3회) + **HC 전직 순서(몰려드는 바람 1차)** + **1.0 트리에서 재계산한 27개 마일스톤(55p/112p) + 3-2b 레벨별 실제 포인트 표(퀘스트 보상 포함)** + **무기 세트 2 활용(3-2a)** + 액트 1~6 지역·레벨·보상 표 + **15레벨 전환 레벨링** + 등급별 HC 체크포인트 + 최종 링크표 + 정신력 예산 + 보스 콤보 6단계 + **14엑잘 장바구니(6-5)·상점 정규식(6-6)** + HC 생존 규칙·죽음 Top 8 + **7-3 저격 콤보 HC 안전 규칙** + 레벨 순 체크리스트 + 한↔영 대조 + 폴시르케른 판단(부록 C) + **부록 F 원문↔1.0 대조표** |
+| [`poe2-1.0-ice-shot-hc-leveling.build`](poe2-1.0-ice-shot-hc-leveling.build) | ⭐ **초반 1~44레벨 트리** — `"레이더 데드아이 얼음 화살 HC - 초반 (1~44)"`. 패시브 **55**(레벨업 43 + 액트 1~3 퀘스트 12) + 전직 8 = 63항목 · 스킬 16 · 60,822 bytes |
+| [`poe2-1.0-ice-shot-hc-endgame.build`](poe2-1.0-ice-shot-hc-endgame.build) | ⭐ **엔드게임 45~100레벨(최종형)** — `"레이더 데드아이 얼음 화살 HC - 엔드게임 (45~100)"`. 패시브 **112** + 전직 8 = 120항목, 초반 55p 그대로 포함 · 스킬 11 · 51,374 bytes |
+| [`poe2-1.0-ice-shot-hc.build`](poe2-1.0-ice-shot-hc.build) | 통합본(1~100) — 트리는 엔드게임과 같고 **젬 레벨 구간**까지 한 파일에 · 스킬 17 · 66,864 bytes |
 
 > 젬 `id`(metadata 경로)는 2026-12-14에 `poe2db.tw/kr` 1.0 데이터와 1:1 대조해 전수 확인했습니다. 같은 젬이라도 게임 안 경로가 `Metadata/Items/Gem/...`과 `Metadata/Items/Gems/...`로 갈려 있어, `회오리 사격`·`얼어붙는 포화`·`짧은 퓨즈 I`은 `Gem/`(단수)으로 고쳤습니다 — 인게임 `Unrecognised skill: ...` 오류의 원인이었습니다.
+
+**장착 불가 보조 젬 전수 제거 (2026-12-15)** — 유저가 인게임에서 **`얼음의 전령`에 `얼음 쐐기`가 추천돼 있지만 장착이 안 된다**고 지적했습니다. poe2db `Herald_of_Ice`(지원 보조 195종)와 `Ice_Bite_I`로 확인한 결과: 전령 폭발은 `never freeze`라 동결을 유발하지 않고, 얼음 쐐기는 동결시킨 적에게 작용하는 보조라 애초에 붙일 수 없습니다. 같은 방식(poe2db 각 스킬 페이지의 `Supported By` 목록)으로 세 `.build`의 **보조 젬 369개를 전수 대조**해 4종을 정리했습니다.
+
+| 스킬 | 제거·수정 | 이유 (poe2db 1.0, 2026-12-15 확인) |
+| --- | --- | --- |
+| **얼음의 전령** | `SupportGemIceBite` · `SupportGemIceBiteTwo` **삭제** (3파일) | `Herald_of_Ice` 스탯 `never freeze` + 지원 보조 목록에 `Ice_Bite_I/II` 없음. 남은 칸은 범위 확대·원소 병기 I/II·원소 집중·냉기 조율·원소 관통·정밀함·냉기 숙련으로 모두 유효 |
+| **얼음 화살** | `SupportGemConcentratedEffect` **삭제** (3파일) | 얼음 화살 태그는 **공격·투사체·냉기·반복 가능**뿐(범위 아님)이라 `Concentrated_Area`가 지원 목록에 없음 — 부채꼴 파편은 투사체로 날아갑니다 |
+| **전기 처형의 화살** | `SupportGemPrecision` **삭제** (통합·초반) | 정밀함은 **유지형 버프** 전용 보조 — 이 스킬의 지원 목록에 `Precision_I` 없음(전령·바람의 무희·전투 격분·춤추는 유령에는 그대로 유지) |
+| **원소 관통 (9스킬 23곳)** | `SupportGemColdPenetration` → **`SupportGemFirePenetration`** ID 정정 | poe2db `Elemental_Penetration`의 ItemType이 `Metadata/Items/Gems/SupportGemFirePenetration`(BaseType 원소 관통 · Class 보조 젬 · 번개·냉기·화염 · 원소 저항 30% 관통). 1.0 보조 젬 목록에 '냉기 관통' 젬은 **없고**(`Cold_Penetration` 페이지는 패시브 노드), 2026-12-12에 근거로 썼던 `tree-export/baseitemtypes.json`은 **0.3 시점 덤프**라 1.0 id가 아닙니다 |
+| **천둥의 전령** | `SupportGemColdPenetration` **삭제** (통합·초반) | 그 줄은 '2등급(아이템 16)'인데 스킬 구간이 `[10,15]`라 16레벨 전에 스킬이 끝나 **끼울 수 없는 줄**이었습니다(전령은 15레벨에 얼음의 전령으로 교체) |
+
+검증: `poe2db-scrape/audit_supports.py`(레벨 1~100 × 스킬별 보이는 보조 젬 개수) → **FAIL 0**, `validate_build2.py`(JSON·보조 젬 id 대조·`Supported By` 일치·이모지) → **PASS**.
 
 **보조 젬 칸 번호·실제 요구 레벨로 재구성 (2026-12-15 밤)** — 세 `.build` 파일의 보조 젬 구간을 **젬 자체의 요구 레벨**(1등급=1 / 2등급=16 / 3등급=33 / 4등급=45 / 5등급=55)로만 잡았습니다. 예전처럼 '3칸=33 / 4칸=45 / 5칸=65' 같은 **주얼러 오브 추측 레벨**로 잘라 두면, 26레벨처럼 소켓이 덜 뚫린 시점에 추천 보조 젬이 0개로 보였습니다(사용자 지적: 바람의 무희·동결의 징표·전투 격분).
 
 - 모든 보조 젬 `additional_text` 맨 앞에 **칸 번호**를 붙였습니다: `[1~2칸]` / `[3칸 · 하위 쥬얼러]` / `[4칸 · 상위 쥬얼러]` / `[5칸 · 완벽한 쥬얼러]`.
-- 메인 추천 외에 **`[대안]`** 보조 젬도 함께 넣어, 어떤 레벨에서도 빈칸이 없습니다. 26레벨 통합본 화면은 얼음 화살 8개 · 저격 6개 · 동결의 징표 4개 · 연발 사격 4개 · 얼음의 전령 6개 · 전투 격분 3개 · 바람의 무희 5개 · 탈출 사격 6개입니다.
+- 메인 추천 외에 **`[대안]`** 보조 젬도 함께 넣어, 어떤 레벨에서도 빈칸이 없습니다. 26레벨 통합본 화면은 얼음 화살 7개 · 저격 6개 · 동결의 징표 4개 · 연발 사격 4개 · 얼음의 전령 5개 · 전투 격분 3개 · 바람의 무희 5개 · 탈출 사격 6개입니다.
 - 같은 계열 I→II는 구간을 잘라 자연 교체되게 했습니다(예: 원소 병기 I [1~15] → II [16~], 빠른 공격 I [~44] → II [45~], 지속시간 연장 I [~32] → II [33~], 효율 I [~44] → II [45~], 기회의 창 I [~54] → II [55~], 넘치는 충전 I [~54] → II [55~], 식인 I [33~44] → II [45~]).
 - **바람의 무희**는 [1~2칸] 고정(1등급) · 기습 공격(2등급·16), [3칸] 밀어내기(33), [4칸] 식인 I→II, [대안] 범위 확대 I · 정밀함 I · 힘줄 절단 · 꿰뚫기로 바뀌었습니다. 기존 파일의 `SupportGemBlind`를 '실명 I(33)'로 적어 둔 것이 오기였고, 1.0에서 이 id는 **기습 공격(2등급·아이템 16)** 입니다.
 - 검증: `poe2db-scrape/audit_supports.py`(레벨 1~100 × 스킬별 보이는 보조 젬 개수) → **3개 파일 FAIL 0**, `validate_build2.py`(JSON·id 대조·이모지) → **PASS**.
@@ -126,7 +138,7 @@ v2.0은 구 `.build`의 노드를 그대로 옮기지 않고, **GGG 1.0 트리 �
 
 **초반 트리 55p 확장 (2026-12-15)** — 초반 파일은 "1~44"라고 표기돼 있었지만 패시브가 **30p**뿐이었습니다. 그런데 44레벨이면 레벨업 43p + 액트 1~3 퀘스트 보상 12p = **55p**라, 퀘스트 보상을 챙긴 유저는 **26레벨에 이미 트리를 다 찍고** 더 찍을 노드가 없었습니다. 그래서 초반 파일을 **55p**로 늘렸습니다 — 엔드게임 파일의 경로 그대로 이어 붙인 연속 경로이고, 추가된 것은 **탈출 속도(37p) · 화살 장인(40p) · 열린 사고의 마음가짐(42p) · 기만의 가면(48p)** 과 그 사이 경로 노드(민첩·회피·전령 피해 소형)입니다. 다음 노드는 액트 4에서 **다가오는 대재난(57p)**. 가이드 3-2b에 **레벨별 실제 보유 포인트 표**를 새로 넣었습니다.
 
-> ⚠️ 1.0 인게임 한글명 정정: **하위 / 상위 / 완벽한 쥬얼러 오브**(하급·상급 아님), `SupportGemColdPenetration`의 표기는 **원소 관통**(‘냉기 관통’ 아님). 보조 젬 이름은 poe2db 보조 젬 페이지 `ItemType`으로 1:1 대조했습니다(2026-12-15): `SupportGemBlind` = **기습 공격**(2등급·아이템 16), `SupportGemBlindTwo` = **눈부신 효력**(5등급·55), `SupportGemPrimalArmament` = 원소 병기 I, `SupportGemMartialTempo` = 빠른 공격 I, `SupportGemGlaciation` = 동결, `SupportGemPersistence` = 지속시간 연장 I, `SupportGemInspiration` = 효율 I, `SupportGemMagnifiedEffect` = 범위 확대 I, `SupportGemConcentratedEffect` = 범위 집중, `SupportGemBludgeon` = 밀어내기, `SupportGemProfusion` = 넘치는 충전 I, `SupportGemColdInfusion` = 냉기 조율.
+> ⚠️ 1.0 인게임 한글명 정정: **하위 / 상위 / 완벽한 쥬얼러 오브**(하급·상급 아님), `SupportGemFirePenetration`의 표기는 **원소 관통**(‘냉기 관통’ 아님 · 2026-12-15 ID 재확인). 보조 젬 이름은 poe2db 보조 젬 페이지 `ItemType`으로 1:1 대조했습니다(2026-12-15): `SupportGemBlind` = **기습 공격**(2등급·아이템 16), `SupportGemBlindTwo` = **눈부신 효력**(5등급·55), `SupportGemPrimalArmament` = 원소 병기 I, `SupportGemMartialTempo` = 빠른 공격 I, `SupportGemGlaciation` = 동결, `SupportGemPersistence` = 지속시간 연장 I, `SupportGemInspiration` = 효율 I, `SupportGemMagnifiedEffect` = 범위 확대 I, `SupportGemConcentratedEffect` = 범위 집중, `SupportGemBludgeon` = 밀어내기, `SupportGemProfusion` = 넘치는 충전 I, `SupportGemColdInfusion` = 냉기 조율.
 
 **보조 젬 전수 보완 (2026-12-14 2차)** — 김김두부 원문의 **빌드 플래너 export 파일(액트 1~6 + 맵핑 초입/후반, 6개)** 을 직접 받아 우리 `.build`와 레벨 구간별로 1:1 대조했습니다. 그 결과 빠져 있던 보조 젬을 전부 채웠습니다.
 
@@ -144,7 +156,7 @@ v2.0은 구 `.build`의 노드를 그대로 옮기지 않고, **GGG 1.0 트리 �
 | 바람의 무희 | **실명 I→II** · 밀어내기 |
 | **초반 파일 누락 스킬** | **전기 처형의 화살**(14~44) · **얼음촉 화살**(31) · **회오리 사격**(41) 추가, **얼음의 전령 15레벨 전환**으로 시점 수정 |
 
-> 원문 export에만 있던 3종(`SupportGemBlind`·`SupportGemBlindTwo`·`SupportGemColdPenetration`)은 `poe2db 1.0 보조 젬 목록`에는 아직 없지만, **GGG 1.0 BaseItemTypes 덤프**(`tree-export/baseitemtypes.json`: `SupportGemBlind`=Blind, `SupportGemColdPenetration`=Cold Penetration)와 **원문 export 경로**로 확인해 넣었습니다. 원문 후반 전용 스킬 `마나 잔재`·`신기루 명사수` 링크는 가이드에 없어 넣지 않았습니다. 새로 넣은 id는 poe2db 또는 GGG 덤프·원문 export로 전부 대조했습니다.
+> 원문 export에만 있던 3종(`SupportGemBlind`·`SupportGemBlindTwo`·`SupportGemColdPenetration`)은 `poe2db 1.0 보조 젬 목록`에는 아직 없지만, **GGG 1.0 BaseItemTypes 덤프**(`tree-export/baseitemtypes.json`: `SupportGemBlind`=Blind, `SupportGemColdPenetration`=Cold Penetration)와 **원문 export 경로**로 확인해 넣었습니다. *(2026-12-15 정정: 위 덤프는 0.3 시점 데이터였습니다. `SupportGemBlind`/`SupportGemBlindTwo`는 poe2db 1.0에서도 각각 기습 공격·눈부신 효력으로 확인되지만, `SupportGemColdPenetration`은 1.0에 없는 id라 `SupportGemFirePenetration`(원소 관통)으로 교체했습니다 — 위 '장착 불가 보조 젬 전수 제거' 참고.)* 원문 후반 전용 스킬 `마나 잔재`·`신기루 명사수` 링크는 가이드에 없어 넣지 않았습니다. 새로 넣은 id는 poe2db 또는 GGG 덤프·원문 export로 전부 대조했습니다.
 - 받는 주소(브라우저에서 열어도 됨):
   - <https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-ice-shot-hc-leveling.build>
   - <https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2/poe2-1.0-ice-shot-hc-endgame.build>
@@ -159,7 +171,7 @@ v2.0은 구 `.build`의 노드를 그대로 옮기지 않고, **GGG 1.0 트리 �
 $b='https://raw.githubusercontent.com/ce5jsk-lab/pickle-office/main/poe2'; $d=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'My Games\Path of Exile 2\BuildPlanner'; [void][IO.Directory]::CreateDirectory($d); 'poe2-1.0-ice-shot-hc-leveling.build','poe2-1.0-ice-shot-hc-endgame.build','poe2-1.0-ice-shot-hc.build' | ForEach-Object { Invoke-WebRequest "$b/$_" -OutFile (Join-Path $d $_) -UseBasicParsing }; Get-ChildItem "$d\*.build" | Select-Object Name,Length
 ```
 
-성공하면 `poe2-1.0-ice-shot-hc-leveling.build`(62,245) · `poe2-1.0-ice-shot-hc-endgame.build`(52,249) · `poe2-1.0-ice-shot-hc.build`(68,287)가 찍힙니다.
+성공하면 `poe2-1.0-ice-shot-hc-leveling.build`(60,822) · `poe2-1.0-ice-shot-hc-endgame.build`(51,374) · `poe2-1.0-ice-shot-hc.build`(66,864)가 찍힙니다.
 
 **가이드만** `Documents\PoE2`로:
 
