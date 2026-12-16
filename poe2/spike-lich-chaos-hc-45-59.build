@@ -2,7 +2,7 @@
  "name": "[스파이크] 리치 카오스 HC 45-59",
  "author": "스파이크 (톰 가이드 v2.2 동기화 + 발굴 조정)",
  "link": "https://github.com/ce5jsk-lab/pickle-office/blob/main/poe2/poe2-1.0-lich-hc-guide.md",
- "description": "스파이크 버전 — 위치 리치 카오스 지속피해 하드코어 45-59 구간.\n톰 가이드 v2.2(1.0 검증)를 인게임 파일에 동기화하고, 발굴을 핵심 운반책으로 넣은 스파이크 조정이 포함됩니다. 가이드 원문은 발굴을 비추천했지만, 실제 플레이 체감과 인간 작성 1.0 가이드 운용을 반영했습니다.\n\n패드 배치: X 전염 / Y 정수 흡수 / B 발굴 / A 회피 / LT+X 절망 / LT+Y 쇠약화 / LT+B 어둠의 제웅 / 영혼 추출은 오른쪽 스틱 클릭 권장. 상호작용은 LT+A로 분리하십시오.\n무리전 순서: 절망(정예만) → 전염 → 정수 흡수 → 시신 쪽 발굴로 구조물이 다음 무리로 운반 → 따라가며 전염 재시전.\n보스 순서: 절망 → 어둠의 제웅 → 정수 흡수 → 전염 → 영혼 추출 1~2초 → 끊고 회피.\n정신력: 고사시키는 존재 30 하나로 끝. 신성 모독은 쓰지 마십시오.\n전직: 영혼 없는 형상 → 영원한 생 → 영혼 파열 → 끊이지 않는 불협화음(영혼 파열 선행).\n액트 4 체크포인트: ES 2,000 · 생명력 900~1,000 · 원소 저항 75/75/75 · 카오스 저항 0~10% · 호신부 4칸. 액트 5: ES 2,500+ · 생명력 1,000+.",
+ "description": "스파이크 버전 — 위치 리치 카오스 지속피해 하드코어 45-59 구간.\n톰 가이드 v2.2(1.0 검증)를 인게임 파일에 동기화하고, 발굴을 핵심 운반책으로 넣은 스파이크 조정이 포함됩니다. 가이드 원문은 발굴을 비추천했지만, 실제 플레이 체감과 인간 작성 1.0 가이드 운용을 반영했습니다.\n\n패드 배치: X 전염 / Y 정수 흡수 / B 발굴 / A 회피 / 절망은 신성 모독 오라 / LT+Y 쇠약화 / LT+B 어둠의 제웅 / 영혼 추출은 오른쪽 스틱 클릭 권장. 상호작용은 LT+A로 분리하십시오.\n무리전 순서: 절망(정예만) → 전염 → 정수 흡수 → 시신 쪽 발굴로 구조물이 다음 무리로 운반 → 따라가며 전염 재시전.\n보스 순서: 절망 → 어둠의 제웅 → 정수 흡수 → 전염 → 영혼 추출 1~2초 → 끊고 회피.\n정신력: 신성 모독+절망 60 + 고사시키는 존재 30 = 90.\n전직: 영혼 없는 형상 → 영원한 생 → 영혼 파열 → 끊이지 않는 불협화음(영혼 파열 선행).\n액트 4 체크포인트: ES 2,000 · 생명력 900~1,000 · 원소 저항 75/75/75 · 카오스 저항 0~10% · 호신부 4칸. 액트 5: ES 2,500+ · 생명력 1,000+.\n\n[재계산 2026-12-16] 보조 젬을 가이드 복사가 아니라 수치로 재계산했습니다. 영혼 없는 형상으로 마나가 마르지 않으므로 효율 I(비용 감소)는 전 스킬에서 제거했습니다.\n정신력 90: 신성 모독+절망 60 + 고사시키는 존재 30. 절망 보조는 신성 모독 안에 장착하십시오(메타 젬은 빌드 파일로 표현 불가해 절망 항목에 표시).\n쇠약화는 비상 버튼: 보스 피해 약 12% 감폭, 절망과 저주 칸을 나눠 쓰므로 위험할 때만.\n시신 순서: 발굴 구조물 제한 먼저, 남는 시신만 부정한 의식.\n무리전: 전염 → 정수 흡수 → 발굴 운반. 보스: 제웅 → 정수 흡수 → 전염 → 부정한 의식(남은 시신) → 영혼 추출 1~2초 끊고 회피.",
  "ascendancy": "Witch3",
  "passives": [
   {
@@ -207,20 +207,20 @@
    "additional_text": "<gold>{전염 — X 버튼 주력}\n먼저 걸고 정수 흡수를 같은 적에게. 죽으면 저주·지속피해가 같이 번집니다.",
    "support_skills": [
     {
+     "id": "Metadata/Items/Gem/SupportGemIntenseAgony",
+     "additional_text": "<grey>{격렬한 고통 — 최대 생명력 적에게 지속 피해 50% 증폭, 지속 25% 감폭. 확산 대상은 대부분 최대 생명력이라 조건 충족}"
+    },
+    {
      "id": "Metadata/Items/Gem/SupportGemConsideredCasting",
-     "additional_text": "<grey>{신중한 시전(T2) — 주문 피해 35% 증폭, 지속시간 감소 없음. 1순위.}"
+     "additional_text": "<grey>{신중한 시전 — 피해 35% 증폭, 시전 속도 15% 감폭}"
     },
     {
      "id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
-     "additional_text": "<grey>{고통 격화 I — 지속피해 30% 증폭, 지속시간 20% 감폭.}"
-    },
-    {
-     "id": "Metadata/Items/Gem/SupportGemAcrimony",
-     "additional_text": "<grey>{신랄 — 지속피해 20% 증폭 + 적 생명력 재생 차단.}"
+     "additional_text": "<grey>{고통 격화 I — 초당 30% 증폭, 지속 20% 감폭 (총피해 +4%, 무리전 우선)}"
     },
     {
      "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
-     "additional_text": "<grey>{범위 확대 I — 전염 확산 범위 확보.}"
+     "additional_text": "<grey>{범위 확대 I — 효과 범위 35% 증가}"
     }
    ]
   },
@@ -230,15 +230,19 @@
    "support_skills": [
     {
      "id": "Metadata/Items/Gem/SupportGemConsideredCasting",
-     "additional_text": "<grey>{신중한 시전(T2) — 주문 피해 35% 증폭, 지속시간 감소 없음. 1순위.}"
+     "additional_text": "<grey>{신중한 시전 — 35% 증폭}"
     },
     {
      "id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
-     "additional_text": "<grey>{고통 격화 I — 지속피해 30% 증폭, 지속시간 20% 감폭.}"
+     "additional_text": "<grey>{고통 격화 I — 초당 30% 증폭, 지속 20% 감폭}"
     },
     {
      "id": "Metadata/Items/Gem/SupportGemAcrimony",
-     "additional_text": "<grey>{신랄 — 지속피해 20% 증폭 + 적 생명력 재생 차단.}"
+     "additional_text": "<grey>{신랄 — 지속 피해 20% 증폭, 지속 손해 없음}"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemDecay",
+     "additional_text": "<grey>{부패 — 부패 유발 100% 증폭, 피해 25% 감폭. 3등급이라 데드아이 몫 3레벨 미가공과 경합, 보스전용 교체}"
     }
    ]
   },
@@ -248,15 +252,11 @@
    "support_skills": [
     {
      "id": "Metadata/Items/Gems/SupportGemPersistence",
-     "additional_text": "<grey>{지속시간 연장 I — 효과 지속시간 30% 증폭.}"
+     "additional_text": "<grey>{지속시간 연장 I — 구조물 15초를 늘려 운반 유지. 품질 20%가 지속 +5초·이동 속도 50%로 더 큼}"
     },
     {
      "id": "Metadata/Items/Gems/SupportGemFeedingFrenzy",
-     "additional_text": "<grey>{격분 주입 I(T3) — 소환수 피해 30% 증폭, 받는 피해 증가. 운반 속도용.}"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemInspiration",
-     "additional_text": "<grey>{효율 I — 비용 30% 감소.}"
+     "additional_text": "<grey>{격분 주입 I — 피해 30% 증폭이나 받는 피해 20% 증폭, 속도 보너스 없음. 운반만이면 빼도 됨}"
     }
    ]
   },
@@ -265,16 +265,16 @@
    "additional_text": "<gold>{절망 — LT+X}\n보스·정예에 먼저. 카오스 저항 감소 + 소진의 사술 지속피해.",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gem/SupportGemFocusedCurse",
-     "additional_text": "<grey>{집중된 저주(T2) — 저주 지연 절반.}"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemInspiration",
-     "additional_text": "<grey>{효율 I — 비용 30% 감소.}"
-    },
-    {
      "id": "Metadata/Items/Gem/SupportGemWastingHex",
-     "additional_text": "<grey>{소진의 사술(T3) — 저주 걸린 적에게 카오스 지속피해 추가. 쇠퇴의 사술보다 훨씬 셉니다.}"
+     "additional_text": "<grey>{소진의 사술 — 신성 모독 안에 장착. 8초 카오스 지속피해, 제웅 발사 디버프 수에도 기여 추정}"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemFocusedCurse",
+     "additional_text": "<grey>{집중된 저주 — 지연 1.5초를 0.75초로}"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+     "additional_text": "<grey>{범위 확대 I — 오라 반경 확대. 효율 I는 마나 무한이라 제거}"
     }
    ]
   },
@@ -283,12 +283,16 @@
    "additional_text": "<gold>{쇠약화 — LT+Y, 급할 때만}\n저주 칸은 1개입니다. 절망과 동시에 걸리지 않습니다.",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gem/SupportGemExpanse",
-     "additional_text": "<grey>{광장 — 범위 100% 증가, 재사용 8초. 무한 지속 저주 이후에.}"
+     "id": "Metadata/Items/Gem/SupportGemFocusedCurse",
+     "additional_text": "<grey>{집중된 저주 — 비상 버튼이라 지연 0.75초 필수}"
     },
     {
-     "id": "Metadata/Items/Gems/SupportGemInspiration",
-     "additional_text": "<grey>{효율 I — 비용 30% 감소.}"
+     "id": "Metadata/Items/Gem/SupportGemExpanse",
+     "additional_text": "<grey>{광장 — 범위 100% 증가, 재사용 8초}"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+     "additional_text": "<grey>{범위 확대 I — 반경 확보}"
     }
    ]
   },
@@ -297,16 +301,16 @@
    "additional_text": "<gold>{어둠의 제웅 — LT+B}\n지속 카오스 디버프가 걸린 적만 공격합니다. 디버프를 먼저 깔고 설치하십시오.",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gems/SupportGemInspiration",
-     "additional_text": "<grey>{효율 I — 비용 30% 감소.}"
+     "id": "Metadata/Items/Gems/SupportGemOverabundance",
+     "additional_text": "<grey>{과잉 I — 제웅 +1, 지속 50% 감폭(8→4초). 재배치 노출 감수}"
     },
     {
      "id": "Metadata/Items/Gem/SupportGemHardyTotems",
-     "additional_text": "<grey>{강인한 토템 I(T2) — 토템 생명력 증폭. 토템이 살아야 딜이 나옵니다.}"
+     "additional_text": "<grey>{강인한 토템 I — 토템 생명력 40% 증폭}"
     },
     {
-     "id": "Metadata/Items/Gems/SupportGemOverabundance",
-     "additional_text": "<grey>{과잉 I — 토템 제한 +1, 지속시간 50% 감폭.}"
+     "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+     "additional_text": "<grey>{범위 집중 — 범위 피해 30% 증폭, 범위 50% 감폭. 보스전용, 빗나감 주의}"
     }
    ]
   },
@@ -316,15 +320,19 @@
    "support_skills": [
     {
      "id": "Metadata/Items/Gem/SupportGemBurgeon",
-     "additional_text": "<grey>{급성장 I — 채널 1초당 증폭.}"
+     "additional_text": "<grey>{급성장 I — 채널 1초당 피해 10% 증폭, 최대 40%}"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
+     "additional_text": "<grey>{고통 격화 I — 30% 증폭}"
     },
     {
      "id": "Metadata/Items/Gem/SupportGemSteadfast",
-     "additional_text": "<grey>{요지부동 I — 채널 중 기절 한계치 50% 증폭. 하드코어 필수.}"
+     "additional_text": "<grey>{요지부동 I — 채널 중 기절 한계치 50% 증폭, 하드코어 필수}"
     },
     {
      "id": "Metadata/Items/Gem/SupportGemAcrimony",
-     "additional_text": "<grey>{신랄 — 지속피해 20% 증폭 + 적 생명력 재생 차단.}"
+     "additional_text": "<grey>{신랄 — 20% 증폭}"
     }
    ]
   },
@@ -334,11 +342,19 @@
    "support_skills": [
     {
      "id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
-     "additional_text": "<grey>{고통 격화 I — 지속피해 30% 증폭, 지속시간 20% 감폭.}"
+     "additional_text": "<grey>{고통 격화 I — 초당 30% 증폭}"
     },
     {
      "id": "Metadata/Items/Gem/SupportGemAcrimony",
-     "additional_text": "<grey>{신랄 — 지속피해 20% 증폭 + 적 생명력 재생 차단.}"
+     "additional_text": "<grey>{신랄 — 20% 증폭, 지속 손해 없음}"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemDecay",
+     "additional_text": "<grey>{부패 — 부패 유발 100% 증폭, 피해 25% 감폭. 부패 수급 핵심이나 3등급 경합}"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemConsideredCasting",
+     "additional_text": "<grey>{신중한 시전 — 35% 증폭}"
     }
    ]
   },
@@ -348,7 +364,7 @@
    "support_skills": [
     {
      "id": "Metadata/Items/Gems/SupportGemPersistence",
-     "additional_text": "<grey>{지속시간 연장 I — 효과 지속시간 30% 증폭.}"
+     "additional_text": "<grey>{지속시간 연장 I — 위축 지속을 늘려 중첩 유지. 범위 확대는 장착 불가}"
     }
    ]
   }
