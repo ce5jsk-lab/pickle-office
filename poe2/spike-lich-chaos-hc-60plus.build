@@ -223,7 +223,7 @@
      "additional_text": "<grey>{분란(T4) — 지속피해 30% 증폭, 대신 마나 소모만큼 ES 소모. ES 재충전 세팅 후에만.}"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemPervasiveProfanity",
+     "id": "Metadata/Items/Gem/SupportGemProfanityTwo",
      "additional_text": "<grey>{만연한 불경(T5) — 시신 소모로 증폭. 시신 귀한 보스전에서는 빼십시오.}"
     }
    ]
@@ -249,7 +249,7 @@
      "additional_text": "<grey>{분란(T4) — 지속피해 30% 증폭, 대신 마나 소모만큼 ES 소모. ES 재충전 세팅 후에만.}"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemChaosMastery",
+     "id": "Metadata/Items/Gems/SupportGemChaosMastery",
      "additional_text": "<grey>{카오스 숙련(T5) — 카오스 스킬 레벨 +1.}"
     }
    ]
@@ -259,11 +259,11 @@
    "additional_text": "<gold>{발굴 — B 버튼, 운반책}\n전염·저주를 건 뒤 시신에서 구조물을 일으켜 다음 무리로 보내십시오. 정신력 점유 없음.",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gem/SupportGemPersistenceTwo",
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
      "additional_text": "<grey>{지속시간 연장 II(T3) — 효과 지속시간 35% 증폭.}"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemFeedingFrenzyTwo",
+     "id": "Metadata/Items/Gems/SupportGemFeedingFrenzyTwo",
      "additional_text": "<grey>{격분 주입 II(T4) — 소환수 피해 증폭, 받는 피해 페널티 감소.}"
     },
     {
@@ -289,7 +289,7 @@
      "additional_text": "<grey>{효율 II(T4) — 비용 감소 강화.}"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemHexBloom",
+     "id": "Metadata/Items/Gems/SupportGemHexBloom",
      "additional_text": "<grey>{사술의 꽃(T2) — 저주 걸린 적 사망 시 저주 전파.}"
     }
    ]
@@ -313,7 +313,7 @@
    "additional_text": "<gold>{어둠의 제웅 — LT+B}\n디버프 먼저, 설치는 그다음.",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gem/SupportGemOverabundance",
+     "id": "Metadata/Items/Gems/SupportGemOverabundance",
      "additional_text": "<grey>{과잉 I — 토템 제한 +1, 지속시간 50% 감폭.}"
     },
     {
@@ -321,17 +321,17 @@
      "additional_text": "<grey>{강인한 토템 II(T4) — 토템 생명력 증폭 강화.}"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemUrgentTotemsTwo",
+     "id": "Metadata/Items/Gem/SupportGemAncestralUrgencyTwo",
      "additional_text": "<grey>{긴급한 토템 II(T3) — 토템 설치 속도 증가.}"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemChaosMastery",
+     "id": "Metadata/Items/Gems/SupportGemChaosMastery",
      "additional_text": "<grey>{카오스 숙련(T5) — 카오스 스킬 레벨 +1.}"
     }
    ]
   },
   {
-   "id": "Metadata/Items/Gem/SkillGemSoulExtraction",
+   "id": "Metadata/Items/Gems/SkillGemSoulExtraction",
    "additional_text": "<gold>{영혼 추출 — 보스 폭딜}\n1~2초 채널 후 끊고 회피.",
    "support_skills": [
     {
@@ -347,7 +347,7 @@
      "additional_text": "<grey>{신랄 — 지속피해 20% 증폭 + 적 생명력 재생 차단.}"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemChaosMastery",
+     "id": "Metadata/Items/Gems/SupportGemChaosMastery",
      "additional_text": "<grey>{카오스 숙련(T5) — 카오스 스킬 레벨 +1.}"
     },
     {
@@ -373,7 +373,7 @@
      "additional_text": "<grey>{분란(T4) — 지속피해 30% 증폭, 대신 마나 소모만큼 ES 소모. ES 재충전 세팅 후에만.}"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemChaosMastery",
+     "id": "Metadata/Items/Gems/SupportGemChaosMastery",
      "additional_text": "<grey>{카오스 숙련(T5) — 카오스 스킬 레벨 +1.}"
     }
    ]
@@ -383,7 +383,7 @@
    "additional_text": "<gold>{고사시키는 존재 — 정신력 30 점유}",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gem/SupportGemPersistenceTwo",
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
      "additional_text": "<grey>{지속시간 연장 II(T3) — 효과 지속시간 35% 증폭.}"
     }
    ]

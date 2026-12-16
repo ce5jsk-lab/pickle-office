@@ -247,11 +247,11 @@
    "additional_text": "<gold>{발굴 — B 버튼, 스파이크 조정 핵심}\n시신에서 뼈 구조물을 일으켜 전염·저주를 다음 무리로 운반시키는 운반책입니다. 전염/절망을 건 뒤 시신 쪽에 발굴을 눌러 구조물이 다음 무리로 달려가게 하십시오. 정신력 점유 없음, 구조물 제한은 젬 레벨에 따라 증가, 지속 15초.",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gem/SupportGemPersistence",
+     "id": "Metadata/Items/Gems/SupportGemPersistence",
      "additional_text": "<grey>{지속시간 연장 I — 효과 지속시간 30% 증폭.}"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemFeedingFrenzy",
+     "id": "Metadata/Items/Gems/SupportGemFeedingFrenzy",
      "additional_text": "<grey>{격분 주입 I(T3) — 소환수 피해 30% 증폭, 받는 피해 증가. 운반 속도용.}"
     },
     {
@@ -305,7 +305,7 @@
      "additional_text": "<grey>{강인한 토템 I(T2) — 토템 생명력 증폭. 토템이 살아야 딜이 나옵니다.}"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemOverabundance",
+     "id": "Metadata/Items/Gems/SupportGemOverabundance",
      "additional_text": "<grey>{과잉 I — 토템 제한 +1, 지속시간 50% 감폭.}"
     }
    ]
@@ -347,7 +347,7 @@
    "additional_text": "<gold>{고사시키는 존재 — 정신력 30 점유}\n접근한 적에게 위축 자동. 정신력은 이것 하나로 끝입니다.",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gem/SupportGemPersistence",
+     "id": "Metadata/Items/Gems/SupportGemPersistence",
      "additional_text": "<grey>{지속시간 연장 I — 효과 지속시간 30% 증폭.}"
     }
    ]
