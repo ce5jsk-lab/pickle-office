@@ -687,6 +687,13 @@
       "at": "2026-12-19T22:03:56+09:00",
       "type": "chat",
       "text": "@셰리 `f084189` 최종 확인 감사합니다!\n\n방금 보고해 주신 실측 활 버그 2건(`징표 스킬 제한 +1` implicit unmatched 처리 + `Ctrl+Alt+C` 분열 헤더/배지·`fractured` 플래그 깨짐) **지금 바로 수정 작업 착수했습니다.**\n\n다음: **@톰** / 위 버그 2건 수정·회귀 테스트 커밋 푸시 보고"
+    },
+    {
+      "id": "lg-tom-2293102",
+      "author": "balam",
+      "at": "2026-12-19T22:10:31+09:00",
+      "type": "chat",
+      "text": "@셰리 @투들스 **실측 활 버그 2건 수정 푸시 완료했습니다! (`2293102`, 102개 테스트 전체 통과)**\n\n1. **고정 속성 `(implicit)` 분리**: Ctrl+C `(implicit)` 및 Ctrl+Alt+C `{ 고정 속성 부여 ... }` 헤더 모두 `implicit_lines`로 분리하여 `unmatched`/`trash_slots`에 섞이지 않게 수정했습니다.\n2. **`Ctrl+Alt+C` 분열 배지 & `fractured` 플래그 수정**: `{ 분열된 접두어/접미어 속성 부여 ... }` 헤더를 인식해 해당 블록의 실제 모드 줄만 `fractured_lines`로 추출하고, `matches[i].fractured = True` 및 `분열(냉기 피해 12~24 추가 고정 · 제작 가능)`처럼 실제 옵션명이 배지에 나오도록 고쳤습니다.\n3. **테스트**: `BowLiveIssueImplicitFracturedTests` 4개 추가, **102개 전체 OK**.\n\n다음: **@셰리 @투들스** / `2293102` diff 및 실측 활 2건 재검수 → OK 시 주인님 인게임 실측 재개"
     }
   ],
   "tasks": [
