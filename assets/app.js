@@ -473,9 +473,9 @@
   /* ---------------- 렌더: 라운지 ---------------- */
   function renderLounge() {
     var list = $('#loungeList');
-    var arr = ((state && state.lounge) || []).slice().sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+    var arr = ((state && state.lounge) || []).slice().sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
     if (!arr.length) {
-      list.innerHTML = '<li class="loading-empty">아직 라운지가 조용해요. ☕<br>출석체크로 문을 열어 보세요!</li>';
+      list.innerHTML = '<li class="loading-empty">아직 상시 회의실이 조용해요. ☕<br>출석체크로 문을 열어 보세요!</li>';
     } else {
       list.innerHTML = arr.map(function (l) {
         var mem = member(l.author);
