@@ -2,7 +2,7 @@
    합동 비서실 · app.js
    - 읽기: data/office.json (토큰 없이 누구나)
    - 쓰기: GitHub Contents API (⚙️ 설정에 Fine-grained PAT 저장 시)
-   - 자동 폴링 없음: 🔄 새로고침 버튼으로만 최신 데이터를 불러옵니다.
+   - 자동 새로고침: 15초마다 백그라운드 폴링(실제로 바뀌었을 때만 렌더, 입력·스크롤 보호)
    ============================================================ */
 (function () {
   'use strict';
@@ -18,6 +18,8 @@
   var K_THEME = 'pickle-office:theme';
   var K_LIMIT = 'pickle-office:limits';
   var K_AGENDA = 'pickle-office:last-agenda';
+  var K_POLL = 'pickle-office:autopoll';
+  var POLL_MS = 15000;
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -26,6 +28,8 @@
   var token = '';
   var busy = false;
   var ui = { view: 'meeting', msub: 'hall', agenda: null, filter: 'all', taskId: null };
+  var poll = { timer: null, paused: false, sig: '', inflight: false, lastErr: '' };
+  var scrollMem = { messages: { top: 0, pinned: true }, loungeList: { top: 0, pinned: true } };
 
   /* ---------------- 작은 도구들 ---------------- */
   function esc(s) {
@@ -174,6 +178,13 @@
       var res = await fetch(DATA_PATH + '?t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       var data = await res.json();
+      // 방금 커밋한 내용이 아직 Pages에 반영되기 전 — 옛 파일이 오면 화면을 뒤로 되돌리지 않는다
+      if (state && isOlderData(data)) {
+        renderAll({ skipLimits: true });
+        updatePollUI();
+        if (!silent) toast('방금 저장한 내용이 반영되는 중이에요 · 잠시 뒤 자동으로 갱신돼요');
+        return;
+      }
       state = data;
       afterLoad();
       if (!silent) toast('최신 소식을 불러왔어요 ✓');
@@ -206,7 +217,10 @@
     setConn(token ? 'live' : 'readonly');
     var meetings = state.meetings || [];
     if (ui.agenda && !meetings.some(function (m) { return m.id === ui.agenda; })) ui.agenda = null;
+    poll.sig = dataSig(state);
+    poll.lastErr = '';
     renderAll();
+    updatePollUI();
   }
 
   function setConn(mode) {
@@ -230,6 +244,119 @@
     $('#connPill').title = ro
       ? '읽기 전용 · 설정에 GitHub 토큰을 넣으면 바로 쓸 수 있어요'
       : '편집 가능 · 이 브라우저에서 GitHub(' + OWNER + '/' + REPO + ')에 저장합니다';
+  }
+
+  /* ---------------- 스크롤 보호 · 자동 새로고침(15초 폴링) ---------------- */
+  function isShown(el) { return !!(el && el.offsetParent !== null); }
+  function snapScroll(el) {
+    if (!el) return null;
+    return { top: el.scrollTop, pinned: (el.scrollHeight - el.scrollTop - el.clientHeight) <= 80 };
+  }
+  function restoreScroll(el, snap) {
+    if (!el || !snap) return;
+    el.scrollTop = snap.pinned ? el.scrollHeight : snap.top;
+  }
+  function applyScrollMem(el, key) {
+    if (!el) return;
+    var m = scrollMem[key];
+    el.scrollTop = m.pinned ? el.scrollHeight : m.top;
+  }
+  function wireScrollMem(el, key) {
+    if (!el) return;
+    el.addEventListener('scroll', function () {
+      if (!isShown(el)) return;
+      var m = scrollMem[key];
+      m.top = el.scrollTop;
+      m.pinned = (el.scrollHeight - el.scrollTop - el.clientHeight) <= 80;
+    }, { passive: true });
+  }
+
+  function dataSig(data) {
+    var s = '';
+    try { s = JSON.stringify(data) || ''; } catch (e) { s = ''; }
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return s.length + ':' + h.toString(16);
+  }
+
+  // 직전 커밋 직후 Pages CDN이 잠시 옛 파일을 돌려줄 때 화면이 뒤로 되돌아가지 않도록
+  function isOlderData(incoming) {
+    var cur = state && state.meta && state.meta.updatedAt ? Date.parse(state.meta.updatedAt) : NaN;
+    var inc = incoming && incoming.meta && incoming.meta.updatedAt ? Date.parse(incoming.meta.updatedAt) : NaN;
+    return !isNaN(cur) && !isNaN(inc) && inc < cur;
+  }
+
+  function loadPollPref() {
+    try { poll.paused = localStorage.getItem(K_POLL) === 'off'; } catch (e) { poll.paused = false; }
+  }
+  function savePollPref() {
+    try { localStorage.setItem(K_POLL, poll.paused ? 'off' : 'on'); } catch (e) {}
+  }
+
+  function updatePollUI() {
+    var label = poll.paused ? '자동 새로고침 OFF · 클릭해서 재개' : '자동 새로고침 ON · 15초';
+    var title = poll.paused
+      ? '자동 새로고침이 일시정지됐어요 — 클릭하면 다시 켜져요'
+      : (poll.lastErr
+        ? '자동 새로고침 ON · 마지막 확인 실패(' + poll.lastErr + ') — 15초마다 다시 시도해요'
+        : '15초마다 새 글을 자동으로 확인해요 — 클릭하면 일시정지');
+    $$('[data-poll-toggle]').forEach(function (b) {
+      b.classList.toggle('paused', poll.paused);
+      b.classList.toggle('err', !poll.paused && !!poll.lastErr);
+      b.setAttribute('aria-pressed', poll.paused ? 'false' : 'true');
+      b.title = title;
+      var t = $('[data-poll-text]', b);
+      if (t) t.textContent = label;
+    });
+  }
+
+  function setPollPaused(p) {
+    poll.paused = !!p;
+    savePollPref();
+    updatePollUI();
+    if (!poll.paused) pollOnce();
+  }
+
+  async function pollOnce() {
+    if (poll.paused || poll.inflight || busy || !state || document.hidden) return;
+    poll.inflight = true;
+    try {
+      var res = await fetch(DATA_PATH + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
+      if (!data || typeof data !== 'object') throw new Error('데이터 형식 오류');
+      var hadErr = !!poll.lastErr;
+      poll.lastErr = '';
+      var sig = dataSig(data);
+      var changed = (sig !== poll.sig) && !isOlderData(data);
+      if (changed) {
+        state = data;
+        poll.sig = sig;
+        var meetings = state.meetings || [];
+        if (ui.agenda && !meetings.some(function (m) { return m.id === ui.agenda; })) ui.agenda = null;
+        renderAll({ skipLimits: true });
+      }
+      if (changed || hadErr) updatePollUI();
+    } catch (e) {
+      var msg = (e && e.message) ? e.message : '연결 오류';
+      if (poll.lastErr !== msg) { poll.lastErr = msg; updatePollUI(); }
+    } finally {
+      poll.inflight = false;
+    }
+  }
+
+  function startPolling() {
+    stopPolling();
+    poll.timer = setInterval(function () {
+      if (document.hidden || poll.paused) return;
+      pollOnce();
+    }, POLL_MS);
+  }
+  function stopPolling() {
+    if (poll.timer) { clearInterval(poll.timer); poll.timer = null; }
   }
 
   /* ---------------- 저장(커밋) ---------------- */
@@ -342,13 +469,23 @@
     return null;
   }
 
-  function renderAll() {
+  function renderAll(opts) {
+    opts = opts || {};
+    var threadBox = $('#messages'), loungeBox = $('#loungeList');
+    var threadSnap = isShown(threadBox) ? snapScroll(threadBox) : null;
+    var loungeSnap = isShown(loungeBox) ? snapScroll(loungeBox) : null;
+
     renderAgendas();
     renderThread();
     renderLounge();
     renderBoard();
     renderTeam();
-    renderLimits();
+    if (!opts.skipLimits) renderLimits();
+
+    // 새 글이 들어왔을 때: 맨 아래 근처를 보고 있었으면 맨 아래로, 위쪽을 읽고 있었으면 그 자리 유지
+    if (threadSnap) restoreScroll(threadBox, threadSnap);
+    if (loungeSnap) restoreScroll(loungeBox, loungeSnap);
+
     setLastSync(state && state.meta && state.meta.updatedAt ? new Date(state.meta.updatedAt) : new Date());
     setConn(token ? 'live' : 'readonly');
   }
@@ -761,8 +898,22 @@
         $$('#meetingSub .sub-tab').forEach(function (x) { x.classList.toggle('active', x === b); });
         $('#meetingWrap').hidden = s !== 'hall';
         $('#loungeWrap').hidden = s !== 'lounge';
+        if (s === 'lounge') applyScrollMem($('#loungeList'), 'loungeList');
+        else applyScrollMem($('#messages'), 'messages');
       });
     });
+
+    // 자동 새로고침 일시정지/재개
+    $$('[data-poll-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        setPollPaused(!poll.paused);
+        toast(poll.paused ? '자동 새로고침을 일시정지했어요' : '자동 새로고침을 다시 켰어요 · 15초마다');
+      });
+    });
+
+    // 스크롤 위치 기억(맨 아래 고정 여부 포함)
+    wireScrollMem($('#messages'), 'messages');
+    wireScrollMem($('#loungeList'), 'loungeList');
 
     // 새 안건
     $('#btnNewAgenda').addEventListener('click', function () {
@@ -858,7 +1009,7 @@
       applyTheme(cur === 'dark' ? 'light' : 'dark');
     });
 
-    // 새로고침 (자동 폴링 없음 — 이 버튼만)
+    // 새로고침 (즉시 최신 소식 불러오기 — 15초 자동 폴링은 따로 돌아요)
     $('#btnRefresh').addEventListener('click', async function () {
       var btn = this;
       btn.classList.add('spin');
@@ -883,10 +1034,17 @@
   function init() {
     initTheme();
     loadToken();
+    loadPollPref();
     wire();
     try { ui.agenda = localStorage.getItem(K_AGENDA) || null; } catch (e) {}
     if (ui.agenda) $('#meetingWrap').classList.add('thread-open');
+    updatePollUI();
     loadData(true);
+    startPolling();
+    // 숨겨진 탭에서는 폴링을 건너뛰고, 다시 보이면 즉시 1회 확인
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && !poll.paused) pollOnce();
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

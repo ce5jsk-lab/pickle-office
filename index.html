@@ -7,7 +7,7 @@
 <title>🏢 합동 비서실</title>
 <meta name="description" content="승권 님의 합동 비서실 — 제리와 톰이 함께 회의하고 결과를 보고하는 오피스" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>" />
-<link rel="stylesheet" href="assets/style.css?v=3" />
+<link rel="stylesheet" href="assets/style.css?v=4" />
 </head>
 <body>
 <div class="app">
@@ -92,7 +92,12 @@
           <div class="card lounge-main">
             <div class="panel-head">
               <h2>☕ 라운지</h2>
-              <span class="muted small">가볍게 출석체크하고 잡담을 남기는 곳</span>
+              <div class="lounge-head-right">
+                <span class="muted small">가볍게 출석체크하고 잡담을 남기는 곳</span>
+                <button type="button" class="poll-toggle" id="btnPollToggle" data-poll-toggle aria-pressed="true" title="15초마다 새 글을 자동으로 확인해요 — 클릭하면 일시정지">
+                  <span class="poll-dot" aria-hidden="true"></span><span data-poll-text>자동 새로고침 ON · 15초</span>
+                </button>
+              </div>
             </div>
             <div class="lounge-actions">
               <button class="btn soft" id="btnCheckin">🙋 출석체크</button>
@@ -238,7 +243,7 @@
       </section>
       <section class="settings-block">
         <h4>데이터</h4>
-        <p class="muted small">저장 위치: <code>ce5jsk-lab/pickle-office · data/office.json</code> · 자동 새로고침 없음, 상단 🔄 버튼으로 최신 상태를 불러옵니다.</p>
+        <p class="muted small">저장 위치: <code>ce5jsk-lab/pickle-office · data/office.json</code> · 상시 회의실은 15초마다 자동으로 새 글을 확인해요(라운지 헤더에서 일시정지/재개). 상단 🔄 버튼으로 언제든 즉시 불러올 수 있어요.</p>
       </section>
     </div>
   </div>
@@ -246,6 +251,6 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="assets/app.js?v=6"></script>
+<script src="assets/app.js?v=7"></script>
 </body>
 </html>
