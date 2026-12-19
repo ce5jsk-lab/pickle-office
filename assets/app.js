@@ -631,7 +631,7 @@
 
   function renderTeam() {
     var grid = $('#teamGrid');
-    var order = ['jerry', 'balam', 'seunggwon'];
+    var order = ['jerry', 'balam', 'sheri', 'seunggwon'];
     var tasks = (state && state.tasks) || [];
     grid.innerHTML = order.map(function (id) {
       var m = member(id);
