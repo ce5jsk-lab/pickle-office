@@ -1,0 +1,738 @@
+{
+  "author": "셰리 (Fubgun 1.0 원본 기반)",
+  "link": "https://mobalytics.gg/poe-2/builds/ice-shot-deadeye-leveling-guide",
+  "ascendancy": "Ranger1",
+  "inventory_slots": [
+    {
+      "additional_text": "<gold>{활 — 피해의 전부}\\n1. 높은 물리 피해\\n2. 공격 속도\\n3. 치명타 확률\\n4. 활 스킬 피해 증가\\n<red>{방어 옵션이 없어도 피해가 오르면 교체하십시오. 지금 활이 강하니 더 센 활이 나올 때만 바꾸십시오.}",
+      "inventory_id": "Weapon1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{화살통 — 두 번째 무기}\\n1. 투사체 스킬 레벨\\n2. 활 스킬 피해 / 공격 속도\\n3. 치명타 확률\\n4. 공격에 추가 피해(냉기·물리 우선)\\n<red>{생명력·저항 때문에 피해 옵션을 버리지 마십시오.}",
+      "inventory_id": "Offhand1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{투구}\\n1. 부족한 원소 저항(음수만 피하기)\\n2. 치명타 / 정확도\\n<grey>{생명력은 있으면 좋고 없어도 됩니다.}",
+      "inventory_id": "Helm1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{갑옷}\\n1. 원소 저항(음수만 피하기)\\n2. 정신력\\n<grey>{방어 수치는 보지 마십시오. 저항이 붙은 가벼운 갑옷이면 됩니다.}",
+      "inventory_id": "BodyArmour1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{장갑}\\n1. 공격 속도\\n2. 공격에 추가 냉기/물리 피해\\n3. 치명타\\n<grey>{저항은 음수일 때만 챙기십시오.}",
+      "inventory_id": "Gloves1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{장화 — 이동 속도만 봅니다}\\n1. 이동 속도\\n2. 부족한 원소 저항\\n<red>{이동 속도가 없는 장화는 교체 후보입니다.}",
+      "inventory_id": "Boots1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{목걸이}\\n1. 투사체 스킬 레벨\\n2. 치명타 피해 / 치명타 확률\\n3. 정신력\\n<red>{지금 복수의 갑충석은 버리지 마십시오. 교체하면 보관하거나 파십시오.}",
+      "inventory_id": "Amulet1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{허리띠}\\n1. 부족한 원소 저항\\n2. 힘/속성 요구 충족\\n<grey>{호신부 칸이 늘어나면 더 좋습니다.}",
+      "inventory_id": "Belt1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{반지 1}\\n1. 공격에 추가 피해(냉기·물리 우선)\\n2. 치명타 확률\\n3. 부족한 원소 저항\\n<red>{저항이 음수일 때만 저항 반지를 끼십시오.}",
+      "inventory_id": "Ring1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{반지 2}\\n1. 공격에 추가 피해(냉기·물리 우선)\\n2. 치명타 확률\\n3. 부족한 원소 저항\\n<red>{카오스 저항 반지는 냉기 저항을 다른 장비로 메운 뒤에 끼십시오.}",
+      "inventory_id": "Ring2",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{생명력 플라스크}\n즉시 회복 옵션을 우선하십시오. 레벨 구간이 오르면 상위 플라스크로 교체하십시오.",
+      "inventory_id": "Flask1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{마나 플라스크}\n얼음 화살은 마나를 많이 씁니다. 회복량/충전 속도를 보십시오.",
+      "inventory_id": "Flask1",
+      "slot_x": 1,
+      "slot_y": 0
+    },
+    {
+      "additional_text": "<gold>{호신부}\n1순위 해동, 2순위 지혈, 3순위 기절 관련\n<red>{동결 해제가 제일 중요합니다.}",
+      "inventory_id": "Charm1",
+      "slot_x": 0,
+      "slot_y": 0
+    },
+    {
+      "inventory_id": "Charm1",
+      "slot_x": 1,
+      "slot_y": 0,
+      "additional_text": "<gold>{호신부 2 — 지혈}\n출혈을 지웁니다. 칸이 열리면 넣으십시오."
+    },
+    {
+      "inventory_id": "Charm1",
+      "slot_x": 2,
+      "slot_y": 0,
+      "additional_text": "<gold>{호신부 3 — 기절 대비}\n칸이 열리면 기절 관련 호신부를 넣으십시오. 은빛주먹 같은 한 방 구간에서 도움이 됩니다."
+    }
+  ],
+  "name": "[셰리] 얼음화살 극공 SC (43~100레벨)",
+  "passives": [
+    {
+      "id": "projectiles15"
+    },
+    {
+      "id": "projectiles22"
+    },
+    {
+      "id": "projectiles8"
+    },
+    {
+      "id": "projectiles14"
+    },
+    {
+      "id": "ranger_huntress_notable2"
+    },
+    {
+      "id": "projectiles16"
+    },
+    {
+      "id": "projectiles23"
+    },
+    {
+      "id": "projectiles17"
+    },
+    {
+      "id": "ranged6"
+    },
+    {
+      "id": "dexterity19"
+    },
+    {
+      "id": "dexterity20"
+    },
+    {
+      "id": "attributes29"
+    },
+    {
+      "id": "dexterity34"
+    },
+    {
+      "id": "dexterity40"
+    },
+    {
+      "id": "dexterity12_"
+    },
+    {
+      "id": "dexterity54"
+    },
+    {
+      "id": "attack6"
+    },
+    {
+      "id": "attack2"
+    },
+    {
+      "id": "dexterity55"
+    },
+    {
+      "id": "dexterity82_"
+    },
+    {
+      "id": "movement_speed5"
+    },
+    {
+      "id": "movement_speed4"
+    },
+    {
+      "id": "movement_speed9"
+    },
+    {
+      "id": "dexterity52"
+    },
+    {
+      "id": "dexterity51"
+    },
+    {
+      "id": "attributes10"
+    },
+    {
+      "id": "cold48"
+    },
+    {
+      "id": "dexterity39"
+    },
+    {
+      "id": "dexterity11"
+    },
+    {
+      "id": "dexterity50"
+    },
+    {
+      "id": "dexterity10"
+    },
+    {
+      "id": "dexterity5"
+    },
+    {
+      "id": "dexterity6"
+    },
+    {
+      "id": "cold29"
+    },
+    {
+      "id": "cold39__"
+    },
+    {
+      "id": "attack_speed37"
+    },
+    {
+      "id": "attack_speed46"
+    },
+    {
+      "id": "shadow_monk_notable1"
+    },
+    {
+      "id": "cold28"
+    },
+    {
+      "id": "shadow_monk_notable2"
+    },
+    {
+      "id": "evasion_and_energy_shield27"
+    },
+    {
+      "id": "evasion_and_energy_shield35_"
+    },
+    {
+      "id": "evasion_and_energy_shield26"
+    },
+    {
+      "id": "exploiting_elemental_ailments8"
+    },
+    {
+      "id": "exploiting_elemental_ailments10"
+    },
+    {
+      "id": "cold45"
+    },
+    {
+      "id": "cold44"
+    },
+    {
+      "id": "attack41__"
+    },
+    {
+      "id": "azmerianimals38"
+    },
+    {
+      "id": "azmerianimals40"
+    },
+    {
+      "id": "azmerianimals41"
+    },
+    {
+      "id": "azmerianimals42"
+    },
+    {
+      "id": "attributes36"
+    },
+    {
+      "id": "frenzy_charges2"
+    },
+    {
+      "id": "frenzy_charges1"
+    },
+    {
+      "id": "frenzy_charges7_"
+    },
+    {
+      "id": "dexterity36"
+    },
+    {
+      "id": "dexterity38"
+    },
+    {
+      "id": "attack51"
+    },
+    {
+      "id": "attack50"
+    },
+    {
+      "id": "attack46"
+    },
+    {
+      "id": "elemental27"
+    },
+    {
+      "id": "elemental26"
+    },
+    {
+      "id": "elemental16"
+    },
+    {
+      "id": "elemental32"
+    },
+    {
+      "id": "jewel_slot1963"
+    },
+    {
+      "id": "bow5"
+    },
+    {
+      "id": "bow8"
+    },
+    {
+      "id": "bow13"
+    },
+    {
+      "id": "jewel_slot1957"
+    },
+    {
+      "id": "bow9"
+    },
+    {
+      "id": "bow14"
+    },
+    {
+      "id": "bow7"
+    },
+    {
+      "id": "quivers2"
+    },
+    {
+      "id": "quivers3"
+    },
+    {
+      "id": "quivers4"
+    },
+    {
+      "id": "cold_penetration6"
+    },
+    {
+      "id": "cold_penetration1"
+    },
+    {
+      "id": "cold_penetration7"
+    },
+    {
+      "id": "cold_penetration24"
+    },
+    {
+      "id": "accuracy37"
+    },
+    {
+      "id": "accuracy38"
+    },
+    {
+      "id": "accuracy39"
+    },
+    {
+      "id": "accuracy40"
+    },
+    {
+      "id": "projectiles24"
+    },
+    {
+      "id": "projectiles25"
+    },
+    {
+      "id": "projectiles30"
+    },
+    {
+      "id": "criticals11"
+    },
+    {
+      "id": "criticals3"
+    },
+    {
+      "id": "criticals15"
+    },
+    {
+      "id": "criticals14"
+    },
+    {
+      "id": "criticals12"
+    },
+    {
+      "id": "frenzy_charges12"
+    },
+    {
+      "id": "frenzy_charges4"
+    },
+    {
+      "id": "frenzy_charges6"
+    },
+    {
+      "id": "frenzy_charges9"
+    },
+    {
+      "id": "evasion17_"
+    },
+    {
+      "id": "evasion31"
+    },
+    {
+      "id": "bow15"
+    },
+    {
+      "id": "elemental_attacks6",
+      "weapon_set": 1
+    },
+    {
+      "id": "elemental_attacks8",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack35",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack36",
+      "weapon_set": 1
+    },
+    {
+      "id": "elemental54",
+      "weapon_set": 1
+    },
+    {
+      "id": "elemental55",
+      "weapon_set": 1
+    },
+    {
+      "id": "elemental56",
+      "weapon_set": 1
+    },
+    {
+      "id": "bow19",
+      "weapon_set": 1
+    },
+    {
+      "id": "bow20",
+      "weapon_set": 1
+    },
+    {
+      "id": "bow21",
+      "weapon_set": 1
+    },
+    {
+      "id": "bow23",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack13_",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack14",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack16",
+      "weapon_set": 1
+    },
+    {
+      "id": "heralds12_",
+      "weapon_set": 1
+    },
+    {
+      "id": "heralds10",
+      "weapon_set": 1
+    },
+    {
+      "id": "heralds16_",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack5",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack42",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack43",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack45",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack_speed57",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack_speed58",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack_speed60_",
+      "weapon_set": 1
+    },
+    {
+      "id": "dexterity81",
+      "weapon_set": 2
+    },
+    {
+      "id": "attributes9",
+      "weapon_set": 2
+    },
+    {
+      "id": "marks16",
+      "weapon_set": 2
+    },
+    {
+      "id": "marks5_",
+      "weapon_set": 2
+    },
+    {
+      "id": "marks15",
+      "weapon_set": 2
+    },
+    {
+      "id": "marks12",
+      "weapon_set": 2
+    },
+    {
+      "id": "marks13",
+      "weapon_set": 2
+    },
+    {
+      "id": "marks17",
+      "weapon_set": 2
+    },
+    {
+      "id": "shock3",
+      "weapon_set": 2
+    },
+    {
+      "id": "shock4",
+      "weapon_set": 2
+    },
+    {
+      "id": "shock15",
+      "weapon_set": 2
+    },
+    {
+      "id": "shock6",
+      "weapon_set": 2
+    },
+    {
+      "id": "dexterity85_",
+      "weapon_set": 2
+    },
+    {
+      "id": "dexterity57",
+      "weapon_set": 2
+    },
+    {
+      "id": "attributes74",
+      "weapon_set": 2
+    },
+    {
+      "id": "dexterity58",
+      "weapon_set": 2
+    },
+    {
+      "id": "marks32",
+      "weapon_set": 2
+    },
+    {
+      "id": "marks30",
+      "weapon_set": 2
+    },
+    {
+      "id": "marks29",
+      "weapon_set": 2
+    },
+    {
+      "id": "azmerianimals47",
+      "weapon_set": 2
+    },
+    {
+      "id": "azmerianimals43",
+      "weapon_set": 2
+    },
+    {
+      "id": "azmerianimals44",
+      "weapon_set": 2
+    },
+    {
+      "id": "azmerianimals48",
+      "weapon_set": 2
+    },
+    {
+      "id": "marks14",
+      "weapon_set": 2
+    },
+    {
+      "id": "AscendancyRanger1Small2",
+      "additional_text": "<silver>{1차 시련으로 가는 길}\n투사체 근접성 전문화를 찍습니다."
+    },
+    {
+      "id": "AscendancyRanger1Notable2_Choice",
+      "additional_text": "<gold>{1차 전직: 투사체 근접성 전문화}\n<red>{스파이크 버전은 장거리 사격을 고르십시오.}\n<grey>{근거리 사격은 원본의 소프트코어 속도 선택입니다. 하드코어·패드에서는 거리 유지가 안전합니다.}"
+    },
+    {
+      "id": "AscendancyRanger1Small1__",
+      "additional_text": "<silver>{2차 시련으로 가는 길}\n끝없는 탄약을 찍습니다."
+    },
+    {
+      "id": "AscendancyRanger1Notable1",
+      "additional_text": "<gold>{2차 전직: 끝없는 탄약}\n투사체 1개 추가. 사냥 속도가 한 단계 오릅니다."
+    },
+    {
+      "id": "AscendancyRanger1Small3",
+      "additional_text": "<silver>{3차 시련으로 가는 길}\n몰려드는 바람을 찍습니다."
+    },
+    {
+      "id": "AscendancyRanger1Notable3",
+      "additional_text": "<gold>{3차 전직: 몰려드는 바람}\n순풍으로 이동·스킬 속도가 오릅니다. 피격당하면 사라지니 맞지 않는 것이 핵심입니다."
+    },
+    {
+      "id": "AscendancyRanger1Small8",
+      "additional_text": "<silver>{4차 시련으로 가는 길}\n신기루 명사수를 찍습니다."
+    },
+    {
+      "id": "AscendancyRanger1Notable4",
+      "additional_text": "<gold>{4차 전직: 신기루 명사수}\n복제 궁수가 함께 쏩니다."
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gem/SkillGemIceShot",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemIceBiteTwo"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemFork"
+        }
+      ],
+      "additional_text": "<gold>{얼음 화살 — 주력, 지금 11레벨}\\nX 버튼 추천.\\n<red>{4번째 소켓은 상위 쥬얼러가 필요합니다. 4등급 미가공 보조 2개는 그때 쓸 보조용으로 아껴 두십시오.}"
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemSnipe",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemConcentratedEffect"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemElementalFocus"
+        }
+      ],
+      "additional_text": "<gold>{저격 — 보스 마무리}\n동결 확인 후 연발 사격 → 저격.\n<red>{기회의 창은 넣지 마십시오. 퍼펙트 타이밍 창이 좁아집니다.}\n<grey>{진동과 흰 기운이 오는 순간 손을 떼십시오. 실패하면 그 자리에서 다시 차지하지 말고 구르십시오.}"
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemFreezingMark",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemChargedMark"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPersistenceTwo"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemEternalMark"
+        }
+      ],
+      "additional_text": "<gold>{동결의 징표 — 최종 목표형}\\n지금 꽂아 둔 지속시간 연장 I + 영원한 징표 + 착취의 징표 I는 그대로 두십시오. 파일 표시는 나중 교체 목표입니다.\\n보스전에 먼저 겁니다. 무기 세트 2 징표 패시브와 연결됩니다."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemHeraldOfIce",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemElementalFocus"
+        }
+      ],
+      "additional_text": "<gold>{얼음의 전령 — 정신력 30}\\n항상 켜 두는 1순위 지속 스킬입니다. 하위 쥬얼러로 3소켓을 뚫어 보조를 채우십시오."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemBarrage",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemIngenuity"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemArcaneTempoTwo"
+        }
+      ],
+      "additional_text": "<gold>{연발 사격 — 최종 목표형}\\n지금 꽂아 둔 재사용 대기시간 회복 I + 고조된 충전 + 영속적인 충전은 그대로 두십시오. 파일 표시는 나중 교체 목표입니다.\\n저격 직전에만 누르십시오. 순서: 동결 → 연발 사격 → 저격."
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemIceTippedArrows",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemExpedite"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect"
+        }
+      ],
+      "additional_text": "<gold>{얼음 촉 화살}\\n동결 보조입니다. 하위 쥬얼러로 3소켓을 뚫어도 됩니다."
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemCombatFrenzy",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemProfusion"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemLunarBombardment"
+        }
+      ],
+      "additional_text": "<gold>{전투 격분 — 정신력 30}\\n얼음의 전령과 함께 켜십시오. 달빛이 떨어지는 건 여기 붙은 달빛 포격 보조 때문입니다.\\n<red>{보조 2개로 충분합니다. 하위 쥬얼러로 뚫지 마십시오.}"
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemTornadoShot",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemPersistence"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemOverabundance"
+        }
+      ],
+      "additional_text": "<gold>{회오리 사격 — 바람의 무희 자리에 넣으십시오}\\n보스나 몹 몰린 곳에 먼저 깔고, 회오리 쪽으로 얼음 화살을 쏘면 투사체가 복제됩니다.\\n보조는 전부 1등급으로 깎으십시오: 지속시간 연장 I + 과잉 I + 빠른 공격 I.\\n<red>{4등급 미가공 보조는 여기에 쓰지 마십시오. 얼음 화살 4번째 소켓용으로 아껴 두십시오.}\\n<grey>{빠른 공격 I는 파일에 안 들어 있으니 직접 꽂으십시오. 하위 쥬얼러로 3소켓을 뚫은 뒤 넣으면 됩니다.}"
+    }
+  ],
+  "description": "지금 43레벨 주의: 이미 꽂아 둔 연발 사격(재사용 대기시간 회복 I + 고조된 충전 + 영속적인 충전)과 동결의 징표(지속시간 연장 I + 영원한 징표 + 착취의 징표 I)는 그대로 두십시오. 이 파일에 표시된 보조는 최종 목표형이라 지금 갈아끼우는 목록이 아닙니다. 4등급 미가공 보조 2개는 얼음 화살 4번째 소켓용으로 아껴 두십시오.\n지금 목걸이 복수의 갑충석은 버리지 마십시오. 극공 목걸이로 교체하게 되면 보관하거나 파십시오.\n\n셰리 버전 — 소프트코어 극공, 43레벨부터 엔드게임까지 쓰는 단일 파일입니다.\n방어는 버립니다. 죽으면 다시 하면 됩니다. 장비와 패시브는 전부 피해·치명타·공격 속도 우선입니다.\n\n지금 43레벨에서 찍을 순서:\n1. 날렵한 후속타 방향 공격 속도 노드부터 찍으십시오.\n2. 그다음 냉기 피해 노드, 얼음의 전령 강화 노드, 격분 충전 노드 순서입니다.\n3. 생명력 노드는 이 구간에 없습니다. 생명력은 장비에서 오는 만큼만 쓰십시오.\n패시브 총 90포인트(공용 66 + 무기 세트 24씩)라 60레벨에 다 찍을 수 없고, 캠페인 특화의 서를 다 받으면 67레벨에 완성됩니다. 60레벨부터는 공용 줄기를 먼저 찍고 무기 세트 가지는 마지막에 채우십시오.\n\n극공 체크포인트:\n- 활이 피해의 전부입니다. 물리 피해와 공격 속도가 오르는 활이면 방어 옵션이 없어도 교체하십시오.\n- 화살통은 투사체 스킬 레벨, 활 스킬 피해, 공격 속도, 치명타 순서로 보십시오.\n- 저항은 음수만 피하면 됩니다. 상한 맞추려고 피해 옵션을 버리지 마십시오.\n- 이동 속도는 장화에서만 챙기십시오. 나머지는 전부 피해입니다.\n\n패드 추천: X 얼음 화살, A 회피, LT+A 상호작용/줍기.\n보스 순서: 회오리 사격 먼저 깔기 → 동결의 징표 → 얼음 화살로 동결 → 연발 사격 → 저격.\n전직 순서: 투사체 근접성 전문화 → 끝없는 탄약 → 몰려드는 바람 → 신기루 명사수.\n정신력: 얼음의 전령 30 + 전투 격분 30 = 60이면 충분합니다. 바람의 무희는 뺐습니다. 그 자리에 회오리 사격을 넣으십시오.\n탈출 사격은 그대로 유지하십시오. 회오리 자리는 바람의 무희를 빼서 만듭니다.\n장비 슬롯 아이콘에 마우스를 올리면 슬롯별 극공 우선순위가 보입니다.\n\n67레벨 이후 100레벨까지 찍는 순서 (총 123포인트 완성):\n- 68~71레벨: 활 피해 → 활 정확도 → 깃털 장식(투사체 속도가 활 피해에도 적용) → 주얼 소켓. 주얼은 공격 속도·치명타 피해·냉기 피해 중 좋은 것을 끼우십시오.\n- 72~74레벨: 활 치명타 피해 → 저격수(멀리 날아갈수록 치명타 피해 증가) → 활 치명타 피해.\n- 75~77레벨: 화살통 효과 2개 → 명궁의 손길(장착한 화살통 보너스 32% 증가 합계).\n- 78~81레벨: 냉기 저항 관통 3개 → 꿰뚫는 얼음(냉기 저항 15% 관통). 합계 냉기 저항 33% 관통입니다.\n- 82~85레벨: 정확도·공격 속도 3개 → 정밀 포화(공격 속도·투사체 속도·정확도).\n- 86~88레벨: 원거리 투사체 피해 2개 → 멀리서 찾아온 죽음(6미터 밖 적에게 피해·치명타 피해 증가).\n- 89~93레벨: 치명타 피해 → 몰아치는 파도(최근 치명타 시 피해 증가) → 치명타 피해 3개.\n- 94~97레벨: 격분 충전 지속시간 3개 → 열정(격분 충전 최대치 +1). 연발 사격 반복이 늘어납니다.\n- 98~99레벨: 회피 → 탈출 속도(이동 속도·회피).\n- 100레벨: 활 공격 속도.\n무기 세트 24개는 그대로입니다. 추가 33개는 전부 공용 노드라 두 무기 세트 모두에 적용됩니다."
+}
