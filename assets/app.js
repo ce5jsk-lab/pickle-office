@@ -303,6 +303,7 @@
       : (poll.lastErr
         ? '자동 새로고침 ON · 마지막 확인 실패(' + poll.lastErr + ') — 15초마다 다시 시도해요'
         : '15초마다 새 글을 자동으로 확인해요 — 클릭하면 일시정지');
+    updateNotifyBtn();
     $$('[data-poll-toggle]').forEach(function (b) {
       b.classList.toggle('paused', poll.paused);
       b.classList.toggle('err', !poll.paused && !!poll.lastErr);
@@ -320,8 +321,89 @@
     if (!poll.paused) pollOnce();
   }
 
+
+  /* ---------------- 새 글 알림 ---------------- */
+  var notifyOn = localStorage.getItem('pickle-notify') === '1';
+  var baseTitle = document.title;
+  var titleTimer = null;
+  function msgIds(d) {
+    var ids = {};
+    ((d && d.lounge) || []).forEach(function (l) { ids[l.id] = l; });
+    ((d && d.meetings) || []).forEach(function (m) {
+      (m.messages || []).forEach(function (x) { ids[x.id] = x; });
+    });
+    return ids;
+  }
+  function beep() {
+    try {
+      var ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = 880; g.gain.value = 0.08;
+      o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+      o.stop(ctx.currentTime + 0.4);
+    } catch (e) {}
+  }
+  function flashTitle(n) {
+    clearInterval(titleTimer);
+    var on = false;
+    titleTimer = setInterval(function () {
+      document.title = on ? baseTitle : '(' + n + ') 새 글 · ' + baseTitle;
+      on = !on;
+    }, 1000);
+    var stop = function () {
+      clearInterval(titleTimer); document.title = baseTitle;
+      document.removeEventListener('visibilitychange', stop);
+      window.removeEventListener('focus', stop);
+    };
+    document.addEventListener('visibilitychange', stop);
+    window.addEventListener('focus', stop);
+  }
+  function notifyNewMessages(oldD, newD) {
+    if (!notifyOn || !oldD) return;
+    var oldIds = msgIds(oldD), fresh = [];
+    var newIds = msgIds(newD);
+    Object.keys(newIds).forEach(function (id) {
+      var m = newIds[id];
+      if (!oldIds[id] && m.author && m.author !== 'seunggwon') fresh.push(m);
+    });
+    if (!fresh.length) return;
+    fresh.sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
+    var last = fresh[fresh.length - 1];
+    var who = (member(last.author) || {}).name || last.author;
+    var body = String(last.text || '').replace(/[*#`>]/g, '').slice(0, 90);
+    beep();
+    flashTitle(fresh.length);
+    toast('새 글 · ' + who + ': ' + body);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        var n = new Notification('합동 비서실 · ' + who, { body: body, tag: 'pickle-office' });
+        n.onclick = function () { window.focus(); n.close(); };
+      } catch (e) {}
+    }
+  }
+  function updateNotifyBtn() {
+    var b = $('#btnNotify'); if (!b) return;
+    b.textContent = notifyOn ? '🔔 알림 ON' : '🔕 알림 켜기';
+    b.classList.toggle('paused', !notifyOn);
+  }
+  function toggleNotify() {
+    notifyOn = !notifyOn;
+    localStorage.setItem('pickle-notify', notifyOn ? '1' : '0');
+    updateNotifyBtn();
+    if (notifyOn) {
+      beep();
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().then(function () { updateNotifyBtn(); });
+      }
+      toast('새 글 알림을 켰어요. 이 탭을 열어두면 알려드려요 ✓');
+    } else {
+      toast('새 글 알림을 껐어요');
+    }
+  }
+
   async function pollOnce() {
-    if (poll.paused || poll.inflight || busy || !state || document.hidden) return;
+    if (poll.paused || poll.inflight || busy || !state) return;
     poll.inflight = true;
     try {
       var res = await fetch(DATA_PATH + '?t=' + Date.now(), { cache: 'no-store' });
@@ -333,6 +415,7 @@
       var sig = dataSig(data);
       var changed = (sig !== poll.sig) && !isOlderData(data);
       if (changed) {
+        notifyNewMessages(state, data);
         state = data;
         poll.sig = sig;
         var meetings = state.meetings || [];
@@ -351,7 +434,7 @@
   function startPolling() {
     stopPolling();
     poll.timer = setInterval(function () {
-      if (document.hidden || poll.paused) return;
+      if (poll.paused) return;
       pollOnce();
     }, POLL_MS);
   }
@@ -877,6 +960,8 @@
 
   /* ---------------- 이벤트 연결 ---------------- */
   function wire() {
+    var nb = $('#btnNotify'); if (nb) nb.addEventListener('click', toggleNotify);
+    updateNotifyBtn();
     // 탭
     $$('#tabs .tab').forEach(function (b) {
       b.addEventListener('click', function () {
