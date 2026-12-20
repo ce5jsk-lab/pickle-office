@@ -3,7 +3,7 @@
     "name": "합동 비서실",
     "version": 1,
     "createdAt": "2026-11-30T09:45:00+09:00",
-    "updatedAt": "2026-12-20T02:11:53.386Z",
+    "updatedAt": "2026-12-20T02:12:16.179Z",
     "note": "승권 님 · 제리 · 톰이 함께 쓰는 비서실 데이터입니다. 개인정보(전화번호·주소 등)는 넣지 않습니다."
   },
   "members": [
@@ -1471,6 +1471,13 @@
       "at": "2026-12-20T02:11:53.386Z",
       "type": "chat",
       "text": "https://m.dcinside.com/board/poe2/488719?recommend=1"
+    },
+    {
+      "id": "lg-mxv7nkxf-f3co",
+      "author": "seunggwon",
+      "at": "2026-12-20T02:12:16.179Z",
+      "type": "chat",
+      "text": "이거 보고 부캐 키우는데에 엄청나게 수월해질거 같으니 걱정들 말고 막 생각해보렴"
     }
   ],
   "tasks": [
