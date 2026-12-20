@@ -1,0 +1,372 @@
+{
+ "name": "[셰리] 리치 레벨링 47~55",
+ "author": "셰리",
+ "link": "https://github.com/ce5jsk-lab/pickle-office/blob/main/poe2/sheri-lich-leveling-47-55.build",
+ "description": "소프트코어 리치 47레벨에서 55레벨까지 정수 흡수와 전염으로 빠르게 미는 레벨링 파일입니다.\n약했던 이유는 찍는 순서입니다. 하드코어 방어 클러스터를 버리고 공허와 어둠의 등장을 47레벨 예산 58포인트 안에 넣었습니다.\n찍는 순서: 에너지 보호막 줄기, 지속되는 공포, 강령시종, 광기로의 추락, 공허, 어둠의 등장.\n버릴 것: 기절과 상태이상 한계치 클러스터 전부, 통찰력, 빛나는 왕관, 꿈포획자 갈래.\n운용: 전염 먼저, 정수 흡수 한 번, 발굴 구조물이 다음 무리로 운반, 확산이 녹이는 동안 이동. 보스는 절망, 어둠의 제웅, 전염, 정수 흡수, 부패 쌓이면 영혼 추출.\n정신력: 신성 모독 시간의 사슬 60과 고사시키는 존재 30으로 90 점유. 5막 정신력 +40 전까지 정신력 목걸이 유지.\n48레벨부터 55레벨 추가 포인트는 위력적인 주문, 참을성 있는 방어막, 지속되는 속삭임 방향으로 찍으세요.\n주의: 멸망의 속삭임, 미가공된 힘, 통제 구역은 노드 아이디가 검증되지 않아 파일에 넣지 않았습니다. 멸망의 속삭임은 이미 취득한 상태라 환불할 때 그 노드는 남기거나 수동으로 다시 찍으세요. 촉발, 위축의 손길, 의식의 저주, 느린 효력 보조도 젬 아이디 미검증이라 파일에 없으니 지금 붙어 있는 건 그대로 유지하세요.",
+ "ascendancy": "Witch3",
+ "passives": [
+  {
+   "id": "AscendancyWitch3Small6_",
+   "additional_text": "<silver>{1차 시련 → 영혼 없는 형상} 생명력 소형 노드를 거쳐 올라갑니다."
+  },
+  {
+   "id": "AscendancyWitch3Notable5",
+   "additional_text": "<gold>{영혼 없는 형상}\n기본 마나 재생 대신 1초마다 최대 생명력의 6%만큼 마나를 회복합니다. 마나 문제가 통째로 사라집니다.\n부작용: 받는 피해의 10%가 ES를 통과하지만, 영원한 생이 ES가 살아 있는 동안 생명력 변경을 막아 줍니다.\n<grey>{HC: 정수 흡수 + 전염 + 제웅을 동시에 굴려도 마나가 마르지 않습니다.}"
+  },
+  {
+   "id": "AscendancyWitch3Small5",
+   "additional_text": "<silver>{2차 시련 → 영원한 생} 생명력 소형 노드 경유."
+  },
+  {
+   "id": "AscendancyWitch3Notable6",
+   "additional_text": "<gold>{영원한 생}\nES가 있는 동안 생명력이 변하지 않습니다 = ES가 곧 생명력.\nES가 0이 되면 원래대로 돌아가고, ES가 있는 동안에는 생명력 플라스크 회복도 들어가지 않습니다.\n<grey>{HC: ES가 깨진 순간이 유일한 위험 구간입니다. 후퇴해서 재충전부터.}\n<grey>{카오스 면역(CI) 키스톤은 생명력이 1이 되어 ES가 깨지는 순간 죽습니다. HC에서는 찍지 않습니다.}"
+  },
+  {
+   "id": "energy_shield15"
+  },
+  {
+   "id": "energy_shield14"
+  },
+  {
+   "id": "energy_shield_recovery19"
+  },
+  {
+   "id": "energy_shield_recovery20"
+  },
+  {
+   "id": "witch_sorceress_notable2",
+   "additional_text": "<gold>{순수한 에너지 — 1순위 ES 줄기}\n최대 에너지 보호막 30% 증가, 지능 +10. 리치에게 에너지 보호막은 곧 생명력입니다."
+  },
+  {
+   "id": "energy_shield10_"
+  },
+  {
+   "id": "energy_shield37",
+   "additional_text": "<gold>{완화 방패}\n최대 에너지 보호막 28% 증가, 에너지 보호막의 12%를 기절·상태이상 한계치에 추가."
+  },
+  {
+   "id": "energy_shield_recovery24"
+  },
+  {
+   "id": "intelligence17"
+  },
+  {
+   "id": "intelligence84"
+  },
+  {
+   "id": "energy_shield12"
+  },
+  {
+   "id": "energy_shield16"
+  },
+  {
+   "id": "energy_shield35",
+   "additional_text": "<gold>{융합 — ES 줄기 마무리}\n최대 에너지 보호막 40% 증가, 최대 마나 10% 감소. 여기까지가 최소 방어선입니다."
+  },
+  {
+   "id": "intelligence85"
+  },
+  {
+   "id": "chaos1"
+  },
+  {
+   "id": "chaos2"
+  },
+  {
+   "id": "chaos12"
+  },
+  {
+   "id": "chaos37",
+   "additional_text": "<gold>{지속되는 공포 — 2순위 딜}\n카오스 피해 29% 증가, 스킬 효과 지속시간 15% 증가. 전염·정수 흡수·부패 전부 적용됩니다."
+  },
+  {
+   "id": "decay4"
+  },
+  {
+   "id": "decay3_"
+  },
+  {
+   "id": "decay6"
+  },
+  {
+   "id": "decay1",
+   "additional_text": "<gold>{강령시종 — 3순위}\n처치한 적의 부패 20%를 주변 적에게 유발합니다. 전염 확산과 발굴 운반에 같이 실립니다."
+  },
+  {
+   "id": "intelligence79"
+  },
+  {
+   "id": "attributes69"
+  },
+  {
+   "id": "attributes68"
+  },
+  {
+   "id": "intelligence62"
+  },
+  {
+   "id": "intelligence63__"
+  },
+  {
+   "id": "attributes61"
+  },
+  {
+   "id": "intelligence16"
+  },
+  {
+   "id": "intelligence15"
+  },
+  {
+   "id": "intelligence14"
+  },
+  {
+   "id": "intelligence13"
+  },
+  {
+   "id": "intelligence26"
+  },
+  {
+   "id": "attributes2"
+  },
+  {
+   "id": "chaos13"
+  },
+  {
+   "id": "chaos14"
+  },
+  {
+   "id": "chaos15"
+  },
+  {
+   "id": "chaos17"
+  },
+  {
+   "id": "chaos34__",
+   "additional_text": "<gold>{광기로의 추락 — 4순위}\n카오스 피해 29% 증가, 방어도·회피·에너지 보호막 20% 증가."
+  },
+  {
+   "id": "intelligence6"
+  },
+  {
+   "id": "attributes21"
+  },
+  {
+   "id": "attributes57"
+  },
+  {
+   "id": "intelligence46"
+  },
+  {
+   "id": "intelligence47"
+  },
+  {
+   "id": "chaos3"
+  },
+  {
+   "id": "chaos16"
+  },
+  {
+   "id": "chaos18_"
+  },
+  {
+   "id": "chaos36",
+   "additional_text": "<gold>{공허 — 5순위 핵심 딜}\n카오스 피해 29% 증가, 저주를 건 적의 카오스 저항 -3%. 하드코어 순서에서는 59번째라 47레벨에 못 찍던 노드입니다."
+  },
+  {
+   "id": "intelligence57"
+  },
+  {
+   "id": "intelligence56"
+  },
+  {
+   "id": "intelligence45"
+  },
+  {
+   "id": "intelligence58"
+  },
+  {
+   "id": "intelligence59"
+  },
+  {
+   "id": "chaos7"
+  },
+  {
+   "id": "chaos9"
+  },
+  {
+   "id": "chaos10"
+  },
+  {
+   "id": "chaos11"
+  },
+  {
+   "id": "chaos31",
+   "additional_text": "<gold>{어둠의 등장 — 6순위 핵심 딜}\n모든 카오스 스킬 레벨 +1. 지속 피해는 젬 레벨이 곧 딜입니다."
+  }
+ ],
+ "skills": [
+  {
+   "id": "Metadata/Items/Gems/SkillGemContagion",
+   "additional_text": "<gold>{전염 15레벨 — 먼저 걸기}\n전염을 먼저 걸고 정수 흡수를 같은 적에게. 죽으면 저주와 지속 피해가 같이 번집니다.\n<grey>{촉발 보조는 젬 아이디 미검증이라 파일에 넣지 않았습니다. 지금 붙어 있는 촉발은 그대로 유지하세요.}",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+     "additional_text": "<grey>{범위 확대 II — 확산 반경 확보}"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemAcrimony",
+     "additional_text": "<grey>{신랄 — 지속 피해 20% 증폭, 적 생명력 재생 감소. 전염 한 곳에만}"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemEssenceDrain",
+   "additional_text": "<gold>{정수 흡수 15레벨 — 주력 딜}\n전염 건 적에게 한 번. 확산이 팩을 녹이는 동안 다음 팩으로 이동하세요.",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
+     "additional_text": "<grey>{고통 격화 — 초당 피해 증폭, 지속시간 감폭. 지금 구성 유지}"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemConsideredCasting",
+     "additional_text": "<grey>{신중한 시전 — 피해 35% 증폭, 시전 속도 감폭}"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemZenith",
+     "additional_text": "<grey>{북극성 I — 마나 90% 이상 유지 확인됨, 주문 피해 30% 증폭. 연쇄로 바꾸지 마세요}"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemUnearth",
+   "additional_text": "<gold>{발굴 15레벨 — 운반 핵심, 유지}\n시신에서 뼈 구조물을 일으켜 전염과 저주를 다음 무리로 운반합니다. 주인님 체감상 사냥 속도 핵심이라 빼지 않습니다.",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistence",
+     "additional_text": "<grey>{지속시간 연장 I — 구조물 유지 시간 확보}"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemDespair",
+   "additional_text": "<gold>{절망 15레벨 — 수동 시전}\n보스·정예·무리 중심에 먼저. 카오스 저항 감소와 부패 공급.\n<grey>{의식의 저주 보조는 젬 아이디 미검증이라 파일에 넣지 않았습니다. 붙어 있으면 그대로 유지하세요.}",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemDecayingHex",
+     "additional_text": "<grey>{쇠퇴의 사술 — 저주 대상에게 부패 유발, 제웅 발사 조건과 영혼 추출 자원 확보}"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemTemporalChains",
+   "additional_text": "<gold>{시간의 사슬 — 신성 모독 10레벨 안에 장착}\n신성 모독 메타 젬은 빌드 파일로 표현할 수 없어 이 항목으로 표시합니다. 정신력 점유 60. 범위 확대 보조는 점유를 78로 올려 오라가 꺼지니 넣지 마세요.\n<grey>{느린 효력과 의식의 저주는 젬 아이디 미검증이라 파일에 넣지 않았습니다. 붙어 있으면 그대로 유지하세요.}",
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemWitheringPresence",
+   "additional_text": "<gold>{고사시키는 존재 10레벨 — 정신력 30 점유}\n접근한 적에게 위축 자동 적용. 신성 모독 60과 합쳐 90 점유입니다.",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistence",
+     "additional_text": "<grey>{지속시간 연장 I — 위축 중첩 유지}"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemDarkEffigy",
+   "additional_text": "<gold>{어둠의 제웅 15레벨 — 보스 딜}\n카오스 지속 피해 디버프가 걸린 적만 공격합니다. 디버프를 먼저 깔고 설치하세요.\n<grey>{위축의 손길 보조는 젬 아이디 미검증이라 파일에 넣지 않았습니다. 붙어 있으면 그대로 유지하세요.}",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemOverabundanceTwo",
+     "additional_text": "<grey>{과잉 II — 제웅 2개 동시 유지}"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+     "additional_text": "<grey>{범위 집중 — 피해 증폭, 범위 감폭}"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemSoulExtraction",
+   "additional_text": "<gold>{영혼 추출 14레벨 — 보스 마무리}\n부패를 태우는 보스 폭딜. 짧게 채널하고 끊고 회피하세요.",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
+     "additional_text": "<grey>{고통 격화 — 초당 피해 증폭}"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemZenith",
+     "additional_text": "<grey>{북극성 I — 마나 90% 이상 주문 피해 30% 증폭}"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemProfaneRitual",
+   "additional_text": "<gold>{부정한 의식 13레벨 — 시신 보조딜}\n발굴과 시신을 나눠 먹으니, 운반이 필요한 무리전에서는 발굴을 우선하세요.",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemZenith",
+     "additional_text": "<grey>{북극성 I — 마나 90% 이상 주문 피해 30% 증폭}"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
+     "additional_text": "<grey>{고통 격화 — 초당 피해 증폭}"
+    }
+   ]
+  }
+ ],
+ "inventory_slots": [
+  {
+   "inventory_id": "Weapon1",
+   "additional_text": "<gold>{지팡이 — 지금 카오스 주문 +3 유지}\n1. 카오스 주문 스킬 레벨\n2. 주문 피해 증폭\n3. 시전 속도\n<grey>{예산 절반을 무기에. 지금 +3 지팡이면 집중구부터 사세요.}"
+  },
+  {
+   "inventory_id": "Offhand1",
+   "additional_text": "<gold>{집중구 — 쇼핑 1순위}\n1. 모든 주문 스킬 레벨 +1\n2. 주문 피해 증폭\n3. 에너지 보호막과 저항\n<grey>{지팡이 두 개는 못 듭니다. 보조 손은 집중구가 딜입니다.}"
+  },
+  {
+   "inventory_id": "Helm1",
+   "additional_text": "<gold>{투구}\n에너지 보호막, 생명력, 저항 메우기 전용."
+  },
+  {
+   "inventory_id": "BodyArmour1",
+   "additional_text": "<gold>{갑옷}\n에너지 보호막이 곧 생명력. 기본 에너지 보호막 높은 베이스, 에너지 보호막 증가, 생명력, 저항."
+  },
+  {
+   "inventory_id": "Gloves1",
+   "additional_text": "<gold>{장갑}\n에너지 보호막, 시전 속도, 저항, 생명력."
+  },
+  {
+   "inventory_id": "Boots1",
+   "additional_text": "<gold>{신발 — 이동 속도 25% 필수}\n이동 속도 25% 이상을 먼저 보고, 그다음 에너지 보호막과 저항. 캠페인 속도는 발입니다."
+  },
+  {
+   "inventory_id": "Belt1",
+   "additional_text": "<gold>{허리띠}\n생명력, 저항 2줄, 호신부 슬롯 2개."
+  },
+  {
+   "inventory_id": "Amulet1",
+   "additional_text": "<gold>{목걸이 — 정신력 목걸이 유지}\n5막 정신력 +40 보상을 먹기 전까지 지금 정신력 목걸이를 바꾸지 마세요. 정신력이 모자라면 오라가 꺼집니다. 그 뒤에 모든 주문 스킬 레벨 목걸이로 교체."
+  },
+  {
+   "inventory_id": "Ring1",
+   "additional_text": "<gold>{반지 1}\n카오스 피해 증가 또는 시전 속도, 저항, 생명력."
+  },
+  {
+   "inventory_id": "Ring2",
+   "additional_text": "<gold>{반지 2}\n카오스 피해 증가 또는 시전 속도, 저항, 생명력. 저항은 표시 기준 각 원소 40에서 60%면 충분합니다."
+  },
+  {
+   "inventory_id": "Flask1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "additional_text": "<gold>{생명력 플라스크}\n에너지 보호막이 깨진 타이밍에 누르세요."
+  },
+  {
+   "inventory_id": "Flask1",
+   "slot_x": 1,
+   "slot_y": 0,
+   "additional_text": "<gold>{마나 플라스크}\n마나 90% 이상 유지가 북극성 조건입니다."
+  }
+ ]
+}
