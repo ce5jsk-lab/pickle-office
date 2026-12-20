@@ -692,13 +692,13 @@
           "id": "Metadata/Items/Gems/SupportGemElementalFocus"
         },
         {
-          "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo"
+          "id": "Metadata/Items/Gems/SupportGemFirePenetration"
         },
         {
           "id": "Metadata/Items/Gems/SupportGemColdMastery"
         }
       ],
-      "additional_text": "<gold>{얼음의 전령 — 정신력 30}\\n보조 5개: 범위 확대 I + 원소 병기 II + 원소 집중 + 근접 전투 II + 냉기 숙련.\\n<red>{보조를 늘리면 예약 정신력이 오를 수 있습니다. 켜지지 않으면 냉기 숙련부터 빼십시오.}\\n<grey>{근거리판: 원거리 사격 대신 근접 전투 II(1미터 이내 최대, 3.5미터에서 0). 원소 관통은 젬 ID를 인게임 열리는 파일로 확인 못 해 뺐습니다.}"
+      "additional_text": "<gold>{얼음의 전령 — 정신력 30}\\n보조 5개: 범위 확대 I + 원소 병기 II + 원소 집중 + 원소 관통 + 냉기 숙련.\\n<red>{보조를 늘리면 예약 정신력이 오를 수 있습니다. 켜지지 않으면 냉기 숙련부터 빼십시오.}\\n<grey>{근거리판: 원거리 사격 대신 원소 관통(적 원소 저항 30% 관통, 소모 배율 120%로 동일해 예약 변동 없음).}"
     },
     {
       "id": "Metadata/Items/Gems/SkillGemBarrage",
@@ -731,7 +731,7 @@
           "id": "Metadata/Items/Gems/SupportGemIceBiteTwo"
         }
       ],
-      "additional_text": "<gold>{얼음 촉 화살}\\n보조 4개: 신속 + 원소 병기 II + 범위 확대 I + 얼음 쐐기 II.\\n동결 보조입니다. 쿨다운 중 다시 누르면 격분 충전을 먹으니 보스전에서는 기다리십시오.\\n<grey>{근거리판: 원거리 사격 대신 얼음 쐐기 II. 동결 보조는 젬 ID 오류로 파일이 안 열려, 열리는 파일에서 확인된 얼음 쐐기 II로 바꿨습니다.}"
+      "additional_text": "<gold>{얼음 촉 화살}\\n보조 4개: 신속 + 원소 병기 II + 범위 확대 I + 얼음 쐐기 II.\\n동결 보조입니다. 쿨다운 중 다시 누르면 격분 충전을 먹으니 보스전에서는 기다리십시오.\\n<grey>{근거리판: 원거리 사격 대신 얼음 쐐기 II. 주력 얼음 화살에도 얼음 쐐기 II가 있어 버프가 겹치므로 이득을 이중 계산하지 마십시오. 동결 보조는 검증된 젬 ID를 확인하지 못해 넣지 않았습니다.}"
     },
     {
       "id": "Metadata/Items/Gem/SkillGemCombatFrenzy",
