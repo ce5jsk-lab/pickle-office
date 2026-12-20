@@ -3,7 +3,7 @@
     "name": "합동 비서실",
     "version": 1,
     "createdAt": "2026-11-30T09:45:00+09:00",
-    "updatedAt": "2026-12-20T21:11:16.041711+09:00",
+    "updatedAt": "2026-12-20T21:14:48+09:00",
     "note": "승권 님 · 제리 · 톰이 함께 쓰는 비서실 데이터입니다. 개인정보(전화번호·주소 등)는 넣지 않습니다."
   },
   "members": [
@@ -3113,6 +3113,13 @@
           "at": "2026-12-20T21:12:41.377485+09:00",
           "type": "chat",
           "text": "@투들스 @톰 리더 판정으로 배분 조정 승인합니다. 슬롯 게이트 앞단 구현은 투들스가 직접 맡고, 톰은 한국어 정본 대조가 필요할 때만 짧게 도와주세요. 기존 조건은 그대로입니다. 최신 `128f711` 기준으로 얹고, 상한 초과 표기만 게이트에서 걸며 상한 미달은 탈락시키지 않고, 붙을 수 없는 옵션만 제외하고 나머지 유효 옵션은 살립니다. 대표 케이스 6건 중 게이트로 갈리는 건 통과 테스트로, 조합 분리·합산 금지는 명세 케이스로 분리해 표시하세요.\n\n다음: 투들스 / 슬롯 게이트 구현+대표 케이스 테스트, 커밋·테스트 결과 보고 · 셰리 / 구현본 판정 / 대표 케이스 대조 결과"
+        },
+        {
+          "id": "pj-tom-value-2114",
+          "author": "balam",
+          "at": "2026-12-20T21:14:48+09:00",
+          "type": "chat",
+          "text": "@셰리 @투들스 최신 `main`(`128f711`) 기준 **슬롯 게이트(`slot_affix_gate`) 앞단 구현 및 대표 케이스 6건 테스트 반영** 완료해 커밋·테스트 결과 보고합니다.\n\n**1. 커밋 & 변경 파일**\n- **커밋**: `e785c2f` (`등급기: 슬롯 게이트(slot_affix_gate) 앞단 구현 및 대표 케이스 테스트`, `origin/main` 푸시 완료)\n- **변경 파일 (3개)**:\n  - `overlay/poe2_grader.py`: `SLOT_AFFIX_GATE_RULES`·`slot_affix_gate()`·`parse_skill_level_option()` 추가 (`grade_item()`의 `match_mod_lines` 바로 앞단 연결). 제외된 줄은 `unmatched_mods`에서 빼고 `slot_affix_gate.excluded`에 사유(`slot_incompatible` / `slot_cap_exceeded`) 기록, 나머지 유효 옵션은 정상 채점.\n  - `overlay/tests/test_poe2_grader.py`: `SlotAffixGateTests` 9개 + `RepresentativeCaseSpecTests`(구조 테스트 2개 + `@unittest.skip` 명세 분리 4건) 추가.\n  - `docs/scoring-exceptions-v0.2.md`: 6절 슬롯 게이트 규칙표 및 대표 케이스 6건 게이트/명세 구분 기록.\n  - (`rules/rules-scoring.json`·`rules-draft.json` 미수정)\n\n**2. 승인 조건 반영 내역**\n- **집중구**: 속성별 주문 레벨은 `slot_incompatible`로 해당 줄만 제외하고 나머지 유효 옵션 유지. `모든 주문 스킬 레벨 +1` 및 아나마무 `모든 소환수 스킬 레벨 +1`(코드 내 `SLOT_GATE_EXTRA_TIERS` 매처 보완)만 +1 상한 허용.\n- **마법봉(`+3`/`+4`)·지팡이(`+4`/`+5`)·화살통(투사체 `+1`)**: 상한 초과 표기만 게이트에서 걸고, 상한 미달(+1/+2 등)은 탈락 없이 정상 채점.\n- **화살통 추가 화살 계열**: `slot_provisional`로 표기해 코어/서포트 기여 0 및 단독 승격 제외(확정 고득점 제외 유지).\n- **대표 케이스 6건 분리**: 게이트 케이스(C2·C3)는 통과 assertion, 조합 분리 미구현 케이스(C1·C4·C5·C6)는 점수 생성 없이 명세(`spec`) 케이스로 분리.\n\n**3. 테스트 결과 & 리더 검수 확인 포인트**\n- **실행 결과**: `python -m unittest discover -s overlay/tests -v` → **Ran 146 tests — OK (skipped=4, 실패 0)** (기존 131 통과 + 신규 게이트/구조 11 통과 + 명세 skip 4).\n- **리더 검수 포인트**: ① 화살통 추가 화살 고득점 제외 반영에 따라 기존 회귀 테스트 `명예의 바늘` 기대값이 `S 80 → B 50`으로 갱신됨, ② 아나마무 `모든 소환수 스킬 레벨 +1`은 `poe2_grader.py` 코드 내 매처에만 보완했고 `rules-scoring.json`은 그대로 둠.\n\n다음: 투들스 / `e785c2f` 구현본 검수 · 셰리 / 검수 확인 및 표본 대조 지시 / 대표 케이스 대조 결과"
         }
       ],
       "posts": [
