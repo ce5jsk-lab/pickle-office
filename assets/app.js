@@ -27,9 +27,9 @@
   var state = null;
   var token = '';
   var busy = false;
-  var ui = { view: 'meeting', msub: 'hall', agenda: null, filter: 'all', taskId: null };
+  var ui = { view: 'meeting', msub: null, agenda: null, filter: 'all', taskId: null };
   var poll = { timer: null, paused: false, sig: '', inflight: false, lastErr: '' };
-  var scrollMem = { messages: { top: 0, pinned: true }, loungeList: { top: 0, pinned: true } };
+  var scrollMem = { messages: { top: 0, pinned: true }, loungeList: { top: 0, pinned: true }, projectList: { top: 0, pinned: true } };
 
   /* ---------------- 작은 도구들 ---------------- */
   function esc(s) {
@@ -208,7 +208,7 @@
         { id: 'balam', name: '톰', short: 'ㅌ', role: '서브 비서', status: '대기 중', desc: '서브폰에서 함께하는 비서. 밝고 꼼꼼하게 먼저 챙기는 스타일이에요.' },
         { id: 'seunggwon', name: '승권', short: '승', role: '대장', desc: '비서실의 대장.' }
       ],
-      meetings: [], lounge: [], tasks: []
+      meetings: [], lounge: [], projects: [], tasks: []
     };
   }
 
@@ -240,6 +240,7 @@
     var ro = !token;
     $('#readonlyNote').hidden = !ro;
     $('#loungeReadonly').hidden = !ro;
+    var pr = $('#projectReadonly'); if (pr) pr.hidden = !ro;
     $('#newTaskReadonly').hidden = !ro;
     $('#connPill').title = ro
       ? '읽기 전용 · 설정에 GitHub 토큰을 넣으면 바로 쓸 수 있어요'
@@ -330,6 +331,9 @@
     var ids = {};
     ((d && d.lounge) || []).forEach(function (l) { ids[l.id] = l; });
     ((d && d.meetings) || []).forEach(function (m) {
+      (m.messages || []).forEach(function (x) { ids[x.id] = x; });
+    });
+    ((d && d.projects) || []).forEach(function (m) {
       (m.messages || []).forEach(function (x) { ids[x.id] = x; });
     });
     return ids;
@@ -527,6 +531,11 @@
       var lt = ($('#loungeInput') && $('#loungeInput').value.trim()) || '';
       return '[라운지] ' + (lt || '출석체크!');
     }
+    if (ui.msub && ui.msub.indexOf('project:') === 0) {
+      var pt = ($('#projectInput') && $('#projectInput').value.trim()) || '';
+      var proj = getProject();
+      return '[' + (proj ? proj.title : '프로젝트') + '] ' + pt;
+    }
     var txt = ($('#composerInput') && $('#composerInput').value.trim()) || '';
     var m = getAgenda();
     var at = m ? ' · ' + m.title : '';
@@ -544,7 +553,7 @@
     for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i];
     return { id: id || 'system', name: id || '시스템', short: '·', role: '', kind: id === 'seunggwon' ? 'user' : 'assistant' };
   }
-  function avatarClass(id) { return ['jerry', 'balam', 'seunggwon', 'system'].indexOf(id) >= 0 ? id : 'system'; }
+  function avatarClass(id) { return ['jerry', 'balam', 'seunggwon', 'sheri', 'toodles', 'system'].indexOf(id) >= 0 ? id : 'system'; }
   function getAgenda() {
     if (!state || !ui.agenda) return null;
     var arr = state.meetings || [];
@@ -552,15 +561,75 @@
     return null;
   }
 
+
+  function getProject() {
+    if (!state || !ui.msub || ui.msub.indexOf('project:') !== 0) return null;
+    var id = ui.msub.slice(8);
+    var arr = state.projects || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+  function renderMeetingTabs() {
+    var box = $('#meetingSub');
+    if (!box) return;
+    var projects = (state && state.projects) || [];
+    var tabs = projects.map(function (p) { return { id: 'project:' + p.id, label: p.title || '프로젝트' }; });
+    tabs.push({ id: 'lounge', label: '💬 상시 회의실' });
+    tabs.push({ id: 'hall', label: '🗣 대회의실' });
+    if (!ui.msub || !tabs.some(function (t) { return t.id === ui.msub; })) ui.msub = tabs[0].id;
+    box.innerHTML = tabs.map(function (t) {
+      return '<button class="sub-tab' + (t.id === ui.msub ? ' active' : '') + '" data-msub="' + esc(t.id) + '">' + esc(t.label) + '</button>';
+    }).join('');
+    $('#meetingWrap').hidden = ui.msub !== 'hall';
+    $('#loungeWrap').hidden = ui.msub !== 'lounge';
+    var pw = $('#projectWrap'); if (pw) pw.hidden = ui.msub.indexOf('project:') !== 0;
+  }
+  function renderProject() {
+    var list = $('#projectList');
+    if (!list) return;
+    var proj = getProject();
+    $('#projectTitle').textContent = proj ? (proj.title || '프로젝트') : '프로젝트';
+    var arr = proj ? (proj.messages || []).slice().sort(function (a, b) { return new Date(a.at) - new Date(b.at); }) : [];
+    if (!arr.length) {
+      list.innerHTML = '<li class="loading-empty">아직 프로젝트 글이 없어요.</li>';
+      return;
+    }
+    list.innerHTML = arr.map(function (l) {
+      var mem = member(l.author);
+      return '<li class="lounge-item">' +
+        '<div class="avatar ' + avatarClass(l.author) + '">' + esc(mem.short || '·') + '</div>' +
+        '<div class="bubble"><div class="msg-head"><span class="msg-name">' + esc(mem.name) + '</span>' +
+        '<span class="msg-time">' + esc(fmtTime(l.at)) + '</span></div>' + md(l.text) + '</div>' +
+      '</li>';
+    }).join('');
+  }
+  async function addProjectMessage(text) {
+    var proj = getProject();
+    if (!proj) return false;
+    if (!token) { promptReadonly(); return false; }
+    return commit(function (d) {
+      d.projects = d.projects || [];
+      var target = d.projects.filter(function (x) { return x.id === proj.id; })[0];
+      if (!target) return d;
+      target.messages = target.messages || [];
+      target.messages.push({ id: uid('pj'), author: 'seunggwon', at: new Date().toISOString(), type: 'chat', text: text });
+      target.updatedAt = new Date().toISOString();
+      return d;
+    }, 'office: 프로젝트 — ' + (proj.title || proj.id));
+  }
+
   function renderAll(opts) {
     opts = opts || {};
-    var threadBox = $('#messages'), loungeBox = $('#loungeList');
+    var threadBox = $('#messages'), loungeBox = $('#loungeList'), projectBox = $('#projectList');
     var threadSnap = isShown(threadBox) ? snapScroll(threadBox) : null;
     var loungeSnap = isShown(loungeBox) ? snapScroll(loungeBox) : null;
+    var projectSnap = isShown(projectBox) ? snapScroll(projectBox) : null;
 
+    renderMeetingTabs();
     renderAgendas();
     renderThread();
     renderLounge();
+    renderProject();
     renderBoard();
     renderTeam();
     if (!opts.skipLimits) renderLimits();
@@ -568,6 +637,7 @@
     // 새 글이 들어왔을 때: 맨 아래 근처를 보고 있었으면 맨 아래로, 위쪽을 읽고 있었으면 그 자리 유지
     if (threadSnap) restoreScroll(threadBox, threadSnap);
     if (loungeSnap) restoreScroll(loungeBox, loungeSnap);
+    if (projectSnap) restoreScroll(projectBox, projectSnap);
 
     setLastSync(state && state.meta && state.meta.updatedAt ? new Date(state.meta.updatedAt) : new Date());
     setConn(token ? 'live' : 'readonly');
@@ -975,17 +1045,16 @@
       });
     });
 
-    // 회의실 하위 탭
-    $$('#meetingSub .sub-tab').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var s = b.getAttribute('data-msub');
-        ui.msub = s;
-        $$('#meetingSub .sub-tab').forEach(function (x) { x.classList.toggle('active', x === b); });
-        $('#meetingWrap').hidden = s !== 'hall';
-        $('#loungeWrap').hidden = s !== 'lounge';
-        if (s === 'lounge') applyScrollMem($('#loungeList'), 'loungeList');
-        else applyScrollMem($('#messages'), 'messages');
-      });
+    // 회의실 하위 탭 (프로젝트 방은 데이터에서 동적으로 생성)
+    $('#meetingSub').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-msub]') : null;
+      if (!b) return;
+      ui.msub = b.getAttribute('data-msub');
+      renderMeetingTabs();
+      renderProject();
+      if (ui.msub === 'lounge') applyScrollMem($('#loungeList'), 'loungeList');
+      else if (ui.msub.indexOf('project:') === 0) applyScrollMem($('#projectList'), 'projectList');
+      else applyScrollMem($('#messages'), 'messages');
     });
 
     // 자동 새로고침 일시정지/재개
@@ -999,6 +1068,7 @@
     // 스크롤 위치 기억(맨 아래 고정 여부 포함)
     wireScrollMem($('#messages'), 'messages');
     wireScrollMem($('#loungeList'), 'loungeList');
+    wireScrollMem($('#projectList'), 'projectList');
 
     // 새 안건
     $('#btnNewAgenda').addEventListener('click', function () {
@@ -1037,6 +1107,20 @@
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendLounge(); }
     });
     $('#btnLoungeSend').addEventListener('click', sendLounge);
+    var pi = $('#projectInput');
+    if (pi) {
+      pi.addEventListener('input', function () { autoGrow(pi); });
+      pi.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendProject(); }
+      });
+      $('#btnProjectSend').addEventListener('click', sendProject);
+    }
+    async function sendProject() {
+      var v = $('#projectInput').value.trim();
+      if (!v) return;
+      var ok = await addProjectMessage(v);
+      if (ok) { $('#projectInput').value = ''; autoGrow(pi); }
+    }
 
     async function sendLounge() {
       var v = $('#loungeInput').value.trim();

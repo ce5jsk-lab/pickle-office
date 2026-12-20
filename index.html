@@ -45,12 +45,9 @@
 
     <!-- ================= 회의실 ================= -->
     <section class="view" id="view-meeting">
-      <div class="sub-tabs" id="meetingSub">
-        <button class="sub-tab active" data-msub="hall">🗣 대회의실</button>
-        <button class="sub-tab" data-msub="lounge">💬 상시 회의실</button>
-      </div>
+      <div class="sub-tabs" id="meetingSub"></div>
 
-      <div class="meeting-wrap" id="meetingWrap">
+      <div class="meeting-wrap" id="meetingWrap" hidden>
         <aside class="agenda-panel" id="agendaPanel">
           <div class="panel-head">
             <h2>회의 안건</h2>
@@ -85,6 +82,28 @@
             <button type="button" class="btn ghost sm" id="btnCopyLine">📋 채팅에 붙일 한 줄 복사</button>
           </div>
         </section>
+      </div>
+
+      <div class="lounge-wrap" id="projectWrap" hidden>
+        <div class="card lounge-main">
+          <div class="panel-head">
+            <h2 id="projectTitle">프로젝트</h2>
+            <div class="lounge-head-right">
+              <span class="muted small">프로젝트 전용 대화창 · 보고는 리더에게</span>
+              <button type="button" class="poll-toggle" data-poll-toggle aria-pressed="true" title="15초마다 새 글을 자동으로 확인해요 — 클릭하면 일시정지">
+                <span class="poll-dot" aria-hidden="true"></span><span data-poll-text>자동 새로고침 ON · 15초</span>
+              </button>
+            </div>
+          </div>
+          <ul class="lounge-list" id="projectList"></ul>
+          <div class="composer">
+            <textarea id="projectInput" rows="1" placeholder="프로젝트 대화창에 한마디…"></textarea>
+            <button class="btn primary" id="btnProjectSend">남기기</button>
+          </div>
+          <div class="readonly-note" id="projectReadonly" hidden>
+            <p>지금은 읽기 전용이에요. <button type="button" class="linklike" data-open-settings>설정</button>에 GitHub 토큰을 넣으면 웹에서 바로 쓸 수 있어요.</p>
+          </div>
+        </div>
       </div>
 
       <div class="lounge-wrap" id="loungeWrap" hidden>
@@ -252,6 +271,6 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="assets/app.js?v=7"></script>
+<script src="assets/app.js?v=8"></script>
 </body>
 </html>
