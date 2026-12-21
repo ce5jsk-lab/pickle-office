@@ -87,3 +87,47 @@
 - **출처**: FlameLitt (2026-12-14, tsunoken 영상·X 요약) https://flamelitt.com/articles/poe2-gas-arrow-infiltrator-infinite-loop-build/ · Fubgun Gas Arrow Shadow 가이드(Mobalytics — 기사 언급, 1.0) · poe2db: `Infiltrator`(Leave No Trace), `Gas_Arrow`, `Oil_Grenade` (2026-12-22 조회)
 - **미확인**: Gas Arrow 폭발이 다시 '불타는 지면'을 점화시켜 연쇄가 자가 유지되는지의 정확한 판정(기사는 "기폭 스킬의 폭발이 근처 가스·기름에 다시 불을 붙인다"고 해석/추정). 한국 시세 미확인.
 - **기존 40종 대조**: F3는 Stormblast Bolts를 Mirage Archer 회피로 기폭 + Mortar Cannon 유탄이라 '회피=기폭 버튼'이 핵심. 여기는 **Gas Arrow 자체가 Detonator가 되는 전직 노드** — 겹치지 않음.
+
+---
+
+## 5. 트리에서 치확이 사라진 1.0에서, '정확도 100% 초과분'을 치확·평타 피해로 환전하는 Amazon
+
+**[1.0: 패시브 트리에서 증가 치명타 확률 거의 삭제] + [Amazon `Critical Strike`: 명중 확률 100% 초과 가능, 초과분의 25%를 추가 치명타 확률로] + [Amazon `Penetrate`: 무기 정확도의 25%를 추가 물리 피해로] + [Tangletongue: 치명타를 2회 굴림(Bifurcates Critical Hits)] = [정확도 하나가 치확·평타 피해·치명타 피해 2배 판정까지 끌고 가는 단일 스탯 엔진]**
+
+- **핵심 구조**: 정확도는 원래 빗나감 방지용이라 100% 넘으면 낭비였는데, 아마존은 초과분을 치명타 확률로 환전(약 8,000 정확도 → +5.17% base crit, Crouching_Tuna 산수)하고, 같은 정확도를 Penetrate로 평타 물리 피해에 더하고, Tangletongue의 'Bifurcates Critical Hits'가 치명타를 2회 굴려 둘 다 성공하면 치명타 피해 보너스가 2배가 된다. 1.0이 트리 치확을 지워서 아마존 노드의 가치가 커진 케이스.
+- **단점·함정**: 정확도 3티어 이상 롤 창이 사실상 필수라 무기 선택지가 좁다. Tangletongue 치확 롤은 1.0에서 +4~6%로 너프(이전 +5~8%, poe2db 페이지는 구수치). 치확 자체는 여전히 낮다. 'Bifurcates' 동작 설명은 Crouching_Tuna 영상 설명 기준(툴팁 원문은 한 줄뿐).
+- **출처**: Craftman "Lightning Spear Amazon · Conquerors of Wraeclast 1.0" (2026-12-14) https://guides.craftman.dev/poe2/1.0/builds/lightning-spear-amazon/ · Crouching_Tuna "Lightning Spear Amazon – League Start Guide POE2 1.0" (2026-12-09) https://www.youtube.com/watch?v=tvTnTHMBb9E · Mobalytics Amazon guide https://mobalytics.gg/poe-2/guides/amazon · poe2db `Tangletongue` (1.0 변경 기록), poexile Amazon 1.0 트리 (2026-12-22 조회)
+- **기존 40종 대조**: 40종에 명중/정확도 환전 사례 없음.
+
+---
+
+## 6. '임페일을 거는 타격은 임페일을 뽑을 수 없다'는 1.0 규칙을, 함정이 폭발시켜 자동으로 뽑게 하기 (Shrapnel Trap Infiltrator)
+
+**[1.0 규칙: Impale을 부여할 수 있는 타격은 Impale을 Extraction(뽑기)하지 못한다] + [Shrapnel Trap: 0 마나, 쿨 3초 4회, 명중 시 3~5회 Impale + 150% more Impale Magnitude, Hazard 태그] + [Infiltrator `Target: The Lord's Labyrinth`: 내 Hazard가 기폭될 때마다 Dart Traps 발동(모든 트랩=Hazard)] + [Dart Traps: 부채꼴 4발, 명중 시 독·Maim] = [임페일 공급과 '독 걸린 적에서의 임페일 추출 → 1.5m 폭발(저장된 임페일 피해의 20%) + Festering Wounds'를 트랩 하나로 자동 분업]**
+
+- **핵심 구조**: Shrapnel Trap은 임페일을 거는 쪽이라 스스로 추출하지 못한다. 그런데 트랩이 터질 때마다 Dart Traps가 자동 발동해 **같은 발동에서 독을 걸고 임페일을 추출** → "독 걸린 적에게서 임페일 추출 시 폭발 + Festering Wounds(적이 받는 독 효과 증가)"가 연쇄. 2차 전직 `Target: Maligaro's Workshop`을 찍으면 임페일이 Spectral(카오스)이 되어 추출 카오스 범위 피해가 Neurotoxin을 남겨 점점 느려지고, `Living Lightning II`(Dart Traps에 번개 피해 시)가 임페일을 계속 추출하는 번개 정령을 소환한다. "부여=못 뽑음" 제약이 오히려 두 트랩의 역할 분리를 강제해 한 버튼 연쇄가 된다.
+- **단점·함정**: 1.0에서 임페일 상한이 60→20으로 축소. 트리에서 임페일 소스가 삭제돼 장비·젬으로만 공급. Dart Traps 너프 가능성(가이드들 경고). 폭발 피해는 '저장된 임페일 피해의 20%'라 비확장(unscalable). 2차 전직 전엔 엔진이 약하다.
+- **출처**: ConquestCapped "Shrapnel Trap Build (1.0): Dart Trap Infiltrator" (2026-12-14, Goratha 빌드 기반) https://conquestcapped.com/guides/path-of-exile-2/shrapnel-trap-infiltrator-build/ · Craftman "Cluster Trap Infiltrator · 1.0" (2026-12-14) https://guides.craftman.dev/poe2/1.0/builds/cluster-trap-infiltrator/ · poe2db `Shrapnel_Trap`, `Impale`(1.0 변경 기록), `Infiltrator` (2026-12-22 조회)
+- **기존 40종 대조**: F3/D3(칼날선회 적출)·D3(인필 칼날선회)는 '소환수가 청산' 구조나, 여기는 **트랩/Hazard 발동 트리거 + 1.0 임페일 추출 규칙** — 겹치지 않음.
+
+---
+
+## 7. 카오스 피해도 동결 축적에 기여한다(1.0 Threads of Chaos) → 카오스 함정이 얼리고, 그 적중이 Engulf in Darkness를 자동으로 덮고, Concussive Trap이 그 동결을 먹는다
+
+**[1.0 `Threads of Chaos`: 카오스 명중 피해가 Freeze Buildup·Shock Chance·Flammability/Ignite Magnitude에 기여] + [Null Trap(카오스 함정)] + [`Engulf in Darkness`: 카오스 스킬 적중 시 발동, 사망·구속(Immobilised)·소비 시 폭발 + Darkness 3 잔류물] + [Concussive Trap: 동결을 소비해 303~1217% 냉기 폭발] = ['카오스는 못 얼린다'는 전제가 깨져, 한 종류의 덫이 동결·자동폭발·단일 소비를 전부 겸임]**
+
+- **핵심 구조**: 원래 카오스 피해는 동결을 못 쌓아 카오스 빌드는 동결 계열 '보상기'를 못 쓴다. 1.0의 Threads of Chaos가 카오스 명중도 동결 축적에 기여하게 만들었고, `Engulf in Darkness`는 '카오스 스킬 적중 시 자동 발동'이라 별도 버튼 없이 Null Trap만 던져도 디버프가 붙는다(필드 정리용 폭발 + 어둠 수급). 보스는 동결이 걸리는 순간 `Concussive Trap`이 그 동결을 소비해 얼음 폭발로 마무리. 전직 순서도 운영상 Herald of the Dreamer → Lucid Dreaming(보라 불꽃, Chaos)로 찍고 Herald를 리스펙하는 식으로 꼬여 있다.
+- **단점·함정**: 가이드에 회전법·세부 설명이 부족해 댓글에서 "로테이션을 모르겠다"는 불만이 나오고, "POB 미업데이트·전반적으로 부실" 평도 있다. 레벨링은 Shadow 트랩스타터보다 약하고(초반 카오스 스킬 의존), Prospero Coins 드랍 불가 페널티. 트랩 자체가 다음 패치에서 조정 예고.
+- **출처**: Jungroan, "[1.0] Chaos Trapper Chayula League Starter" (Mobalytics, 1.0, 2026-12-13 업데이트) https://mobalytics.gg/poe-2/builds/chaos-trapper-chayula-league-starter · poe2db `Acolyte_of_Chayula`(Threads of Chaos), `Engulf_in_Darkness`, `Concussive_Trap` (2026-12-22 조회)
+- **기존 40종 대조**: Chayula를 쓰지만 F7(Decay+Frostfire)·D14(은신 매복)·D15(아샷 잔류물)와 재료·효과가 다름. '카오스→동결 축적' 키워드 자체는 기존 40종에 없음.
+
+---
+
+## 8. 내 힘을 소환수에게 넘기는 Squire에 '힘 25당 화염 피해' 무기를 쥐여, 한 스탯(힘)이 소환수 딜·내 ES·파티 버프를 동시에 키우게 하기 (Strength Stacking Squire Knight)
+
+**[Knight의 Squire + 패시브 `Sturdy Ally`: Companions gain your Strength] + [Brutus' Lead Sprinkler: 힘 25당 공격 화염 피해 5~10 추가(소환수가 들어도 적용)] + [Squire는 Minion이자 Companion → 두 버프군 모두 적용, Chronal Sceptre의 아군 공속·피해 증가도 받음] + [Geofri's Sanctuary: 내 최대 ES = 힘의 200~300% / Aegis Aurora: 막을 때 방어도 기반 ES 회복] = [힘 하나로 소환수 무기딜·내 생존력·막기 회복이 같이 오르는 이중 스케일]**
+
+- **핵심 구조**: 일반 소환수 빌드라면 '소환수 피해 스탯'과 '내 생존 스탯'이 분리되는데, Sturdy Ally가 내 힘을 Squire에게 통째로 넘기고, Brutus' Lead Sprinkler가 힘 25당 화염 피해를 더하므로 **내 힘 투자 = 소환수 무기딜**. 동시에 Geofri's Sanctuary가 내 힘을 ES로 바꿔 같은 힘이 나를 tanky하게 만든다. 오프핸드에는 Irongrasp(1.0에서 +100 힘 내장) + Crown of Eyes 조합으로 Iron Will(힘→주문 피해)을 Attack에도 적용시켜 Squire에 얹는다.
+- **단점·함정**: 필수 고유템이 많다(Brutus' Lead Sprinkler 2자루 포함 — "Depends on Unique Items"). Brutus의 Molten Shower 발동은 Squire에게 쥐여도 터지지 않음(추가 화염 피해만 적용 — Game8 명시). Irongrasp의 Iron Grip으로 힘이 Life를 못 올려 Kaom's Roots/Trampletoe로 보완. 소환수 AI 불안정, 클리어 느림.
+- **출처**: Game8 "PoE 2 1.0 Strength Stacking Squire Knight Duelist Build" (Jorgen 빌드, 2026-12-13) https://game8.co/games/Path-of-Exile-2/archives/649690 · Jorgen "The STRONGEST Strength Stacking SQUIRE Knight! Build Update 2" (2026-12-13) https://www.youtube.com/watch?v=qKyh2W4DeB0 · poe2db `Sturdy_Ally`, `Brutus_Lead_Sprinkler` (2026-12-22 조회)
+- **기존 40종 대조**: D16(종자 캐리 힘 스태킹 나이트)과 이름은 비슷하나 D16은 '종자(Seed) 소환물 + 셉터 힘 전달 + 브루투스 쌍수'로 종자에 스탯을 싣는 구조이고, 이건 **Knight의 Squire(용병 동반자) + Sturdy Ally + Geofri's Sanctuary로 내 ES까지** — 다른 케이스. (D16과의 차이를 모르면 중복으로 오해할 수 있으니 유의)
