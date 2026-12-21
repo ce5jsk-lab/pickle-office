@@ -34,6 +34,11 @@
 
 → 이 파일의 사례들은 위 40종과 **메커니즘 단위로 겹치지 않는 것만** 넣었다. (겹침 확인: 1 = 소환수·상태이상 아님 / 2 = Surrounded 키워드(기존 40종에 없음) / 3 = Recoup 자기피해 루프(없음) / 4 = Gas Arrow 화염지대 자기기폭(없음) / 이후 사례도 각 항목 끝에 대조 메모.)
 
+> **참고(수집 중 톰 파일 교차 확인)**: 이 파일을 쓰는 동안 톰이 `poe2/tom-mechanism-cases.md`에 사례 1~4를 추가했다. 대조 결과
+> - 제리 #1(Thorns Ritualist) ↔ 톰 #3(칭송받는 망자 최초 일격 가시) = **같은 Shayd 빌드·같은 고유템(The Honoured Dead + Prized Pain ×3)** → 중복. 제리 #1은 발동률 100%(Unfurled Finger + Mystic Attunement)·Spearfield 다단히트·Scavenged Plating까지의 다층 구조, 톰 #3은 Opening Blows 상시화 중심.
+> - 제리 #4(Gas Arrow Infiltrator) ↔ 톰 #4(희망의 불길 + 광분의 탄생) = 같은 빌드지만 부품 비틀기가 다름: 제리 #4는 **가스화살 자체가 Leave No Trace로 Detonator가 되어 불지대 위에서 자기 기폭**, 톰 #4는 **Blazing Vortex의 투사체 복제 ×3~7**.
+> - 톰 #1(광휘 시야반경)·#2(여왕의 행진 자해 트리거)는 제리 사례와 중복 없음.
+
 ---
 
 ## 1. 피격 트리거인 Thorns를 '내 타격마다'로 끌어와 다단히트 스킬에 이식 — 그리고 '완전 방어파괴=풀피'로 Opening Blows 개방
