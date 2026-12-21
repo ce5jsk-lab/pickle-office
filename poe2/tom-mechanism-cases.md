@@ -38,3 +38,7 @@
 ### 7. 서리 방벽을 '동결 소모'로 통째로 산산조각 — 얼음 폭발 + 돌발 (빙결 크로노맨서)
 - 출처: Phalanx, "Shroud Nova Chronomancer: Day 2 Build Update | Path of Exile 2" (YouTube) https://www.youtube.com/watch?v=4gzJ0pe0lqI / 리그 스타터판 https://www.youtube.com/watch?v=evKWTr7Ky9o
 - **[얼음 폭발 (Ice Nova, 등급 1): 냉기 주입을 소모해 얼음 지대를 남기고 동결 축적 100~157% 증폭]** + **[돌발 (Snap, 등급 3): 동결·감전·점화 적의 원소 에너지를 소모해 원소파 — 고유 적은 동결 1회당 최대 3번까지 소모 가능]** + **[서리 방벽 (Frost Wall): 1.0에서 사용 1회·쿨 3초로 너프, 결정이 "산산이 조각나면" 피해·범위 증폭, 2m 폭발]** → 보스 발밑에 서리 방벽을 깔고 돌발을 쏘면 벽 세그먼트 전체가 한 번의 동결 소모로 깨져 폭발이 겹치는 샷건(커뮤니티 검증 보스 체력 80~90%). 1.0.0c에서 주입 잔류물 원거리 수집이 너프돼 지대 밟고 모으는 동선이 길어졌다.
+
+### 8. 생명력 플라스크를 꺼지지 않게 묶어 '초당 영광 10'을 뽑는 패스파인더 — 메기노드의 허리띠
+- 출처: Skadoosh, "My Builds in Patch 1.0 - Path of Exile 2" (YouTube, 2026-12-10) https://www.youtube.com/watch?v=jkoebGSPbys / Palsteron, "Absolute Madness | PoE2 Uniques BUFFED for Patch 1.0" https://www.youtube.com/watch?v=aF2UHkJyMnc
+- **[메기노드의 허리띠 (Meginord's Girdle, 생가죽 허리띠, 1.0 리워크): 최근 4초 이내 생명력 플라스크를 사용한 경우 '영광이 필요한 스킬'이 1초마다 영광 10 생성 + 힘이 200 이상이면 아무 생명력 플라스크 효과가 종료될 때 격노 (5~30) 획득]** + **[패스파인더 '지속되는 영액 (Enduring Elixirs)': 점유되지 않은 생명력이 찼을 때 생명력 플라스크 효과가 제거되지 않음]** → 힐이 풀로 차도 플라스크가 꺼지지 않아 '최근 4초 내 사용' 조건이 영구히 켜진다. 영광 수급이 초당 10으로 게임 내 최상위가 되어 영광 스킬(신들의 망치 등)을 일반 주문처럼 난사한다. Palsteron은 생명력 플라스크를 '사용할 수 없지만 항상 켜져 있는' 갑옷과도 같은 조합이 가능하다고 짚었다.
