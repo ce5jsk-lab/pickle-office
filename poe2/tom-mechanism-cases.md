@@ -104,3 +104,7 @@
 ### 23. 막기만 해도 전염이 터져 '카오스 점화'를 퍼뜨리는 AFK형 — 스발린 + 검은화염 (광휘 리추얼리스트 변형)
 - 출처: KallTorak, "[1.0] Radiant Grief Ritualist - Leveling & End Game" (Mobalytics, 2026-12-20 갱신) https://mobalytics.gg/poe-2/builds/radiant-grief-righteous-fire-ritualist
 - **[스발린 (Svalinn, 도가니 거대 방패): 막기 확률에 행운 적용 + 부여 스킬 '막기 시 시전'으로 전염(Contagion)을 자동 시전]** + **[검은화염 (Blackflame, 자수정 반지): 내가 유발하는 점화가 화염이 아닌 카오스 피해를 줌 + 점화 강도 80~100% 증가(지속시간 60~75% 감소) + "플레이어에 의해 점화된 적에게 적용되는 위축이 만료되지 않음"]** + **[광휘(Radiant Grief)가 반경 내 적을 계속 점화 → 막기 시 시전된 전염이 그 '카오스 점화'를 복제·확산]** + **[가호(Guard) 참 조합으로 2,000+ 가호 유지 + 정신 지배(Mind over Matter)]** → 내가 때리지 않고 막기만 해도 점화가 번지고, 위축이 영구 유지되며 카오스 점화가 스스로 커진다. 저자는 이 변형으로 T16 시뮬라크럼 AFK가 된다고 주장.
+
+### 24. '소환수를 먹이는' 보조를 쓰려고 안 죽는 늑대 떼를 키우는 원샷 망치 — 초과 충전 강타 + 소환수 맹약 II
+- 출처: KingKongor, "INSANE ONE SHOTS - Gemling Supercharged Slam BONKS" (YouTube) https://www.youtube.com/watch?v=dPAaLO2M5bs / Mobalytics https://mobalytics.gg/poe-2/profile/kingkongor/builds
+- **[초과 충전 강타 (Supercharged Slam, 등급 11): 집중 유지로 단계를 쌓고(단계당 명중 피해 40% 증폭, 방출 시 단계당 여진 1개) — 품질이 최대 단계를 늘려 5단계가 정점, Fist of War III·전쟁의 주먹 III(긴 공격 시간에 증폭)와 겹침]** + **[소환수 맹약 II (Minion Pact II, 등급 4): 주변 소환수 생명력에서 '플레이어 최대 생명력의 150%'를 빼앗아 주는 피해 35% 증폭 — 사료가 될 만큼 생명력이 큰 소환수가 있어야만 발동]** + **[급습 (Pounce): 늑대인간 도약 + 포식자의 징표 + 품질로 '늑대 소환 +8' / Brutus' Brain으로 늑대가 잘 죽지 않게]** + **[젬링 '고급 마법학(Advanced Thaumaturgy)'로 스킬 레벨·품질 강화 + 사나운 포효로 모든 공격 강화]** → 소환수 빌드도 아닌 망치 빌드가 '보조 젬의 소모 비용'을 감당하려고 늑대 떼를 양산해 사료로 쓰고, 그 늑대들의 포식자 징표·추가 타격까지 겹쳐 초과 충전 강타 1방을 폭발적으로 키운다.
