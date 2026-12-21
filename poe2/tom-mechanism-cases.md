@@ -50,3 +50,7 @@
 ### 10. '얼음 지대' 자체를 터뜨리는 원격 파열 — 나비라의 파열 + 스펙터/얼음 폭발
 - 출처: Spud the King, "EASY Varashta Minion League Starter [1.0] Infinite ICE FRACTURING" (Mobalytics, 2026-12-10) https://mobalytics.gg/poe-2/builds/spud-the-king-varashta-minion-league-starter / YouTube https://www.youtube.com/watch?v=z2b-nSszCC4
 - **[나비라의 파열 (Navira's Fracturing, 바라시타 제자 나비라 명령): 6m 내 '적이 서 있는 모든 얼음 지대'를 파열 — 냉각 200%·동결 축적 200% 증폭, 쿨 5초]** + **[얼음 폭발 (Ice Nova): 냉기 주입 소모 시 발밑에 얼음 지대를 남김]** + **[퀼 크랩(Quill Crab) Bind Spectre + 서리 구체·서리 폭탄: 얼어붙은 지대를 깔아 주는 공급원]** → 얼린 적 한 마리가 아니라 '지대'가 명령의 대상이라, 지대를 깔고 → 나비라가 원격에서 파열 → 다시 깔고의 무한 순환이 된다. 냉기 주입(잔류물)이 연료이며, 1.0.0c에서 주입 잔류물 원거리 수집·영구 정지가 너프됐다.
+
+### 11. 제한 1개 폭풍을 3개로 — 배가되는 돌풍 + 주문투척 결투용 마법봉 + 야생쇄도 진언
+- 출처: WesDesu, "PoE2 1.0: Firestorm Stormweaver Sorceress Day 2 Update" (YouTube, 2026-12-13) https://www.youtube.com/watch?v=c1EoSkFsIQ8 (PoB https://www.poebuilds.cc/poe2/build/c1EoSkFsIQ8)
+- **[화염 폭풍 (Firestorm): 1.0에서 '화염 폭풍 1개로 제한', 원소 주입을 소모해 화염 주입 시 피해 100%·타격 빈도 100% 증가·폭풍 반경 +1.5m]** + **[스톰위버 '배가되는 돌풍 (Multiplying Squalls)': 원소 스킬 제한 +2]** + **[결투용 마법봉의 주문투척 (Spellslinger): 다른 주문 시전으로 모은 에너지로 장착된 화염 폭풍을 대신 발동(에너지가 충분하면 여러 번)]** → 1개 제한인 폭풍이 3개까지 동시에 깔리고, 폭풍이 내리는 동안 시전한 주문이 다음 폭풍의 에너지를 모으는 순환. 키스톤 **야생쇄도 진언 (Wildsurge Incantation): 폭풍·식물 주문 피해 50% 증폭·비용 50% 감폭·지속시간 75% 감폭**으로 '짧게, 싸게, 세게' 쪽으로 정체성을 뒤집는다.
