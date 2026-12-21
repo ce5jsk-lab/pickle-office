@@ -1,4 +1,4 @@
-# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 35개 = 1차 15 + 2차 8 + 3차 12)
+# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 39개 = 1차 15 + 2차 8 + 3차 16)
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
@@ -44,6 +44,10 @@
 33. [Enduring Legacy 깃발 오라 + Inspiring Leader] — The Fallen Formation(Enduring Legacy: 소켓 깃발 3장을 나를 포함한 오라로) + Inspiring Leader(깃발이 영향 대상에게 모든 원소 저항 +25) = 깃발이 '나에게 적용'되어 저항 +75까지 적립
 34. [Volcanic Fissure 자가 여진 중첩] — 1.0 변경(균열 여진이 같은 대상을 여러 번 적중) + Aftershock II(35%)·무기 접사로 65% 자가 여진 + Marauding Mace(명중당 방어구 150~250 파괴) = 슬램 한 방에 8균열 겹침 → 보스 완전 방어구 파괴
 35. [Sand Disk 방어구 파괴 → 화염 취약] — Sandblast(1.0 신규, 3m 샌드 디스크 10초·0.15초 타격) + Eroding Sands(1.0 신규, 디스크 명중 시 방어구 1~820 파괴 — 스킬 레벨 비례) + The Molten One's Gift(완전 파괴가 화염 명중 피해 증가) = 1.5초 완전 파괴로 화염 딜 +34%
+36. [Decompose 스펙터 무한 혜성] — Corpsewade식 '걷기 트리거 Decompose' + Sacrifice(소환수를 시체 대신 사용) + Cast on Minion Death(소환수 사망 에너지 → Comet·Living Bomb) + Grim Feast(사망 시 잔류물→즉시 부활) = 걷기만 하면 스펙터가 죽고 다시 살아나며 혜성이 쏟아짐
+37. [Sunder+Shroud 무한 질주 클론] — Sunder(2화면 균열·충격파) + Shroud(처치 시 쿨 리셋·분신 생성, 양 무기 세트 체크) → Shroud의 Shades가 Sunder를 대신 시전(50% less) = 균열을 따라 질주하며 분신 3명이 함께 시전
+38. [Demon Magus 화염 주문 → Raging Spirits → 임페일 추출] — Demon Magus(소켓 주문을 소환수가 대신 시전, 비용 50%↓) + 1.0.0C '마구스의 화염 주문도 Raging Spirits 소환' + Raging Spirits에 Impale + Ravenous Swarm에 Excision(추출 +1) = 소환수의 만빙 임페일을 스웜이 뽑아 방어구를 갈아 깎는다
+39. [자기 저주 Temporal Chains로 신전 버프 80초] — The Hammer of Faith ×2(10초마다 20초짜리 Shrine 버프) + Atziri's Allure 저주 반사 + Cospri's Will(저주 무한 지속) + Wanderlust(둔화 무시) + '효과 만료 75% 느려짐' = 신전 버프를 늘려 쥐는 메이스 크로노
 
 ---
 
@@ -555,3 +559,59 @@
 - **출처**: DevilCat Exile Codex 유입 제안 十狂怒 (2026-12-21) https://devilcatpoe.com/en/builds/tenfrenzy-oro-flicker-shaman · Crouching_Tuna, "Thorns 'Autobomber' Ritualist Build Guide" https://www.youtube.com/watch?v=tuEK3JlLMfs (Ancestral Cry-Sandblast 상호작용) · poe2db: `Sandblast`, `Eroding_Sands`, `The_Molten_Ones_Gift` (2026-12-22 조회)
 - **미확인**: "1.5초 안에 완전 파괴"·"+34% 화염 피해" 수치는 작성자 인게임 관찍 기준, 한국 시세.
 - **기존 대조**: Jerry #13(Warbringer)은 방어구 파괴가 **내 모든 피해 증폭·음수 방어도**로 바뀌는 구조이고, 여기는 **대상이 받는 '화염 명중 피해' 증가** + 1.0 신규 Sandblast/Eroding Sands 샌드 디스크 엔진이 핵심 — 다른 케이스. Sandblast·Eroding Sands 사례는 기존 55종+톰 #27에 없음.
+
+---
+
+## 36. 스펙터가 '내 발소리'에 죽고 다시 살아나며 혜성을 쏟는다 — Decompose 트리거 신발 + Sacrifice + Cast on Minion Death + Grim Feast (Blood Mage)
+
+**[Decompose(신발에 붙은 'Grants Skill: Decompose' — 1.0 Conquerors 신발 접사 'of Blood', 또는 Corpsewade 고유의 '1.2m 이동마다 Decompose 발동'이 대표) + Sacrifice(60 Spirit Tier 14: "your Undead Reviving Minions can be used in place of Corpses by your skills") + Blood Elemental 스펙터 ×3(각 58 Spirit) + Cast on Minion Death(지속 소환수가 죽을 때마다 50 기본 에너지×1.57 → max에서 소켓 주문 발동: Comet + Living Bomb + Spell Cascade) + Grim Feast(30 Spirit: Reviving Minion 사망 시 최대 생명의 35%를 Grim Remnant로 저장 → Grim Resurrection으로 저장된 생명만큼 즉시 부활, 쿨 1초)] = [걸을 때마다 Decompose가 스펙터를 '시체'로서 소모해 죽이고, 그 죽음이 Comet을 부르고, Grim Feast가 그 혜성을 또 사각주사로 되살려 반복 — 걷기만 하는 혜성 비]**
+
+- **원래 제약**: Decompose는 "주변의 시체 하나를 소모"하는 스킬이라 사체가 없으면 못 쓰고, Cast on Minion Death는 "지속 소환수가 죽을 때"만 에너지를 주고, 죽은 소환수는 오래 기다려야 돌아온다.
+- **비틀기**: `Sacrifice`가 "언데드 Reviving Minion을 시체 대신 사용 가능하게" 해주는 한 줄로 Decompose의 '시체'를 스펙터로 바꿔치기한다 — 그러면 Decompose가 걸을 때마다 스펙터를 소모해 죽이고, 그 죽음이 `Cast on Minion Death`의 에너지(소환수 Power 비례)로 들어가 `Comet`·`Living Bomb`을 발동시킨다. 그러면 `Grim Feast`가 죽을 때마다 쌓아둔 잔류물(최대 66,124 생명)로 `Grim Resurrection`(쿨 1초)을 부르면 스펙터를 즉시 전원 부활 → Decompose가 다시 죽임 → 다음 Comet. 그래서 **Grim Feast의 쿨타임 회복이 곧 혜성 딜량**이 된다. 스펙터는 Spirit당 소환수 Power가 가장 높은 Blood Elemental(58 Spirit)을 쓴다.
+- **poe2db 1.0 확인**: `Decompose`(Spell, AoE, Fire, Chaos, Duration — "Consume a Corpse…", Corpsewade 고유 "Trigger Decompose every 1.2 metres travelled", Conquerors 신발 접사 "Grants Skill: Decompose" 1.0 데이터), `Sacrifice`(Tier 14, 60 Spirit, "…your Undead Reviving Minions can be used in place of Corpses by your skills, but your Minions Revive more slowly"), `Cast_on_Minion_Death`(Tier 8, 30 Spirit, "Gains 50 base Energy when a Minion is killed… (21—57)% increased Energy gained"), `Grim_Feast`(Tier 4, 30 Spirit, "Reviving Minions store 35% of maximum Life in Remnants on death… Grim Resurrection 1초 쿨, 66,124@20", 1.0.0 'increased effect of remnants now scales stored life' 버그 수정) (2026-12-22 조회)
+- **단점·함정**: **17일 핫픽스: 런포저드(Runeforged) 신발을 신으면 Decompose가 동작하지 않음** — 작성자 핀고정. 스펙터가 없으면 무한 루프가 깨지며, 스펙터는 Act 4 Aggorat에서 사제가 기둥을 든 소환수도(Goliath)를 변환시켜야만 잡을 수 있는 Blood Elemental(모두 일반 몹이어야 함). 1.0에서 Comet 에너지 요구치가 240으로 올라가 스펙터 강화가 필요하고, 18일자 코멘트 기준 Spirit ~372(Blood Elemental3 + 메타). 마나 연소 맵 변동은 MoM 빌드 직격. 포탑 변경으로 랩포저드 신발 등 개선본이 필요. Blood Mage의 Sanguimancy(생명 비용) + Vitality Siphon으로 비용을 판다.
+- **출처**: 디넬(DNEL, Korean streamer, 96 Blood Mage 1.0) — 9SKY 정리(2026-12-18, 1.0·17일 핫픽스 반영) https://ninthskygames.com/en/poe2/guides/infinite-comet-blood-mage · poe.ninja 캐릭터 https://poe.ninja/poe2/profile/DNEL-7382/conquerorsofwraeclast/character/DNEL · poe2db: `Decompose`, `Corpsewade`, `Sacrifice`, `Cast_on_Minion_Death`, `Grim_Feast` (2026-12-22 조회)
+- **미확인**: Comet 240 에너지·Blood Elemental 최강 스펙터는 작성자 주장(9SKY도 미측정 표기), 한국 시세.
+- **기존 대조**: Jerry #14·F11(소환수 기폭용)과 톰 #24(소환수 맹약으로 늑대를 사료로)는 **적을 폭파**하는 구조이고, 여기는 **내 소환수의 '죽음'과 '재소환'을 주문 트리거 연료로** 쓰는 반복 룬 — 무관. 기존 55종+톰 #27에 Cast on Minion Death·Grim Feast·Decompose 사례 없음.
+
+---
+
+## 37. Sunder의 균열을 따라 질주하면, 거점을 지운 킬이 Shroud를 되돌리고 분신 3명도 함께 Sunder를 찍는다 — Sunder + Shroud (Titan)
+
+**[Sunder(Tier 9, 2화면짜리 균열이 전방을 순차로 갈며 적들을 때리고, 맞은 적 수만큼 최대 7개 충격파를 방출 — 추가 AoE 없이도 화면을 넘는 사거리) + Shroud(1.0 신규 단검 이동기: 표적 방향으로 질주하며 Stealth 진입 + 출발지에 Shade 생성; "Killing an enemy resets this Skill's Cooldown if it has no uses available and you are not in Stealth") + Shroud를 무기 세트 1·2 모두에 체크(안 하면 분신이 Sunder를 못 쏘고 사라짐) + 2세트 단검(빠른 공속)+방패, 1세트 Giant's Blood로 양손 메이스+방패 — The Vertex의 '능력치 요구 없음'으로 Giant's Blood 성립] = [Sunder의 긴 균열이 적을 죽일 때마다 Shroud가 돌아와 균열 속도와 같은 속도로 계속 질주하고, 남기는 Shades가 내가 Stealth에서 쓰는 Sunder를 50% less로 그대로 따라 찍어 화면 밖까지 갈린다]**
+
+- **원래 제약**: Shroud는 9초 쿨(쿨 사용 횟수 기반), "Stealth 중이 아닐 때 적을 처치하면 쿨 초기화" — 즉 직접 피격·즉시 처치가 없으면 한 번 쓰고 9초를 서 있어야 한다. Sunder는 한 자리에 서서 캐스팅해야 하는 슬램이다.
+- **비틀기**: `Sunder`의 균열이 화면을 훑으며 다단히트로 몹을 지우기 때문에, **내가 Sunder를 쏠 때 생기는 처치들도 Shroud의 '처치 시 쿨 리셋'을 발동**시킨다(셀프 캐스팅과 동시에 제자리에 서 있지 않고 질주). 그래서 Sunder를 꽂고 바로 Shroud로 질주하면 균열이 계속 적을 죽이며 Shroud가 다시 차고, 균열 속도와 질주 속도가 비슷해 균열을 따라 함께 달리게 된다. "Shroud로 Sunder의 후딜을 캔슬"하는 것이 고속 루프. 또 Shroud가 남기는 Shade는 Stealth에서 쓴 근절 공격을 50% less로 따라 하므로, Shroud를 양 무기 세트에 켜 둬야 **Shades 3명이 각자 AI로 Sunder를 쏜다**. Giant's Blood + The Vertex로 2세트 단검+방패를 유지하며 1세트 양손 메이스 Sunder를 쓴다.
+- **poe2db 1.0 확인**: `Sunder`(1.0.0 링크; Tier 9, 309~653%·파도 0.9m·홈마다 +0.2m·최대 5단계, "Wave causes Shockwaves from up to 7 Enemies in each Area", 편수험 제한), `Shroud`(1.0.0C 링크; 단검 요구, 쿨 9초, Stealth 진입·Shades 생성, "Killing an enemy resets this Skill's Cooldown if it has no uses available and you are not in Stealth") (2026-12-22 조회)
+- **단점·함정**: **1.0.0c(12-17) 패치: 'Shroud 자신의 피해가 적을 죽일 때 쿨이 초기화되는 것'을 버그로 보고 수정** — 다른 스킬(Sunder)로 죽인 킬이 여전히 쿨을 리셋하는지는 패치노트에 명시 없음(9SKY도 미검증 표기). 단일 대상에는 Sunder가 약해 보스는 Earthshatter로 따로 처리(제작자: "클리어 강한 건 보스 약하고 반대도"). 분신이 Sunder를 따라 하려면 Shroud를 두 무기 세트 모두 체크해야 하고(댓글 다수가 이 함정에 걸림), 2세트에 단검을 넣어야 해서 속성·방어구 요구가 빡빡. Giga 탱키 희귀 몹을 한꺼번에 상대하면 흐름이 끊긴다.
+- **출처**: XTheFarmerX, "My Favorite Build of 1.0 | Speedy Sunder Titan" (YouTube, 2026-12-17) https://www.youtube.com/watch?v=iDO04LsirCM · Mobalytics 가이드(2026-12-20) https://mobalytics.gg/poe-2/builds/xthefarmerx-sunder-shroud-titan-slammer · Kami 요역 https://kami-labs.fr/en/path-of-exile-2/builds-path-of-exile-2/build-guerrier-sunder-shroud-titan-saison-1-0/ · 9SKY 1.0.0c 노트 https://ninthskygames.com/en/poe2/guides/sunder-titan · poe2db: `Sunder`, `Shroud` (2026-12-22 조회)
+- **미확인**: 1.0.0c 패치 후 'Sunder 킬'이 Shroud 쿨을 되돌리는지 여부(가이드 12-20 갱신이라 아직 성립으로 보이지만 패치노트 문구만으로는 미확정), 한국 시세.
+- **기존 대조**: Jerry #16·#32·톰 #14의 Shades/Ambush 활용과도 무관(전자들은 Stealth 분신 자체가 주제가 아님). 기존 40종·Jerry 23종·톰 27종에 Sunder × Shroud 사례 없음.
+
+---
+
+## 38. 마구스가 시전한 화염 주문이 Raging Spirits를 그리고 그 '만빙 임페일'을 스웜이 뽑아 방어구를 깎는다 — Demon Magus + Raging Spirits + Impale + Ravenous Swarm(Excision) (Infernalist)
+
+**[Demon Magus(1.0 Infernalist 'Vassal of K'Tash' 부여: 소켓 주문을 Reviving Demon Magus가 대신 시전 — 내가 비용을 내지만 소환수 주문 비용 50% 감소, 소켓 스킬 종류당 15% more) + Raging Spirits(1.0.0c 변경: "Fire spells cast by your Demon Magus can now create spirits from Raging Spirits" — 화염 주문 사용 시 1.5m 반지름당 스피릿·화염 투사체 적중당 스피릿, 최대 10개) + Raging Spirits에 Impale 지원(소환수 명중이 임페일 부여) + Ravenous Swarm에 Excision(1.0.0 신규: 임페일 추가 추출 +1) + Vaal Guard 스펙터 수류탄이 가스·점화 지대를 기폭] = [마구스가 똑박똑박 시전하는 Living Bomb·Flame Wall·Fireball이 Raging Spirits를 공급하고, 그 스피릿이 박은 임페일을 끊임없이 뽑아 방어구를 갈아, Skeletal Sniper의 가스 회랑을 Vaal Guard 수류탄이 자동 기폭]**
+
+- **원래 제약**: Ravenous Swarm은 산성·방어구 파괴용 벌퇴이지만 임페일을 쌓을 수단을 스스로 가질 았고, 부여 스킬은 "부여하는 적중은 추출 불가" 규칙으로 같은 스킬이 부여와 추출을 겸할 수 없다.
+- **비틀기**: 1.0.0c 버그 수정으로 `Demon Magus`가 소켓한 화염 주문(Living Bomb·Flame Wall·Fireball)을 시전하면 그 자체로 `Raging Spirits`가 쏟아지게 되었다. 마구스는 4~5번째 소켓에 Vulnerability·Frost Bomb까지 가지며 지속적으로 화염 주문을 반복 → Raging Spirits 상한 10을 늘 채운다. 스피릿에 `Impale`을 붙여 두면 적에 임페일이 쌓이고, 별개 스킬인 `Ravenous Swarm`에 1.0 신규 `Excision`("Supported Skills extract 1 additional Impale on Hit")을 넣으면 스웜이 임페일을 자동으로 뽑아 추가 피해·파열 + 방어구 파괴를 빠르게 쌓는다. 본체는 `Skeletal Sniper`의 명령 스킬(Gas Arrow 구름)과 `Vaal Guard` 스펙터 수류탄(구름 기폭 + 점화 지대)으로 단일을 채운다. Raging Spirits는 언데드라 `Muster` 서로 다른 소환수 종류 보너스도 받는다.
+- **poe2db 1.0 확인**: `Demon_Magus`(1.0.0 추가 + 1.0.0C "Fire spells cast by your Demon Magus can now create spirits from Raging Spirits and Spirits of Solerai"; 비용 50%↓, 소켓 스킬 수당 15% more), `Raging_Spirits`(Tier 4, 30 Spirit, 최대 10, 5초, "Fire Spells you or your Meta Minions use will also summon Raging Spirits"; 1.0.0C 링크), `Excision`(1.0.0 신규, Tier 3, "extract 1 additional Impale on Hit"), `Ravenous_Swarm`(1.0 데이터·Excision 지원 목록 포함) (2026-12-22 조회)
+- **단점·함정**: 제작자(Mynriath) 강점으로는 검색 저렴·Act 1부터 성립(SSF/HC 태그), 약점은 느릴 이동속도와 **젬 교환의 번거로움**. Demon Magus는 어센던시 첫 선택(Spirit 불요)이고, 1.0.0c 전에는 Raging Spirits를 못 소환해지므로 반증필수. Skeletal Sniper3·Vaal Guard 스펙터·Brute 등 소환수 종류와 Spirit 배분이 빡빡. `Muster`는 1.0에서 언데드 한정. `Excision`을 레이븐스 스웜에 넣고 스피릿에 `Impale`을 넣어야 해 가이드의 주력 구성과 세부 서포트가 다를 수 있음.
+- **출처**: Mynriath, "Minion Commander Infernalist (1.0)" Mobalytics 가이드(2026-12-17 갱신) 요역 https://poebuilds.app/builds/infernalist-commander-mynriath/ · YouTube 데모 https://www.youtube.com/watch?v=P_emXNs6-n4 · poe2db: `Demon_Magus`, `Raging_Spirits`, `Excision`, `Ravenous_Swarm` (2026-12-22 조회)
+- **미확인**: Excision을 Ravenous Swarm에 넣은 구성에서 스웜이 임페일을 실제로 추출한다는 인게임 테스트(poebuilds.app는 가이드 텍스트를 전한 것), 한국 시세.
+- **기존 대조**: Jerry #14·F14(소환수 기폭)·톰 #24(소환수 사료)와 무관, Jerry #28(본체 Viper Strike 임페일 추출)·#32(Repulsion 자동폭발)과도 다른 구조. 기존 55종+톰 #27에 Demon Magus 사례 없음.
+
+---
+
+## 39. 내게 걸린 Temporal Chains이 내 '신전 버프'까지 늘려준다 — The Hammer of Faith ×2 + Atziri's Allure + Cospri's Will + Wanderlust (Chronomancer)
+
+**[The Hammer of Faith(양손 메이스, 61렙: "Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds" — 두 자루라면 10초마다 20초 버프 2개(×2) + Temporal Chains(저주받은 대상의 다른 효과가 25% 더 느리게 만료됨) + Atziri's Allure(1.0: 20% less curse effect 삭제; 내가 시전하는 저주를 시전자에게 반사) + Cospri's Will("Curses you inflict have infinite Duration" → 한 번 시전으로 맵 내내 유지) + Wanderlust(둔화 무시) + Chronomancer 패시브 20% + 패시브 10% = 효과 만료 75% 지연 상한] = [내게 걸린 저주가 적에게 걸 저주를 나 자신에게 돌리고, 그 Temporal Chains이 던전 버프/신전 버프의 '만료'를 최대 75%까지 늘려 20초짜리 Shrine 버프가 ~80초간 유지된다]**
+
+- **원래 제약**: The Hammer of Faith의 Shrine 버프는 20초짜리 무작위 비병킷 버프라 두 자루를 들어도 끊기는 시간이 길다. Temporal Chains은 「적」을 둔화시키는 저주이지 내 버프 지속시간을 늘려주는 수단이 아니다.
+- **비틀기**: `Atziri's Allure`가 "시전한 저주가 나에게도 반사됨" → `Temporal Chains`이 나에게 걸린다. 저주 문장 "대상의 다른 효과가 25% 더 느리게 만료"는 **내 Shrine 버프에도 적용**이고, Chronomancer의 '효과 만료 75%까지 둔화' 상한과 만나면 20초가 ~80초로 늘어난다. `Cospri's Will`은 저주 지속시간을 무한으로 만들어 맵당 1회 시전으로 끝나게 하고, `Wanderlust`로 저주의 59% 둔화는 무시한다(둔화 면역) — 느린 만료만 받는다. `Soul Tether`로 Lee일과 재생 초과학을 ES로 돌려 버틴다.
+- **poe2db 1.0 확인**: `The_Hammer_of_Faith`(양손 메이스, "Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds"), `Atziris_Allure`(1.0.0 변경: "No longer has Supported Skills have 20% Less Curse Effect", "Curses inflicted by Supported Skills are reflected back to you"), `Cospris_Will`("Curses you inflict have infinite Duration", "Curses you inflict can affect Hexproof Enemies"), `Temporal_Chains`(Tier 7, "Curse makes other effects on targets expire 25% slower", 46~59% 둔화), `Wanderlust`, `Soul_Tether` (2026-12-22 조회)
+- **단점·함정**: 제작자(PaintMasterPoE) 스스로 "어렵게 시작하는 빌드, 저유니크가 비싸다"며 경고. **The Hammer of Faith 두 자루** 필요(제작자도 이게 그렇게 비쌀 줄 몰랐다고 언급). Rigwald's Ferocity 서포트 50디바인. **Temporal Chains 모드 맵에서는 저주가 덮어쓰여지므로 피해야** 하고, **무기 교체 시 Shrine 버프가 전부 지워진다**. Chronomancer가 셈인 전탄 약질: Giant's Blood로 생명이 반으로 줄어 ES 처리가 까다롭다. 레벨링은 시전자로 하다 Act 2 첫 보스 이후(≈18렙) 양손 메이스로 전환(제작자는 Act 1~2만 테스트).
+- **출처**: PaintMasterPoE, "Melee Shrine Stacker Chronomancer" Mobalytics(1.0, 2026-12-13 갱신) 요역 https://poebuilds.app/builds/melee-chronomancer/ · YouTube https://www.youtube.com/watch?v=bPMquLcqU-g · poe2db: `The_Hammer_of_Faith`, `Atziris_Allure`, `Cospris_Will`, `Temporal_Chains`, `Wanderlust`, `Soul_Tether` (2026-12-22 조회)
+- **미확인**: Shrine 버프 '20초 → ~80초' 산수(20%+10%+25% 등 합산 방식), 한국 시세.
+- **기존 대조**: Jerry #3(Scold's + Atziri's Allure 자기 취약으로 방어도 0)과 Atziri's Allure를 쓰지만, 거긴 **방어도 0 강제**이고 여기는 **자기 Temporal Chains로 버프 만료 지연(Shrine 80초)** — 다른 결과. 톰 #8(메기노드 허리띠로 플라스크 무한)과도 무관. 기존 55종+톰 #27에 Shrine·Atziri's Allure 자기 TC 사례 없음.
