@@ -1,4 +1,4 @@
-# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종과 무중복분 (총 15개)
+# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 23개 = 1차 15 + 2차 8)
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
@@ -20,6 +20,16 @@
 13. 음수 방어도 워브링어 — Anvil's Weight(모든 피해로 방어파괴) + Imploding Impacts(전 피해 증폭 + 방어도 0 아래로) + 1.0 방어파괴 삭제 = 방어도 파괴를 전 피해 증폭·무한 상승으로 확장
 14. 소환수 2단 기폭 인퍼널리스트 — Skeletal Sniper(가스 구름) + Skeletal Arsonist 명령(Detonator 폭발) + Sacrificial Lamb II = 내 기폭 스킬 없이 소환수 명령만으로 가스 폭탄 연쇄
 15. 무기세트 스왑 스톰위버 — Adonia's Ego(Pinnacle of Power: 충전당 15% more) + Infusion of Power(인퓨전→권능 충전) + 세트2 적립→세트1 즉시 소비 = 원소저항 -10%×충전 페널티 회피하고 버프만 챙김
+
+**2차 (2026-12-22 추가)**
+16. [Archon of Chayula 토네이도 스프링클러] — Archon of Chayula(브리치 과제로 해금되는 숨은 전직 노드: 3초마다 무기 공격 피해 토네이도) + Brutus' Lead Sprinkler(이 무기 명중 시 힘 25당 5% 확률로 Molten Shower) + 힘 500+ = 내가 안 때려도 토네이도가 무기 명중 판정으로 Molten Shower를 자동 연발
+17. [Lundara's Gale 원버튼 토네이도] — Lundara's Gale(1.0 신규 Lineage 서포트: 스톰 스킬이 2.5초마다 Gale 발동 → Twister 5발 스펠 피해) + 쿨다운 회복이 Gale 발동 빈도에도 적용 + Tornado(원소 지면 흡수) = Tornado 한 번으로 Twister를 대리 발사
+18. [Atmospheric Mana 무한 트리거] — Atmospheric Mana(최근 Low Mana면 마나 부족해도 시전·트리거 가능) + Mana Remnants(상태이상 적 처치·치명타로 마나 잔류물) + Stormweaver Storm's Recollection(재등장·수집 반경) = 마나 0이 '공짜 시전' 조건이 되는 무한 순환
+19. [Snap→Comet 소켓 순서 × Elemental Equilibrium] — Cast on Elemental Ailment에 Snap을 Comet보다 앞에 소켓(소켓 순서대로 발동) + EE가 Snap의 냉기 인퓨전을 화염으로 색 변환 + Comet이 화염 인퓨전 소비(Fire-Infused) = 한 트리거에서 인퓨전 생성→소비가 맞물리는 무한 Fire Comet
+20. [Incinerate 복리 점화 리셋] — Incinerate(채널 점화 복리 중첩) + Frostflame Nova(활성 점화 지속시간만 새로 채우고 빠른 동결) + Time Freeze·Time Snap + Oil Grenade 기름 지면(점화 이어받아 6초 광역) = 채널로 키운 점화 하나를 보스에 통째로 태운다
+21. [Weaver's Trap 이중 Cluster Trap] — Weaver's Trap(1.0 신규 메타 트랩: 소켓 트랩 전부를 한 번에 던지고 소켓 순서대로 발동) + '같은 스킬 2장 불가' 우회(소켓된 건 실제 스킬이 Weaver's Trap) + Expert Planning = 맵핑용·보스용 Cluster Trap 2장을 원버튼으로
+22. [자기 실명 반전 회피] — Decree of Acuity(You are Blind + 자신의 실명 효과 반전) + Sand in the Eyes(적에게 건 실명이 나에게도) + 인필트레이터 실명 효과 투자 = 20% less 실명이 20% more 회피·정확도(제작자 계산 44% more 회피)로 역전
+23. [Eclipse Glory 반환 메이스] — Eclipse(1.0 신규, 100 Glory: 모든 공격이 은신 판정) 품질 25% + The Runefather's Alloy 메이스 접사(60~75%로 Glory 40% 유지) + Eclipse를 무기 세트 2(메이스) 전용 배정 = 누를 때마다 ~99%로 Glory 40% 반환 → 사실상 상시 Eclipse
 
 ---
 
@@ -58,6 +68,13 @@
 > - 제리 #1(Thorns Ritualist) ↔ 톰 #3(칭송받는 망자 최초 일격 가시) = **같은 Shayd 빌드·같은 고유템(The Honoured Dead + Prized Pain ×3)** → 중복. 제리 #1은 발동률 100%(Unfurled Finger + Mystic Attunement)·Spearfield 다단히트·Scavenged Plating까지의 다층 구조, 톰 #3은 Opening Blows 상시화 중심.
 > - 제리 #4(Gas Arrow Infiltrator) ↔ 톰 #4(희망의 불길 + 광분의 탄생) = 같은 빌드지만 부품 비틀기가 다름: 제리 #4는 **가스화살 자체가 Leave No Trace로 Detonator가 되어 불지대 위에서 자기 기폭**, 톰 #4는 **Blazing Vortex의 투사체 복제 ×3~7**.
 > - 톰 #1(광휘 시야반경)·#2(여왕의 행진 자해 트리거)는 제리 사례와 중복 없음.
+
+> **2차 추가분(16–23) 대조 메모 (2026-12-22, 톰 파일 #1–14 최신본까지 대조)**
+> - 톰 #12(무의 덫+뇌진탕 덫 함정술사) = 제리 #7과 같은 Jungroan 빌드(서로 보완 메모). 톰 #5(회오리바람+화염 주문)·#7(서리 방벽+돌발)·#8(메기노드)·#9(화염술의 맹약+대마법사)·#10(나비라의 파열)·#11(배가되는 돌풍)·#13(원소 표현+히네코라)과 2차분은 메커니즘 겹침 없음.
+> - 톰 #14(일식 + 어둠에 휩싸기)와 제리 #23은 같은 '일식(Eclipse)' 스킬이지만, 톰은 **잔류물로 어둠을 되채워 시한 연장**, #23은 **메이스 합금 접사로 Glory 반환** — 다른 비틀기.
+> - 제리 #17(Lundara's Gale로 Tornado가 Twister를 대리 발사)와 #20(Ignatius의 Tornado + Morgana's Tempest로 불붙은 지면을 지고 다니기)은 같은 Tornado를 쓰지만 각각 다른 파츠·다른 목적.
+> - 제리 #18(Atmospheric Mana 마나 순환)과 #19(Snap→Comet 소켓 순서 + EE)는 같은 animeprincess 빌드·가이드지만, 비틀기 지점이 달라 별도 번호로 분리.
+> - 제리 #21(Weaver's Trap)은 #6(Shrapnel Trap 임페일 + Dart Traps)과 같은 인필트레이터 임페일 트랩 축이지만, 비틀기는 **메타 트랩으로 '같은 스킬 2장 불가' 규칙 우회** 그 자체 — 섞이지 않게 주의.
 
 ---
 
@@ -233,3 +250,66 @@
 - **단점·함정**: 1.0에서 트리의 최대 권능 충전 노드가 +2→+1만 남아 7충전 적립이 어려워짐(가이드도 "1.0에서 몇 충전까지 되는지 미확인" 명시). 시전 속도·치명타 세팅이 비싸고(Mekuna 기준 약 10신성), 완드 하나 금액이 큼. 1.0에서 Cast on Critical의 숨은 에너지 배율 삭제·Spark 동일 대상 초당 1회 제한으로 약화. 리그스타터 불가, 환전 후 쓰는 후반 세팅.
 - **출처**: guides-factory "PoE2 Stormweaver Build: Budget Adonia's Ego (1.0)" (2026-11-17 게시, 1.0.0 기준 업데이트) https://guides-factory.com/guides/poe2-stormweaver-build · poe2db `Adonias_Ego`, `Pinnacle_of_Power`(1.0 변경 기록), `Infusion_of_Power` (2026-12-22 조회)
 - **기존 40종 대조**: F15(Spark + Call of the Brotherhood + Shaper of Storms)와 같은 '번개로 얼리고 감전' 결과는 같지만, 여기는 **완드 페널티(저항 -10%×충전)를 무기 세트 스왑으로 회피 + 인퓨전→권능 충전 환전**이라는 다른 비틀기. 인퓨전 소비로 충전을 얻는 조합은 40종에 없음.
+
+---
+
+## 16. 무기 '명중 시 발동'을 내가 아니라 '숨은 전직 노드의 토네이도'가 대신 터뜨린다 — Archon of Chayula × Brutus' Lead Sprinkler (Acolyte of Chayula)
+
+**[Archon of Chayula(브리치 엔드게임 과제로 해금되는 숨은 전직 노드: 카오스 피해로 Glory 100을 쌓아 발동 → 3초마다 무기 공격 피해 45~163%의 카오스 토네이도 소환, 8초 유지·0.2초마다 타격) + Brutus' Lead Sprinkler(이 무기 명중 시 힘 25당 5% 확률로 Molten Shower 발동 + 힘 25당 화염 피해 5~10 추가) + 힘 500+ 스태킹] = [내가 메이스 스킬을 안 눌러도, 토네이도 타격이 '이 무기의 명중'으로 판정돼 Molten Shower가 자동으로 연발된다 — 걷기만 하는 빌드]**
+
+- **원래 제약**: Brutus' Lead Sprinkler의 Molten Shower는 "Hits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength" — 즉 이 메이스를 들고 **내가 직접 때려야** 발동한다. 힘 25당 5%라 힘 500이면 100%. 거기에 "5 to 10 Added Attack Fire Damage per 25 Strength"는 global modifier라 모든 Attack에 붙는다.
+- **비틀기**:
+  1. 1.0에서 Sustained 태그가 붙은(poe2db 1.0.0 변경 기록) `Archon of Chayula`는 "카오스 명중 또는 카오스 DoT 부여 시 몬스터 Power의 100%를 Glory로 획득", 발동 중 물리·카오스 피해 20% more, 명중 시 25% 확률로 위축. 그리고 **3초마다 `Chayula's Will` 자동 발동** — 적을 추격·감속시키는 카오스 토네이도(반경 2.8m, 8초, 공격 간격 200ms, 공격 피해 45~163%, 물리의 70%를 카오스로 전환).
+  2. 이 토네이도가 **Attack Damage로 적을 때리므로** Sprinkler의 "Hits with this Weapon…" 조건을 그대로 만족한다 → 내가 메이스 스킬을 쓸 필요가 사라진다. 힘 스태킹으로 Sprinkler의 평탄 화염 피해와 Molten Shower 발동률을 동시에 올린다.
+  3. **사이클**: 가이드에 따르면 Glory는 Archon 버프가 꺼져 있을 때만 쌓인다 → 직전 사이클의 토네이도가 적을 때리는 동안 Glory가 차올라 ~25초마다 Archon을 다시 누른다. 적이 없어 마른 구간엔 Molten Blast 한 번. 이동용 Pounce는 세트2(단검), Archon·Molten Blast·Sprinkler는 세트1.
+  4. 부가: Dominion 아노인트(Contempt→Suffering→Isolation), Heroic Tragedy(보라나 seed → Black Scythe Training 키스톤), Original Sin(적 카오스 저항 0 고정 → Despair 불필요), Perfect Flux로 부여 스킬 Molten Shower 18→20렙(~7.5% more).
+- **단점·함정**: **엔드게임 전용** — 브리치 엔드게임 과제로 해금되는 숨은 노드 + 전직 8포인트 + 최소 80렙 권장 + 핵심 고유 다수. "가장 빠르지 않음", 회피기 없이 닷지롤 위주, 맞으면 물몸. 1.0 변경: Irongrasp +100 힘은 좋아졌지만 Refutation 삭제, Repulsion 코스트 개편(폭발당 비용) 등 다른 파츠는 너프. "Glory는 버프 비활성 중에만" 문장은 가이드 설명(poe2db 툴팁엔 명시 없음).
+- **출처**: Dreamcore, "[1.0] Tornado Sprinkler Acolyte of Chayula" (Mobalytics, Verified, 2026-12-19 업데이트) https://mobalytics.gg/poe-2/builds/dreamcore-tornado-sprinkler · poe2db: `Archon_of_Chayula`(1.0.0 Sustained 태그), `Brutus_Lead_Sprinkler` (2026-12-22 조회)
+- **미확인**: 한국 시세(Original Sin, Heroic Tragedy, Perfect Flux), "Glory는 버프 비활성 중에만"의 툴팁 문구, 토네이도 타격에 "Hits with this Weapon"이 100% 적용되는지의 인게임 판정(제작자 검증 영상 기반).
+- **기존 대조**: #8과 톰 #6은 같은 Brutus' Lead Sprinkler를 **종자(Squire)에게 쥐여주는** 구조, D16도 종자 힘 스태킹. 여기는 **Acolyte of Chayula의 숨은 노드 토네이도가 '내 무기의 명중'을 대신하는** 구조 — 겹치지 않음. 톰 #14(일식)와 같은 차율라 계열이지만 메커니즘 무관.
+
+---
+
+## 17. 던져놓은 Tornado 하나가 Twister를 계속 뿜는다 — Lundara's Gale(1.0 신규 Lineage 서포트) + 쿨다운 회복 = 발동 빈도
+
+**[Lundara's Gale(1.0 신규 Lineage 서포트, 캐릭터당 1개: 스톰 스킬이 지속시간 내내 2.5초마다 Gale 재발동 → 5개의 Twister 투사체를 2.2초간 발사, 스펠 피해·같은 발동 Twister는 같은 대상에 0.66초당 1회만 타격) + '지원 스킬의 쿨다운 회복 속도 증가'가 Gale 발동 빈도에도 적용(숨은 스케일링) + Tornado(원소 지면 표면을 흡수해 그 원소 피해를 초당 추가; Gale Twister는 지나가는 표면 또는 '발동시킨 스톰이 이미 머금은 원소'의 피해를 50% 더함)] = [Tornado를 한 번 깔면 끝 — 내가 Twister를 쏘지 않아도 토네이도가 Twister를 반복 발사]**
+
+- **1.0 신규 확인**: poe2db "New Lineage Support: Lundara's Gale"(1.0.0), 요구 레벨 65, Cost Multiplier 140%, Lineage(캐릭터당 1개), Storm 스킬만 지원(Tornado, Firestorm, Icestorm, Thunderstorm, Mana Tempest, Archon of Chayula, Storm Caster 등). Gale은 소켓된 젬의 레벨을 따라간다.
+- **Gale 수치**: lvl 1–20에서 7–180 to 10–271 Physical Damage(스펠 피해), 투사체 5개·전부 관통·반경 0.5m·지속 2초·2.2초에 걸쳐 발사·치확 7%, "Elemental twisters Gain 50% of damage as damage of the corresponding Type".
+- **왜 비틀기**: 평소 Twister는 창 스킬(Whirling Slash 3스택 선행 + 어택 스케일, 1.0에서 65–171%·같은 대상 1초 타격 제한으로 너프)인데, Lundara's Gale을 조준하면 **스톰 스킬 하나만 깔아도 스펠 피해로 스케일되는 Twister**가 스톰 지속시간 동안 공짜로 나온다. 버튼·스택이 없다. 게다가 "Modifiers to Cooldown Recovery Rate of Supported Skills also apply to Gale Trigger frequency" — 쿨다운 회복이 곧 Gale 공격 속도가 되는, 대부분이 놓치는 스케일 층이 열린다.
+- **Tornado 연동**: Tornado는 지면 표면을 흡수하면 그 디버프를 안의 적에게 적용하고 흡수한 원소 피해를 초당 추가(20렙 72.9–219.1 물리 + 원소 종류당 72.9–292.2 dps). Gale Twister는 "지나가는 표면 또는 발동시킨 스톰이 이미 머금은 원소"에서 50%를 더 받으므로 Tornado가 먼저 표면(예: 감전 지면)을 머금으면 Twister가 그 원소를 얹는다. 원소 지면 공급 예: Wake of Destruction(이동 시 감전 지면).
+- **단점·함정**: Lineage 서포트(캐릭터당 1개) + 레벨 65 필요(드랍 레벨 52). Gale의 Twister는 스펠 피해라 창·활 어택 빌드에는 못 얹는다(스톰 스킬 캐스터 강제). 같은 발동 Twister의 단일 대상 타격 상한 0.66초 → 보스 단일 딜은 겹치지 않게 설계해야 함. Twister 반경 0.5m. 원소 지면 공급원이 사실상 필수.
+- **출처**: aer0, "INSANE New Tech: Lundara's Gale Makes Tornado ONE BUTTON | PoE2 1.0" (YouTube, 2026-12-18) https://www.youtube.com/watch?v=C1eKUtuMGdE · poe2db: `Lundaras_Gale`, `Tornado` (2026-12-22 조회) · Twister 1.0 너프 수치는 ExileWatch/poe2-build-navi 1.0 자료 대조
+- **미확인**: 실제 매핑·보스 DPS 수치와 한국 시세(공개 자료에 금액 없음). 작성된 가이드 없이 영상(2026-12-18)만 있음.
+- **기존 대조**: 톰 #5(회오리바람+화염 주문 발동)는 '내 근접 명중이 주문을 발동', F3(Stormblast+Mirage Archer)은 '회피가 기폭 버튼'. 여기는 **스톰 스킬이 Gale을 반복 발동해 투사체를 대리 발사** — 기존 55종에 Gale/Lineage 서포트 사례 없음. (같은 Tornado를 쓰는 #20은 'Tornado로 불붙은 지면을 지고 다니며 점화를 옮기는' 다른 비틀기.)
+
+---
+
+## 18. 마나가 0이 되는 순간이 '공짜 트리거' 조건이 되는 무한 순환 — Atmospheric Mana + Mana Remnants (Stormweaver)
+
+**[Atmospheric Mana(1.0 신규 서포트, 30 Spirit, 지속 버프에 장착: '최근 Low Mana(최대 마나 35%) 도달' 상태면 마나 부족이 시전·트리거를 막지 못함) + Mana Remnants(30 Spirit: 원소 상태이상이 걸린 적 처치 시 25% 확률, 그 적을 치명타로 명중하면 2초마다 잔류물 생성 → 줍기 시 마나 47~281 회복, 최대 마나 초과 가능) + Stormweaver `Storm's Recollection`(잔류물은 주운 뒤 3초 후 한 번 재등장, 수집 반경 50%↑)] = [마나를 다 써서 0이 되면 오히려 '공짜 시전' 창이 열리고, 잔류물을 주워 다시 차오르면 또 비워서 창을 갱신하는 0마나 무한 엔진]**
+
+- **1.0 신규**: `Atmospheric Mana` — Tier 5(ilvl 55), 30 Spirit, 지속 버프 지원. "Insufficient Mana doesn't prevent casting or Triggering Spells if you reached Low Mana Recently while a Supported Skill is active". Low Mana는 최대 마나의 35%, 창은 4초(가이드·영상 기준; 툴팁은 "for a short duration"). 1.0.0에서 추가.
+- **Mana Remnants**(Tier 4, 30 Spirit): 원소 상태이상이 걸린 적 처치 시 25% 확률로 잔류물 생성, 상태이상 적을 치명타로 맞히면 2초에 1회까지 생성. 8초 유지, 줍으면 47–281 마나(레벨 4–20)이며 **최대 마나를 초과해 채울 수 있다**.
+- **Stormweaver**: `Storm's Recollection` — 내가 만든 잔류물이 주운 뒤 3초 후 한 번 재등장 + 50% 더 먼 곳에서 수집. `Refracted Infusion` — 인퓨전을 주우면 다른 원소의 인퓨전을 하나 더 얻음(Spark·Comet 인퓨전 공급).
+- **순환**: Cast on Elemental Ailment에 Comet(20렙 173 마나) + Spell Cascade(트리거 1회당 Comet 3발·Snap 3발) → 3발이면 500+ 마나. Atmospheric Mana가 이 비용을 4초간 무시하게 해 주고, 잔류물이 다시 채운다 → Low Mana에 다시 도달해 4초 창이 갱신된다. "마나 회복용 Efficiency 서포트 자리를 딜 서포트로 바꾸는" 효율→딜 환전.
+- **단점·함정**: 30 Spirit×2로 정신력 압박. 창이 끝나기 전에 잔류물이 안 주워지면 순환이 끊긴다 → 마나 플라스크에 **Instant Recovery**를 붙여 두라고 가이드가 명시. Low Mana를 실제로 한 번 찍지 않으면 아무 일도 안 일어난다. 다른 전직은 잔류물 재등장·수집 반경이 없어 순환 안정성이 떨어짐. 가이드 스스로 "엔드게임 전용, 리그스타터 아님" 명시.
+- **출처**: animeprincess, "[1.0] SPARK COMET Stormweaver – Ultimate Endgame Guide" (Mobalytics, Verified, 2026-12-17 업데이트) https://mobalytics.gg/poe-2/builds/spark-comet-stormweaver-endgame-guide · Kami-lab 요약(2026-12-13) https://kami-labs.fr/en/path-of-exile-2/builds-path-of-exile-2/build-magicienne-spark-comet-stormweaver-saison-1-0/ · Zen_M "Day 1 Of Cast On Crit Comet Oracle Testing" (2026-12-13) https://www.youtube.com/watch?v=NX1q6KvOP5U · Chronomancer Temporal Rift 변형 메모(PaintMasterPoE) https://mobalytics.gg/poe-2/builds/cold-cast-on-crit-archmage-paintmaster · poe2db: `Atmospheric_Mana`(1.0.0 신규), `Mana_Remnants`, `Stormweaver` (2026-12-22 조회)
+- **미확인**: 4초 창의 정확한 수치는 툴팁이 아닌 가이드·영상 기준. 한국 시세.
+- **기존 대조**: F15·#15(Adonia's Ego)는 '인퓨전·권능 충전' 축, #10은 Snap 동결 소비 루프. 여기는 **Low Mana를 조건으로 비용을 무시하는 서포트 + 잔류물 공급** — 기존 55종에 Atmospheric Mana 사례 없음.
+
+---
+
+## 19. 메타 젬의 '소켓 순서'가 발동 순서를 정한다 — Snap을 Comet 앞에 꽂고, Elemental Equilibrium으로 인퓨전 색을 바꿔 화염 Comet을 먹인다
+
+**[Cast on Elemental Ailment(소켓한 주문을 왼쪽부터 순서대로 발동) + Snap(얼어붙은 적에게 쓰면 그 원소, 즉 냉기 인퓨전 잔류물을 생성) + Elemental Equilibrium 키스톤(냉기 인퓨전 대신 화염 인퓨전을 만들게 색을 바꿈) + Comet(화염 인퓨전을 소비해 Fire-Infused: 화염 피해·폭발 반경 2.8→3.4m) + Spark가 동결·감전 공급(Stormweaver)] = [한 번의 트리거 안에서 'Snap이 냉기→화염 인퓨전을 만들고 → Comet이 그걸 먹는' 순서가 맞아떨어져 Fire-Infused Comet이 무한히 떨어진다]**
+
+- **규칙**: 가이드가 강조하는 "IMPORTANT: Socket Snap BEFORE Comet!" — 트리거된 주문은 **소켓 순서대로** 발동하므로, Snap의 인퓨전 생성이 Comet의 소비보다 먼저 일어나게 순서를 고정한다.
+- **Snap(1.0 변경)**: Tier 3(6렙으로 하향), **쿨다운 삭제**, 캐스팅 0.75초(이전 0.5초). "Frozen, Shocked or Ignited 적의 원소 에너지를 소비해 폭발 + 그 원소의 Infusion Remnant를 남김" → Frozen 적에게 쓰면 냉기 잔류물. 1.0에서 Rare 2회·Unique 3회 동결 소비 가능. (Frost Bomb·Orb of Storms·Living Bomb의 인퓨전은 1.0부터 거리 무관 자동 수집이지만 Snap 잔류물은 해당 없음 → 발동 순서로 즉시 소비.)
+- **Elemental Equilibrium**: "Create Lightning Infusion instead of Fire / Cold instead of Lightning / **Fire instead of Cold**" → Snap의 냉기 잔류물이 화염 인퓨전으로 바뀐다.
+- **Comet**: "Consumes a Fire Infusion if possible to cause a devastating blast of ice and fire" — Fire-Infused: 20렙 787–1181 화염, 반경 3.4m(기본 2.8m). Spell Cascade로 트리거 1회에 Comet 3발·Snap 3발.
+- **Elemental Focus on Comet**: "트리거된 주문이 건 상태이상은 그 주문 자신의 트리거 에너지에 기여하지 못한다"는 규칙 때문에 Comet이 동결을 뺏지 않고 Spark가 동결·감전을 전담(반복 동결로 임계치가 오르는 낭비도 방지).
+- **단점·함정**: EE는 키스톤이라 냉기 인퓨전을 쓰는 다른 냉기 주문(Ice Nova 등)과 병용하면 역효과. Comet 173 마나@20렙 + Cast on Elemental Ailment·Spell Cascade·Stormweaver 정신력 투자 필요. Snap 캐스팅 0.75초라 빙결 타임이 빡빡. 가이드도 엔드게임 세팅으로 분류.
+- **출처**: animeprincess 가이드(위 URL)의 "Infinite Comets & Infinite Infusions" 절 · poe2db: `Snap`(1.0.0 변경 기록), `Comet`, `Elemental_Equilibrium`, `Elemental_Focus` (2026-12-22 조회)
+- **미확인**: EE로 바뀐 화염 인퓨전이 같은 트리거 안에서 Comet 발동 전에 실제로 소비되는 타이밍(제작자 영상 기반). 한국 시세.
+- **기존 대조**: #10(ChronoNova)은 Snap→Ice Nova 냉기 인퓨전 자가순환, #15(Adonia's Ego)는 인퓨전 소비→권능 충전, 톰 #7은 Frost Wall 동결 소비 파쇄. 여기는 **메타 젬 소켓 순서 + EE로 인퓨전 속성 변환** — 기존 55종에 EE 사례 없음. (#18과 같은 빌드·가이드지만 비틀기 지점이 달라 별도 번호.)
