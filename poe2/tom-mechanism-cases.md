@@ -144,6 +144,22 @@
 - 출처: Helm Breaker, "Minion Army Acolyte of Chayula Build Guide (1.0)" (Maxroll, 2026-12-19) https://maxroll.gg/poe2/build-guides/minion-army-acolyte-of-chayula-build-guide / Lightning Minion Acolyte 버전 https://maxroll.gg/poe2/build-guides/lightning-minion-acolyte-of-chayula-build-guide / poe2db.tw/kr `Waking_Dream`, `Lucid_Dreaming`, `Into_the_Breach`, `Selfless_Remnants`
 - **구조**: **[백일몽 (Waking Dream) → 균열 속으로 (Into the Breach): 1.21초마다 8.5m 내에 차율라의 화염 출현 — 보라 불꽃은 '피해의 7%를 추가 카오스 피해'로(다른 불꽃은 생명력·마나 흡혈)]** + **[자각몽 (Lucid Dreaming) '힘의 선택': 내가 만드는 잔류물을 전부 보라 불꽃으로 고정 + 잔류물 효과 50% 증가·수집 반경 50% 증가]** + **[이타적인 잔류물 (Selfless Remnants, 등급 5 보조): 잔류물을 획득하면 플레이어 대신 그에게 접근해 있는 동료들이 효과를 받음]** → 내 몫이던 차율라의 추가 카오스 버프를 보조 젬 한 장으로 소환수 군단에 넘긴다. 소환수들이 불꽃을 직접 주워 각자 추가 카오스를 얹는 구조라, 소환수 빌드가 전직의 잔류물 자원을 소환수 스케일로 빌려 쓴다. (원조 '잔류물 스냅샷' — 지역 진입 순간에만 무기 세트 II의 잔류물 패시브를 켜 두고 세트 I로 되돌아오는 운용은 같은 가이드의 선택 항목.)
 
+### 34. 소환수(종자)의 -45% 번개 저항을 '적의 번개 저항'으로 덮어쓰는 갑옷 — 도리아니의 프로토타입 + 종자 소환 (나이트 모래돌풍)
+- 출처: Dr3adful, "Sandblast Knight Build Guide (1.0)" (Maxroll, 2026-12-16) https://maxroll.gg/poe2/build-guides/sandstorm-knight-build-guide / poe2db.tw/kr `Doryanis_Prototype`, `Summon_Squire`, `Sandblast`
+- **구조**: **[도리아니의 프로토타입 (Doryani's Prototype, 미늘 갑옷): "접근해 있는 적이 플레이어와 동일한 번개 저항을 획득 — 번개 저항이 받는 번개 피해에 영향을 미치지 않음"]** + **[존경받는 스승 (Esteemed Mentor)이 주는 종자 소환 (Summon Squire): 종자는 내 저항을 물려받지 않아 번개 저항 -45% 고정]** → 종자에게 이 갑옷을 입히면 종자 곁에 있는 적 전부가 -45% 번개 저항으로 덮어씌워진다. 원소 약화·서리 폭탄·저항 관통을 통째로 아끼고, 모래돌풍 (Sandblast)의 번개 모래 폭풍이 그 -45% 위로 들어간다(단, 종자가 적 옆에 있어야 유지). 여기에 매장된 칼날 (Buried Blade)과 카루이 전기 (Karui Standard)가 보스용 폭딜을 보탠다.
+
+### 35. 출혈을 '멀리서 박고 빠져나와 되돌아와 폭발시키는' 왕복 엔진 — 갈퀴질 + 철수 + 피의 사냥 + 피사냥개의 징표 (아마존)
+- 출처: Craftman, "Bleed Rake Amazon · 1.0" https://guides.craftman.dev/poe2/1.0/builds/bleed-rake-amazon/ (Maxroll blead-rake-amazon-build-guide 기반) https://maxroll.gg/poe2/build-guides/bleed-rake-amazon-build-guide / poe2db.tw/kr `Rake`, `Disengage`, `Blood_Hunt`, `Bloodhounds_Mark`
+- **구조**: **[갈퀴질 (Rake, 등급 3): 적에게 질주해 베기 — "이동한 거리에 따라 주는 피해 최대 100% 증폭" + 명중 시 항상 출혈]** + **[철수 (Disengage): 뒤로 도약하며 거리를 벌리는 이동기(다른 스킬 사용 중에도 사용 가능)]** + **[피의 사냥 (Blood Hunt, 등급 7): 혈액상실을 겪은 적을 명중하면 피의 폭발(170~487%)·출혈 소모, "소모한 혈액상실 1당 효과 범위 10% 증폭(최대 500%)" + 소모한 혈액상실의 25%만큼 생명력 상실]** + **[피사냥개의 징표 (Bloodhound's Mark): 혈액상실의 300%와 동일한 강력 기절 축적, 대상이 혈액상실을 겪는 동안 지속시간 만료 없음, 강력 기절 시 피 폭발]** → 멀리서 질주해 박은 출혈로 혈액상실을 쌓고 철수로 빠져 거리를 재며, 피의 사냥으로 그 혈액상실을 폭발·생명력 상실로 인출한다. 출혈이 끊기지 않는 동안 징표가 계속 기절을 쌓아, 출혈→기절→피 폭발의 순환이 단일 딜 엔진이 된다.
+
+### 36. 회오리가 얼음 화살을 복제하고, 복제된 화살마다 파편이 다시 터진다 — 회오리 사격 + 얼음 화살 (데드아이)
+- 출처: aer0, "Ice Shot Deadeye Build Guide (1.0)" (Maxroll, 2026-12-21 갱신) https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide / Craftman 1.0 검수 https://guides.craftman.dev/poe2/1.0/builds/ice-shot-deadeye/ / poe2db.tw/kr `Ice_Shot`, `Tornado_Shot`
+- **구조**: **[얼음 화살 (Ice Shot, 등급 5): 명중 시 부채꼴로 얼음 파편을 흩뿌림(파편이 같은 적에 겹중), 물리 피해 80%→냉기 전환, 동결 축적 25% 증폭]** + **[회오리 사격 (Tornado Shot, 등급 11): "회오리를 향해 발사되는 화살·창·석궁 볼트는 회오리로 빨려 들어가고, 회오리가 복제된 투사체를 고리 모양으로 방출 — 한 번 복제된 투사체는 다시 복제되지 않음"]** → 팩과 나 사이에 회오리를 세워 두고 얼음 화살을 통과시키면, 화살 1발이 고리 모양 여러 발로 복제되고 그 하나하나가 명중 시 부채꼴 파편을 다시 터뜨려 같은 영역에 파편이 겹쳐 꽂힌다. 파편마다 동결 축적이 따로 들어가 화면이 통째로 얼고, 보스는 동결의 징표 (Freezing Mark)를 먼저 얹은 뒤 저격 (Snipe)으로 소모해 마무리한다.
+
+### 37. 화살 1발을 피뢰침 10개가 물고 재폭발하는 연쇄 회로 — 피뢰침 + 번개 화살 + 회오리 사격 (데드아이)
+- 출처: Crouching_Tuna, "Lightning Arrow Deadeye Build Guide (1.0)" (Maxroll, 2026-12-20 갱신) https://maxroll.gg/poe2/build-guides/lightning-arrow-deadeye / poe2db.tw/kr `Lightning_Rod`, `Lightning_Arrow`, `Voltaic_Mark`
+- **구조**: **[피뢰침 (Lightning Rod, 등급 1): 최대 10개까지 지면에 꽂히고 "모든 연쇄 번개 줄기가 이 화살로 연쇄 — 연쇄되면 잠시 충전됐다 한 번 더 번개 폭발", 번개 화살 스킬은 그 지연 시간을 줄여 폭발을 빨라지게 함]** + **[번개 화살 (Lightning Arrow): 명중 시 최대 3명에게 번개 줄기, 관통하면 지점마다 반복]** + **[회오리 사격 (Tornado Shot): 화살을 복제 방출해 피뢰침에 꽂히는 화살 수를 늘림 + 전도성 징표 (Voltaic Mark)]** → 보스 발밑에 피뢰침을 10개 깔고 번개 화살을 쏘면, 화살이 적→피뢰침으로 연쇄할 때마다 피뢰침이 충전됐다 재폭발해 "화살 1발이 만든 폭발이 피뢰침 수만큼 곱해진다". 피뢰침이 적을 맞히는 현재 위치와, 연쇄가 성립하도록 적·피뢰침을 한 무리에 몰아넣는 배치가 핵심.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -180,3 +196,7 @@
 31. 공명(인내→격분 충전 환전) + 부식·방어구 파괴 III로 깬 방어구 → 인내 대신 격분 충전 → 나선 사격 공세(충전당 연쇄 2·60% 증폭)
 32. 마석 징(최다 보조 젬 색 보상) + 여분 빨간 보조 젬으로 색 다수 조작 → 치명타 면역
 33. 백일몽 보라 불꽃(추가 카오스) + 자각몽 힘의 선택(전부 보라) + 이타적인 잔류물(잔류물 효과를 동료에게) → 소환수 군단이 추가 카오스 획득
+34. 도리아니의 프로토타입(적이 내 번개 저항을 따름) + 종자 소환(저항 -45% 고정) → 종자 곁의 적 전부 번개 저항 -45%
+35. 갈퀴질(질주 거리→피해·출혈) + 철수(도약 리셋) + 피의 사냥(혈액상실 폭발·생명력 상실·AoE 최대 500%) + 피사냥개의 징표(혈액상실 300% 강력 기절) → 왕복 출혈 엔진
+36. 회오리 사격(화살을 회오리로 빨아 고리 모양 복제) + 얼음 화살(명중 시 부채꼴 파편, 파편 겹중) → 화살 1발이 복제→파편 다중 적중
+37. 피뢰침(연쇄 번개가 피뢰침에 연쇄 시 재폭발) + 번개 화살(3인 연쇄·관통 반복) + 회오리 사격 복제 → 화살 1발이 피뢰침 10개를 재폭발
