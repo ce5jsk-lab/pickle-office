@@ -480,6 +480,10 @@
 - 출처: guides-factory "PoE2 Pillar of the Caged God Ritualist Build + PoB" (Carnarius 영상 기반, 1.0 갱신 2026-12-07) https://guides-factory.com/guides/poe2-ritualist-caged-god-build / mmoexp 정리 https://www.mmoexp.com/News/poe-2-best-ritualist-attribute-stacking-build-league-start-to-powerful-endgame-setup.html / poe2db.tw/kr `Pillar_of_the_Caged_God`, `Loreweave`, `Unfurled_Finger`, `Mystic_Attunement`, `Whirling_Assault`, `Shattering_Palm`
 - **구조**: **[갇힌 신의 기둥 (Pillar of the Caged God, 긴 육척봉): "힘 10당 무기 피해 10% 증가 · 민첩 10당 공격 속도 1% 증가 · 지능 10당 공격의 효과 범위 1% 증가" — 레벨 4 요구라 자체 평피가 거의 없어 다른 출처의 추가 피해가 필수]** + **[지식의 매듭 (Loreweave, 화려한 고리 갑옷): "무작위 고유 반지 속성 3개 보유" — 그중 '공격이 최대 생명력의 (0~5)%와 동일한 추가 물리 피해 보유'를 뽑으면, 힘으로 오른 최대 생명력이 그대로 평피가 되어 평피 없는 막대기를 매번 채운다]** + **[리추얼리스트: 펼쳐진 손가락 (Unfurled Finger) = 반지 슬롯 +1 (반지 3개) + 신비한 조율 (Mystic Attunement) = 반지 및 목걸이로 받는 보너스 25% 증가 → 능력치 수급 상당량이 반지·목걸이에서 오고 그 값이 25% 더 커진다]** → 힘 1,250·생명력 6,900을 찍은 작성 사례에서, 같은 힘 점수가 ① 갇힌 신의 기둥의 무기 피해 +1250% ② 최대 생명력 ③ 지식의 매듭의 '최대 생명력 X% 추가 물리' 세 곳을 동시에 굴린다. 반지 3개와 25% 증폭으로 능력치를 불린 뒤 선회 공격 (Whirling Assault)으로 화면을 덮고 보스에는 격파 장법 (Shattering Palm)을 쓴다.
 
+### 118. 깃발 한도가 '공유 1개'에서 '종류당 1개'로 풀리고, 깃발이 스스로 글이를 모은다 — 전쟁·저항·공포 깃발 3종 동시 (택티션)
+- 출처: mobalytics Tactician 가이드 (2026-12-11 갱신) https://mobalytics.gg/poe-2/guides/tactician / vaal.tools Banner Skills https://vaal.tools/mechanics/banner_skills/ / poe.ninja 1.0 택티션 "BanneringWine" (레벨 97, 3깃발 채용) https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/Zaxelon-5843/BanneringWine / poe2db.tw/kr `War_Banner`, `Defiance_Banner`, `Dread_Banner`, `Whoever_Pays_Best`, `Symbol_of_Defiance`
+- **구조**: **[1.0 깃발 개편: "깃발 스킬은 전역 공유 한도가 사라지고 깃발 종류당 1개씩 배치 가능 · 필요 글이 200→100 · 지속시간 10초 고정 · 오라 반경 4.5~6.1m · 대신 명중 당 글이 생성 절반·고유 적에게 50% 덜 생성"]** + **[세 종류의 오라: 전쟁 깃발 (War Banner) = 공격 피해·공격 속도·정확도 / 저항의 깃발 (Defiance Banner) = 방어도·회피·이동 속도 / 공포의 깃발 (Dread Banner) = 원소 상태 이상 한계치·원소 저항 최대치·플라스크 충전]** + **[가장 높은 값을 부르는 자 (Whoever Pays Best, 택티션): "깃발이 초당 글이 5를 획득 · 스킬이 최대 글이의 2배까지 저장" — 때리지 않아도 깃발이 스스로 글이를 채우고, 한 번에 200까지 모은다]** + **[저항의 상징 (Symbol of Defiance, 성유): "깃발 설치 시 최대 생명력 8%·최대 마나 8% 회복" → 깃발을 다시 꽂는 것이 생존기]** → 원래 깃발은 '하나만 세울 수 있다'는 공유 제한 때문에 전쟁 깃발과 저항 깃발 중 하나를 골라야 했다. 1.0에서 제한이 '종류당 1개'로 풀리면서 전쟁+저항+공포 깃발을 동시에 깔 수 있게 되었고, 글리 수급이 느려진 대신 '초당 5 글이·저장 2배'로 이를 메우는 택티션이 세 깃발을 끊임없이 돌리는 유일한 운용이 된다. 실제 1.0 래더에도 레벨 97 택티션 `BanneringWine`이 세 깃발을 모두 채용한 사례가 있다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -600,3 +604,4 @@
 115. 해골 저격수 명령 가스 화살(쿨 4초·폭발 307~876%) + 1.0 '기폭' 태그 규칙(해골 방화범 명령·시체 폭발만 가스 구름 기폭) + 희생양 II(반피 전사도 폭사·7.5초 부활) + 지옥불 사냥개 3마리 명령 폭발 + 크타쉬의 봉신 마구스 저주 → 소환수 명령만으로 2단 기폭 루프 (인퍼널리스트)
 116. 슬픔의 연막(투구 미착용 시 그림자 무적·무한 지속·매복 치명타 확률 +30~50%) + 그림자 공격(막타 그림자 생성→모든 그림자 연쇄 대시) + 악몽(그림자 전부를 15초 악마 그림자로) + 프로스페로의 동전·밤의 방랑자로 그림자 한도 스태킹 → 투구를 버리는 대신 그림자 군단 (어쌔신)
 117. 갇힌 신의 기둥(힘 10당 무기 피해 10%·민첩 10당 공속 1%·지능 10당 범위 1%) + 지식의 매듭(무작위 고유 반지 속성 3개 — 최대 생명력 %의 추가 물리) + 리추얼리스트 반지 3개·반지/목걸이 보너스 25% 증폭 → 힘 하나가 세 번 곱해진다
+118. 1.0 깃발 개편(종류당 1개·글이 100·10초) + 전쟁/저항/공포 깃발 3종 동시 + 가장 높은 값을 부르는 자(깃발 초당 글이 5·최대 글이 2배 저장) + 저항의 상징(설치 시 생명력·마나 8% 회복) → 세 깃발을 끊임없이 돌리는 택티션
