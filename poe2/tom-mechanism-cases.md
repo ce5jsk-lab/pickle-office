@@ -116,6 +116,9 @@
 ### 26. 원소 피해가 출혈의 기반이 되는 반전 — 야생림 지속성 + 반지 3개 (원소 출혈 리추얼리스트)
 - 출처: YUSA, "[PoE2 v1.0] League Day 3: Elemental Bleed Cyclone x Spear Ritualist" (note.com, 2026-12-15) https://note.com/pedx/n/nf1c26071ffbb
 - **[야생림 지속성 (Wildwood Persistence, 리추얼리스트, 1.0 강화): "원소 피해가 출혈을 유발할 수 있음"(원소 피해가 출혈 강도에도 기여) + 타락한 피 면역]** + **[펼쳐진 손가락 (Unfurled Finger): 반지 슬롯 +1 + 신비한 조율 (Mystic Attunement): 반지·목걸이 보너스 25% 증가 → 반지 3개 = 일반 리추얼리스트 대비 3×1.25/2 = 1.875배]** → 보통 출혈은 물리 무기 DPS가 전부라 원소 추가 피해는 낭비지만, 이 전직 노드 한 줄로 **반지 3개의 '추가 원소 피해'가 곧 출혈의 기반 피해**가 된다(출혈 자체는 여전히 물리 속성). 그래서 물리 DPS 높은 무기 대신 원소 추가 피해가 높은 무기·반지를 고르는 반전이 일어나고, 회오리바람의 피의 파동 출혈 + 피의 전염 폭발, 보스는 창 무기 세트로 급속 강습 창끝을 쌓아 폭발성 창으로 터뜨린다. '타락한 피 면역'은 실라스의 굶주림(Silas' Hunger) 같은 보조 젬의 자해 페널티를 무효화하는 부품이 된다.
+### 27. '고정(Pin)'시키면 적이 무해해지는 동시에 0.5초마다 비명이 터진다 — 방혈 + 비명을 잡는 그물 (블러드 메이지)
+- 출처: Pohx, "Exsanguinate Blood Mage | Final Update | POE2" https://www.youtube.com/watch?v=CfpWUu6orgk / "Exsanguinate Blood Mage | Red Map build update | POE2 1.0" (2026-12-15) https://www.youtube.com/watch?v=mrcGil4YXKI / "Exsanguinate Blood Mage Leveling Feels Illegal | POE2 1.0" https://www.youtube.com/watch?v=wWVTBP2UpN4
+- **[비명을 잡는 그물 (Screamcatcher, 포효하는 지팡이): "플레이어가 고정하는 적이 진정됨(Pacified)" + "대상 고정 시 영원한 비명 (Eternal Screams) 발동" + 모든 물리 주문 스킬 레벨 +3·고정 축적 50% 증가·주는 원소 피해 없음]** + **[영원한 비명: 고정된 적이 고정이 풀릴 때까지 0.5초마다 물리 피해를 받고, 명중 시 추가 꿰뚫기 최대 2회 추출]** + **[방혈 (Exsanguinate, 블러드 메이지 부여): 생명력 5%를 내고 전방 145° 부채꼴 연쇄 피 촉수 — 연쇄 1회당 명중 피해 20% 증폭, 명중 시 준 피해의 200%만큼 타락한 피 유발]** → 고정이 '적을 진정(Pacified)시켜 피해를 0으로 만드는 방어 스위치'이자 '0.5초 도트 비명 발사 버튼'이 되는 이중 구조. 1.0에서 바뀐 타락한 피(부패한 피에 걸린 적은 받는 피해만큼 추가 생명력 손실, 최대 부패한 피량)를 방혈로 계속 채워 넣어, 방혈이 못 하는 '터뜨리기'를 영원한 비명이 대신한다. 장갑(고정 임계치 100%→50% 조기 고정)과 고정된 적 상대 행운 치명타로 마무리.
 
 ---
 
@@ -147,7 +150,3 @@
 25. 지원 사격(힘 1당 피해·민첩 3당 범위) + 힘 스태킹 + Muster용 동료 소환수 → 소환수인데 내 스탯이 딜
 26. 야생림 지속성(원소 피해→출혈) + 펼쳐진 손가락·신비한 조율(반지 3개 1.875배) → 반지 원소 추가 피해가 출혈 기반
 27. 고정(Pin)→진정(Pacified)=적 피해 0 + 0.5초마다 영원한 비명 / 방혈(타락한 피 200% 부여, 연쇄당 20% 증폭) → 고정이 방어 스위치이자 비명 발사 버튼
-
-### 27. '고정(Pin)'시키면 적이 무해해지는 동시에 0.5초마다 비명이 터진다 — 방혈 + 비명을 잡는 그물 (블러드 메이지)
-- 출처: Pohx, "Exsanguinate Blood Mage | Final Update | POE2" https://www.youtube.com/watch?v=CfpWUu6orgk / "Exsanguinate Blood Mage | Red Map build update | POE2 1.0" (2026-12-15) https://www.youtube.com/watch?v=mrcGil4YXKI / "Exsanguinate Blood Mage Leveling Feels Illegal | POE2 1.0" https://www.youtube.com/watch?v=wWVTBP2UpN4
-- **[비명을 잡는 그물 (Screamcatcher, 포효하는 지팡이): "플레이어가 고정하는 적이 진정됨(Pacified)" + "대상 고정 시 영원한 비명 (Eternal Screams) 발동" + 모든 물리 주문 스킬 레벨 +3·고정 축적 50% 증가·주는 원소 피해 없음]** + **[영원한 비명: 고정된 적이 고정이 풀릴 때까지 0.5초마다 물리 피해를 받고, 명중 시 추가 꿰뚫기 최대 2회 추출]** + **[방혈 (Exsanguinate, 블러드 메이지 부여): 생명력 5%를 내고 전방 145° 부채꼴 연쇄 피 촉수 — 연쇄 1회당 명중 피해 20% 증폭, 명중 시 준 피해의 200%만큼 타락한 피 유발]** → 고정이 '적을 진정(Pacified)시켜 피해를 0으로 만드는 방어 스위치'이자 '0.5초 도트 비명 발사 버튼'이 되는 이중 구조. 1.0에서 바뀐 타락한 피(부패한 피에 걸린 적은 받는 피해만큼 추가 생명력 손실, 최대 부패한 피량)를 방혈로 계속 채워 넣어, 방혈이 못 하는 '터뜨리기'를 영원한 비명이 대신한다. 장갑(고정 임계치 100%→50% 조기 고정)과 고정된 적 상대 행운 치명타로 마무리.
