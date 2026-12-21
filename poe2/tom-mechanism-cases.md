@@ -380,6 +380,10 @@
 - 출처: poe2builds.wiki "Lightning Spear Amazon – PoE2 Build Guide" (Checked for Patch 1.0.0 · Updated 2026-12-14) https://poe2builds.wiki/builds/huntress/lightning-spear-amazon/ / Dads of Exile "Support gem changes in PoE 2 1.0" (Volt 강화) https://dadsofexile.com/1-0/supports / poe2db.tw/kr `Lightning_Spear`, `Volt`
 - **구조**: **[전압 (Volt, 보조 등급 2·직접 사용하는 투사체 공격 전용, 1.0 강화): "이동하는 동안 보조 대상 스킬이 이동한 거리 1m당 전도성 충전 4를 최대 40까지 획득 → 사용 시 전부 소모해 소모한 충전 하나당 피해의 1%를 추가 번개 피해로 얻고, 40개 모아 쓰면 연쇄 1회 추가"]** + **[번개 창 (Lightning Spear, 창·등급 3): 적중 시 폭발하며 넓은 범위에 2차 벼락 투사체를 발사 — 가능하면 격분 충전을 소모해 투사체를 여러 개로 분열]** + **[그래서 '서서 난사'가 아니라 투척 사이에 약 10m를 뛰어야 전도성 충전 40이 차서 연쇄 1회·추가 번개 피해 40%가 붙는다]** → 이동 속도가 곧 화력으로 환산된다. 작성자(Crouching_Tuna·Opulent Exile 정리)는 "전압의 40 전하 보너스를 받으려면 던지고 던지기 사이에 10m 정도를 움직이라고, 제자리 연사는 이득이 없다"고 짚는다.
 
+### 93. 한 번 터지고 끝날 덫을 토템이 2.5초마다(쿨회복 적용) 전부 다시 무장시켜 계속 터뜨린다 — 이자로의 프로토타입 + 위해 요소 (인필트레이터)
+- 출처: Palsteron, "My PoE 2 Shadow Leaguestart Plans for Patch 1.0" (YouTube, 2026-12-10) https://www.youtube.com/watch?v=qxH1Yp_a9Vw / Allie, "[1.0] Allie's Spacebar Only Str Stacking Autobomber Infiltrator" (Mobalytics, 1.0 CoW, 2026-12-19 갱신) https://mobalytics.gg/poe-2/builds/allie-s-trapper-starting-guide / P4wnyhof, "The Infiltrator Fixes the Shadow's Biggest Problems" (2026-12-02) https://www.youtube.com/watch?v=PS4e3-JXwH0 / poe2db.tw/kr `Izaros_Prototype`, `Spearfield`, `Trail_of_Caltrops`, `Rearm_II`
+- **구조**: **[이자로의 프로토타입 (Izaro's Prototype, 인필트레이터 '대도둑(The Grand Heist)' 보상 스킬): 토템을 세워 플레이어의 위해 요소(Hazard)를 정지시켜 적이 발동하지 못하게 하고, "주기적으로 파동을 방출해 위해 요소들을 발동시키고 재무장" — 파동 2.5초마다·반경 4m·"재사용 대기시간 회복 속도 속성이 파동 빈도에도 적용"(대가: 기폭된 위해 요소가 주는 피해 30% 감폭)]** + **[위해 요소로 분류되는 것들: 덫 전반(동결의 덫·뇌진탕 덫·집속 덫·전기 처형 덫), 창의 지대 (Spearfield, 창 지대 10초·최대 70개), 마름쇠의 발자취 (Trail of Caltrops, 구르기마다 마름쇠 살포), 도전의 룬 계열까지 포함]** + **[전문적인 계획 (Expert Planning, 인필트레이터): 재사용 대기시간 회복 속도 30% 증가 + "재사용 대기시간이 있는 비-즉시 시전 스킬의 재사용 횟수 +1" → 파동 빈도도 함께 빨라짐]** → 덫의 '충전이 없으면 못 쓴다'는 제약이 통째로 사라지고, 한 번 깔아 둔 덫이 파동마다 다시 무장해 반복 폭발한다. 토템을 겹쳐 세우면 한 파동에 모든 위해 요소가 각 토템만큼 중복 발동하고(작성자 P4wnyhof: 창의 지대까지 전부 게임), 덫에 붙는 **재무장 II (Rearm II, 보조 등급 5): 위해 요소가 발동 잠시 후 35% 확률로 스스로 재무장**까지 겹치면 덫을 거의 다시 안 던져도 된다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -475,3 +479,4 @@
 90. 공허의 손아귀 기술(두 손 비우고 지팡이 스킬·피해는 근접 스킬 레벨, 방어구 아이템 회피 75당 공속 1% 증폭·아이템 ES 10당 기본 치명타 +0.1%) → 방어구가 무기를 대신한다 (빈손 몽크)
 91. 영혼 추출(1.0 신규: 대상의 부패를 제거해 막대한 추가 카오스 피해, 레벨20 초당 +1,516) + 부패 쌓기(역병·정수 흡수·신성한 의식·썩은 저주) → 부패가 보스전 탄약으로 (ED/역병 리치)
 92. 번개 창(적중 시 2차 벼락 투사체·격분 충전 소모 시 투사체 분열) + 전압 보조(이동 1m당 전도성 충전 4·최대 40, 40개 소모 시 추가 번개 피해 40%·연쇄 +1) → 던지는 사이 이동 거리가 탄약 (아마존)
+93. 이자로의 프로토타입(위해 요소 정지→2.5초마다 파동으로 발동+재무장, 쿨회복이 파동 빈도에 적용, 기폭 피해 30% 감폭) + 위해 요소(덫·창의 지대·마름쇠의 발자취) + 전문적인 계획(쿨회복 30%·재사용 횟수 +1) + 재무장 II(35% 자가 재무장) → 덫 충전 제약을 없애고 계속 터지는 함정 폭격기 (인필트레이터)
