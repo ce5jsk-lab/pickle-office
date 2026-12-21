@@ -164,3 +164,36 @@
 - **단점·함정**: Tame Beast가 티어 7(22렙)이라 초반은 Twister 등으로 키워 액트3 이후 2차 시험 후 전환(리스펙 ~2만 골드). 동반자 부활 15초(1.0에서 7.5→15), AI가 엉뚱한 적을 무는 경우 있어 무기 세트 스왑·이동기로 위치 조정 필요. Idolatry를 우상 없이 먼저 찍으면 저항이 무너짐. 1.0에서 Monkey(실버피스트) 너프, Loyalty 중첩 불가(1개만).
 - **출처**: CaptainLance9 "[1.0] Spirit Walker Beast Master" (Mobalytics, 1.0, 2026-12-09 업데이트) https://mobalytics.gg/poe-2/builds/spirit-walker-beast-master · Craftman "Wild Protector Companion Spirit Walker · 1.0" (2026-12-14) https://guides.craftman.dev/poe2/1.0/builds/companion-spirit-walker/ · poe2db `Spirit_Walker`, `Tame_Beast` (2026-12-22 조회)
 - **기존 40종 대조**: F18(Spirit Walker 반려수 7종 동물원 — Sylvans Effigy로 종류 상한 삭제)과 같은 전직이나, 여기는 **유니크 야수 포획 + 주무기 피해 60% 전이**로 완전히 다른 메커니즘.
+
+---
+
+## 12. 풀피가 되면 꺼져 버리던 '흡혈'을 풀피에서도 돌게 해, 버려지던 초과 회복분을 저금했다가 폭발딜로 인출하기 (Blood Reservoir Blood Mage)
+
+**[Blood Mage `Sanguine Tides`: Unreserved Life가 가득 차도 Life Leech 효과가 제거되지 않음 + `Blood Reservoir` 부여] + [Vitality Siphon: 주문 피해의 20%를 생명력으로 흡혈] + [Blood Reservoir: 흡혈로 회복한 생명의 100%(+ Life Remnants 회복분의 200%)를 blood로 저장, 최대 20,343, 사용 시 3m·4초간 저장량에 비례한 물리 피해] = ['이미 풀피'라는 상태가 저금통으로 바뀌어, 남는 회복량이 범위 폭발 자원으로 환전]**
+
+- **핵심 구조**: 원래 흡혈은 생명이 가득 차면 효과가 사라져 오버힐이 그냥 증발한다. Sanguine Tides가 '풀피에서도 흡혈 유지'로 바꿔 주고, Blood Reservoir가 그 회복분을 100% 저금한다. Exsanguinate로 체력 코스트를 쓰며 흡혈 → 풀피여도 계속 차오르는 양을 저장 → 보스에 붙어 저장분을 한 번에 터뜨리는 '수도물 터뜨리기' 구조(저장량이 많을수록 지속시간도 최대 100% more). 1.0에서 Exsanguinate(Blood Barbs)·Blood Reservoir 둘 다 새로 생긴 스킬.
+- **단점·함정**: Blood Reservoir 피해는 'unscalable Physical'(배율 확장 불가). 단독 보스전에서는 흡혈할 대상이 없으면 저장이 느림(저자 코멘트). 모든 주문이 생명력 코스트(그리고 생명의 5%가 나가는 Exsanguinate)라 위험. 1.0에서 Gore Spike 삭제, Blood Barbs/Sanguine Tides가 액티브 스킬로 바뀌어 구(old) 세팅은 안 돌아감.
+- **출처**: metabot "Blood Mage Build Guide 1.0 – Exsanguinate (1.0.0b, 2026-12-11)" https://metabot.gg/en/path-of-exile-2/builds/blood-mage · EverGet "Blood Mage rework: Corrupted Blood, Exsanguinate and Blood Reservoir" (2026-12-11) https://everget.net/en/posts/path-of-exile-2-10-blood-mage-rework-corrupted-blood-exsanguinate-and-blood-reservoir/ · poe2db `Blood_Reservoir`, `Sanguine_Tides`, `Vitality_Siphon` (2026-12-22 조회)
+- **기존 40종 대조**: D19(방혈 블메)는 '비명을 잡는 그물 + 잔류물 폭발 루프 + 북극성'이고 F12는 'Exsanguinate+Zenith II 마나 90%' — 여기는 **풀피 흡혈 유지 → 저장(save) → 폭발**이라 다른 케이스.
+
+---
+
+## 13. '완전 방어파괴 = 물리 피해 증폭'을 **전 피해 증폭 + 음수 방어도까지**로 확장하고, 1.0에서 트리·서포트에서 사라진 방어파괴를 전직의 '모든 피해가 방어도 파괴'로 해결 (Warbringer)
+
+**[1.0: 트리·서포트에서 Armour Break 삭제, 대신 완전 파괴 25%↑·Sundered Armour 25%↑] + [Warbringer `Anvil's Weight`: 완전 방어파괴를 내가 주는 모든 피해로 가능(서포트 불필요)] + [`Imploding Impacts`: 완전 방어파괴한 적은 '모든' 피해를 더 받음 + 적 방어도를 0 아래(원래 값의 음수까지) 깎을 수 있음] = [방어도 파괴가 물리 한정에서 전 원소·카오스 증폭으로 넓어지고, 0 아래로 계속 깎아 증폭이 계속 커지는 구조]**
+
+- **핵심 구조**: 원래 1.0의 완전 방어파괴는 '물리 피해 25% 증가'인데, Imploding Impacts가 "increases all Damage Taken from Hits instead"로 바꾼다 → 물리 빌드가 아닌 원소·카오스 파티도 증폭을 받는다. 게다가 "You can Break Enemy Armour to below 0"이라 방어도가 음수가 될 때까지 깎을 수 있어, 1.0에서 방어파괴 경로를 다 지운 뒤 '전직 노드 하나'로 파괴 공급(Anvil's Weight)과 상한 확장(Imploding)을 같이 세우는 구조. 같은 Warbringer의 Wooden Wall은 피격 피해 30%를 가장 가까운 토템의 생명력이 대신 받게 해 토템을 방어 자원으로 쓴다.
+- **단점·함정**: Warrior 전용이라 원소 딜러는 강제 세팅이 어렵고, 방어도 0 아래까지 깎는 시간이 길어 빠른 맵핑보다 보스/강적용. Warbringer는 인구가 적고(역사적으로 저픽) 1.0에서 토템이 내 쿨다운·코스트를 쓰게 바뀌어 토템 보조마저 비용이 생겼다.
+- **출처**: ConquestCapped "Shield Wall Warbringer Build (1.0)" (2026-12-11) https://conquestcapped.com/guides/path-of-exile-2/shield-wall-warbringer-build/ · Mobalytics Warbringer 가이드 (2026-12-11 업데이트) https://mobalytics.gg/poe-2/guides/warbringer · poe2db `Imploding_Impacts`, `Anvil's_Weight`, `Version_1.0.0` (2026-12-22 조회)
+- **기존 40종 대조**: F8/D4의 방패벽은 '벽 파괴 데미지'가 핵심이고, 여기는 **방어도 파괴의 증폭 타입·상한 확장(음수)**이라 다름. 40종에 Imploding Impacts/음수 방어도 사례 없음.
+
+---
+
+## 14. 기폭 스킬이 아예 없어도, '소환수의 기폭 명령'이 다른 소환수를 터뜨려 Gas Arrow 구름을 기폭하는 2단 명령 폭탄 (Infernalist Sniper+Arsonist)
+
+**[1.0: 가스 구름은 'Detonator' 태그 스킬만 기폭(점화된 적 접촉 기폭 삭제)] + [Skeletal Sniper 명령: 4초 쿨, Gas Arrow를 떨어뜨려 8초 가스 구름·폭발 (1.0 폭발 피해 307~876%로 2배↑)] + [Skeletal Arsonist(Detonator 태그) 명령 `Explosive Demise`: 체력이 낮은 아군 소환수를 터뜨려 주변 폭발(소환수 최대 생명의 8% 추가 화염)] + [Sacrificial Lamb II: 체력 조건 없이 언제든 터뜨림 → 7.5초 후 부활] = [내가 기폭 스킬을 배우지 않아도, 소환수 두 마리의 '명령'만으로 가스 폭탄이 연쇄 기폭]**
+
+- **핵심 구조**: 1.0이 '점화된 적이 가스에 닿으면 기폭'을 없애고 Detonator 태그 스킬만 기폭하게 막았다. 이를 정면으로 푸는 대신 Arsonist의 명령이 Detonator라는 성질을 이용한다. Sniper가 가스를 뿌리고 → 그 안에 서 있는 Skeletal Warrior를 Arsonist가 터뜨리면 그 폭발이 Detonator로 판정돼 구름이 기폭. 명령 2개가 버튼이 되는 셈이고, Demon Magus(1.0 신규)가 저주를 대신 걸어 준다. War Guidance와 특성 'At your Command'·Energy Shield on kill 등으로 명령 자체를 강화하는 방향.
+- **단점·함정**: 명령을 다시 눌러야 해서 실제로는 2버튼 로테이션. Spirit이 빡빡해 Sniper·Arsonist·Warrior를 채우면 나머지가 없다. 소환수 부활 7.5초. Covenant of Beidat는 언데드를 다 희생해 스켈레톤 군단과 안 맞음. 1.0에서 Hound는 동반자→소환수로 바뀌어 'Loyal Pack' 없이는 1마리.
+- **출처**: raiddex "Minion Infernalist Build: League Starter 1.0.0" (2026-12-09) https://raiddex.com/en/path-of-exile-2/builds/minion-infernalist-skeletons · Ghost Pack Demon Magus 가이드(2026-12-16) https://ghostpack.games/poe2/demon-magus · poe2db `Skeletal_Sniper`, `Skeletal_Arsonist`, `Version_1.0.0` (2026-12-22 조회)
+- **기존 40종 대조**: F3(Stormblast+Mirage Archer)·F11(Infernal Legion+Bogfelled)은 플레이어 트리거/소환수 희생이지만, 여기는 **가스 구름 'Detonator 태그' 규칙 + 소환수 명령 2단 기폭** — 겹치지 않음.
