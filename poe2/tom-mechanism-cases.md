@@ -120,6 +120,14 @@
 - 출처: Pohx, "Exsanguinate Blood Mage | Final Update | POE2" https://www.youtube.com/watch?v=CfpWUu6orgk / "Exsanguinate Blood Mage | Red Map build update | POE2 1.0" (2026-12-15) https://www.youtube.com/watch?v=mrcGil4YXKI / "Exsanguinate Blood Mage Leveling Feels Illegal | POE2 1.0" https://www.youtube.com/watch?v=wWVTBP2UpN4
 - **[비명을 잡는 그물 (Screamcatcher, 포효하는 지팡이): "플레이어가 고정하는 적이 진정됨(Pacified)" + "대상 고정 시 영원한 비명 (Eternal Screams) 발동" + 모든 물리 주문 스킬 레벨 +3·고정 축적 50% 증가·주는 원소 피해 없음]** + **[영원한 비명: 고정된 적이 고정이 풀릴 때까지 0.5초마다 물리 피해를 받고, 명중 시 추가 꿰뚫기 최대 2회 추출]** + **[방혈 (Exsanguinate, 블러드 메이지 부여): 생명력 5%를 내고 전방 145° 부채꼴 연쇄 피 촉수 — 연쇄 1회당 명중 피해 20% 증폭, 명중 시 준 피해의 200%만큼 타락한 피 유발]** → 고정이 '적을 진정(Pacified)시켜 피해를 0으로 만드는 방어 스위치'이자 '0.5초 도트 비명 발사 버튼'이 되는 이중 구조. 1.0에서 바뀐 타락한 피(부패한 피에 걸린 적은 받는 피해만큼 추가 생명력 손실, 최대 부패한 피량)를 방혈로 계속 채워 넣어, 방혈이 못 하는 '터뜨리기'를 영원한 비명이 대신한다. 장갑(고정 임계치 100%→50% 조기 고정)과 고정된 적 상대 행운 치명타로 마무리.
 
+### 28. 은신 중엔 덫이 스스로 터지지 않는다 — 연막 + 기폭 + 은폐 (인필트레이터 냉기 함정)
+- 출처: Maxroll, "Freezing Trap Infiltrator" (2026-12-20 1.0 갱신) https://maxroll.gg/poe2/build-guides/freezing-trap-infiltrator / Craftman, "Freezing Trap Infiltrator · Conquerors of Wraeclast 1.0" https://guides.craftman.dev/poe2/1.0/builds/freezing-trap-infiltrator/
+- **구조**: **[은신 (Stealth) 키워드: "덫과 징표는 은신을 풀지 않으며, 은신 중에는 덫이 적에 의해 발동하지 않음" + 은신 진입 시 덫 재사용 횟수 1회 회복]** + **[연막 (Shroud, 등급 1): 질주해 은신 진입·음영 생성, 은신 중이 아닐 때 적 처치 시 재사용 대기시간 초기화]** + **[기폭 (Detonate, 등급 9): 설치한 덫을 전부 설치 순서대로 발동 — "은신 상태에서 사용하면 모든 폭발이 매복으로 간주되고 플레이어의 어둠으로부터 피해를 획득"] + [은폐 (Conceal): 은신 진입 시 어둠 +10]** → 원래 적이 밟아야 터지는 함정이 은신 중에는 잠자코 기다리므로, 연막으로 은신한 뒤 덫을 전부 깔고 기폭 한 번으로 전부 '매복' 폭발로 터뜨린다. 연막 킬 리셋으로 은신→설치→기폭 사이클이 끊기지 않고, 은신에 들어갈 때마다 덫 충전도 1회씩 돌아온다.
+
+### 29. 우물정령 '발사 간격'을 지속시간 압축으로 줄여 한꺼번에 쏟아내는 0마나 주문 — 그의 흩어 버리는 대재난 + 지속시간 압축 II (태어나지 않은 리치)
+- 출처: NickZiri, "Machine Gun Bloodmage" (Mobalytics, 1.0) https://mobalytics.gg/poe-2/builds/machine-gun-bloodmage-nickziri / Craftman 1.0 검수 https://guides.craftman.dev/poe2/1.0/builds/his-scattering-calamity-blood-mage/ / poe2db.tw/kr `His_Scattering_Calamity`
+- **구조**: **[태어나지 않은 리치 (The Unborn Lich, 굶주린 지팡이)의 훼손된 속성으로 얻는 그의 흩어 버리는 대재난 (His Scattering Calamity): 소모 마나 0, 우물정령을 최대 8~10마리 누적, 1.2초마다 순차 발사(3~4회 연쇄) + "이전에 순차 발사한 우물정령 하나당 피해 10% 증폭", 재시전 시 활성 우물정령 지속시간 초기화]** + **[시온의 성미 (Sione's Temper): 연속 시전 보상 + 지속시간 압축 II (Compressed Duration II)로 '발사 간격 1.2초'를 지속시간으로 취급해 단축]** → 3~5번 연타해 우물정령을 쌓아 두면, 압축된 간격 때문에 스프라이트가 거의 동시에 쏟아지며 뒤에 쌓인 우물정령일수록 +10%씩 커진 폭발이 겹친다. 마나 비용이 0이라 남는 마나는 전부 대마법사·물질보다 정신(Mind over Matter) 방어와 원소 상태 이상 시 시전 발동 재료로 돌린다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -150,3 +158,5 @@
 25. 지원 사격(힘 1당 피해·민첩 3당 범위) + 힘 스태킹 + Muster용 동료 소환수 → 소환수인데 내 스탯이 딜
 26. 야생림 지속성(원소 피해→출혈) + 펼쳐진 손가락·신비한 조율(반지 3개 1.875배) → 반지 원소 추가 피해가 출혈 기반
 27. 고정(Pin)→진정(Pacified)=적 피해 0 + 0.5초마다 영원한 비명 / 방혈(타락한 피 200% 부여, 연쇄당 20% 증폭) → 고정이 방어 스위치이자 비명 발사 버튼
+28. 은신 중 덫 비발동·은신 진입 시 덫 충전 1회 회복 + 연막(킬 시 쿨 리셋) + 기폭(은신 중 사용 시 전부 매복·어둠 피해) + 은폐(어둠 +10) → 깔아둔 덫을 전부 매복 폭탄으로
+29. 태어나지 않은 리치의 그의 흩어 버리는 대재난(0마나·우물정령 누적·하나당 10% 증폭) + 발사 간격 1.2초를 지속시간 압축 II로 단축 + 시온의 성미 → 우물정령 한꺼번에 폭발
