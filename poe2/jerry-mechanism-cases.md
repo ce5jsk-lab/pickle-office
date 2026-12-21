@@ -3,6 +3,26 @@
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
 
+## 한눈에 보는 1줄 요약
+
+1. 가시 리추얼리스트 — 반지 3칸 + Prized Pain×3 + 패시브 100% 가시 발동 + 다단히트 Spearfield = 명중마다 가시 연타 & 방어파괴 풀피 상시화
+2. 포위 1명화 타이탄 — Constricting Command(-4롤) + Frantic Fighter·Thrill of Battle + Defy II = 적 1명만 있어도 항상 포위(공격 피해 250%+·행운 히트·마나 없이 시전)
+3. 방어도 0 자기저주 리치 — Scold's Bridle(마나 코스트→물리 자해) + Recoup 100%+ + Atziri's Allure 자기 취약 저주 + Soulless Form = 마나를 쓸수록 마나·생명·ES가 돌아오는 코스트 자가순환
+4. 가스화살 자가기폭 인필 — Gas Arrow + Leave No Trace(Area Fire=Detonator) + Oil Grenade 불지대 = 불타는 기름 위에 가스화살 연사만으로 매 발사 폭발(+20% 증폭)
+5. 정확도 환전 아마존 — Critical Strike(100% 초과 정확도→치확) + Penetrate(정확도→평타 물리 피해) + Tangletongue(치명타 2회 굴림) = 정확도 하나로 치확·평타딜·치명 배수까지
+6. 임페일 분업 덫 인필 — Shrapnel Trap(임페일 부여) + Target: The Lord's Labyrinth(트랩 기폭 시 Dart Traps 발동) + Dart Traps(독·Maim) = '부여한 타격은 못 뽑는다' 규칙을 자동 추출 연쇄로 역이용
+7. 카오스 동결 함정 차율라 — Threads of Chaos(카오스→동결 축적) + Null Trap + Engulf in Darkness 자동 발동 + Concussive Trap(동결 소비 폭발) = 카오스 덫 하나로 동결·자동폭발·마무리 폭탄 겸임
+8. 힘 스태킹 스콰이어 나이트 — Squire + Sturdy Ally(내 힘을 동반자에게) + Brutus' Lead Sprinkler(힘 25당 화염 피해) + Geofri's Sanctuary(힘→ES) = 힘 하나로 소환수 무기딜과 내 생존력 동시 상승
+9. 마나 100% 풀 리치 — Twisted Empyrean(최대 마나 비례 냉기 피해 + 받는 피해를 마나로) + Mana before Life 합 100% 세팅 = 생존용 마나가 그대로 무기 딜이자 체력 풀
+10. 동결 재활용 크로노 — Snap(쿨 삭제 + 동결 소비→인퓨전 생성) + 1.0 동결 소비 3회 규칙 + Ice Nova = 동결 하나로 Snap 3연타 → 인퓨전 재공급 → 재동결 루프
+11. 보스 포획 스피릿 워커 — Tame Beast + The Natural Order(유니크 야수 포획) + The Mórrigan's Balance(주무기 피해 60%를 동반자에게) = 보스를 펫으로 데리고 다니며 무기 한 자루가 본체·펫 딜 동시 결정
+12. 풀피 흡혈 저금통 블메 — Sanguine Tides(풀피에서도 흡혈 유지) + Vitality Siphon 흡혈 + Blood Reservoir(회복분 저장→폭발) = 넘치는 회복량을 저금했다가 범위 폭발로 인출
+13. 음수 방어도 워브링어 — Anvil's Weight(모든 피해로 방어파괴) + Imploding Impacts(전 피해 증폭 + 방어도 0 아래로) + 1.0 방어파괴 삭제 = 방어도 파괴를 전 피해 증폭·무한 상승으로 확장
+14. 소환수 2단 기폭 인퍼널리스트 — Skeletal Sniper(가스 구름) + Skeletal Arsonist 명령(Detonator 폭발) + Sacrificial Lamb II = 내 기폭 스킬 없이 소환수 명령만으로 가스 폭탄 연쇄
+15. 무기세트 스왑 스톰위버 — Adonia's Ego(Pinnacle of Power: 충전당 15% more) + Infusion of Power(인퓨전→권능 충전) + 세트2 적립→세트1 즉시 소비 = 원소저항 -10%×충전 페널티 회피하고 버프만 챙김
+
+---
+
 ## 0. 선행 중복 체크 — 이 파일이 피한 기존 40종
 
 `ce5jsk-lab/pickle-office` 최신 상태에서 아래 세 파일을 전부 읽고 대조했다.
