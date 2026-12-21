@@ -9,3 +9,7 @@
 ---
 
 ## 케이스
+
+### 1. 시야 반경이 곧 점화 딜이 되는 '광휘' — 찬란한 슬픔 + 솔레라이의 광휘
+- 출처: Mathilification, "The RF of PoE 2 Is Here..." (YouTube, 2026-12-18) https://www.youtube.com/watch?v=eonrIw60Se0 / 후속 엔드게임 영상 https://www.youtube.com/watch?v=aYxBDyHPX98
+- **[찬란한 슬픔 (Radiant Grief, 레이스 두건)] → 부여 스킬 광휘(Radiance): 2.4m 내 적을 1127~1690 화염 점화 + "시야 반경 증가/감소를 점화 강도에도 적용"** + **[솔레라이의 광휘 (Solerai's Radiance, 판금 허리띠)] → 맹렬한 섬광(Blazing Glare): 피격 시 발동해 주변 실명 + 실명 적에게 유발한 점화 피해 80~100% 가속** + **[정제의 불길 (Scouring Flame) 보조]: 비용 25%를 룬 수호로 내는 대가로 점화 강도 50% 증폭 → 광휘는 비용이 없어 룬 수호를 아예 내지 않음** → 시야 반경(비전투 유틸)이 광휘의 범위와 점화 배율을 동시에 올리는 딜 스탯으로 전환되고, 실명이 점화 가속으로 환전되어 버튼 없이 걷기만 해도 화면이 녹는다.
