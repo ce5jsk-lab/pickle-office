@@ -1,4 +1,4 @@
-# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 52개 = 1차 15 + 2차 8 + 3차 29)
+# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 53개 = 1차 15 + 2차 8 + 3차 30)
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
@@ -65,6 +65,8 @@
 50. [걸어 밟기만 해도 권능 충전이 차는 신발] — Powertread(1.0: Power Leylines 부여 — 지면의 레이라인을 0.7초 서 있으면 소멸하며 권능 충전 1, 6초 후 재등장; Remnant 20%가 권능 충전 잔류물로) + Falling Thunder(권능 충전 소모: 충전당 50% more·충전당 투사체 3개) = 밟기만으로 충전이 자라나 떨어지는 천둥이 무한히 발사된다
 51. [내가 만든 가장 큰 출혈을 '결정'으로 복제해 터뜨린다] — Perforate(드릴로 거대 출혈) + Haemocrystals(출혈 대상 명중 시 4개[격노 시 6개] 혈정 결정 → 1.5초 후 남은 출혈의 8% 폭발; 부여 스킬에는 출혈 불가) + Sandblast 디스크(초당 ~6회 적중으로 결정 도배) + Gladiator's Prowess(격분 충전 시 Blood·Sand 태세 동시)+Vaal Artefacts(10% 격노화) = 출혈 하나를 수십 개 결정으로 환전
 52. [이동속도가 공속이 되고, 달린 만큼 40% 더 때린다] — Stampede(1.0: 선딜 약 70% 감소·공속 영향 삭제 → 이동속도가 공속) + Momentum(2m 달린 뒤 40% more) + Earthbreaker·Aftershock(여진 확률 200%로 두 번) + Embitter(추가 피해→냉기)+Polcirkeln+Herald of Ice = 뛰어 넘으며 쓸어버리는 한 버튼 타이탄
+
+53. [마나 플라스크 한 모금 = 1200 가드] — Master at Arms Karui Artefacts(1.0: 마나 플라스크 사용 시 회복량 100%의 Guard 4초; 생명력 비용 공격에 15% 추가 물리) + Uhtred's Chalice(회복량 +200~300%·총 855~1140 마나) + 유동적 방어(Guard는 생명·ES보다 먼저 피해 흡수) = 마나 플라스크를 '방어 버튼'으로 쓰는 근접 결투사
 
 
 ---
@@ -813,3 +815,17 @@
 - **출처**: Path of Evening, "Stampede Titan" PoExile(1.0) https://poexile.com/builds/stampede-titan/ · Conquest Capped "Stampede Titan Build (1.0)" https://conquestcapped.com/guides/path-of-exile-2/stampede-titan-build/ · poe2db: `Herald_of_Ice`, `Aftershock_II` (2026-12-22 조회)
 - **미확인**: PoExile는 "not tested here yet" — 1.0 실전 (스탠드가 "약해진 상태").
 - **기존 대조**: Jerry #34(Volcanic Fissure 자가 여진)·#47(Thunderstep 착지 낙뢰)과 달리, 여기는 **Stampede의 '이동속도=공속' + Momentum + 200% 여진**이 핵심. D6·D10·F10(지면 분쇄·지진 토템)과도 무관. 기존 55종+톰 #54에 Stampede 사례 없음.
+
+---
+
+## 53. 1.0 결투사 전직 노드가 마나 플라스크를 '1200 가드 버튼'으로 바꾼다 — Karui Artefacts + Uhtred's Chalice (Master at Arms)
+
+**[Karui Artefacts(1.0.0 신규 Master at Arms 전직 소형 노드: "+200 to maximum Life", "Attacks gain added Physical damage equal to 15% of their Life Cost", "Using a Mana Flask grants Guard equal to 100% of Flask's recovery amount for 4 seconds") + Uhtred's Chalice(Transcendent Mana Flask: "Recovers (855—1140) Mana over 3.5 Second", "(200—300)% increased Amount Recovered", "70% reduced Recovery rate"; 단 "Lose 5% Life per second while you have no Runic Ward during Effect" — 룬 수호 필요) + Guard 규칙(단일 Guard만 유지, 생명·ES보다 먼저 피해를 흡수, 최대 200% 최대 생명)] = [마나 플라스크를 마시면 회복량 100%가 Guard가 되어, Uhtred's Chalice 한 모금으로 ~1200 크기의 4초 방어막이 뜬다]**
+
+- **원래 제약**: Guard는 "피해를 먼저 받아내는 임시 보호막"이지만 주로 스킬·전직 노드(Encas in Jade 등)로만 뜨고, 마나 플라스크는 말 그대로 마나를 채우는 물건이다.
+- **비틀기**: Master at Arms의 `Karui Artefacts`가 "**마나 플라스크 사용 시 회복량의 100%를 Guard로 4초**"로 마나 플라스크를 순수한 방어 쿨다운으로 만든다. 여기에 `Uhtred's Chalice`는 회복량 +200~300%(총 855~1140 마나)라 한 모금이 곧 ~1200 Guard. 같은 노드의 "공격이 생명력 비용의 15%를 추가 물리 피해로"는 생명력 비용 공격(Atalui's Bloodletting·Lifetap·Blood Price 등)과 묶여 딜도 올려준다. Ronarray의 Cyclone Master at Arms(1.0, Verified)는 이 노드를 'Karui Ward'로 찍고 Uhtred's Chalice를 써서 "1200 가드"를 얻는다(댓글 답변).
+- **poe2db 1.0 확인**: Karui Artefacts(Master at Arms 전직 노드, 1.0.0 신규 — vaal.tools·Exile Nexus·pathofmuffins 전부 동일 문구), `Uhtreds_Chalice`(회복량 855~1140·+200~300% 회복·"Lose 5% Life per second while you have no Runic Ward" — 1.0 데이터), `Guard` 규칙(생명·ES보다 먼저 흡수·최대 200% 최대 생명·단일 버프) (2026-12-22 조회)
+- **단점·함정**: Uhtred's Chalice는 **룬 수호(Runic Ward)가 없으면 지속 중 초당 5% 생명 상실** — 룬포지 장비(Ward)로 받쳐야 한다. 회복률 70% 감소라 '순간 회복'보다는 Guard 발동용. Guard는 **최대 200% 최대 생명** 상한, 겹쳐도 높은 쪽만 유지. 마나 플라스크 재사용 대기·충전 관리 필요. 전직 노드 한 칸을 쓰는 대가.
+- **출처**: Ronarray, "[1.0] Cyclone / Charged Slash - Master At Arms Duelist" Mobalytics(1.0, 2026-12-20 갱신) https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter · Karui Artefacts 데이터 https://vaal.tools/ascendancies/master_at_arms/ · Guard 규칙 https://vaal.tools/mechanics/guard/ · poe2db: `Uhtreds_Chalice` (2026-12-22 조회)
+- **미확인**: 실제 Guard 수치(~1200)는 제작자/댓글 언급 기준(플라스크 롤·회복량 증가에 따라 다름), 한국 시세.
+- **기존 대조**: Jerry #26(Sacred Flow·Magnum Opus·Oro's 자해의 Guard 활용)은 **Guard를 화염 자해 트리거로** 쓰는 구조이고, 여기는 **마나 플라스크가 Guard를 만들어주는 방어 엔진** — 다른 방향. 톰 #8(메기노드 허리띠 영광 무한)과도 무관. 기존 55종+톰 #64에 Karui Artefacts 사례 없음.
