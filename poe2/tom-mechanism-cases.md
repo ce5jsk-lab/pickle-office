@@ -248,6 +248,10 @@
 - 출처: LexD, "Avatar of Fire + Shield Wall Smith of Kitava" (Mobalytics, 1.0) https://mobalytics.gg/poe-2/builds/avatar-of-fire-smith-of-kitava-lexd / YouTube https://www.youtube.com/watch?v=0Ny_T6jkJZ8 / poe2db.tw/kr `Avatar_of_Fire`, `Shield_Wall`, `Coal_Stoker`
 - **구조**: **[불의 화신 (Avatar of Fire) 키스톤: "피해의 75%를 화염 피해로 전환, 화염 피해만 줄 수 있음"]** + **[방패의 벽 (Shield Wall): 피해가 무기가 아니라 "방패의 방어도 15당 물리 피해 5~7 추가"로 정해짐 → 전환 후 방어도가 곧 화염 피해 = 점화 기반]** + **[석탄 때기 (Coal Stoker, 키타바의 대장장이): 화염 저항이 냉기·번개 저항에도 절반 값으로 적용]** → 방어도를 올리면 물리 피해가 커지는 방패의 벽을 불의 화신으로 화염 전환시켜, 방패 하나로 방어와 점화 딜을 동시에 해결한다. 방패의 벽은 '강타·함성·방패 돌진'으로 부수면 100% 증폭, 다른 개체가 0.5초 내 부수면 80% 감폭이므로 보강하는 함성 (Fortifying Cry)이나 지옥불 함성 (Infernal Cry)·천둥 망치 (Sunder)로 직접 기폭한다. 거기에 석탄 때기 때문에 불 저항만 챙기면 냉기·번개 저항이 반값으로 같이 올라가 장비 저항 접사 2종을 아낀다.
 
+### 60. 에너지 보호막을 잠깐 벗고 생명력을 35% 아래로 떨어뜨려 '저생명력'을 영구 고정 — 영원한 생 + 아야의 얼굴 + 생명력 전환 + 앗지리의 멸시 (리치)
+- 출처: DEADRABB1T, "ED Contagion Leveling and Endgame Build Guide - POE2 1.0 League Starter" https://www.youtube.com/watch?v=M1UwQt3jCCs / 9SKY "Essence Drain Lich Build Guide (PoE2 1.0)" (2026-12-12) https://ninthskygames.com/en/poe2/guides/essence-drain-lich / poe2db.tw/kr `Eternal_Life`, `Visage_of_Ayah`, `Atziris_Disdain`, `Final_Barrage`
+- **구조**: **[영원한 생 (Eternal Life, 리치): "에너지 보호막이 있는 동안 생명력이 변경되지 않음"]** + **[아야의 얼굴 (Visage of Ayah)로 에너지 보호막을 벗고 → 생명력 전환 (Lifetap)을 붙인 스킬로 생명력을 35% 아래로 떨어뜨린 뒤 → 앗지리의 멸시 (Atziri's Disdain)를 다시 착용해 ES 복구와 동시에 생명력을 그 값에 고정]** → '저생명력'이 쓸 때마다 만드는 일시 상태가 아니라 영구 상태가 된다. 최후의 연발 사격 (Final Barrage: 저생명력 시전 속도 20% 증가), 테크로드의 응시 (Tecrod's Gaze: 저생명력 이동속도 10%), 처형 III (저생명력 30% 증폭 + 적 저생명력 시 추가 30% 증폭)가 상시 켜진다. 영원한 생은 ES를 우회하는 피해(영혼 없는 형상 10% + 앗지리의 멸시 10% + 묵직한 완충 5%)까지 지워 주어 방어력 25% 감소로도 작동한다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -310,3 +314,4 @@
 57. 열띤 이단 심문(처치 시 10% 확률로 적 최대 생명력 100% 물리 폭발·언데드/악마 2배) + 서릿발탄 빙결→분열 탄환 산산조각 + 얼음의 전령 → 처치 폭발 이중 연쇄
 58. 불씨 일제 사격(번개 주입 소모 시 일제 사격 전체가 연쇄 번개 광선 생성) + 폭풍 보주(시전 시 연쇄 번개·만료 시 번개 주입) → 화염 주문이 번개 연쇄로 변신
 59. 불의 화신(피해 75% 화염 전환) + 방패의 벽(방패 방어도 15당 물리 5~7 추가 → 화염 점화) + 석탄 때기(화염 저항이 냉기·번개 저항에도 절반 적용) → 방어도가 점화 딜, 불 저항 하나로 3저항
+60. 영원한 생(ES 있는 동안 생명력 고정) + 아야의 얼굴로 ES 벗고 생명력 전환으로 35% 아래로 낙하 + 앗지리의 멸시 재착용 → 저생명력 영구 고정(최후의 연발 사격 20%·처형 III 상시)
