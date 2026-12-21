@@ -1,4 +1,4 @@
-# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 44개 = 1차 15 + 2차 8 + 3차 21)
+# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 47개 = 1차 15 + 2차 8 + 3차 24)
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
@@ -54,6 +54,10 @@
 42. [격분 충전 먹인 빙결 창 → 파편 폭발 + 미라지 복제] — Glacial Lance(격분 충전 소모 시 첫 투사체가 남긴 빙결 파편이 1초 후 2.6m 폭발 314~755%) + Mirage Deadeye·Projected Mirage(회피 구르기 분신이 같은 창 시전) + Barrage(격분 충전 소모·반복) + Idol of Eramir(충전 생성 2배) = 충전을 먹일 때마다 파편이 터지고 분신들이 같은 창을 더 꽂는다
 43. [마크 활성화 → Curtain Call 재은신 + Shades] — Pounce(늑대 도약, 소켓한 Sniper's Mark를 대신 Trigger) + Cross Slash(마크 대상 양 발톱 적중 시 마크 Activate) + Fidelio(1.0 신규 투구: 마크 활성화 시 Curtain Call → 3m 실명 연기·재은신·Shade 생성) + Prospero's Due(Shade 생성 시 권능 충전 소모 → 충전당 Shade 추가) = 마크를 굴리는 것만으로 은신과 분신이 차오른다 (제작자 자체 경고: 실험적·일부 미검증)
 44. [참 6칸 = 상시 Wildwood Empowerment + 걷기 점화 지면] — Pragmatism(1.0 리워크: 참 사용 불가 + 장착한 참마다 Wildwood Empowerment 상시 부여, 참 칸 +1~3 → 최대 6칸) + Beira's Anguish의 Wildwood 보너스('걸으면 8초 점화 지면') + Gas Arrow = Birth of Fury 신발 없이도 가스 구름이 스스로 기폭되고, 6개 참이 전부 상시 고유 버프로 환전된다
+
+45. [플라스크 키 = 간헐천 공격 키] — Keelhaul(1.0 리워크: 플라스크 사용 시 Geyser 발동·부여) + Cradle of Blood(1.0 신규 마나 플라스크: 충전 없이 사용 가능, 1.0.0C 초당 1회 제한) + Original Sin(원소→카오스, 적 카오스 저항 0) + Withering Disintegration(위축이 카오스 명중 피해도 증가) = 마나 플라스크만 연타하면 발밑에 간헐천이 수십 개 쌓여 화면을 녹인다
+46. [혈액 부채(Corrupted Blood)를 못 갚게 막고 핀으로 이자 받기] — Exsanguinate(명중 시 피해 200%의 Corrupted Blood 부여 = 다음 생명력 상실 2배) + Bushwhack(물리 피해가 Pin을 걸음) + Screamcatcher(핀 걸면 Eternal Screams 발동·핀 적 Pacified) + Dominus' Grasp(체인 100% more) = 부여한 타격이 아닌 '따로 오는 영창 타격'이 부채를 갚아 2배 생명력 상실을 캐시로 바꾼다
+47. [착지할 때마다 천둥 충격 + '달린 적' 판정을 착지로 대신] — Thunderstep(점프 스킬 착지 시 Thunderous Impact 발동 — 무기 비례·스프린트 최근 시 여진 +1~2·범위 32~70% more) + Surefooted Sigil(점프 착지 시 Agility → 스프린트 없이 '달린 적' 판정) + 스킬레벨 브레이크포인트(21·31) + Buried Blade + Coward's Legacy = 점프만 반복해도 여진이 겹치는 낙뢰가 쏟아진다
 
 
 ---
@@ -690,3 +694,45 @@
 - **출처**: Fubgun, "[1.0] Fubgun Gas Arrow Shadow" Mobalytics(1.0, 2026-12-19 갱신) https://mobalytics.gg/poe-2/builds/gas-arrow-shadow · ARPG Central Fubgun/Tsunoken 정리(12-14, 12-17 변형 추가) https://www.arpgcentral.com/tsunoken-sanba-path-of-exile-2-gas-arrow-blazing-vortex-infiltrator/ · Pragmatism 표 https://exalted.gg/poe2/Pragmatism · poe2db: `Pragmatism`, `Wildwood_Empowerment`, `Beiras_Anguish` (2026-12-22 조회)
 - **미확인**: Wildwood Empowerment의 Beira's Anguish 점화 수치(최대 생명 20%)가 실제 기폭에 충분한지, 한국 시세.
 - **기존 대조**: Jerry #4는 `Leave No Trace`(Area Fire = Detonator) + Oil Grenade로 가스화살을 기폭했고, 여기는 **Pragmatism의 Wildwood 상시 보너스(Beira's Anguish)가 점화 지면을 공급**하는 전혀 다른 기폭 수단. #24의 Birth of Fury(Flamewalker 신발)를 **신발에서 빼**주는 변형. 기존 55종+톰 #42에 Pragmatism 사례 없음.
+
+---
+
+## 45. 지금까지 누른 적 없는 주력기가 '마나 플라스크 연타'로 발밑에 수십 개 깔린다 — Keelhaul + Cradle of Blood + Original Sin (Assassin)
+
+**[Keelhaul(벨트, 1렙: "Grants Skill: Level 1 Geyser", "Trigger Geyser Skill when you use a Flask"; 플라스크 회복률 50% 감소, 라이프·마나 플라스크 초당 1~2 충전) + Cradle of Blood(1.0 신규 Anemic Flask, 60렙: "Requires no charge to use", "Consumes all charges when used to grant Bloodwell for (8—12) seconds", 마나 회복 없음; **1.0.0C: 1초에 1회 넘게 사용 불가**) + Geyser(0.15초마다 타격·1.2m·6초·최대 15개; 동결 축적 100% more) + Original Sin(원소 피해 → 카오스 전환, 내 Presence의 적 카오스 저항 0) + Withering Touch·Withering Disintegration(위축이 카오스 명중 피해까지 증가) + Assassin's Mark + Cross Slash(2세트 Changeling Talisman)] = [주력 스킬 버튼 자체가 없고, 플라스크 키를 누르면 Keelhaul이 Geyser를 발동시켜 발밑에 간헐천을 쌓는다 — 카오스 전환 + 위축으로 화면 전체가 녹는다]**
+
+- **원래 제약**: Geyser는 Keelhaul 벨트가 부여하는 스킬이라 직접 시전하면 마나·쿨·상한(15개)이 걸리는 일반 주문이고, 플라스크는 충전이 떨어지면 못 쓴다.
+- **비틀기**: 1.0 리워크 `Keelhaul`이 "플라스크를 쓸 때마다 Geyser 발동"으로 바뀌었고, 새 유니크 `Cradle of Blood`는 **"충전 없이 사용 가능"**이라 키를 꾹 누르는 만큼 매번 Geyser가 터진다(제작자 영상: 최대 40개까지 유지 가능하다고 언급, poe2db상 Geyser 상한 15개·0.15초 타격·6초 지속). 마나 플라스크라 마나도 안 오르지만, 그 대가로 Bloodwell이 붙는다. 카오스 전환은 `Original Sin`이 원소→카오스 + Presence 적 카오스 저항 0으로 해결하고, Geyser가 0.15초마다 때리므로 `Withering Touch`의 위축이 순식간에 쌓이고 `Withering Disintegration` 패시브로 '위축 = 카오스 명중 피해 증가'까지 붙는다. 보스는 `Assassin's Mark`를 건 뒤 2세트 Changeling Talisman으로 `Cross Slash`(늑대 변신 두 발톱 모두 마크 대상 적중 시 마크 활성화 → Critical Weakness 10중)로 터뜨린다.
+- **poe2db 1.0 확인**: `Keelhaul`("Trigger Geyser Skill when you use a Flask"), `Cradle_of_Blood`(1.0.0 신규 + 1.0.0C 초당 1회 제한, "Requires no charge to use"), `Geyser`(0.15초·1.2m·6초·상한 15), `Original_Sin`, `Withering_Disintegration`, `Cross_Slash`, `Assassins_Mark` (2026-12-22 조회)
+- **단점·함정**: **1.0.0C 패치로 Cradle of Blood는 1초에 1회 초과 사용 불가**(툴팁에는 추후 반영) — 연사 속도 상한이 생겼다. 필수 유니크 3종(Keelhaul·Cradle of Blood·Original Sin)이 준고가(거래 선호). 9SKY 검증표: Keelhaul 1.0 레벨 요건은 제작자 아이템·영상 기준으로 미확인. 'Geyser 40개'는 제작자 영상 서술(상한 15와 충돌 — 미확인). 1.0.0C의 Shroud/Hotfix 관련은 이 빌드와 직접 무관.
+- **출처**: 춘삼(Choonsam, 한국 플레이어, lv92 인필춘삼) — 9SKY 정리(1.0, 2026-12-15) https://ninthskygames.com/en/poe2/guides/keelhaul-geyser-assassin · YouTube 춘삼 본인 가이드 · poe2db: `Keelhaul`, `Cradle_of_Blood`, `Geyser`, `Original_Sin`, `Withering_Disintegration`, `Cross_Slash` (2026-12-22 조회)
+- **미확인**: Keelhaul 1.0 레벨 요건, Geyser 동시 상한(15 vs 40), 한국 시세.
+- **기존 대조**: Jerry #4·#46(가스화살 자가기폭)과 달리 **플라스크 사용으로 공격 스킬을 트리거**하는 엔진. 톰 #8(메기노드 허리띠+지속 영액으로 영광 무한)과도 무관. 기존 55종+톰 #54에 Keelhaul·Geyser 사례 없음.
+
+---
+
+## 46. '혈액 부채(Corrupted Blood)'는 넣은 타격이 갚지 못한다 — 핀으로 묶고 따로 오는 영창(Eternal Screams)이 대신 갚게 한다 (Blood Mage)
+
+**[Exsanguinate(5% Life 비용, 3대상·2연쇄 혈관: "Inflicts Corrupted Blood on Hit equal to 200% of Damage Dealt") + Corrupted Blood(규칙: "Losing Life due to taking damage removes an equal amount of Corrupted Blood to double the amount of Life lost", 최대 생명력 절반까지, **"Hits that inflict Corrupted Blood cannot also remove Corrupted Blood"** — 부여 타격은 회수 불가) + Bushwhack(부츠 33렙: "Physical Damage is Pinning") + Screamcatcher(지팡이 49렙: "Trigger Eternal Screams when you Pin a target", "Enemies Pinned by you are Pacified", "50% increased Pin Buildup", "Deal no Elemental Damage") + Eternal Screams(핀 대상에게 0.5초마다 물리 타격 — 핀 지속 동안) + Dominus' Grasp(Lineage: "Supported Skills Chain 100% more times" → Exsanguinate 2연쇄→4연쇄, 연쇄마다 20% more)] = [Exsanguinate로 blood 부채를 쓴 뒤 물리 핀으로 못을 박아, 별개 타격인 Eternal Screams가 0.5초마다 반복해서 부채를 '2배 생명력 상실'로 회수한다]**
+
+- **원래 제약**: Corrupted Blood는 다음 생명력 상실을 2배로 만들지만, **그 부여 타격 자신은 회수할 수 없다**. Exsanguinate는 연쇄로 여러 적에게 부채를 남겨도 혼자선 갚을 수 없다. 게다가 부여 타격이 아닌 다른 타격은 계속 때려야 하는데 지속적으로 들어가는 스킬이 없다.
+- **비틀기**: `Bushwhack`의 "물리 피해가 곧 Pin" 덕에 Exsanguinate의 모든 혈관이 핀을 쌓고, `Screamcatcher`가 **핀을 걸 때마다 Eternal Screams를 자동 발동**시켜 "Hits affected enemies every 0.5 seconds until the affected Pin expires" — **부여 타격이 아닌 별개의 Hit이므로 부채를 갚을 수 있다**. 핀이 오래 갈수록 영창이 더 많이 때리므로 핀 지속시간이 곧 캐시 횟수. `Dominus' Grasp`으로 Exsanguinate 연쇄를 2배(4연쇄·연쇄당 20% more)로 늘려 부채를 더 크게 써놓고, `Bone Shrapnel`을 Eternal Screams에 정인다. 영창에 쓰면 "Supported Skills cannot cause Pin buildup"이라 안 되니 반드시 Exsanguinate 쪽에 핀(물리)을 돌린다. 핀 걸린 적은 Pacified(공격 불가)까지.
+- **poe2db 1.0 확인**: `Exsanguinate`(1.0.0C 링크; "Inflicts Corrupted Blood on Hit equal to 200% of Damage Dealt", 2연쇄·3대상), `Corrupted_Blood`(문서 전문: 부여 타격은 회수 불가, 회수 시 생명력 상실 2배), `Screamcatcher`(1.0.0 링크; "Trigger Eternal Screams when you Pin a target" 등), `Eternal_Screams`(0.5초·핀 만료까지, "Can Extract Impale"), `Bushwhack`("Physical Damage is Pinning"), `Dominus_Grasp`("Chain 100% more times") (2026-12-22 조회)
+- **단점·함정**: 필수 유니크는 저렴(볼타 정리: 부츠·지팡이 둘 다 1일차 1카오스 수준). 그러나 **Exsanguinate에 Bone Shrapnel을 넣으면 핀 축적 불가로 루프가 죽는다**. 1.0에서 Bleed·Poison 보조 젬이 사라져 화염·번개 피해 비중은 포기(또 Screamcatcher가 "Deal no Elemental Damage"). Mind Over Matter로 피해를 마나로 받고, Exsanguinate 비용은 생명력 5%(Blood Barbs). Pohx의 1.0 방혈 빌드도 같은 축(Screamcatcher 필수 언급). 피격은 Blasphemy+Vulnerability·Crypt Keeper·Ravenous Swarm 방어구 파괴로 보조.
+- **출처**: Langkatlegenda — Volta's Grimoire 정리(1.0, 2026-12-13, pobarchives) https://pobarchives.com/build/aKkMUTip · Pohx 1.0 Exsanguinate Blood Mage https://mobalytics.gg/ko/poe-2/profile/pohx/builds/1-0-pohx-exsanguinate-bloodmage · poe2db: `Exsanguinate`, `Corrupted_Blood`, `Screamcatcher`, `Eternal_Screams`, `Bushwhack`, `Dominus_Grasp` (2026-12-22 조회)
+- **미확인**: Screamcatcher의 Eternal Screams가 실제로 0.5초마다 부채를 회수해 2배 상실을 발동하는지 인게임 실측, 한국 시세.
+- **기존 대조**: F12(Exsanguinate 생명 비용 + Zenith II 마나 90% 상시)와 D19(방혈 블메 = 비명을 잡는 그물 + 잔류물 폭발 루프)은 다른 축이고, 여기는 **Corrupted Blood '부채' 규칙 + Pin + Screamcatcher 트리거**가 핵심. 톰 #46(혈액술+폭발성 변형)과도 무관. 기존 55종+톰 #54에 Screamcatcher·Eternal Screams·Corrupted Blood 사례 없음.
+
+---
+
+## 47. 스프린트를 안 해도 '달린 적' 판정은 착지로 대신 채우고, 점프만 반복하면 낙뢰 여진이 겹친다 — Thunderstep + Surefooted Sigil + Coward's Legacy (Master at Arms)
+
+**[Thunderstep(1.0 리워크 부츠 28렙: "Grants Skill: Level 8 Thunderous Impact", "Skills which leap into the air Trigger Thunderous Impact when you land") + Thunderous Impact(2.2m 슬램: "dealing attack damage which isn't based on your equipped weapon"; "Causes (1—2) additional Aftershocks if you've Sprinted Recently"; "(32—70)% more Area of Effect if you've Sprinted Recently"; Shock Ground 8초; 스킬 레벨 21·31에서 여진 +1 브레이크포인트) + Surefooted Sigil(아뮬: "Skills which leap into the air grant Agility when you land" — 착지 시 Agility로 'Sprinted Recently' 판정을 채움) + Thunderous Leap(점프)+Buried Blade·Conduit of the Stormy Seas·Blades of the Blackguard + Coward's Legacy(풀피에서도 Low Life 판정) + Sunsplinter(+2 번개 스킬)] = [점프로 착지할 때마다 '달린 적' 판정이 켜진 Thunderous Impact가 터지고, 거기에 여진이 1~2개 더 붙어 스킬 레벨만 올리면 화면이 낙뢰로 덮인다]**
+
+- **원래 제약**: Thunderous Impact는 **무기 공격력이 아니라 자기 기본 피해(스킬 레벨 비례)** 로 때리고, 강한 조건부(여진 +1~2, 범위 32~70% more)가 전부 "**최근에 달린 적(Sprinted Recently)**"에만 붙는다. 즉 달리면서 싸워야 하는데 달리면 점프를 못 한다.
+- **비틀기**: `Thunderstep`이 "점프 스킬 착지 시 Thunderous Impact 발동"으로 1.0에 리워크되면서, 점프만 반복해도 슬램이 쏟아진다. 여기에 `Surefooted Sigil`이 **점프 착지 시 Agility를 부여**해 '달린 적' 판정을 대신 채워 — 실제 스프린트 없이도 Thunderous Impact의 여진 +1~2개·범위 more가 상시 켜진다. 무기 비례가 아니라 스킬 레벨 비례이므로 **+스킬 레벨을 몰아넣어** 21·31레벨 브레이크포인트(여진 +1)를 넘긴다: 19렙 젬 + Sunsplinter(+2 번개) + 장갑 +2 + 번개 마스터리 +1 + 오염된 Surefooted Sigil +1 등. `Thunderous Leap`이 Buried Blade를 남기고 `Blades of the Blackguard`·`Conduit of the Stormy Seas`가 번개 여진을 보태며, `Coward's Legacy`로 풀피에서도 Low Life 판정을 받아 딜·방어를 올린다.
+- **poe2db 1.0 확인**: `Thunderstep`(1.0.0 리워크: "Grants Skill: Level 8 Thunderous Impact", "Skills which leap into the air Trigger Thunderous Impact when you land"), `Thunderous_Impact`(1.0.0 링크; "attack damage which isn't based on your equipped weapon", 여진 1—2, 32—70% more AoE, Shock Ground 8초), `Surefooted_Sigil`("Skills which leap into the air grant Agility when you land"), `Coward's_Legacy` (2026-12-22 조회)
+- **단점·함정**: 제작자(Mordarim) 약점: **유니크 여러 개 필수**, 단일 대상은 세팅이 필요, **"화면을 아예 못 본다 — 바닥 효과가 최대의 적"**, Berserk 생명력 소모와 Coward's Legacy의 Despair 저주 관리 필요. 거래 선호. 1.0.0C 노트: Thunderstep 1.0 레벨 요건·수치는 poe2db 기준.
+- **출처**: Mordarim, "Electric Feet, Super Speed - Thundersteps Headcrusher Duelist" Mobalytics(1.0, 2026-12-18) https://mobalytics.gg/poe-2/builds/mordarim-duelist-thundersteps · 9SKY Thunderous Impact Titan Guide(2026-12-19, 동일 부품의 Titan 변형) https://ninthskygames.com/en/poe2/guides · poe2db: `Thunderstep`, `Thunderous_Impact`, `Surefooted_Sigil`, `Coward's_Legacy` (2026-12-22 조회)
+- **미확인**: Agility가 실제로 'Sprinted Recently' 플래그를 켜는지의 코드 판정(제작자 서술 기준), 한국 시세.
+- **기존 대조**: Jerry #34(Volcanic Fissure 자가 여진 중첩)은 **스킬 자체의 여진 확률**을 쌓는 것이고, 여기는 **부츠가 점프 착지 시 발동하는 별도 스킬 + 착지로 스프린트 판정 위조** — 다른 부품. D17·D6(타이탄 곰드루/지면 분쇄)와도 무관. 기존 55종+톰 #54에 Thunderstep·Thunderous Impact 사례 없음.
