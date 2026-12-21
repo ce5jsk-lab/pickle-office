@@ -264,6 +264,10 @@
 - 출처: Fubgun, "Ice Shot Deadeye Leveling Build Guide — PoE 2" (Exiled Ascendants, 2026-12-13) https://exiledascendants.com/poe2/leveling-guides/ranger-ice-shot / arpgcentral "Fubgun PoE 2 Ice Shot Deadeye (1.0)" https://www.arpgcentral.com/fubgun-path-of-exile-2-ice-shot-deadeye/ / poe2db.tw/kr `Combat_Frenzy`, `Barrage`, `Snipe`
 - **구조**: **[전투 격분 (Combat Frenzy, 30 정신력): "적을 동결시키거나 전기 처형하거나 고정하면 격분 충전 획득(6.1~7.3초마다 1회)" — 얼음 화살의 빙결이 곧 충전 공급]** + **[연발 사격 (Barrage): "사용 시 격분 충전을 소모해 추가로 반복" — 강화 공격 반복 +2, 소모한 격분 충전 1당 +1회 반복(반복 시 피해 50% 감폭)]** + **[저격 (Snipe): 집중 유지 후 완벽한 타이밍에 발사하면 폭발하며 동결을 소모·강화]** → 얼려서 격분 충전을 모으고 → 연발 사격으로 충전을 태워 다음 궁술 공격의 반복 횟수를 늘린 뒤 → 완벽한 타이밍 저격을 꽂으면 그 한 발이 여러 번 반복된다. 얼음 화살로 다시 얼려 충전을 채우는 순환이 보스 로테이션(빙결의 징표 → 얼음 화살 빙결 → 연발 사격 → 저격)으로 고정된다.
 
+### 64. 주문을 쓸 때마다 에너지 보호막 5%를 태워 30% 증폭을 켜되, 재충전은 끊기지 않게 — 섬뜩한 강화 + 결정화된 성구함 (리치)
+- 출처: Craftman, "Essence Drain Contagion Lich · 1.0" https://guides.craftman.dev/poe2/1.0/builds/essence-drain-contagion-lich/ / poe2source "Essence Drain Contagion Lich (Endgame)" (2026-12-13) https://poe2source.com/build-guides/essence-drain-contagion-lich-endgame / poe2db.tw/kr `Eldritch_Empowerment`, `Crystalline_Phylactery`
+- **구조**: **[섬뜩한 강화 (Eldritch Empowerment, 리치): "주문 시전 시 에너지 보호막 최대치의 5% 희생 — 희생을 마친 주문으로 주는 피해 30% 증폭 + 에너지 보호막을 희생해도 재충전이 중단되지 않음"]** + **[결정화된 성구함 (Crystalline Phylactery, 리치): 비-고유 기본 주얼 1개를 장착해 "장착된 주얼로 받는 보너스 효과 100% 증가"(단, ES가 없으면 마나 소모 50% 증폭)]** → 주문을 시전할 때마다 ES를 5%씩 태우는 대가를 '재충전 중단 없음' 한 줄이 상쇄해, ES가 차오르는 와중에도 30% 증폭이 계속 얹힌다. 여기에 기본 주얼 하나를 2배로 만들어 주는 성구함으로 ES·주문 피해 주얼을 하나 이중으로 먹고, ES가 큰 빌드라면 5% 소모 자체가 부담 없이 상쇄된다. (ES가 0이 되는 순간 성구함 패널티로 마나 소모가 50% 뛰므로, ES를 0으로 만드는 세팅과는 상극.)
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -330,3 +334,4 @@
 61. 대혼란(동결된 적 원소 저항 반전 + 얼음의 심장으로 근처 적 냉각) + 서리 화살침(냉각·동결 적 명중 시 얼음덩어리 추가 타격) → 얼리지 않아도 조건 성립 + 저항 반전
 62. 녹아내린 폭발(점화가 점화 피해 50%만큼 방어구 파괴 + 인화성 200% 증폭) + 방어구 폭발(완전 방어구 파괴 시 불타는 폭발, 145% 무기 스케일) → 점화가 방어구 파괴·폭발 연쇄를 겸임
 63. 전투 격분(동결 시 격분 충전) + 연발 사격(격분 충전 소모로 반복 +1/충전) + 저격(완벽한 타이밍 빙결 소모 폭발) → 얼려 모은 충전으로 완벽한 저격 반복
+64. 섬뜩한 강화(주문 시 ES 5% 희생 → 그 주문 30% 증폭, 희생해도 ES 재충전 유지) + 결정화된 성구함(기본 주얼 1개 효과 100% 증가) → ES를 연료로 30% 증폭 상시
