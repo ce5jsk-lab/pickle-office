@@ -29,7 +29,7 @@
 20. [Incinerate 복리 점화 리셋] — Incinerate(채널 점화 복리 중첩) + Frostflame Nova(활성 점화 지속시간만 새로 채우고 빠른 동결) + Time Freeze·Time Snap + Oil Grenade 기름 지면(점화 이어받아 6초 광역) = 채널로 키운 점화 하나를 보스에 통째로 태운다
 21. [Weaver's Trap 이중 Cluster Trap] — Weaver's Trap(1.0 신규 메타 트랩: 소켓 트랩 전부를 한 번에 던지고 소켓 순서대로 발동) + '같은 스킬 2장 불가' 우회(소켓된 건 실제 스킬이 Weaver's Trap) + Expert Planning = 맵핑용·보스용 Cluster Trap 2장을 원버튼으로
 22. [자기 실명 반전 회피] — Decree of Acuity(You are Blind + 자신의 실명 효과 반전) + Sand in the Eyes(적에게 건 실명이 나에게도) + 인필트레이터 실명 효과 투자 = 20% less 실명이 20% more 회피·정확도(제작자 계산 44% more 회피)로 역전
-23. [Eclipse Glory 반환 메이스] — Eclipse(1.0 신규, 100 Glory: 모든 공격이 은신 판정) 품질 25% + The Runefather's Alloy 메이스 접사(60~75%로 Glory 40% 유지) + Eclipse를 무기 세트 2(메이스) 전용 배정 = 누를 때마다 ~99%로 Glory 40% 반환 → 사실상 상시 Eclipse
+23. [Eclipse Glory 반환 메이스] — Eclipse(1.0 신규, 100 Glory: 모든 공격이 은신 판정) 품질 25% + The Runefather's Alloy 메이스 접사(60~75%로 Glory 40% 유지) + Eclipse를 무기 세트 2(메이스) 전용 배정 = 누를 때마다 ~99%로 Glory 40% 반환 → 순소모 60로 줄어 거의 끊김 없이 재발동
 
 ---
 
@@ -69,9 +69,11 @@
 > - 제리 #4(Gas Arrow Infiltrator) ↔ 톰 #4(희망의 불길 + 광분의 탄생) = 같은 빌드지만 부품 비틀기가 다름: 제리 #4는 **가스화살 자체가 Leave No Trace로 Detonator가 되어 불지대 위에서 자기 기폭**, 톰 #4는 **Blazing Vortex의 투사체 복제 ×3~7**.
 > - 톰 #1(광휘 시야반경)·#2(여왕의 행진 자해 트리거)는 제리 사례와 중복 없음.
 
-> **2차 추가분(16–23) 대조 메모 (2026-12-22, 톰 파일 #1–14 최신본까지 대조)**
-> - 톰 #12(무의 덫+뇌진탕 덫 함정술사) = 제리 #7과 같은 Jungroan 빌드(서로 보완 메모). 톰 #5(회오리바람+화염 주문)·#7(서리 방벽+돌발)·#8(메기노드)·#9(화염술의 맹약+대마법사)·#10(나비라의 파열)·#11(배가되는 돌풍)·#13(원소 표현+히네코라)과 2차분은 메커니즘 겹침 없음.
+> **2차 추가분(16–23) 대조 메모 (2026-12-22, 톰 파일 #1–23 최신본까지 대조)**
+> - 톰 #12(무의 덫+뇌진탕 덫 함정술사) = 제리 #7과 같은 Jungroan 빌드(서로 보완 메모). 톰 #5(회오리바람+화염 주문)·#7(서리 방벽+돌발)·#8(메기노드)·#9(화염술의 맹약+대마법사)·#10(나비라의 파열)·#11(배가되는 돌풍)·#13(원소 표현+히네코라)·#17(사구의 모래)·#18(천공+찢는 질주)·#19(끔찍한 성찬식+피의 요람)·#20(마력 깃든 활시위)·#21(마코토)·#22(심연의 유령)·#23(스발린+검은화염)과 2차분은 메커니즘 겹침 없음.
 > - 톰 #14(일식 + 어둠에 휩싸기)와 제리 #23은 같은 '일식(Eclipse)' 스킬이지만, 톰은 **잔류물로 어둠을 되채워 시한 연장**, #23은 **메이스 합금 접사로 Glory 반환** — 다른 비틀기.
+> - 톰 #15(기름 유탄 + 소이 사격 점화 번짐, 젬링)와 제리 #20(Ignatius)은 둘 다 기름 지면에 점화를 옮기는 재료를 쓰지만, 톰은 **기름 지면의 점화 재계산·약한 점화 차단**이 핵심이고 #20은 **Incinerate 복리 점화를 Frostflame Nova로 지속시간 리셋**하는 보스 점화 엔진 — #20의 클리어용 기름 지면 부분은 톰 #15와 재료가 같음을 명시해 둠.
+> - 톰 #16(푸른불길 팔보호구 냉기→점화 + 원소 상태이상 시 시전 Comet)과 제리 #19(Snap→Comet 소켓 순서 + EE 색 변환)는 같은 Cast on Elemental Ailment + Comet을 쓰지만, 톰은 **냉기 명중이 점화에 기여하게 만드는 팔보호구**가 핵심이고 #19는 **소켓 순서·EE 인퓨전 변환**이 핵심. (서리불꽃/Frostflame도 톰 #16은 동결 공급원, 제리 #20은 점화 지속시간 리셋용 — 용도가 다름.)
 > - 제리 #17(Lundara's Gale로 Tornado가 Twister를 대리 발사)와 #20(Ignatius의 Tornado + Morgana's Tempest로 불붙은 지면을 지고 다니기)은 같은 Tornado를 쓰지만 각각 다른 파츠·다른 목적.
 > - 제리 #18(Atmospheric Mana 마나 순환)과 #19(Snap→Comet 소켓 순서 + EE)는 같은 animeprincess 빌드·가이드지만, 비틀기 지점이 달라 별도 번호로 분리.
 > - 제리 #21(Weaver's Trap)은 #6(Shrapnel Trap 임페일 + Dart Traps)과 같은 인필트레이터 임페일 트랩 축이지만, 비틀기는 **메타 트랩으로 '같은 스킬 2장 불가' 규칙 우회** 그 자체 — 섞이지 않게 주의.
@@ -312,4 +314,62 @@
 - **단점·함정**: EE는 키스톤이라 냉기 인퓨전을 쓰는 다른 냉기 주문(Ice Nova 등)과 병용하면 역효과. Comet 173 마나@20렙 + Cast on Elemental Ailment·Spell Cascade·Stormweaver 정신력 투자 필요. Snap 캐스팅 0.75초라 빙결 타임이 빡빡. 가이드도 엔드게임 세팅으로 분류.
 - **출처**: animeprincess 가이드(위 URL)의 "Infinite Comets & Infinite Infusions" 절 · poe2db: `Snap`(1.0.0 변경 기록), `Comet`, `Elemental_Equilibrium`, `Elemental_Focus` (2026-12-22 조회)
 - **미확인**: EE로 바뀐 화염 인퓨전이 같은 트리거 안에서 Comet 발동 전에 실제로 소비되는 타이밍(제작자 영상 기반). 한국 시세.
-- **기존 대조**: #10(ChronoNova)은 Snap→Ice Nova 냉기 인퓨전 자가순환, #15(Adonia's Ego)는 인퓨전 소비→권능 충전, 톰 #7은 Frost Wall 동결 소비 파쇄. 여기는 **메타 젬 소켓 순서 + EE로 인퓨전 속성 변환** — 기존 55종에 EE 사례 없음. (#18과 같은 빌드·가이드지만 비틀기 지점이 달라 별도 번호.)
+- **기존 대조**: #10(ChronoNova)은 Snap→Ice Nova 냉기 인퓨전 자가순환, #15(Adonia's Ego)는 인퓨전 소비→권능 충전, 톰 #7은 Frost Wall 동결 소비 파쇄, 톰 #16은 Blueflame Bracers로 냉기 명중을 점화에 기여시키는 구조(같은 Cast on Elemental Ailment + Comet 재료). 여기는 **메타 젬 소켓 순서 + EE로 인퓨전 속성 변환** — 기존 55종에 EE 사례 없음. (#18과 같은 빌드·가이드지만 비틀기 지점이 달라 별도 번호.)
+
+---
+
+## 20. 채널로 복리로 불린 점화를 새로 굴리지 않고 '지속시간만 다시 채우는' 보스 점화 엔진 — Frostflame Nova + Time Freeze + Oil Ground (Chronomancer)
+
+**[Incinerate(채널 중 '한 번의 시전에서 나온 점화는 복리(Compound)로 중첩' — 오래 채널할수록 점화가 커짐; 단 Ignited Ground에서 나온 점화는 제외) + Frostflame Nova(점화된 적의 활성 점화 지속시간을 가득 새로 채우고 0.5초마다 빠르게 동결 — 새 점화를 덮어쓰지 않음) + Time Freeze 3초·Time Snap(쿨 초기화)로 보스를 묶고 채널 + Oil Grenade(점화된 기름 지면이 6초간 그 점화를 광역으로 태움)] = [1.0에서 5초로 늘어난 점화 지속시간을 Time Freeze 동안 채널로 키우고 → Frostflame Nova로 통째로 리필해 한 점화로 보스를 태운다]**
+
+- **1.0 변경**: Incinerate 직접 DPS 57.6→201.5@20렙(약 3.5배, 이동속도 페널티 70→50%); 점화 기본 지속시간 4→5초(전역); Snap 쿨다운 삭제·Tier 3 하향; Frost Bomb·Orb of Storms·Living Bomb의 인퓨전 거리 무관 자동 수집. Ignatius는 "Incinerate의 직접 DPS 버프는 복리(Compounding) DPS에는 영향이 없다"고 짚음 — 보스 딜을 바꾼 건 전역 점화 지속시간 5초 + Frostflame Nova 리셋.
+- **Incinerate(poe2db)**: "Ignites from a single use of this Skill Compound if not from Ignited Ground"; "flames grow stronger the longer you Channel"; 연료는 내가 쓴 마나로만 쌓임(최대 5초분), "Cannot gain fuel while using this skill" → 보스 전에 저주 한 번 써서 미리 충전. 불 인퓨전이 있으면 Ignited Ground(8초)도 같이 생성.
+- **Frostflame Nova(poe2db)**: Kalguuran 스킬(0.5.0 추가), 비용은 Runic Ward. "이 파도는 피해를 주지 않지만, 점화된 적에게 얼음이 달라붙어 활성 점화의 지속시간을 갱신하고 빠르게 동결시키며, 점화가 끝날 때까지 그 적은 다시 점화될 수 없다." Volatile Ice: 0.5초마다 타격, "적의 상태이상 임계치 대비 그 점화가 초당 주는 피해 1%당 동결 축적 10% more" → 채널로 키운 점화가 클수록 더 빨리 얼고, 점화는 끝나지 않는다. 가이드는 "지속시간을 2배로 늘린다"고 표현(남은 시간 + 새 5초).
+- **Oil Grenade(poe2db 1.0)**: 기름 6초·이동 -40%·원소 노출 -30%; "Once Ignited, Oil Ground adds 150% of this Attack's Fire Damage as unscalable Damage to the Ignite". Ignatius 설명: 점화된 대상이 생기면 기름 지면이 그 점화를 이어받아 6초간 광역으로 태우고, 더 큰 점화가 들어오면 갈아타며, 만료 직전 새 수류탄을 던지면 그 지면이 이전 지면을 곧바로 물려받는다.
+- **Time Freeze·Time Snap(poe2db)**: Time Freeze는 3초 정지, "지난 30초 안에 동결됐던 횟수마다 지속시간 절반"(반복 시 1.5→0.75초), 쿨 55.5–65초. Chronomancer의 Time Snap은 다른 스킬들의 쿨다운을 초기화(쿨 32.4–40초) → 가이드는 아이템·서포트로 시간정지를 늘리고 Time Snap으로 반복.
+- **후반 전환**: Blackflame Covenant 키스톤(화염 주문이 화염 100%→카오스 변환, 화염 주문 카오스가 화염 취약·점화 강도에 기여, 점화가 화염 대신 카오스 피해)으로 갈아탐. 클리어는 Tornado + Morgana's Tempest(스톰 +1 limit·이동·25% less AoE, 1.0에서 35% less Damage 삭제)로 불붙은 지면을 지고 지나가며 정리.
+- **단점·함정**: 고정형 콘텐츠 특화(가이드 명시 — Ritual·Expedition·보스에서 강함; 움직이는 적·다중 타겟 정리는 별도 세팅). 채널 중 연료를 못 채움 → 사전 충전 로테이션 필수("VERY IMPORTANT TO NOTE THE BOSS ROTATION OR YOU WILL FAIL"). Frostflame Nova는 Runic Ward를 소모 — Ward 없으면 못 씀. Time Freeze는 반복할수록 지속시간 반토막.
+- **출처**: Ignatius, "[1.0] Incinerate Chronomancer — Comprehensive Guide (Oil Grenade + Frostflame Nova)" (Mobalytics 2026-12-11 · YouTube https://www.youtube.com/watch?v=-jWpG9u5ZDg) https://mobalytics.gg/poe-2/builds/incinerate-frostflame-nova-oil-grenade-chronomancer · poe2db: `Incinerate`, `Frostflame_Nova`, `Oil_Grenade`, `Time_Freeze`, `Time_Snap`, `Morganas_Tempest`, `Blackflame_Covenant` (2026-12-22 조회)
+- **미확인**: Frostflame Nova의 점화 '갱신(refresh)'이 정확히 지속시간만 채우는지, 남은 시간에 새 5초를 더하는지(poe2db 문구는 '갱신'). 기름 지면이 이전 지면의 점화를 즉시 물려받는 판정은 제작자 설명. 한국 시세.
+- **기존 대조**: Jerry #4·F3에서 Oil Grenade는 '가스화살·유탄 기폭용 불씨'로 쓰임 — 여기서는 **기름 지면에 점화를 옮겨 태우는 저장 매체**. 톰 #15는 기름 지면의 점화 번짐 자체가 핵심(젬링, 약한 점화 차단) — 여기서는 클리어용 보조 재료이며 핵심은 **Incinerate 복리 점화 + Frostflame Nova 지속시간 리셋**. 톰 #16은 Frostflame을 동결 공급원으로 쓰지만 여기서는 **점화 지속시간 리셋**용. Incinerate/Frostflame Nova/Time Freeze 사례는 기존 55종에 없음.
+
+---
+
+## 21. '같은 스킬은 두 번 못 쓴다'를 메타 젬으로 우회한다 — Weaver's Trap + Cluster Trap 2장 (Infiltrator)
+
+**[Weaver's Trap(1.0 신규 메타 트랩, Tier 13: 소켓한 트랩을 한 번에 전부 던지고 각각의 쿨다운을 소모 — 즉시 발동 트랩은 소켓 순서(왼→오)대로, 쿨이 없으면 다음 트랩으로) + '같은 스킬 2장 장착 불가' 규칙: 소켓된 Cluster Trap은 '진짜 스킬'이 Weaver's Trap이라 별개로 1장 더 장착 가능 + Expert Planning(쿨다운 있는 비-즉시 스킬 사용 횟수 +1, 쿨회복 +30%)] = [맵핑용 넓은 Cluster Trap은 Weaver's Trap 안에, 보스용 딜 Cluster Trap은 단독으로 — 보조 젬을 서로 다르게 쓴 채 원버튼 운용]**
+
+- **poe2db 확인**: `Weaver's Trap` — Tier 13(52렙), "Cost 0 Mana", 기본 비용 = 소켓한 스킬 기본 비용 합의 70%, 소켓 스킬들의 쿨다운 회복 속도 증가(레벨 13–20), 품질: "Socketed Traps have (0—10)% Surpassing Chance to Rearm". "If a Socketed Skill has no Cooldowns available or this Skill throws more Traps than the number of Socketed Skills, the next Trap in order is thrown."
+- **빌드(Palsteron 1.0 트랩 인필트레이터 2일차)**: Shrapnel Trap이 임페일 공급 → Dart Traps(+Living Lightning II)가 지속 추출 → Cluster Trap + Fire Trap을 Weaver's Trap에 소켓해 한 버튼에 던짐. 단독 Cluster Trap(보스용, 딜 서포트)과 소켓 Cluster Trap(맵핑용, 넓은 범위 서포트)이 공존 — "같은 스킬은 두 번 못 쓴다" 규칙에서 소켓된 건 실제 스킬이 Weaver's Trap이라 예외. 쿨다운은 공유하므로 악용 여지는 없다(가이드). Catalytic Trigger(처치한 적의 상태이상 수만큼 트랩 쿨 회복 확률).
+- **단점·함정**: 제작자 Palsteron이 12-14 "트랩으로 만족스러울 수 없다"며 리롤 — 고유 트랩 없음, 트랩 스탯 확장 불가, Concussive Trap 엔드게임 부적합, 장갑 시간 고정. GGG는 12-16 "트랩 변경 예고(Multiple Traps 리워크, 더 빠른 폭발, Fire Trap→Cluster Trap 폭발 지연 제거)" → 1.0.0d 패치로 바뀔 수 있음. 렙 52(Weaver's Trap)·약 60(임페일 리스펙) 전환 필요, Despair 렙 18 요구.
+- **출처**: Palsteron 1.0 트랩 인필트레이터(2026-12-12 Day1 영상 https://www.youtube.com/watch?v=s_wNRrr9zoo, 12-14 리롤 영상) 정리: Kami-lab(2026-12-14) https://kami-labs.fr/en/path-of-exile-2/builds-path-of-exile-2/build-ombre-impale-trap-infiltrator-saison-1-0/ · PoExile(2026-12-14) https://poexile.com/news/2026-12-14-easybabi-infiltrator-weaver-trap/ · poebuilds.app(2026-12-16) https://poebuilds.app/builds/trap-shadow/ · poe2db `Weavers_Trap`, `Infiltrator` (2026-12-22 조회)
+- **미확인**: 패치 예고 이후 트랩 밸런스, 소켓 스킬 쿨회복 수치(poe2db 레벨 효과 표기가 뒤집혀 표시됨), 한국 시세.
+- **기존 대조**: Jerry #6(Shrapnel Trap + Lord's Labyrinth Dart Traps), 톰 #12(차율라 트랩)와 인필트레이터 임페일 트랩을 공유하지만, 그 둘의 비틀기는 '임페일 부여/추출 분업'이고 여기는 **메타 트랩으로 같은 스킬 2장 제한 우회·소켓 순서** — 다른 케이스. (Palsteron 빌드 자체는 #6과 같은 임페일 트랩 축이라, 비틀기 지점이 메타 젬 규칙에만 있음에 유의.)
+
+---
+
+## 22. '자신이 실명'을 20% more 회피·정확도로 뒤집고, 적에게 건 실명까지 나에게 되돌린다 — Decree of Acuity + Sand in the Eyes
+
+**[Decree of Acuity(고유 투구, Ancient Visor: "You are Blind" + "자신에게 걸린 실명 효과는 반전" → 실명의 20% less 정확도·회피가 20% more로 뒤집힘) + Sand in the Eyes(노터블: 명중으로 적에게 거는 실명이 나에게도 적용) + 인필트레이터의 실명 효과 투자(제작자 계산 약 +120%)] = [적에게 실명을 거는 순간 '강화된 실명'이 나에게도 걸리지만 반전 판정이라 — 20% more 회피·정확도가 실명 효과만큼 곱해져 상시 44% more 회피(제작자 계산)]**
+
+- **poe2db 확인**: `Blind` — "Being Blinded causes 20% less Accuracy Rating and Evasion Rating, lasts for 4 seconds unless otherwise specified." `Decree of Acuity`(Ancient Visor, 65렙, 0.5.0 고유, The Arbiter of Divinity 드랍): +(25–35) Dexterity; (150–250)% increased Armour and Evasion; Gain (15–30)% of Evasion Rating as extra Armour; You are Blind; The Effect of Blind on you is reversed. `Sand in the Eyes` 노터블(아노인트: Liquid Despair ×3): 9% increased Attack Speed; Blind you inflict with Hits against Enemies is also applied to You.
+- **비틀기 핵심**: (1) 투구의 'You are Blind'는 반전돼서 그 자체로 20% more 정확도·회피(사실상 버프). (2) 그러나 투구가 거는 실명은 패시브 트리의 '실명 효과 증가'를 못 받음 → Sand in the Eyes로 '내가 적에게 건 실명'을 나에게도 옮기면, 그 실명은 내 실명 효과 투자를 타고 돌아온다. DevilCat: "20% more Evasion × 2.2 = 44% more Evasion", 회피/디플렉션 약 30k.
+- **같이 쓰인 1.0 변경**: `Rakiata's Flow`가 1.0에서 "Empowered 주문·공격만 지원"으로 변경(poe2db 1.0.0 기록) → Crescent Dagger("Ambushing Strikes are Lunaris Boosted")를 한 손에 + 원소 Blade of Night으로 성립. (제작자는 Lunar empowerment가 Empower 효과로 취급되어 물리 100%→냉기 변환된다고 설명 — 미확인.)
+- **단점·함정**: 투구 슬롯 고정 + 노터블 아노인트(Liquid Despair ×3) 1개 필요. 실명은 4초라 적을 계속 때려야 강화분이 유지(투구 자체의 반전 실명은 상시). 실명 효과 ×2.2는 제작자 계산. 1.0.0c에는 Feral 관련 버그 수정만 있고 Decree 변경 없음.
+- **출처**: DevilCat, "1.0 Elemental Blade of Night & Shadow Assault Infiltrator" (2026-12-17) https://devilcatpoe.com/en/builds/demoncat-elemental-blade-of-night-infiltrator · poe2db: `Decree_of_Acuity`, `Sand_in_the_Eyes`, `Blind`, `Infiltrator`, `Rakiatas_Flow` (2026-12-22 조회)
+- **미확인**: '실명 효과 증가'가 Sand in the Eyes로 반사된 실명에 곱해지는지(제작자 실측 주장), 인필트레이터 실명 효과 합계 +120%의 출처(poe2db 전직 소노드엔 15% 하나 확인), 한국 시세.
+- **기존 대조**: 기존 55종에 Blind/실명 반전 사례 없음.
+
+---
+
+## 23. Eclipse의 'Glory 40% 반환'을 메이스 합금 접사에서 빌려 와 — 발동할 때마다 40%를 돌려받는 상시 은신 (Acolyte of Chayula)
+
+**[Eclipse(1.0 신규 등급 13 스킬, 100 Glory: 지속 중 모든 공격이 '은신 판정' + 그림자 지속시간 정지, 대신 어둠이 3초 뒤 가속 고갈) + Eclipse 품질: 25% 확률로 사용 시 Glory 40% 유지 + The Runefather's Alloy(메이스 전용 Verisium 합금 접사): (60~75)% 확률로 스킬 사용 시 Glory 40% 유지 → 스킬 패널에서 Eclipse를 무기 세트 2(메이스 세트) 전용으로 배정] = [확률 합산 최대 ~99%로 Eclipse를 누를 때마다 Glory 40%를 돌려받아 순소모가 60로 줄어, 한 팩만 쓸어도 Eclipse를 거의 끊김 없이 다시 켤 수 있다]**
+
+- **poe2db 확인**: `Eclipse`(1.0.0 신규) — Tier 13, 65–116 마나, 0.75초 시전, "Requires 100 Glory to use", "Build Glory by gaining Darkness", 지속 중 "every Attack you make counts as being used from Stealth and your Shades cannot expire", "After the first 3 seconds, drains (8—7.3) Darkness per second, increasing by 100% each second", "80% less Darkness gained while active", 품질: "(0—25)% chance to retain 40% of Glory on use".
+- **The Runefather's Alloy(poe2db)**: Verisium 합금 통화(드랍 레벨 65) — 희귀 아이템의 랜덤 접사 1개를 지우고 보장 접사 부여. 메이스(한손·양손): "(60—75)% chance for Skills to retain 40% of Glory on use"; 쿼터스태프: Tempest Bell 추가 타격 4–5; 스피어: 무기 범위 +8–10; 탈리스만: 번개 명중이 화염 취약·점화 강도에 기여. US 렐름 24h 시세: 1개 ≈ 3.08 카오스 / 33.7 엑잘 / 1 디바인 ≈ 2.85개.
+- **조합·운용**: Eclipse 품질 25% + 제작자 메이스 롤 74% = 약 99% → "누를 때마다 거의 확실히 40% Glory 반환". 무기 세트 2에 이 메이스를 두고 스킬 패널에서 Eclipse만 세트 II로 체크 → Eclipse 시전 시 세트 II로 스왑되며 메이스 접사가 적용된다(제작자 설명). 부가: Ancestral Cry는 무기 세트 I·II를 둘 다 체크해 두고 **Eclipse 먼저, 그 다음 Ancestral Cry**(Ancestral Cry 중엔 무기 교체 불가). 원소 Blade of Night로 점화를 걸 수 있어 Ancestral Cry 조건 충족.
+- **단점·함정**: "제작자 실측 기준" — 스킬의 무기 세트 배정만으로 다른 세트 무기 접사가 Eclipse에 적용되는지, 두 'Glory 유지' 확률이 합산되는지는 공식 툴팁이 아닌 사용 관찰. 메이스에 합금으로 접사 부여 + 확률 롤(60–75%) 필요. Eclipse는 Acolyte of Chayula 전용(어둠·그림자 메커니즘). Ancestral Cry는 세트 I·II 동시 배정으로 세팅 복잡, 전환 중 무기 교체 불가. 한국 시세 미확인.
+- **출처**: DevilCat(위 URL, 2026-12-17) · poe2db: `Eclipse`(1.0.0 신규), `The_Runefathers_Alloy`(경제 시세 포함), `Ancestral_Cry` (2026-12-22 조회)
+- **미확인**: 확률 합산 방식(25%+74%), 무기 세트 배정만으로 메이스 접사가 Eclipse에 전달되는 판정, 한국 시세.
+- **기존 대조**: 톰 #14도 Eclipse를 쓰지만 비틀기는 '일식의 어둠 고갈을 잔류물로 되돌리기(상시 은신)' — 여기는 **메이스 합금 접사로 Glory 반환**이라 다른 케이스. #15(Adonia's Ego)는 무기 세트로 '저항 페널티 회피', 여기는 무기 세트로 '다른 세트의 접사를 빌려오기' — 결과도 다름.
