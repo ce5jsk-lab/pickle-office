@@ -202,3 +202,14 @@
 - **단점·함정**: 명령을 다시 눌러야 해서 실제로는 2버튼 로테이션. Spirit이 빡빡해 Sniper·Arsonist·Warrior를 채우면 나머지가 없다. 소환수 부활 7.5초. Covenant of Beidat는 언데드를 다 희생해 스켈레톤 군단과 안 맞음. 1.0에서 Hound는 동반자→소환수로 바뀌어 'Loyal Pack' 없이는 1마리.
 - **출처**: raiddex "Minion Infernalist Build: League Starter 1.0.0" (2026-12-09) https://raiddex.com/en/path-of-exile-2/builds/minion-infernalist-skeletons · Ghost Pack Demon Magus 가이드(2026-12-16) https://ghostpack.games/poe2/demon-magus · poe2db `Skeletal_Sniper`, `Skeletal_Arsonist`, `Version_1.0.0` (2026-12-22 조회)
 - **기존 40종 대조**: F3(Stormblast+Mirage Archer)·F11(Infernal Legion+Bogfelled)은 플레이어 트리거/소환수 희생이지만, 여기는 **가스 구름 'Detonator 태그' 규칙 + 소환수 명령 2단 기폭** — 겹치지 않음.
+
+---
+
+## 15. 무기 세트 2에서만 '권능 충전'을 적립하고 세트 1에서 즉시 소비해, '충전 보유 시 원소 저항 -10%×n' 페널티를 회피하면서 15% more × n 버프를 챙기기 (Adonia's Ego Stormweaver)
+
+**[Adonia's Ego: 부여 스킬 `Pinnacle of Power` — 최대 권능 충전일 때만 사용 가능, 모든 충전을 소비해 충전당 15% more 원소 피해 + 12초간 '모든 원소 피해가 점화/감전/동결에 기여'] + [같은 완드: 권능 충전 1개당 모든 원소 저항 -10%] + [패시브 `Infusion of Power`(세트 2 트리): 원소 인퓨전을 소비할 때마다 권능 충전 +1 — Firestorm이 3종 인퓨전을 한 번에 소비] + [무기 세트 스왑] = [세트 2에서 인퓨전→권능 충전을 쌓고, 세트 1로 스왑해 즉시 Pinnacle으로 전부 소비 → 저항 페널티는 사라지고 15%×충전수 버프만 남음]**
+
+- **핵심 구조**: Pinnacle of Power의 '모든 원소 피해가 모든 상태이상에 기여' 덕분에 Spark(번개)만 쏴도 얼리고 감전을 걸어 Cast on Elemental Ailment로 혼성이 자동 발사된다(의형제의 부름 같은 변환 반지가 불필요). 대가는 완드의 "충전 1개당 원소 저항 -10%"인데, 충전을 **세트 2에서만** 쌓고 세트 1로 넘어와 곧바로 Pinnacle로 전부 소비하면 충전이 0이 돼 페널티가 사라진다. '강한 충전 = 저항 깎임'이라는 제약을 세트 분리로 우회하고, 그 세트 분리가 1.0에서 더 중요해졌다(Pinnacle 지속시간이 충전당 5초→고정 12초로 바뀌어 스왑 루프를 자주 돌려야 함).
+- **단점·함정**: 1.0에서 트리의 최대 권능 충전 노드가 +2→+1만 남아 7충전 적립이 어려워짐(가이드도 "1.0에서 몇 충전까지 되는지 미확인" 명시). 시전 속도·치명타 세팅이 비싸고(Mekuna 기준 약 10신성), 완드 하나 금액이 큼. 1.0에서 Cast on Critical의 숨은 에너지 배율 삭제·Spark 동일 대상 초당 1회 제한으로 약화. 리그스타터 불가, 환전 후 쓰는 후반 세팅.
+- **출처**: guides-factory "PoE2 Stormweaver Build: Budget Adonia's Ego (1.0)" (2026-11-17 게시, 1.0.0 기준 업데이트) https://guides-factory.com/guides/poe2-stormweaver-build · poe2db `Adonias_Ego`, `Pinnacle_of_Power`(1.0 변경 기록), `Infusion_of_Power` (2026-12-22 조회)
+- **기존 40종 대조**: F15(Spark + Call of the Brotherhood + Shaper of Storms)와 같은 '번개로 얼리고 감전' 결과는 같지만, 여기는 **완드 페널티(저항 -10%×충전)를 무기 세트 스왑으로 회피 + 인퓨전→권능 충전 환전**이라는 다른 비틀기. 인퓨전 소비로 충전을 얻는 조합은 40종에 없음.
