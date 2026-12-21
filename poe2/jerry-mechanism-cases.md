@@ -1,4 +1,4 @@
-# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 49개 = 1차 15 + 2차 8 + 3차 26)
+# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 52개 = 1차 15 + 2차 8 + 3차 29)
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
@@ -61,6 +61,10 @@
 
 48. [확정 치명타가 방어구를 깎고 '풀피 대상' 판정을 위조한다] — Hinekora's Sight(공격 확정 치명타) + The Honoured Dead(1.0 신규: 치명타가 500~750 방어구 파괴, 내가 완전 파괴한 대상은 '최대 생명력'으로 간주) + Armour Explosion = 확정 치명타로 매 타격 방어구를 부수고, 완전 파괴된 적은 '풀피 조건'을 상시 충족한다
 49. [자해 투구로 분신 공장을 자동 가동, 깨진 적에게 다중 적중] — Scold's Bridle(스킬 사용 시 마나 비용의 일부를 물리 자해) + Perfect Crime의 Scapegoat(피격 시 Shade 생성) + Winter's Bite(동결 적 5중 임페일·Opening Blows 동결) + Blade of Night(Engulfed in Darkness 임페일 시 어둠 수급, 행동불능 적에게 다중 적중) = 스킬을 누르는 것만으로 Shades가 자동으로 차오르고 Eclipse가 상시 유지된다
+
+50. [걸어 밟기만 해도 권능 충전이 차는 신발] — Powertread(1.0: Power Leylines 부여 — 지면의 레이라인을 0.7초 서 있으면 소멸하며 권능 충전 1, 6초 후 재등장; Remnant 20%가 권능 충전 잔류물로) + Falling Thunder(권능 충전 소모: 충전당 50% more·충전당 투사체 3개) = 밟기만으로 충전이 자라나 떨어지는 천둥이 무한히 발사된다
+51. [내가 만든 가장 큰 출혈을 '결정'으로 복제해 터뜨린다] — Perforate(드릴로 거대 출혈) + Haemocrystals(출혈 대상 명중 시 4개[격노 시 6개] 혈정 결정 → 1.5초 후 남은 출혈의 8% 폭발; 부여 스킬에는 출혈 불가) + Sandblast 디스크(초당 ~6회 적중으로 결정 도배) + Gladiator's Prowess(격분 충전 시 Blood·Sand 태세 동시)+Vaal Artefacts(10% 격노화) = 출혈 하나를 수십 개 결정으로 환전
+52. [이동속도가 공속이 되고, 달린 만큼 40% 더 때린다] — Stampede(1.0: 선딜 약 70% 감소·공속 영향 삭제 → 이동속도가 공속) + Momentum(2m 달린 뒤 40% more) + Earthbreaker·Aftershock(여진 확률 200%로 두 번) + Embitter(추가 피해→냉기)+Polcirkeln+Herald of Ice = 뛰어 넘으며 쓸어버리는 한 버튼 타이탄
 
 
 ---
@@ -767,3 +771,45 @@
 - **출처**: KingPinUwU, "[POE2 1.0] Infinite Eclipse, Blade of Night SpeedFarmer" Mobalytics(1.0, 2026-12-20 갱신) https://mobalytics.gg/poe-2/builds/infinite-eclipse-blade-of-night-speedfarmer · poe2db: `Scolds_Bridle`, `Winters_Bite` (2026-12-22 조회)
 - **미확인**: Scapegoat 쿨·자해 빈도(가이드 서술 기준), 한국 시세.
 - **기존 대조**: Jerry #23(Eclipse Glory 반환 메이스)·톰 #14(일식+어둠에 휩싸이기+자각몽 잔류물)과 같은 Eclipse를 쓰지만, 여기는 **Scold's Bridle 자해 → Scapegoat로 Shades 자동 공장 + Winter's Bite 5중 임페일·동결 → Blade of Night 다중 적중으로 Darkness 수급**이 비틀기 지점 — 다른 엔진. 톰 #40(겨울의 추위+최초 일격+차율라 전령)과도 무관. 기존 55종+톰 #54에 Scold's Bridle→Scapegoat 사례 없음.
+
+---
+
+## 50. 지면에 깔린 빛줄기를 밟으면 권능 충전이 저절로 차고, 그 충전을 떨어지는 천둥이 먹는다 — Powertread(Power Leylines) + Falling Thunder (Acolyte of Chayula)
+
+**[Powertread(1.0.0 리워크 부츠 33렙: "Grants Skill: Level 9 Power Leylines", "+1 to Maximum Power Charges", "20% chance when you spawn a Remnant for it to be a Power Charge Remnant instead") + Power Leylines(지속 버프: 1.6m 반지름의 레이라인 — "Standing over the area for the full duration causes the energy to dissipate and grants you a Power Charge", 0.7초 서 있으면 소멸·6초 후 재등장) + Falling Thunder(권능 충전 소모: "50% more Damage per Power Charge Consumed", "Fires 3 Projectiles per Power Charge Consumed") + Into the Breach(잔류물 다수) + Perpetual Charge(충전 소모 시 확률로 안 사라짐)] = [지나가다 레이라인 위에 0.7초 서 있으면 권능 충전이 차고, 그 충전을 Falling Thunder가 전부 소모해 투사체를 쏟아낸다 — 권능 충전 수급이 '스탠딩 패시브'가 된다]**
+
+- **원래 제약**: Falling Thunder는 권능 충전을 먹는 주력기인데, 권능 충전은 처치·치명타·특정 스킬로 수급해야 해서 보스에서는 비어 있다. 1.0에서 패시브 트리의 치명타 확률 노드가 사라져 '치명타로 충전 수급'이 더 어려워졌다.
+- **비틀기**: 1.0 리워크 `Powertread`가 "Power Leylines"를 부여한다. 레이라인은 눈에 보이는 지면 영역이고, 그 위에 **0.7초 서 있으면 소멸하며 권능 충전 1**을 주고 6초 뒤 다시 생긴다. 즉 누르는 스킬 없이 걸어다니며 밟기만 하면 권능 충전이 무한 공급된다. 여기에 Powertread의 "Remnant 20%가 권능 충전 Remnant"가 Into the Breach·Remnants와 겹치고, `Perpetual Charge` 서포트가 소모 시 확률로 충전을 지켜주어 `Falling Thunder`(충전당 50% more·투사체 3개)를 반복 발사한다. TovaDough가 1.0 Day 1에 "Powertreads Falling Thunder Chayula — Passive Power charge generation"으로 소개.
+- **poe2db 1.0 확인**: `Powertread`(1.0.0 리워크 문구 전문), `Power_Leylines`(1.0.0 링크; "Standing over the area for the full duration … grants you a Power Charge"; 0.7초@20·6초 재등장·1.6m), `Falling_Thunder`(“50% more Damage per Power Charge Consumed”, “3 Projectiles per Power Charge Consumed”), `Perpetual_Charge` (2026-12-22 조회)
+- **단점·함정**: 레이라인 위에 0.7초를 서야 해서 보스전에서는 '밟고 → 넘어가 → 다시 밟기' 리듬이 필요하고, 레이라인 밀도·배치가 랜덤. Falling Thunder가 권능 충전을 전부 소모하는 스킬이라 Perpetual Charge·충전 최대치·재생이 핵심. 소개 글이 짧아(poebuilds.cc/poe2/build/kNUg8mmZhCk, TovaDough 12-12 영상) 세부 세팅은 creator 영상 확인 필요. 공개 캐릭터는 lv78·DPS 32k.
+- **출처**: TovaDough, "Falling Thunder Acolyte of Chayula Build — PoE 2 1.0"(2026-12-12) https://www.poebuilds.cc/poe2/build/kNUg8mmZhCk · poe2db: `Powertread`, `Power_Leylines`, `Falling_Thunder`, `Perpetual_Charge` (2026-12-22 조회)
+- **미확인**: 레이라인 밟기의 실제 체감 빈도(랜덤 배치), 한국 시세.
+- **기존 대조**: Jerry #15(Stormweaver 무기세트 스왑 Infusion of Power → 권능 충전)과는 **지면 밟기로 충전을 만드는 Powertread** — 완전히 다른 수급원. 톰 #43(Culmination II + Ailith's Chimes → 권능 충전)과도 무관. 기존 55종+톰 #54에 Powertread 사례 없음.
+
+---
+
+## 51. 가장 큰 출혈 하나를 '결정'으로 복제해 쏟아붓는다 — Perforate + Haemocrystals + Sandblast 디스크 + Gladiator's Prowess (Master at Arms)
+
+**[Perforate(1.0 신규: 3번 찌르고 드릴로 출혈 — 드릴 출혈이 훨씬 강함) + Haemocrystals(지원 젬: "Supported Skills Trigger Haemocrystals when they Hit a Bleeding target", "Fires 4 Projectiles", "Deals unscalable Physical Damage equal to 8% of the highest expected remaining Damage of Bleeding on target", 1.5초 후 2m 폭발; "+2 Projectiles if Bleeding on target is Aggravated"; **"Supported Skills cannot inflict Bleeding"**; 동시 최대 20개) + Sandblast 디스크(초당 ~6회 적중으로 결정을 보스 발치에 도배) + Gladiator's Prowess(격분 충전 소모 시 "Blood explosions on Hit, send out Sand Disks on use, and automatically enter Blood and Sand Stance" — 두 태세 동시) + Vaal Artefacts(10% Aggravate)] = [Perforate로 큰 출혈 하나를 써놓고, 출혈을 못 거는 대신 결정을 쏟아내는 스킬들(샌드 디스크·글래디에이터의 프라웃스)로 그 출혈의 8%를 수십 번 복제해 터뜨린다]**
+
+- **원래 제약**: Haemocrystals는 강력한 대신 **지원받은 스킬이 직접 출혈을 걸 수 없다**. 그리고 한 대상의 '가장 큰 남은 출혈'에서만 8%를 뽑으므로, 출혈 자체가 커야 결정이 아프다.
+- **비틀기**: 출혈을 못 거는 대신 **출혈을 못 거는 스킬에 Haemocrystals를 박아 두고, 출혈은 Perforate가 따로 걸게** 한다. `Perforate`는 드릴 타격으로 큰 출혈 하나를 만들고, `Sandblast`의 모래 원반은 0.15초마다(초당 ~6회) 적중해 **매 적중마다 결정 4개(격노화 시 6개)** 를 터뜨린다 — 개발자(P4wnyhof) 계산으로 보스 발치에 20~50개가 동시에 깔린다. 결정은 물리 피해라 Blood Loss를 쌓아 Herald of Blood 폭발과 Rending Dash로 이어지고, Vaal Artefacts의 10% 격노화가 원반 연타로 상시 유지되어 결정이 6개씩 나온다. `Gladiator's Prowess`는 격분 충전이 있으면 **Blood·Sand 태세를 동시에** 열어 가장 큰 출혈을 만들고, 원반까지 보낸다.
+- **poe2db 1.0 확인**: `Haemocrystals`(Tier 2, 1.0 데이터: "Supported Skills cannot inflict Bleeding", "Trigger Haemocrystals on Hitting a Bleeding target", "4 Projectiles", "8% of the highest expected remaining Damage of Bleeding on target", "global maximum fragments limit 20", "+2 Projectiles if Bleeding on target is Aggravated"), `Gladiators_Prowess`(1.0.0 링크; "Consumes a Frenzy Charge if possible to cause Blood explosions on Hit, send out Sand Disks on use, and automatically enter Blood and Sand Stance"), `Perforate`, `Sandblast` (2026-12-22 조회)
+- **단점·함정**: 제작자(P4wnyhof) 12-19 업데이트: 초반 계획에서 Haemorrhage를 빼고 Haemocrystals로 대체(결정이 출혈을 터뜨려줌). **3번째 무기 세트에서 Rending Dash가 약해지는 버그** — 서포트 하나를 뺐다 넣거나, 무기를 꼈다 빼야 함. 저예산(5디바인 미만)이되 근접·다버튼(레어/보스 6버튼) 피로감. 1.0에서 출혈·독 보조 젬이 트리에서 삭제되어 출혈 기본 magnitute(30%/s)·지속(8초)에 기대는 구조.
+- **출처**: P4wnyhof, "1.0 Explosive Bleed Master At Arms Duelist" Mobalytics(1.0, 2026-12-19 갱신) https://mobalytics.gg/poe-2/builds/p4wnyhofs-explosive-bleed-master-at-arms-duelist · ARPG Central 정리(12-19) https://www.arpgcentral.com/p4wnyhof-path-of-exile-2-perforate-bleed-master-at-arms/ · poe2db: `Haemocrystals`, `Gladiators_Prowess` (2026-12-22 조회)
+- **미확인**: Haemocrystals 결정이 현재 가이드대로 20~50개 동시 유지되는지(상한 20 제한과 충돌 소지), 한국 시세.
+- **기존 대조**: 톰 #35·#18(출혈 왕복/혈액상실 은행)·#59(방어도→화염 점화)와 달리, 여기는 **출혈을 '결정 폭발의 원본'으로 복제**하는 Haemocrystals 엔진. 기존 55종+톰 #54에 Haemocrystals 사례 없음.
+
+---
+
+## 52. 1.0에서 스탬피드의 선딜이 70% 줄고 공속을 무시하게 되자, '달린 거리'가 곧 공격력이 됐다 — Stampede + Momentum + Embitter + Polcirkeln (Titan)
+
+**[Stampede(1.0.0: 달려서 돌진한 뒤 착지 슬램 — "선딜 약 70% 단축, 공속 영향 삭제" → 이동속도가 공속) + Momentum(2m 달린 뒤 40% more) + Earthbreaker(35% Surpassing) + Aftershock II·여진 노드로 여진 확률 200%(초과분은 두 번째 여진 확률) + Embitter("Gain as extra" 화염 피해를 냉기로 전환) + Chernobog's Pillar(화염 추가) + Polcirkeln(냉기로 인한 처치 시 산산조각) + Herald of Ice] = [빠를수록 빨리 발사되는 Stampede가 매 착지마다 여진 두 번을 터뜨리고, Embitter로 냉기 전환된 충격이 Polcirkeln+Herald of Ice로 화면 전체를 얼려 깨뜨린다]**
+
+- **원래 제약**: Stampede는 긴 선딜 때문에 답답했고, 공격 속도를 올려도 선딜이 줄지 않았다(Path of Exile 2의 "Added Attack Time" 규칙). 슬램은 여진 확률 100%가 상한이면 그만이었다.
+- **비틀기**: 1.0.0에서 Stampede의 달리기 전 대기시간이 **약 70% 줄고 공속의 영향을 받지 않게** 바뀌었다 → 공속 대신 **이동속도**(신발 30~35%, 각종 이동속도)가 곧 공속이 되고, `Momentum` 서포트("2m 달린 뒤 40% more")가 상시로 켜진다(PoExile: "첫날 바꿀 단 하나의 변경"). 게다가 1.0에서 'Surpassing chance' 규칙으로 (확률이 100%를 넘으면 무조건 1회 여진 + 초과분은 2번째 여진 확률) 바뀌어, Earthbreaker 35% + Aftershock II + 노드로 **여진 확률 200% → 매 슬램 2회 여진**이 가능해졌다. `Embitter`로 Chernobog's Pillar 등의 화염 추가 피해를 냉기로 돌리면 `Polcirkeln`(냉기 처치 시 빙결 파괴) + `Herald of Ice`가 깨진다.
+- **poe2db 1.0 확인**: Stampede(1.0.0 변경: 선딜 ~70% 감소·공속 무관), `Herald_of_Ice`, `Aftershock_II`, `Greatwolfs_Bane`(Polcirkeln 개명 여부 확인 필요), `Embitter` (2026-12-22 조회)
+- **단점·함정**: **1.0에서 보스전이 확실히 약해졌다** — 1.0.0b에서 Forge Hammer 균열의 여진이 '여진 벌점 무시' 버그였음이 밝혀져 균열 데미지가 크게 깎였고(습격전 32~40렙 최대 2/5 하락), 트리에서 방어구 파괴 소스가 사라졌다. PoExile은 "1.0에서 금이 간(damaged) 것 중 하나, 신중 시작"으로 표기. 41~59렙 마나 부족, 맵에서 하나의 여진이 2-9% 약해짐(단 비중은 상승). 1.0.0에서 Forge Hammer 균열이 여러 균열 밑에 터지면 같은 대상을 여러 번 때릴 수 있게 됨.
+- **출처**: Path of Evening, "Stampede Titan" PoExile(1.0) https://poexile.com/builds/stampede-titan/ · Conquest Capped "Stampede Titan Build (1.0)" https://conquestcapped.com/guides/path-of-exile-2/stampede-titan-build/ · poe2db: `Herald_of_Ice`, `Aftershock_II` (2026-12-22 조회)
+- **미확인**: PoExile는 "not tested here yet" — 1.0 실전 (스탠드가 "약해진 상태").
+- **기존 대조**: Jerry #34(Volcanic Fissure 자가 여진)·#47(Thunderstep 착지 낙뢰)과 달리, 여기는 **Stampede의 '이동속도=공속' + Momentum + 200% 여진**이 핵심. D6·D10·F10(지면 분쇄·지진 토템)과도 무관. 기존 55종+톰 #54에 Stampede 사례 없음.
