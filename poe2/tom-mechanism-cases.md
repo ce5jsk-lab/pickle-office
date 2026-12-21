@@ -172,6 +172,10 @@
 - 출처: Moxsy, "1-SHOT PINNACLES! Best Dagger Build!? Decay Stacking Acolyte of Chayula // Path of Exile 2 1.0" (2026-12-15) https://www.youtube.com/watch?v=CieokYQStAg / poe2db.tw/kr `Winters_Bite`, `Opening_Blows`, `Herald_of_Chayula`, `Chaos_Incarnate`
 - **구조**: **[겨울의 추위 (Winter's Bite, 유리 단도): "이 무기로 명중 시 동결된 적을 5번 꿰뚫음 · 꿰뚫기 강도 판정 시 냉기 피해를 물리 피해인 것처럼 간주 · 최초 일격 시 대상 동결"]** + **[최초 일격 (Opening Blows): 명중 피해가 적용되기 전 적 생명력이 기준 미만(고유 95%·희귀 90%·일반 65%)이면 최초 일격]** + **[차율라의 전령 (Herald of Chayula): 비-전령 공격 명중 시 부패(Decay) 부여 — 부패 1당 카오스 피해 1의 폭발(2m·회피 불가)을 최후의 일격/몽상가의 진노로 터뜨림]** → 최초 일격 한 방이 적을 얼리고, 얼어붙은 적에게 5중 꿰뚫기를 한 번에 박는다. 핵심은 일부러 딜을 낮추는 것: 칼날 선회 (Whirling Blades)·칼날 소용돌이 (Blade Vortex)의 피해를 거의 0으로 두어 적을 최초 일격 구간 밖으로 보내지 않고 계속 얼려 둔 채, 칼날 소용돌이가 꿰뚫기를 뽑아 수백 번의 타격으로 부패를 적립하고 수동 폭발로 터뜨린다. 무기 세트 2의 자애 (Benevolence, 지휘관 검)는 혼돈의 화신으로 공격 피해 100%를 카오스로 바꾸고 공격 점화까지 카오스로 돌린다.
 
+### 41. 물리 피해가 곧 동결 축적이 되는 투구 — 어둠의 자취 + 방패의 벽 + 전쟁 소집자의 고함 (워브링어)
+- 출처: LexD, "Are These Shield Warrior League Starters Still STRONG? | Path of Exile 2 1.0" (2026-12-12) https://www.youtube.com/watch?v=0Ny_T6jkJZ8 / Mobalytics "The Winter Warbringer" https://mobalytics.gg/poe-2/builds/warbringer-shield-wall-lexd / poe2db.tw/kr `Vestige_of_Darkness`, `Shield_Wall`, `Warcallers_Bellow`
+- **구조**: **[어둠의 자취 (Vestige of Darkness, 어둑한 왕관): "명중의 물리 피해가 냉각 강도 및 동결 축적에 반영" + 접근해 있는 적 실명]** + **[방패의 벽 (Shield Wall, 등급 7): "방패의 방어도 15당 물리 피해 5~7 추가" — 방어도가 곧 물리 피해, 내 스킬로 파괴하면 100% 증폭, 벽 2개 제한]** + **[전쟁 소집자의 고함 (Warcaller's Bellow, 워브링어): 함성 쿨다운 무시로 파괴 담당 함성 연사]** → 냉기 피해를 하나도 올리지 않고 방어도만 쌓은 방패의 벽이, 투구 한 줄 때문에 통째로 '동결 폭탄'이 된다. 벽을 세워 함성으로 터뜨리면 화면이 얼고, 동결의 징표 (Freezing Mark)를 얹은 보스도 얼어붙어 다음 벽을 세울 시간이 벌린다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -215,3 +219,4 @@
 38. 켈라리의 기만(명령·분신·충전 3회) + 연속 사용 1회당 피해 50%씩 최대 300% 증폭 + 분신 폭발 치명타 약화 2 → 몰아 쓰는 명령이 최대 배율
 39. 저주받은 자의 속삭임(적 운명 연결 → 연결 대상이 받은 카오스 피해의 25%를 다른 연결 대상이 상실 + 강화 공격에 추가 카오스 34~49% + 은신 유지) → 카오스 피해가 무리 전체로 번짐
 40. 겨울의 추위(최초 일격 시 동결 + 동결 적 5중 꿰뚫기 + 냉기를 물리로 간주) + 일부러 딜을 낮춘 칼날 선회·칼날 소용돌이로 최초 일격 동결 유지 + 차율라의 전령 부패 폭발 → 얼리고 도배한 뒤 수동 폭발
+41. 어둠의 자취(물리 명중이 냉각·동결 축적에 반영) + 방패의 벽(방패 방어도 15당 물리 5~7 추가) + 전쟁 소집자의 고함(함성 쿨 무시) → 방어도만 쌓아 화면을 얼리는 방패 벽
