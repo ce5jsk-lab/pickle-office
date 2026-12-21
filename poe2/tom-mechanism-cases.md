@@ -356,6 +356,10 @@
 - 출처: KallTorak, "Radiant Grief Is Now a 0 Button Build | PoE 2 Ritualist Update" (YouTube, 2026-12-17) https://www.youtube.com/watch?v=kBviEuXiNhU / poe2db.tw/kr `Radiant_Grief`, `Fireflower`, `Blazing_Glare`, `Solerais_Radiance`, `Molten_Carapace`
 - **구조**: **[찬란한 슬픔 (Radiant Grief, 레이스 두건): 부여 스킬 '광휘 (Radiance)'가 시야 반경 안의 적을 매초 점화]** + **[화염꽃 (Fireflower, 태양의 목걸이): "적 점화 시 100 화염 피해를 받음" + 모든 화염 스킬 레벨 +(1~4), 1.0 리추얼리스트는 +7까지]** + **[맹렬한 섬광 (Blazing Glare, 솔레라이의 광휘 부여 스킬): "명중 당하면 타오르는 복수의 폭발을 방출하여 주문 화염 피해 + 명중 당한 적을 실명 (재사용 대기시간 1초 · 피격 시 발동)"]** → 광휘가 매초 무언가를 점화하면 화염꽃이 나에게 100 화염 피해를 주고, 그 '피격'이 맹렬한 섬광을 발동시켜 1초마다 화염 노바가 터지며 주변을 실명시킨다. 실명시킨 적에게는 솔레라이의 광휘의 "실명된 대상에게 점화 피해 80~100% 빠르게"가 상시로 켜지고, 화염꽃의 자해로 붙는 점화는 녹아내린 갑각 (Molten Carapace: 점화 상태일 때 방어도 50%·최대 화염 저항 +2%)으로 방어한다. 작성자(KallTorak)는 이 업데이트로 잉시네이트·저주 시전을 다 빼고 버튼 0개의 빌드가 됐다고 한다.
 
+### 87. '영광 보존 40%' 한손 철퇴 두 자루로 일식(Eclipse)을 거의 상시로 돌린다 — 일식 + 룬 아버지의 합금 철퇴 세트 (인필트레이터)
+- 출처: Peuget2, "[1.0] ONE BUTTON Whirling Blades - League Start to Endgame" (Mobalytics, 2026-12-21 갱신) https://mobalytics.gg/poe-2/builds/pueget2-shadow-league-starter · YouTube "1 Button Shadow Build! New Eclipse Tech and EXPLOSIONS! - Deleting T16 Bosses | Path of Exile 2 1.0" (2026-12-15) https://www.youtube.com/watch?v=n31Glv3786w / ConquestCapped "PoE 2 Eclipse Dagger Chayula Build (1.0)" (2026-12-16) https://conquestcapped.com/guides/path-of-exile-2/eclipse-chayula-build/ / poe2db.tw/kr `Eclipse`, `The_Runefathers_Alloy`
+- **구조**: **[일식 (Eclipse, 등급 13): 영광 100을 소모해 발동 — 지속 중 "모든 공격이 은신 상태로 판정되고 그림자는 만료되지 않지만", 어둠이 가속하며 타다 고갈되면 끝남]** + **[무기 세트 2에 '스킬 사용 시 40%의 영광 보존 확률 (60~75)%'이 붙은 저렙 한손 철퇴 두 자루 — 룬 아버지의 합금 (The Runefather's Alloy)으로 어픽스 부여]** + **[두 자루 확률 합이 100%를 넘으므로 일식 시전 직후 40%의 영광이 남는다]** → 일식이 끝나면 어둠을 100만큼 다시 채워 영광 100을 만들어야 했는데, 일식 자체에 40%만 남겨 두면 어둠 생성 스킬 몇 번으로 바로 다시 발동할 수 있다. 작성자(Peuget2)는 일식만 무기 세트 2에 두고, 평소엔 세트 1 단검을 쓰며, 세트 2 철퇴는 힘 요구치가 낮은 저렙 베이스로 사서 합금만 바르라고 강조한다(높은 힘 요구치 철퇴는 못 낀다).
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -445,3 +449,4 @@
 84. 검은 눈물의 손(정신력 0·시신 없이 좀비 소환, 항상 강화·무한 지속, 대가 최대 생명+ES 20% 자해) + 소모성 군대(임시 소환수 한도 +2) / 언데스 대공(임시 소환수 한도 100%↑) → 무한 지속이어도 임시 소환수라 한도 증가가 적용
 85. 아그나(레벨당 추가 냉기 피해·냉기 피해로도 생명력 흡수·동결 적 냉기 저항 50% 관통·이동 불가 축적) + 아그나의 송곳니(얼음 결정 벽 2개→강타로 파괴) + 무기 세트 2 양손검 모래 폭발 → 냉기·동결과 방어구 파괴를 세트로 분리
 86. 찬란한 슬픔(광휘가 매초 점화) + 화염꽃(적 점화 시 100 화염 피해 받음) + 맹렬한 섬광(피격 시 화염 폭발+실명, 쿨 1초) → 점화→자해 피격→매초 노바·실명 (리추얼리스트 0버튼)
+87. 일식(영광 100 소모·어둠 고갈로 종료) + 무기 세트 2에 '40% 영광 보존 확률' 한손 철퇴 2자루(룬 아버지의 합금) → 확률 100% 초과로 일식 재시전이 거의 즉시 (인필트레이터)
