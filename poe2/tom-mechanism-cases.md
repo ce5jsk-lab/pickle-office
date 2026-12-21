@@ -46,3 +46,7 @@
 ### 9. '현재 마나'와 '최대 마나'를 동시에 먹는 이중 마나 스택 — 화염술의 맹약 + 대마법사
 - 출처: Onemanaleft, "Infernalist Arc-Mage" (Mobalytics, 2026-12-14 업데이트) https://mobalytics.gg/poe-2/profile/onemanaleft/builds/infernalist-arc-mage / Swedge, "[1.0] Mana Flare Infernalist, the Budget Mana Stacker" (YouTube, 2026-12-13) https://www.youtube.com/watch?v=q_q-aNZdJTo
 - **[화염술의 맹약 (Pyromantic Pact, 인퍼널리스트 1.0 리워크): 비-집중 유지 주문이 '현재 마나' 100당 피해의 4%를 추가 화염 피해로 받고, 대신 '최대 마나'의 6.1~8%를 추가 소모 — 높은 마나 상태면 둘 다 2배]** + **[대마법사 (Archmage, 등급 14·정신력 100): 비-집중 유지 주문이 '최대 마나' 100당 피해의 4%를 추가 번개 피해로 받고 최대 마나의 6.1~6.7% 추가 소모]** + **[최대 마나·마나 회복 스태킹 + 명상(Clarity)·마나 잔류물로 항상 '높은 마나 상태(90%+)' 유지]** → 같은 주문이 현재 마나로는 화염을, 최대 마나로는 번개를 받는 이중 스택이 되어 현재 마나로는 제곱·최대 마나로는 세제곱 스케일링(Swedge). 핵심은 추가 소모 두 겹을 감당하면서 90% 이상 마나를 유지하는 회복 세팅이다.
+
+### 10. '얼음 지대' 자체를 터뜨리는 원격 파열 — 나비라의 파열 + 스펙터/얼음 폭발
+- 출처: Spud the King, "EASY Varashta Minion League Starter [1.0] Infinite ICE FRACTURING" (Mobalytics, 2026-12-10) https://mobalytics.gg/poe-2/builds/spud-the-king-varashta-minion-league-starter / YouTube https://www.youtube.com/watch?v=z2b-nSszCC4
+- **[나비라의 파열 (Navira's Fracturing, 바라시타 제자 나비라 명령): 6m 내 '적이 서 있는 모든 얼음 지대'를 파열 — 냉각 200%·동결 축적 200% 증폭, 쿨 5초]** + **[얼음 폭발 (Ice Nova): 냉기 주입 소모 시 발밑에 얼음 지대를 남김]** + **[퀼 크랩(Quill Crab) Bind Spectre + 서리 구체·서리 폭탄: 얼어붙은 지대를 깔아 주는 공급원]** → 얼린 적 한 마리가 아니라 '지대'가 명령의 대상이라, 지대를 깔고 → 나비라가 원격에서 파열 → 다시 깔고의 무한 순환이 된다. 냉기 주입(잔류물)이 연료이며, 1.0.0c에서 주입 잔류물 원거리 수집·영구 정지가 너프됐다.
