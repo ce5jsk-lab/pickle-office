@@ -1,4 +1,4 @@
-# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 23개 = 1차 15 + 2차 8)
+# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 27개 = 1차 15 + 2차 8 + 3차 4)
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
@@ -30,6 +30,12 @@
 21. [Weaver's Trap 이중 Cluster Trap] — Weaver's Trap(1.0 신규 메타 트랩: 소켓 트랩 전부를 한 번에 던지고 소켓 순서대로 발동) + '같은 스킬 2장 불가' 우회(소켓된 건 실제 스킬이 Weaver's Trap) + Expert Planning = 맵핑용·보스용 Cluster Trap 2장을 원버튼으로
 22. [자기 실명 반전 회피] — Decree of Acuity(You are Blind + 자신의 실명 효과 반전) + Sand in the Eyes(적에게 건 실명이 나에게도) + 인필트레이터 실명 효과 투자 = 20% less 실명이 20% more 회피·정확도(제작자 계산 44% more 회피)로 역전
 23. [Eclipse Glory 반환 메이스] — Eclipse(1.0 신규, 100 Glory: 모든 공격이 은신 판정) 품질 25% + The Runefather's Alloy 메이스 접사(60~75%로 Glory 40% 유지) + Eclipse를 무기 세트 2(메이스) 전용 배정 = 누를 때마다 ~99%로 Glory 40% 반환 → 순소모 60로 줄어 거의 끊김 없이 재발동
+
+**3차 (2026-12-22 추가)**
+24. [Iron Ward 자가발전 방화] — Birth of Fury(Flamewalker 점화 지면) + Fireflower(적 점화 시 나도 화염 100) + The Rat Cage(화염 Hit 100%를 물리로) → 방어도로 걸러진 물리 피해를 Iron Ward가 160~480% 저장 → 6m 노바(점화) = 걷기만 해도 차오르는 자기발전 폭발
+25. [Zerphi's Infamy 체력→Glory Ancestral Cry] — Zerphi's Infamy(지원 스킬에 50 Glory 요구, 다른 스킬에 쓴 생명력 5%를 Glory로) + Animus Exchange(생명력 800 소모→Runic Ward 70%) + Ancestral Cry(슬램 판정: 걸으면 Volcanic Steps 발동) + Brambleslam(슬램이 가시 덤불 생성, 가시 증가가 적용) = 걸을 때마다 가시 덤불 트레일
+26. [빈 부적 5칸 이중 먹기] — Shaman Sacred Flow(빈 부적당 +40 Spirit) + Magnum Opus(빈 부적당 부적 효과 +100%=5칸 6배) + Ruby Charm Guard 450+ + Oro's Sacrifice/Infernal Step 자가 화염 + Threaded Light(정신력당 주문 피해)·Crown of Eyes(주문→공격) = 부적 5칸이 정신력 200·가드 2800·공격 피해 360%를 동시에
+27. [빙결 3회 소모 크로스보우 자동재장전] — Permafrost Bolts(빙결 축적 200~504%↑) + Fragmentation Rounds(빙결 소모 350~1429%, 유니크 동결당 3회) + Shard Scavenger(빙결 소모 시 즉시 재장전+수류탄 1회 반환+3초 무탄약) = 수동 재장전을 지운 빙결 샷건
 
 ---
 
@@ -373,3 +379,59 @@
 - **출처**: DevilCat(위 URL, 2026-12-17) · poe2db: `Eclipse`(1.0.0 신규), `The_Runefathers_Alloy`(경제 시세 포함), `Ancestral_Cry` (2026-12-22 조회)
 - **미확인**: 확률 합산 방식(25%+74%), 무기 세트 배정만으로 메이스 접사가 Eclipse에 전달되는 판정, 한국 시세.
 - **기존 대조**: 톰 #14도 Eclipse를 쓰지만 비틀기는 '일식의 어둠 고갈을 잔류물로 되돌리기(상시 은신)' — 여기는 **메이스 합금 접사로 Glory 반환**이라 다른 케이스. #15(Adonia's Ego)는 무기 세트로 '저항 페널티 회피', 여기는 무기 세트로 '다른 세트의 접사를 빌려오기' — 결과도 다름.
+
+---
+
+## 24. 내가 입힌 '화염'을 일부러 물리로 바꿔 방어도로 걸러낸 뒤, 그 감소분을 저축했다가 폭발시키는 자기발전 방화 — Fireflower + The Rat Cage + Iron Ward (Chronomancer)
+
+**[Birth of Fury(1.0 리워크 → Flamewalker: 걸으면 Ignited Ground, 거기서 난 점화는 Spread) + Fireflower(적을 점화할 때마다 나도 100 화염 피해를 받음) + The Rat Cage(받는 화염 Hit 피해 100%를 물리 피해로 전환) + Iron Ward(영구 버프: 방어도 등으로 막아낸 물리 피해의 160~480%를 저장·최대 22,886, 사용 시 6m 노바 — 저장량만큼 AoE 최대 200% more) + Fire Attunement·Scouring Flame(노바에 화염 부여·증폭) + Chronomancer] = [방어도가 '내가 입는 화염'을 물리로 받아 걸러낸 만큼이 그대로 Iron Ward 탄약이 되고, 그 노바가 다시 점화를 번뜩여 Fireflower 자해를 재발생시키는 걷기만 하는 방화 루프]**
+
+- **원래 제약**: Iron Ward는 "내가 받은 물리 피해 중 방어도·피해 감소로 막아낸 양"만 저장하므로, 화염 100% 피해에는 아무것도 차지 않는다. Fireflower의 100 화염 자해는 원래 순수 페널티다.
+- **비틀기**: 1.0에서 Birth of Fury가 `Flamewalker`(걸으면 Ignited Ground를 남기고, 그 스킬이 유발한 점화는 전파 가능)로 리워크되어, **걷기만 해도 적이 점화**된다 → `Fireflower`가 "적을 점화할 때마다 100 화염 피해"를 나에게 준다 → `The Rat Cage`가 "받는 화염 Hit 피해의 100%를 물리 피해로 전환"하므로 그 자해가 물리 Hit가 된다 → 방어도가 경감한 양이 전부 `Iron Ward`에 적립된다 → Iron Ward를 누르면 6m 노바(피해량에 비례해 AoE 최대 200% more)가 터지고, 여기에 Fire Attunement로 화염을 얹으면 노바가 다시 적을 점화해 사이클이 이어진다. Chronomancer는 쿨타임·시간 특성으로 이 반복을 받쳐 준다.
+- **poe2db 1.0 확인**: `Iron Ward` — Tier 4, 30 Spirit 영구 버프, 160~480% 저장/296~22,886, 6m 노바, "can perform skill while moving", 1.0.0 변경 기록(Iron Ward가 0 마나 코스트 트리거 계열로 비용 없음). `Birth of Fury` 1.0.0 리워크(Flamewalker 부여, +25% 방어도가 화염 피해에도 적용, Flammability 면역). `Fireflower` — "Take 100 Fire Damage when you Ignite an Enemy"(변동 없음). `The Rat Cage` — "100% of Fire Damage from Hits taken as Physical Damage".
+- **단점·함정**: 고유 3종(Birth of Fury·Fireflower·Rat Cage)이 루프의 전부라 세팅 진입 장벽이 있다. 1.0에서 옛 '자기 점화(Self Immolation)' 보조가 사라져 PoExile이 Commiserate→Magnified Area II 교체를 명시 — 위 루프는 Flamewalker 점화 기반으로만 성립. "큰 화염 피해·방어도 파괴 시 사망"이 저자 명시 약점이고, Rat Cage는 회피 갑옷이라 방어도는 따로 챙겨야 한다. PoExile은 "1.0 데이터와 대조했지만 직접 플레이 검증은 안 함"으로 표기.
+- **출처**: Baumi, PoE2 공식 포럼 가이드 https://www.pathofexile.com/forum/view-thread/3958663 · PoExile 1.0 리뷰(2026-12-11 이후) https://poexile.com/builds/iron-ward-chronomancer-baumi/ · YouTube https://www.youtube.com/watch?v=WTfZrBuGOo0 · poe2db: `Iron_Ward`, `Birth_of_Fury`(1.0.0 리워크), `Fireflower`, `The_Rat_Cage` (2026-12-22 조회)
+- **미확인**: Fireflower의 "받는 화염 피해"가 Hit 판정인지(poe2db 문구는 Hit 화염 전환에 맞물림 — 0.1.1 버그 수정 기록은 '점화 시 화염 피해'로만 표기), Iron Ward 저장 상한 22,886을 실제로 채우는 속도, 한국 시세.
+- **기존 대조**: #3(Scold's 자기 물리→Recoup)은 받은 피해를 **회복**으로 돌리고, 여기는 받은 화염을 물리로 바꿔 **방어도 경감분을 저장**한다 — 방향이 반대. #12(Blood Reservoir 저장→폭발)는 흡혈 저장이지만 화염→물리 전환·Iron Ward 재료가 전혀 다름. F9(Oro's Sacrifice 오라)와는 무관.
+
+---
+
+## 25. 100 Glory를 요구하는 Ancestral Cry를 '체력 지불'로 대체 영양하고, 그 Cry의 슬램 판정으로 걸을 때마다 가시 덤불 트레일이 깔린다 — Zerphi's Infamy + Animus Exchange + Ancestral Cry + Brambleslam (Ritualist)
+
+**[Zerphi's Infamy(1.0 Lineage 서포트, Warcry: 지원 스킬에 50 Glory 요구 + '다른 스킬에 쓴 생명력의 5%'를 Glory로 획득 + 50% more 피해 + 50% 증가 AoE) + Animus Exchange(생명력 최대 800 소모 → 소모량의 70%를 Runic Ward로, 쿨 4초) + Lifetap·Second Wind III(Animus Exchange 생명력 비용을 80~90%까지 부풀림) + Ancestral Cry(100 Glory: Kaom 화신 — 이동 시 1.2m마다 Volcanic Steps 발동, 태그에 Slam 포함; Brambleslam을 지원) + Brambleslam(슬램이 Hazardous Brambles를 소환: 가시 피해 증가·감소가 이 스킬의 명중 피해에 적용, 0.15초 쿨 6회, 최대 20개, 지속 8초) + 주 무브 세트는 Volcanic Fissure] = [적을 점화하지 않아도 'Animus Exchange 두 번 → Ancestral Cry'로 켜지고, 이후 걷는 동선 전체에 가시 스케일링 덤불이 깔리며, 각 덤불 타격이 Prized Pain을 재발동시킨다]**
+
+- **원래 제약**: Ancestral Cry는 "적을 점화해 얻은 Glory 100"을 요구한다(poe2db: "Requires 100 Glory to use", "generates 100% of Monster Power as Glory when you Ignite a target"). 화염 없는 세팅·보스전에서는 Glory가 없어 못 쓴다. Brambleslam은 "Slams"만 지원한다.
+- **비틀기**: `Zerphi's Infamy`는 지원 스킬의 Glory 수급 문장을 "지원 스킬이 *다른 스킬에 쓴 생명력*의 5%를 Glory로 획득"으로 덮는다 → `Animus Exchange`로 생명력을 태우면 그게 Glory가 된다. `Lifetap` + `Second Wind III`로 Animus Exchange 비용을 불려 **한 번에 ~50 Glory**, 두 번이면 조건 충족. 게다가 `Ancestral Cry`는 poe2db 타입에 **Slam**을 포함하고 있어(지원 가능 젬 목록에 Brambleslam이 들어 있음), Kaom 화신 중 이동할 때마다 발동하는 `Volcanic Steps`(1.2m마다, 슬램)까지 Brambleslam을 트리거 → **Ancestral Cry를 켜고 걸으면 가시 피해 배율이 붙은 덤불이 줄줄이 깔리고, 각 덤불이 Prized Pain(근접 명중 시 확률로 가시 타격)을 100% 발동 조건으로 다시 굴린다**. 무기 세트는 세트 II에 Animus Exchange(+Glory 생성 패시브), Ancestral Cry는 두 세트 모두, Volcanic Fissure는 세트 I에 배치해 1타로 복귀.
+- **poe2db 1.0 확인**: `Zerphis_Infamy`(Lineage, 65렙, Atziri 드랍: 50 Glory 요구 / 생명력 소모의 5% Glory / 50% more damage / 50% 증가 AoE — 1.0.0 문구 다수정), `Ancestral_Cry`(Slam 태그, 100 Glory, Volcanic Steps 1.2m마다·245% 공격 피해), `Brambleslam`(1.0.0 변경: 트리거된 Bramble의 공격 피해가 지원 스킬 젬 레벨을 따라 50~109% 무기 피해@20으로 상승), `Animus Exchange`(생명력 최대 800 소모 → 70% Runic Ward, 쿨 4초).
+- **단점·함정**: Animus Exchange가 생명력의 80~90%를 한 번에 날려 '잠깐 저생명력'이 된다. 가이드가 근거로 들던 `Invigorating Grandeur`(Ancestral Cry 사용 시 Glory 소모량만큼 생명력 회복)는 1.0 트리 데이터에 없다고 검수(guides.craftman.dev)가 지적 — 대체 노드 없이 그 1초를 버텨야 하므로 생명력 회복·유혈 대비가 필요하다. Bramble은 0.5초 내 남이 부수면 80% 감소, 반경 1m, 최대 20개. Zerphi's Infamy는 Lineage(캐릭터당 1개). Crouching_Tuna의 'Thorns Autobomber' 변형은 같은 Animus Exchange+Zerphi's로 **Sandblast**를 돌리며 "Sandblast가 Strike로도 판정돼 Ancestral Cry의 강화를 받고 Volcanic Eruption 화염구가 추가 타격"을 뽑는다.
+- **출처**: Shayd, "Thorns Ritualist Build Guide (1.0)" https://maxroll.gg/poe2/build-guides/thorns-ritualist · guides.craftman.dev 1.0 검수(2026-12-14) https://guides.craftman.dev/poe2/1.0/builds/thorns-ritualist/ · pobarchives 1.0 PoB https://pobarchives.com/build/4zK7Qthn · Crouching_Tuna, "Thorns 'Autobomber' Ritualist Build Guide" https://www.youtube.com/watch?v=tuEK3JlLMfs · poe2db: `Zerphis_Infamy`, `Ancestral_Cry`, `Brambleslam`, `Animus_Exchange` (2026-12-22 조회)
+- **미확인**: Animus Exchange 두 번의 정확한 Glory 값(~50씩)과 저생명력 구간 생존, `Invigorating Grandeur` 부재를 가이드가 아직 수정하지 않은 점, 한국 시세.
+- **기존 대조**: #1과 같은 Shayd 가시 리추얼리스트 빌드의 **다른 축**(#1=Spearfield·Prized Pain·The Honoured Dead, 여기=Glory 워크라이·덤불 트레일). F11(Oro's Sacrifice 자해 → 격노)은 자해로 충전을 만들지만 여기는 생명력 지불로 Glory를 만들어 슬램 워크라이를 켜는 구조 — 재료·결과 모두 다름.
+
+---
+
+## 26. 빈 부적 5칸이 '정신력 +200'과 '부적 효과 ×6'을 동시에 주는 이중 먹기 — Sacred Flow + Magnum Opus + Ruby Charm + Oro's Sacrifice (Shaman)
+
+**[Shaman `Sacred Flow`(빈 부적 칸당 +40 Spirit → 5칸 비우면 +200 Spirit) + `Magnum Opus`(아노인트: '나에게 적용되는 부적 효과가 빈 부적 칸당 100% 증가' → 5칸 = 600%, 즉 ×6) + Ruby Charm(화염 Hit를 받으면 발동, 4초, 접사 'Also grants 355~500 Guard' — 450+ 롤) + `Oro's Sacrifice` → Infernal Step(사용 시 Sacrificial Flame 1 획득 후 '그 수치만큼 400 화염 피해'를 나도 받음 — 3스택=1200 자해를 방어도 대신 Guard가 흡수) + `Threaded Light`(정신력 10당 주문 피해 8~12% 증가) + `Crown of Eyes`(주문 피해 증가·감소가 공격에도 적용) + Giant's Blood(양손검을 한 손으로) ] = [부적 5칸을 비우는 같은 선택 하나로 정신력 200·부적 효과 6배(Guard ~2800)·정신력→주문→공격 피해 360~600%를 한꺼번에 챙기고, Oro's의 자기 화염 피해를 Guard로 무효화해 피킹 자해를 상쇄한다]**
+
+- **원래 제약**: 부적은 벨트 슬롯 수만큼만 착용되고, 빈 칸은 아무 이득이 없다. Ruby Charm은 "화염 Hit를 받을 때만" 발동하므로 평소엔 차지가 남아돈다. Oro's Sacrifice의 Infernal Step은 강력한 대신 매 사용마다 누적 자기 화염 피해(3스택 1200)를 준다.
+- **비틀기**: 빈 부적 칸을 정면으로 노린 두 노선을 겹친다 — (1) `Sacred Flow`로 빈 5칸 = Spirit +200; (2) `Magnum Opus`로 같은 5칸이 **부적 효과 +500%**를 주어, 단 하나 끼운 고롤 Ruby Charm(기본 +25% 화염 저항 + Guard 450~500)이 ~2800 Guard·4초짜리 방어막이 된다. 여기서 `Oro's Sacrifice`가 `Infernal Step`을 주고, 이 스킬의 "사용 시 400 화염 피해(스택당)"가 **Ruby Charm 발동 트리거**이자 그대로 Guard가 흡수하는 자해가 된다(가이드: "歐羅的自傷甚至會先扣守護"). 남은 Spirit은 `Threaded Light`의 "정신력 10당 주문 피해 (8~12)%"를 통해 300 Spirit = +360%, 400 Spirit = +600% 주문 피해가 되고, `Crown of Eyes`가 이를 공격 피해로 돌려 플리커 스트라이크 딜이 된다.
+- **poe2db 1.0 확인**: `Shaman` 전직 `Sacred_Flow`("+40 to Spirit for each of your empty Charm slots"), `Magnum_Opus`(Anoint: "Charms applied to you have 100% increased Effect per empty Charm slot"), `Threaded_Light`(Woven Focus, 정신력 10당 주문 피해 8~12%), `Crown_of_Eyes`(주문 피해 증감이 공격에도 적용), `Oros_Sacrifice`(Infernal Step 부여, 1.0.0 버전 기록), `Infernal_Step`("gain 1 Sacrificial Flame then take 400 Fire Damage per Sacrificial Flame"). Ruby Charm(화염 Hit 시 발동, 4초, Guard 355~500 접사 — 1.0 데이터).
+- **단점·함정**: 고유 6종(Oro's·Threaded Light·Crown of Eyes·Cloak of Flame·Bijouborne(부적 칸 벨트)·Treefingers)으로 예산 5D 시작·15D T15(가이드). 회피·방어도·에너지 실드·블록이 전부 0인 '맷집' 세팅이라 회복·보호막 관리가 전부다. `Medved's Felling`(플리커 보조)이 생명력을 직접 깎아 Guard를 우회한다. 부적 차지는 처치로만 차서 보스전엔 두세 번 쓰면 바닥. 가이드도 빙결 대처는 미확인으로 남겼다. 6번째 부적 칸을 위한 '버그 장비(Oro's 룬 홀)'는 권장하지 않는다고 명시.
+- **출처**: DevilCat Exile Codex(제보: 十狂怒/TenFrenzy), 2026-12-21 갱신 https://devilcatpoe.com/en/builds/tenfrenzy-oro-flicker-shaman · YouTube https://www.youtube.com/watch?v=5W6c3rgyNtY · poe2db: `Shaman`, `Magnum_Opus`, `Threaded_Light`, `Crown_of_Eyes`, `Oros_Sacrifice`, `Infernal_Step` (2026-12-22 조회) · Ruby Charm 접사 데이터(ExileDB/POE2WAY)
+- **미확인**: Guard 450×6의 정확한 수치(가이드 ~2800)와 'Guard가 자해를 먼저 받는다'의 판정 순서, 빈 부적 칸 5개에서 Spirit 200의 실제 상한, 한국 시세.
+- **기존 대조**: F19(Walking Calamity + Sacred Flow 빈 부적 정신력)는 Sacred Flow로 **Spirit만** 챙겼고, 여기는 같은 빈 칸에서 Magnum Opus의 부적 6배·Ruby Charm Guard까지 겹친다. Jerry #8·톰 #6은 종자(Squire)에게 Crown of Eyes를 씌우는 구조지만, 여기는 **내가 Crown of Eyes를 써서 Threaded Light의 정신력 스케일을 공격으로 바꾸는** 별개 구조. #23(Runefather's Alloy)·톰 #19·#21과 무관.
+
+---
+
+## 27. 빙결을 3번씩 먹는 '재장전 없는' 크로스보우 샷건 — Permafrost Bolts + Fragmentation Rounds + Shard Scavenger (Witchhunter)
+
+**[Permafrost Bolts(Tier 1: 10갈래 파편, 빙결 축적 200~504% more, 물리 80%→냉기, 관통 2~4, 임팩트 시 2.7m 콘) + Fragmentation Rounds(Tier 1: 빙결 적에게 350~1429% 공격 피해, 물리 100%→냉기, 2m 폭발, 빙결을 소모; '보조 폭발은 빙결을 소모하지 못함'; 희귀 2회·유니크는 빙결당 3회까지 소모) + Shard Scavenger(30 Spirit: 빙결/감전/점화/완전 방어파괴를 소모하면 크로스보우 즉시 재장전 + 수류탄 쿨 1회 복원 + 3초간 크로스보우 공격이 탄약을 소모하지 않음, 내부 쿨 6.65~6.05초) + Arjun's Medal(엔드게임: 수동 재장전 대부분 생략)] = [빙결을 만들고 → 그 빙결을 '자원'으로 Fragment Rounds가 터뜨리면 → Shard Scavenger가 크로스보우를 자동 재장전해 주는 '탄창 없는' 빙결 샷건 루프]**
+
+- **원래 제약**: 크로스보우는 탄창을 다 쓰면 수동 재장전이 필요하고, Fragment Rounds는 "얼어붙은 적"에게만 폭발을 일으킨다. 1.0 크로스보우 개편으로 탄약은 백그라운드에서 재장전되지만 여전히 수동 재장전 구간이 병목.
+- **비틀기**: `Permafrost Bolts`가 10파편으로 화면을 빙결시켜 두고, `Fragmentation Rounds`가 그 빙결을 소모해 2m 폭발 + 350~1429%의 대형 타격을 넣는다(poe2db: "Secondary explosions cannot Consume Freeze" → 주 명중 1회가 소모, 보조 폭발은 빙결을 남겨 둬 유니크가 빙결 1회에 3번까지 소모 가능). 1.0에서 빙결을 여러 번 소모할 수 있게 되면서 **빙결 하나가 Fragment Rounds의 탄약**이 되고, 그 소모가 `Shard Scavenger`를 발동시켜 "크로스보우 즉시 재장전 + 수류탄 1회 복원 + 3초 무탄약"을 준다. 내부 쿨(20레벨 6.05초) 안에 다음 빙결 소모를 준비하면 재장전이 사실상 사라진다. Witchhunter는 `Pitiless Killer`(처형)와 `Judge, Jury, and Executioner`(첫 명중 시 적 체력 5~30% 삭제 → 처형 사거리로 밀어 넣음)로 마무리를 맡긴다.
+- **poe2db 1.0 확인**: `Permafrost_Bolts`(Tier 1, 10 fragments, 200~504% more Freeze Buildup, 관통 2~4, 품질: 파편 +2), `Fragmentation_Rounds`(Tier 1, vs Frozen 350~1429%, "Consumes Freeze on enemies Hit… Secondary explosions cannot Consume Freeze", 1.0.0B 버전 링크), `Shard_Scavenger`(30 Spirit, 조건·효과·내부 쿨 6.05초@20 전부 1.0 데이터).
+- **단점·함정**: 크로스보우 조작(재장전 리듬·조준)이 호불호. 보스는 빙결 후 "짧은 동안 빙결 임계치가 오르므로" Fragment Rounds 사이에 Explosive Grenade로 때워야 한다. 근접 거리에서 쏘지 않으면 파편이 분산돼 빙결이 약해지고, 위치 선정이 나쁘면 둘러싸여 죽는다(가이드 명시). PoExile은 이 가이드의 패시브 트리를 "0.5.5판"으로 표기하지만 arpgdb/poebuilds.app는 12-15 저장 플래너가 1.0 트리라고 기록 — 최신 상태는 수시 확인 필요. 고유는 필수 아님(Hyrri's Ire·Sine Aequo·Yoke of Suffering 권장).
+- **출처**: aer0, "Permafrost Bolt Witchhunter Build Guide (1.0)" https://maxroll.gg/poe2/build-guides/permafrost-bolt-witchhunter-build-guide (12-11 1.0 갱신, 12-14 수정) · 요약 https://poebuilds.app/builds/permafrost-bolt-witchhunter/ · arpgdb 정리(2026-12-15) https://arpgdb.com/path-of-exile-2/guides/permafrost-bolt-witchhunter-build/ · PoExile https://poexile.com/builds/permafrost-bolts-witchhunter/ · DevilCat 1.0 十字弩 레벨링 빌드 https://devilcatpoe.com/en/builds/demoncat-permafrost-fragmentation-crossbow-leveling · poe2db: `Permafrost_Bolts`, `Fragmentation_Rounds`, `Shard_Scavenger` (2026-12-22 조회)
+- **미확인**: Shard Scavenger의 "수류탄 쿨 복원"이 같은 세트의 수류탄에도 적용되는지, Arjun's Medal의 정확한 1.0 수치, PoExile의 0.5.5 트리 표기와 최신 플래너의 불일치, 한국 시세.
+- **기존 대조**: #10(ChronoNova Snap→Ice Nova)과 톰 #7(Frost Wall·Snap)은 마법사 빙결 소모 축이고, 여기는 **크로스보우 탄약·재장전 시스템**과 Shard Scavenger가 핵심. 기존 55종+톰 #27까지 크로스보우 빙결 소모·Shard Scavenger 사례 없음.
