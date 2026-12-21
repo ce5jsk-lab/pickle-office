@@ -42,3 +42,7 @@
 ### 8. 생명력 플라스크를 꺼지지 않게 묶어 '초당 영광 10'을 뽑는 패스파인더 — 메기노드의 허리띠
 - 출처: Skadoosh, "My Builds in Patch 1.0 - Path of Exile 2" (YouTube, 2026-12-10) https://www.youtube.com/watch?v=jkoebGSPbys / Palsteron, "Absolute Madness | PoE2 Uniques BUFFED for Patch 1.0" https://www.youtube.com/watch?v=aF2UHkJyMnc
 - **[메기노드의 허리띠 (Meginord's Girdle, 생가죽 허리띠, 1.0 리워크): 최근 4초 이내 생명력 플라스크를 사용한 경우 '영광이 필요한 스킬'이 1초마다 영광 10 생성 + 힘이 200 이상이면 아무 생명력 플라스크 효과가 종료될 때 격노 (5~30) 획득]** + **[패스파인더 '지속되는 영액 (Enduring Elixirs)': 점유되지 않은 생명력이 찼을 때 생명력 플라스크 효과가 제거되지 않음]** → 힐이 풀로 차도 플라스크가 꺼지지 않아 '최근 4초 내 사용' 조건이 영구히 켜진다. 영광 수급이 초당 10으로 게임 내 최상위가 되어 영광 스킬(신들의 망치 등)을 일반 주문처럼 난사한다. Palsteron은 생명력 플라스크를 '사용할 수 없지만 항상 켜져 있는' 갑옷과도 같은 조합이 가능하다고 짚었다.
+
+### 9. '현재 마나'와 '최대 마나'를 동시에 먹는 이중 마나 스택 — 화염술의 맹약 + 대마법사
+- 출처: Onemanaleft, "Infernalist Arc-Mage" (Mobalytics, 2026-12-14 업데이트) https://mobalytics.gg/poe-2/profile/onemanaleft/builds/infernalist-arc-mage / Swedge, "[1.0] Mana Flare Infernalist, the Budget Mana Stacker" (YouTube, 2026-12-13) https://www.youtube.com/watch?v=q_q-aNZdJTo
+- **[화염술의 맹약 (Pyromantic Pact, 인퍼널리스트 1.0 리워크): 비-집중 유지 주문이 '현재 마나' 100당 피해의 4%를 추가 화염 피해로 받고, 대신 '최대 마나'의 6.1~8%를 추가 소모 — 높은 마나 상태면 둘 다 2배]** + **[대마법사 (Archmage, 등급 14·정신력 100): 비-집중 유지 주문이 '최대 마나' 100당 피해의 4%를 추가 번개 피해로 받고 최대 마나의 6.1~6.7% 추가 소모]** + **[최대 마나·마나 회복 스태킹 + 명상(Clarity)·마나 잔류물로 항상 '높은 마나 상태(90%+)' 유지]** → 같은 주문이 현재 마나로는 화염을, 최대 마나로는 번개를 받는 이중 스택이 되어 현재 마나로는 제곱·최대 마나로는 세제곱 스케일링(Swedge). 핵심은 추가 소모 두 겹을 감당하면서 90% 이상 마나를 유지하는 회복 세팅이다.
