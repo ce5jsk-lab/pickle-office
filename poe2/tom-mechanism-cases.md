@@ -30,3 +30,7 @@
 ### 5. 근접 회전이 화염 주문 발동기가 되는 '명중 시 화염 주문' — 회오리바람 + 칼날 도관
 - 출처: Blazeworks TV, "This Cyclone League Starter Looks INSANE | Smith of Kitava (PoE 2 1.0)" (YouTube, 2026-12-10) https://www.youtube.com/watch?v=Lcu1vuKrutE
 - **[회오리바람 (Cyclone, 검 등급 7)]: 초당 330% 공격 속도로 회전, 모래 태세로 쓰면 모래 원반을 0.15초마다 날리고 "원소 지대와 겹치면 그 원소를 띠어" 감전 지대의 감전 디버프를 명중마다 묻힘** + **[대장장이의 키타바 '화덕의 열기(Heat of the Forge)' → 명중 시 화염 주문(Fire Spell on Hit): 근접 명중으로 에너지를 모아 가득 차면 장착 화염 주문을 자동 발동, 1.0에서 장착 스킬 피해 20~400% 증가·비용 0]** + **[내부에 폭발(Detonate Dead) + 살아있는 폭탄(Living Bomb) 장착]** → 회전의 잦은 다중 타격이 에너지를 순식간에 채워, 근접 빌드가 자기 무기로 시체 폭발을 자동 시전하는 구조. 칼날 도관(Blade Conduit)이 남기는 3m 감전 지대를 회오리바람이 흡수해 번개 피해 50%를 얹는 것도 같은 원리(지대를 밟는 게 아니라 회전이 빨아들임).
+
+### 6. 종자(Summon Squire)에게 내 스탯을 이식하는 3단 전환 — 거룩한 국왕 + 아이언그립/왕의 눈
+- 출처: Ruetoo, "Whirling Assault Squire - PoE 2 Duelist Build Guide" (Mobalytics, 2026-12-21 업데이트) https://mobalytics.gg/poe-2/profile/ruetoo/builds/1-0-squirechair-autobomber
+- **[종자 소환 (Summon Squire, 1.0 신규 메타 젬): 장착한 능력치 요구 젬 1개당 종자의 각 능력치 +25(단일 능력치 젬은 2배), 지난 8초 내 사용한 각기 다른 스킬 1개당 주는 피해 20% 증폭, 최대 생명력 증가가 강인함으로 치환]** + **[전직 패시브 Sturdy Ally: 플레이어의 힘을 종자에게 이전 + 아이언그립(Irongrasp) '의지의 힘': 힘 2당 주문 피해 1 + 종자가 착용한 왕의 눈(Crown of Eyes): 주문 피해 증가를 공격 피해로 전환]** → 내 힘이 '종자의 힘 → 주문 피해 → 종자의 공격 피해'로 3단 변환되어, 위치/바텀에 흩어진 소환수 노드를 버리고 힘 스태킹만으로 종자 딜이 완성된다. **[거룩한 국왕 (The Hallowed Monarch) → 신성 화염의 연결(Holyflame Link): 연결 대상 공격에 내 최대 생명력의 2% 추가 화염 피해]** 로 내 생명력까지 종자의 플랫 딜이 되어, 본체는 링크만 걸고 선회 공격(Whirling Assault)+폭풍의 종(Tempest Bell)을 쥔 종자가 화면을 지운다.
