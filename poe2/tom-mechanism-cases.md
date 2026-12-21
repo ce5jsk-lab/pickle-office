@@ -360,6 +360,10 @@
 - 출처: Peuget2, "[1.0] ONE BUTTON Whirling Blades - League Start to Endgame" (Mobalytics, 2026-12-21 갱신) https://mobalytics.gg/poe-2/builds/pueget2-shadow-league-starter · YouTube "1 Button Shadow Build! New Eclipse Tech and EXPLOSIONS! - Deleting T16 Bosses | Path of Exile 2 1.0" (2026-12-15) https://www.youtube.com/watch?v=n31Glv3786w / ConquestCapped "PoE 2 Eclipse Dagger Chayula Build (1.0)" (2026-12-16) https://conquestcapped.com/guides/path-of-exile-2/eclipse-chayula-build/ / poe2db.tw/kr `Eclipse`, `The_Runefathers_Alloy`
 - **구조**: **[일식 (Eclipse, 등급 13): 영광 100을 소모해 발동 — 지속 중 "모든 공격이 은신 상태로 판정되고 그림자는 만료되지 않지만", 어둠이 가속하며 타다 고갈되면 끝남]** + **[무기 세트 2에 '스킬 사용 시 40%의 영광 보존 확률 (60~75)%'이 붙은 저렙 한손 철퇴 두 자루 — 룬 아버지의 합금 (The Runefather's Alloy)으로 어픽스 부여]** + **[두 자루 확률 합이 100%를 넘으므로 일식 시전 직후 40%의 영광이 남는다]** → 일식이 끝나면 어둠을 100만큼 다시 채워 영광 100을 만들어야 했는데, 일식 자체에 40%만 남겨 두면 어둠 생성 스킬 몇 번으로 바로 다시 발동할 수 있다. 작성자(Peuget2)는 일식만 무기 세트 2에 두고, 평소엔 세트 1 단검을 쓰며, 세트 2 철퇴는 힘 요구치가 낮은 저렙 베이스로 사서 합금만 바르라고 강조한다(높은 힘 요구치 철퇴는 못 낀다).
 
+### 88. 무기 피해를 아예 안 받는 플라스크 투척이 1.0에서 계수 4배가 되자, '점화된 적에게 미니 플라스크'가 본체 딜이 된다 — 폭발성 혼합물 + 화염꽃 (패스파인더)
+- 출처: poe2builds.wiki "Explosive Concoction Pathfinder – PoE2 Build Guide" (Checked for Patch 1.0.0 · Updated 2026-12-14) https://poe2builds.wiki/builds/ranger/explosive-concoction-pathfinder/ / poe2db.tw/kr `Explosive_Concoction`, `Fireflower`, `Wildfire`
+- **구조**: **[폭발성 혼합물 (Explosive Concoction, '혼합물 조제 (Brew Concoction)'로 해금): 마나 플라스크 충전 5를 소모해 폭발하는 플라스크를 던지는 비무장 공격 — 1.0에서 공격 피해 계수가 기본 수치의 (100→408)%로 오르고 폭발 반경 2m · "주변의 점화된 적에게 추가로 작은 플라스크를 던짐" · 유발하는 인화성 강도 100% 증폭 · "이 피해는 비무장 피해에 기반하지 않으므로 비무장 공격으로 간주되지 않음"]** + **[화염꽃 (Fireflower, 태양의 목걸이): 적을 점화할 때마다 100 화염 피해를 받음 — 자해를 안고 모든 화염 스킬 레벨 +(1~4)를 챙긴다]** + **[지속 가능 영업 (Sustainable Practices)·탈출 전략 (Escape Strategy): 플라스크를 돌리는 동안 회피도 100% 증가를 유지해 화염꽃의 자해 부담을 흡수]** → 무기 기본 피해와 무관한 스킬이라 '혼합물 조제' 하나만 뚫으면 무기 교체 없이 캠페인이 굴러가고, 먼저 점화시킨 적에게만 미니 플라스크가 추가로 날아가는 구조라 '점화 → 폭발성 혼합물' 순서 자체가 딜 증폭이 된다. 작성자들은 도깨비불 (Wildfire) 보조로 점화를 옆으로 번지게 해 원거리 무리까지 정리한다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -450,3 +454,4 @@
 85. 아그나(레벨당 추가 냉기 피해·냉기 피해로도 생명력 흡수·동결 적 냉기 저항 50% 관통·이동 불가 축적) + 아그나의 송곳니(얼음 결정 벽 2개→강타로 파괴) + 무기 세트 2 양손검 모래 폭발 → 냉기·동결과 방어구 파괴를 세트로 분리
 86. 찬란한 슬픔(광휘가 매초 점화) + 화염꽃(적 점화 시 100 화염 피해 받음) + 맹렬한 섬광(피격 시 화염 폭발+실명, 쿨 1초) → 점화→자해 피격→매초 노바·실명 (리추얼리스트 0버튼)
 87. 일식(영광 100 소모·어둠 고갈로 종료) + 무기 세트 2에 '40% 영광 보존 확률' 한손 철퇴 2자루(룬 아버지의 합금) → 확률 100% 초과로 일식 재시전이 거의 즉시 (인필트레이터)
+88. 폭발성 혼합물(충전 5 소모·비무장 공격·1.0에서 계수 100→408%·점화된 적에게 미니 플라스크 추가) + 화염꽃(점화 시 자해, 화염 스킬 레벨↑) + 지속 가능 영업/탈출 전략(회피도 100%) → 무기 없이 점화 순서가 딜 (패스파인더)
