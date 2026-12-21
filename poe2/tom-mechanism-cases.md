@@ -376,6 +376,10 @@
 - 출처: Volta's Grimoire, "The Lich That Refuses to Die: ED Contagion League Starter | PoE2 1.0" (DEADRABB1T 빌드, pobarchives, 2026-12-17 갱신) https://pobarchives.com/build/QV8dBTRC / DEADRABB1T, "[1.0] ED Contagion Infernalist League Starter (Level 1 to Endgame)" (Mobalytics, 2026-12-11) https://mobalytics.gg/poe-2/builds/edc-blackflame-infernalist-league-starter-to-endgame / poe2db.tw/kr `Soul_Extraction`
 - **구조**: **[영혼 추출 (Soul Extraction, 1.0 신규 카오스 주문·등급 11): 앞의 적 영혼을 채널로 뽑아 카오스 피해 — "대상의 부패 (Decay)를 제거하면 막대하게 증가된 피해" (레벨 20: 기본 초당 151.6, 부패 보유 시 초당 1,516 추가)]** + **[1.0에서 부패는 피해가 아니라 '비-피해 디버프' — 역병 (Contagion)·정수 흡수 (Essence Drain)·신성한 의식 (Profane Ritual)·썩은 저주 (Decaying Hex)가 초당 쌓기만 하고, 영혼 추출(Soul Extraction)·소울렌드 (Soulrend)만 이를 먹어 피해로 바꾼다]** + **[보스전 순환: 원한 (Despair) → 어둠의 허수아비 → 정수 흡수 → 역병 → 영혼 추출 채널 → 정수 흡수 갱신]** → 부패를 '미리 쌓아 둔 보스 전용 탄약'으로 쓰는 셈이다. 작성자(Volta 정리)는 '영혼 추출은 Act 4 이후 보스 마무리용, 그 전에는 뼈 폭풍으로 대신'이라고 안내한다.
 
+### 92. 던지는 사이에 뛴 거리가 곧 탄약이 된다 — 번개 창 + 전압 보조 (아마존)
+- 출처: poe2builds.wiki "Lightning Spear Amazon – PoE2 Build Guide" (Checked for Patch 1.0.0 · Updated 2026-12-14) https://poe2builds.wiki/builds/huntress/lightning-spear-amazon/ / Dads of Exile "Support gem changes in PoE 2 1.0" (Volt 강화) https://dadsofexile.com/1-0/supports / poe2db.tw/kr `Lightning_Spear`, `Volt`
+- **구조**: **[전압 (Volt, 보조 등급 2·직접 사용하는 투사체 공격 전용, 1.0 강화): "이동하는 동안 보조 대상 스킬이 이동한 거리 1m당 전도성 충전 4를 최대 40까지 획득 → 사용 시 전부 소모해 소모한 충전 하나당 피해의 1%를 추가 번개 피해로 얻고, 40개 모아 쓰면 연쇄 1회 추가"]** + **[번개 창 (Lightning Spear, 창·등급 3): 적중 시 폭발하며 넓은 범위에 2차 벼락 투사체를 발사 — 가능하면 격분 충전을 소모해 투사체를 여러 개로 분열]** + **[그래서 '서서 난사'가 아니라 투척 사이에 약 10m를 뛰어야 전도성 충전 40이 차서 연쇄 1회·추가 번개 피해 40%가 붙는다]** → 이동 속도가 곧 화력으로 환산된다. 작성자(Crouching_Tuna·Opulent Exile 정리)는 "전압의 40 전하 보너스를 받으려면 던지고 던지기 사이에 10m 정도를 움직이라고, 제자리 연사는 이득이 없다"고 짚는다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -470,3 +474,4 @@
 89. 딱정벌레 이빨(접근 거리에 들어오는 적 출혈 격화 + 출혈 적 50% 밀쳐내기 + 딱정벌레 무리 부여) + 딱정벌레 무리(시신 먹으면 딱정벌레 2마리씩 부화→폭발로 방어구 파괴) → 출혈 빌드에 방어구 파괴 자동 보충 (출혈 천공)
 90. 공허의 손아귀 기술(두 손 비우고 지팡이 스킬·피해는 근접 스킬 레벨, 방어구 아이템 회피 75당 공속 1% 증폭·아이템 ES 10당 기본 치명타 +0.1%) → 방어구가 무기를 대신한다 (빈손 몽크)
 91. 영혼 추출(1.0 신규: 대상의 부패를 제거해 막대한 추가 카오스 피해, 레벨20 초당 +1,516) + 부패 쌓기(역병·정수 흡수·신성한 의식·썩은 저주) → 부패가 보스전 탄약으로 (ED/역병 리치)
+92. 번개 창(적중 시 2차 벼락 투사체·격분 충전 소모 시 투사체 분열) + 전압 보조(이동 1m당 전도성 충전 4·최대 40, 40개 소모 시 추가 번개 피해 40%·연쇄 +1) → 던지는 사이 이동 거리가 탄약 (아마존)
