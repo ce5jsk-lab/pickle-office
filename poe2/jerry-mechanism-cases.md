@@ -1,4 +1,4 @@
-# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 27개 = 1차 15 + 2차 8 + 3차 4)
+# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 31개 = 1차 15 + 2차 8 + 3차 8)
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
@@ -36,6 +36,10 @@
 25. [Zerphi's Infamy 체력→Glory Ancestral Cry] — Zerphi's Infamy(지원 스킬에 50 Glory 요구, 다른 스킬에 쓴 생명력 5%를 Glory로) + Animus Exchange(생명력 800 소모→Runic Ward 70%) + Ancestral Cry(슬램 판정: 걸으면 Volcanic Steps 발동) + Brambleslam(슬램이 가시 덤불 생성, 가시 증가가 적용) = 걸을 때마다 가시 덤불 트레일
 26. [빈 부적 5칸 이중 먹기] — Shaman Sacred Flow(빈 부적당 +40 Spirit) + Magnum Opus(빈 부적당 부적 효과 +100%=5칸 6배) + Ruby Charm Guard 450+ + Oro's Sacrifice/Infernal Step 자가 화염 + Threaded Light(정신력당 주문 피해)·Crown of Eyes(주문→공격) = 부적 5칸이 정신력 200·가드 2800·공격 피해 360%를 동시에
 27. [빙결 3회 소모 크로스보우 자동재장전] — Permafrost Bolts(빙결 축적 200~504%↑) + Fragmentation Rounds(빙결 소모 350~1429%, 유니크 동결당 3회) + Shard Scavenger(빙결 소모 시 즉시 재장전+수류탄 1회 반환+3초 무탄약) = 수동 재장전을 지운 빙결 샷건
+28. [독 임페일 추출 폭발] — Whirling Blades(다단히트로 임페일 20중첩) + Viper Strike(피독 적의 임페일 추출 → 1.5m 폭발 + 상처 20중첩으로 독 효과 40% more) + Shroud/Ambush = 회전으로 박고 한 방에 뽑는 보스 삭제
+29. [보라 불꽃 10중첩 + 토네이도 농포 기폭] — Waking Dream/Lucid Dreaming Choice of Power(모든 불꽃이 7% 추가 카오스×10중첩, Remnant 50%↑) + Archon of Chayula(카오스 토네이도가 Toxic Growth 농포를 생성 즉시 폭발) = 포이즌 보우의 자동 기폭·카오스 스택
+30. [Temporal Rift 마나 리와인드] — Temporal Rift(4~5초 전으로 돌아가 생명·마나·ES를 그때 값으로, 0.25초마다 잔상) + Atmospheric Mana(저마나여도 시전 가능) + 주문 난사 = 마나를 시간을 되돌려 공짜로 쓴다
+31. [Blood-Enhanced Cyclone 나선 출혈] — Sevira's Devotion(공격 명중 시 Blood Nova → Blood Ground) + Herald of Blood(처치 폭발) + Cyclone(Blood Ground 위를 회전하면 Blood-Enhanced: 115~218%·출혈·0.62초마다 2.5m 나선 파동) = 회전만으로 출혈 파동이 화면을 채움
 
 ---
 
@@ -435,3 +439,59 @@
 - **출처**: aer0, "Permafrost Bolt Witchhunter Build Guide (1.0)" https://maxroll.gg/poe2/build-guides/permafrost-bolt-witchhunter-build-guide (12-11 1.0 갱신, 12-14 수정) · 요약 https://poebuilds.app/builds/permafrost-bolt-witchhunter/ · arpgdb 정리(2026-12-15) https://arpgdb.com/path-of-exile-2/guides/permafrost-bolt-witchhunter-build/ · PoExile https://poexile.com/builds/permafrost-bolts-witchhunter/ · DevilCat 1.0 十字弩 레벨링 빌드 https://devilcatpoe.com/en/builds/demoncat-permafrost-fragmentation-crossbow-leveling · poe2db: `Permafrost_Bolts`, `Fragmentation_Rounds`, `Shard_Scavenger` (2026-12-22 조회)
 - **미확인**: Shard Scavenger의 "수류탄 쿨 복원"이 같은 세트의 수류탄에도 적용되는지, Arjun's Medal의 정확한 1.0 수치, PoExile의 0.5.5 트리 표기와 최신 플래너의 불일치, 한국 시세.
 - **기존 대조**: #10(ChronoNova Snap→Ice Nova)과 톰 #7(Frost Wall·Snap)은 마법사 빙결 소모 축이고, 여기는 **크로스보우 탄약·재장전 시스템**과 Shard Scavenger가 핵심. 기존 55종+톰 #27까지 크로스보우 빙결 소모·Shard Scavenger 사례 없음.
+
+---
+
+## 28. 1.0에서 '피독된 적의 임페일을 뽑으면 폭발+상처'가 생겼다 — Whirling Blades로 임페일을 도배하고 Viper Strike로 한 번에 뽑는 보스 삭제 (Infiltrator)
+
+**[Whirling Blades(다단히트 회전으로 임페일 20중첩 적립·치명타 시 추가 부여 — 최대치가 1.0에서 60→20으로 줄었지만 '부여자체가 추출 불가' 규칙 덕에 도배 가능) + Viper Strike(Shroud/Ambush로 들어가 독을 얹은 적의 임페일을 추출 → 1.0 신규: 저장 피해 20%만큼 1.5m 물리 폭발 + Festering Wounds 8초 중첩, 중첩당 독 2% more 최대 20중첩=40% more) + Blade Vortex(주변의 임페일을 뽑아 나선 칼날로 회수) + Eclipse/Shroud(은신 명중을 Ambush로) ] = [회전으로 임페일과 독을 동시에 박아 두고, 의식 칼날 한 방으로 '임페일 저장 피해가 더해진 큰 치명타 + 폭발 + 독 40% more'를 한꺼번에 터뜨린다]**
+
+- **원래 제약**: 1.0에서 임페일은 적중을 겹쳐서 쌓을 수는 있어도 "임페일을 부여하는 적중은 임페일을 추출할 수 없다"는 규칙 때문에 같은 스킬로는 부여와 추출을 겸할 수 없다. 또한 임페일 하나당 추출은 1회, 20중첩이 한계다.
+- **비틀기**: 1.0 패치로 **"Extracting Impale from a Poisoned target now causes an explosion … (저장 피해의 20%) … and inflicting Festering Wounds"**가 추가되었다. 그래서 (1) `Whirling Blades`로 피를 흘리며 회전해 임페일을 가득 박고, (2) `Shroud`→`Viper Strike`로 은신(Ambush) 상태에서 독을 묻히며 임페일을 추출하면, 추출된 임페일의 미경감 피해가 그 명중에 합산되고(→ 일반 독 공식상 그만큼 큰 독이 얹힘) 동시에 1.5m 폭발 + `Festering Wounds`(대상 최대 20중첩, 독 효과 2% more/중첩, 1.0.0B 지속 8초)가 전부 맞은 적에게 묻어 후속 독이 40% 더 세진다. 추출 히트가 여러 번이면 중첩이 금방 20에 찬다. `Blade Vortex`는 주변의 임페일을 뽑아 오비탈 블레이드로 돌려 맵핑을 맡는다. Infiltrator는 `Target: Maligaro's Workshop`→`Maligaro's Perfection`(추출 +1)로 한 번에 더 많이 뽑는다.
+- **poe2db 1.0 확인**: `Impale` — "Extracting Impale from a Poisoned target also causes the Poison coursing through them to erupt, dealing unscalable Physical damage equal to 20% of the stored damage to the target and all other targets within 1.5 metres and inflicting Festering Wounds…"; 1.0.0 기본 상한 20(이전 60); 1.0.0B Festering Wounds 8초. `Festering_Wounds` — "Poison has 2% more Effect on targets per Festering Wound… up to 20… 8 seconds". `Viper_Strike`·`Whirling_Blades`·`Blade_Vortex` 1.0 데이터 확인.
+- **단점·함정**: 2026-12-16 GGG가 Blade Vortex의 이동속도 감소·칼날 지속을 완화 예고. 빌드 작성자 본인은 "2자루 좋은 단검 필요", "초반 물몸", "근접"을 약점으로 명시. 글 후반부 댓글은 "T8 즙 맵부터 둔화"라고 지적. Whirling Blades 자체가 괴물 밀집에 취약하고, 피독을 먼저 묻히지 않으면 폭발·상처가 안 생긴다. SSF에서 T15 클리어 확인(제작자 본인 검증).
+- **출처**: Screamheart, "1 SHOT T16 BOSSES! Shadow/Daggers League Starter for 1.0" (Mobalytics Verified, 2026-12-20) https://mobalytics.gg/poe-2/builds/screamhearts-shadow-daggers-build-guide · poe2db: `Impale`, `Festering_Wounds`, `Viper_Strike`, `Whirling_Blades`, `Blade_Vortex` (2026-12-22 조회) · 1.0 패치 노트(Impale 항목, poe2k)
+- **미확인**: `Target: Maligaro's Workshop`·`Maligaro's Perfection`의 정확한 1.0 툴팁 수치, 한국 시세.
+- **기존 대조**: Jerry #6(Shrapnel Trap 임페일 부여→Lord's Labyrinth로 Dart Trap 추출)과 톰 #12(차율라 빙결 트랩) 및 F/D 케이스 중 임페일 축(D5·D12·D20 등)은 **임페일 부여·추출 분업**이 핵심이고, 여기는 **1.0 신규 '피독 적 임페일 추출 = 폭발 + Festering Wounds'** 자체와 '부여 스킬은 추출 불가' 규칙을 두 스킬로 우회하는 구조 — 겹치지 않음.
+
+---
+
+## 29. 모든 불꽃을 보라색으로 고정하고, Archon의 카오스 토네이도가 Toxic Growth 농포를 '생기자마자' 터뜨린다 — Waking Dream + Archon of Chayula + Toxic Growth (Acolyte of Chayula)
+
+**[Waking Dream(Into the Breach: 1.21초마다 Flame of Chayula 발생 — 보라 불꽃 = 8초 지속 스택형 '피해의 7%를 추가 카오스로', 최대 10중첩) + Lucid Dreaming(1.0: Remnant 효과 50% 증가·수집 반경 50%↑ + Choice of Power로 **모든 불꽃이 보라색**) + Remnant 효과 장갑·반지·목걸이 → 10중첩을 항시 유지] + [Archon of Chayula(100 Glory: 물리·카오스 20% more, 명중 시 25% 위축, 3초마다 2.8m 카오스 토네이도 소환) + Toxic Growth(1.0: 공격당 농포 4개·최대 12개, 지연 후 폭발; '독에 맞으면 더 빨리·더 세게 폭발'; Explosion 0.8m·100% 중독)] = [Archon을 켜면 카오스 토네이도가 농포를 생성 즉시 기폭해 Toxic Growth를 '설치→대기'가 아니라 '연사 즉발'로 변질시키고, 보라 불꽃 10중첩이 포이즌빌드 전체 피해의 50%↑를 카오스 추가 피해로 깔아준다]**
+
+- **원래 제약**: Toxic Growth 농포는 기본 폭발 대기시간이 15초이고, 독을 맞아야 빨리 커진다 → 보스전 페이즈가 길고, 다시 쓰면 먼저 놓은 농포가 덮어쓰기된다. Into the Breach의 불꽃은 세 종류가 무작위로 나와 체력/마나 류가 섞인다.
+- **비틀기**: 1.0에서 `Lucid Dreaming`이 3갈래 중 `Choice of Power`로 '모든 불꽃을 보라색'으로 고정하고, 50% Remnant 효과·수집 반경을 자체 부여한다(0.5 이전에는 Into the Breach 지원 스킬 퀄리티가 불꽃 확률을 굴렸다). 장비의 'Remnant effect'까지 더해 보라 불꽃 10중첩을 띄우면 **피해의 70% 이상이 추가 카오스**가 된다. 그 뒤 `Archon of Chayula`의 카오스 토네이도가 0.2초마다 주변을 긁으면서 **Toxic Growth 농포에 독을 묻히고 즉시 기폭**해 준다 — 가이드 표현으로 "Archon의 토네이도가 농포를 생기는 대로 터뜨려서 Gas Arrow 없이 Toxic Growth만 번갈아 써도 된다". Poisonburst Arrow의 포이즌 폭발은 `Herald of Plague`·`Bursting Plague`에 맡긴다.
+- **poe2db 1.0 확인**: `Archon_of_Chayula`(1.0.0 Sustained 태그; 100 Glory, 20% more Phys/Chaos, 25% Wither, 3초마다 카오스 토네이도 45~163%·2.8m·8초·200ms 간격), `Toxic_Growth`(1.0.0: 4개/공격, 상한 12, 15초 폭발, 'Poison damage taken grants up to 300% more damage… 최대 보너스까지 (38~2071) 독 피해'), `Waking_Dream`·`Lucid_Dreaming`·`Choice_of_Power`(1.0 트리 데이터), `Into_the_Breach`(1.21초@20, 불꽃 효과 50%↑).
+- **단점·함정**: Archon of Chayula는 Tul·Esh 엔드게임 브리치 과제로 해금되는 숨은 노드. Archon 종료 후 20초 재사용 잠금(도미니언 아노인트로 해제 가능하지만 버프 약화). 농포가 독 피해를 못 받으면 새 Toxic Growth가 덮어써서 손해. Remnant가 발밑에 떨어져 줍는 동선 필요. Chayula's Gift(물리 피해 20%를 카오스로)가 방어의 절반을 맡는다.
+- **출처**: Goratha, "Poisonburst Arrow Acolyte of Chayula (1.0)" Maxroll 가이드(12-10 1.0 갱신, 12-14 수정) · 요약·검수 https://metaroad.gg/poe2/build-guides/poisonburst-arrow-acolyte-of-chayula-build-guide · https://conquestcapped.com/guides/path-of-exile-2/poisonburst-chayula-build/ (2026-12-11) · https://poebuilds.app/builds/poisonburst-arrow-acolyte/ · poe2db: `Archon_of_Chayula`, `Toxic_Growth`, `Waking_Dream`, `Lucid_Dreaming`, `Into_the_Breach` (2026-12-22 조회)
+- **미확인**: 보라 불꽃 수치(7%)가 0.5 표기였고 1.0 데이터에 별도 문구가 없다는 지적(poe2source) — Remnant 효과 50%가 스택 수치에 곱해지는지 실측 필요. 한국 시세.
+- **기존 대조**: Jerry #16도 Archon of Chayula를 쓰지만 **Brutus' Lead Sprinkler의 '무기 명중 시 Molten Shower'를 토네이도가 대신 터뜨리는** 구조이고, 여기는 **Toxic Growth 농포 기폭 + 보라 불꽃 10중첩**. F7(헤럴드 Decay 적립 + Frostfire)과 톰 #14(일식)와 무관. Waking Dream/Lucid Dreaming 사례는 기존 55종+톰 #27에 없음.
+
+---
+
+## 30. 시간을 4초 전으로 되돌려 '마나를 쓴 만큼 돌려받는' 무한 마나 — Temporal Rift + Atmospheric Mana (Chronomancer)
+
+**[Temporal Rift(Chronomancer: 0.25초마다 과거 잔상 기록, 최대 16개 → 시전 시 가장 오래된 잔상으로 순간이동하며 생명·마나·ES를 그 시점 값으로 되돌림, 쿨 5.1~7초) + Atmospheric Mana(1.0 신규 서포트: 최근 Low Mana 도달 시 마나 부족해도 시전·트리거 가능) + Comet·Frostbolt·Ice Nova 등 고비용 주문 난사 + Snap/Ice Nova 인퓨전 순환] = [4초간 마나를 전부 털어 Comet을 퍼붓고, Temporal Rift를 누르면 마나가 4초 전 '가득 찬 값'으로 되돌아와 곧바로 다시 퍼붓는다 — 마나 회복 스탯을 딜 서포트로 교체]**
+
+- **원래 제약**: Cast on Elemental Ailment + Spell Cascade로 Comet 3발을 1트리거에 터뜨리면 마나 소모가 감당이 안 되고, 회복 통계·Efficiency 서포트에 투자해야 한다. Temporal Rift도 "생명·마나·ES를 과거 값으로 되돌리는" 생존기로만 쓰였다.
+- **비틀기**: `Temporal Rift`의 문장이 "…resetting your Life, Mana and Energy Shield to the values they had at the time"이라, **마나를 최대로 유지한 채 시작해 4초간 전부 쓴 뒤 리프트**하면 마나가 통째로 복구된다. 가이드가 덧붙인 `Atmospheric Mana` 조합이 이를 완성한다 — 4초 사이에 마나를 완전히 비워 Low Mana 조건을 만들면, 리프트 쿨이 오기 전까지 '마나 0으로도 시전'이 가능해져 낭비되는 시간이 사라진다(Temporal Rift 쿨을 터치며 굴리고, 마나 플라스크/잔류물로 다시 차오른다). 저자는 "Temporal Rift 반복 마나 수급이 마나 스태킹 붕괴 이후 가장 안정적"이라며 Recoup 버전이 Lich로 옮겨간 뒤에도 이 빌드를 Chrono의 본체로 유지한다.
+- **poe2db 1.0 확인**: `Temporal_Rift`(0.25초마다 잔상, 최대 16, 쿨 5.1초@20, 0.10초 시전, "reset your Life, Mana and Energy Shield…", Phased Form 지연 피해 제거; 1.0.0 버그 수정), `Atmospheric_Mana`(1.0.0 신규, Low Mana 최근 도달 시 부족 마나 무시), `Comet`, `Snap` (2026-12-22 조회).
+- **단점·함정**: Temporal Rift는 4초 전 '위치'로도 돌아가므로 뒤로 튕겨나간다(보스 패턴 회피에 취약). 쿨이 5.1초라 4초 계약이 빡빡하고, 저자는 "으로 난사가 4초보다 빨라지면 리프트 타이밍을 기다려야 한다"고 명시. Low Mana를 한 번도 안 찍으면 Atmospheric Mana는 무용지물. 저자는 Recoup 중심 변형이 Lich로 이관됐다고 공지.
+- **출처**: PaintMasterPoE, "[1.0] CoA Comet Chronomancer" (Mobalytics Verified, 2026-12-21 업데이트) https://mobalytics.gg/poe-2/builds/cold-cast-on-crit-archmage-paintmaster · poe2db: `Temporal_Rift`, `Atmospheric_Mana`, `Comet`, `Snap` (2026-12-22 조회)
+- **미확인**: 리프트 후 마나 회복이 실제로 '가득 찬 값'까지 돌아가는지(가이드 주장), Atmospheric Mana와 Temporal Rift를 함께 놓은 뒤의 실전 DPS, 한국 시세.
+- **기존 대조**: Jerry #18(Atmospheric Mana + Mana Remnants, Stormweaver)는 **잔류물로 마나를 재충전**하는 루프이고, 여기는 **시간을 되돌려 마나를 회수**하는 Chronomancer 전용 구조 — 같이 쓰이는 부품은 Atmospheric Mana 하나뿐, 순환 원리가 다름.
+
+---
+
+## 31. Blood Ground 위를 회전하면 Cyclone이 '나선 출혈 파동'으로 변질된다 — Sevira's Devotion + Herald of Blood + Cyclone (Master at Arms)
+
+**[Sevira's Devotion(1.0 Lineage 서포트, 65렙, Strength: 공격이 적중하면 그 적에게서 Blood Nova 발동 — 쿨 4초, 현재 생명력 25%를 소모해 무기 무관 물리 공격 피해, 회피 불가, 반경 2m, 4초간 Blood Ground 1.6m 남김) + Cyclone(1.0: Blood/Sand 태세에서 쓰면 피의 파동·모래 원판이 날아가고, **"spinning over Blood Ground causes it to become Blood-Enhanced"** — Blood-Enhanced: 공격 피해 115~218%, 출혈 부여, 0.62초마다 반경 2.5m 나선 파동, 공격 속도 증가가 파동 생성률에도 적용) + Herald of Blood(적 처치 시 피의 폭발) + Blood Price(1.0 리워크: Blood Magic으로 마나 문제 해결)] = [Sevira가 적중마다 피를 뿌려 Blood Ground를 남기고, 그 위를 Cyclone으로 회전하면 그 자리에서 Blood-Enhanced로 전환되어 출혈 나선 파동이 끊이지 않는다]**
+
+- **원래 제약**: Cyclone은 기본 29~56% 공격 피해의 회전 공격이고, Blood/Sand 태세 강화는 사용 시작 후 6초만 유지된다. Blood Ground는 그동안 아무 스킬도 강화하지 않는 장식이었다.
+- **비틀기**: 1.0 패치의 Cyclone 문장 **"spinning over Blood Ground causes it to become Blood-Enhanced"**가 열쇠다. `Sevira's Devotion`을 `Herald of Blood`(또는 아무 공격)에 꽂아 두면 명중 때마다 Blood Nova가 터지고(쿨 4초, 현재 생명력 25% 소모) 그 자리에 **Blood Ground가 깔린다**. Cyclone으로 그 지대를 지나가기만 해도 Blood-Enhanced 상태가 되면서 **115~218%의 출혈 회전 + 0.62초마다 2.5m 나선 파동**(공격 속도가 파동 생성률에도 적용)이 나온다. 작성자는 맵핑에서 Sevira가 몹을 자동 폭발시키며 Blood Ground를 남기고, Cyclone이 그걸 밟는 것만으로 Blood-Enhanced가 켜져 사실상 원버튼이라고 설명한다(보스전만 Greentusk+Engage+Gladiator's Prowess 콤보).
+- **poe2db 1.0 확인**: `Cyclone`(1.0.0C 링크; Tier 7, 330% 공격 속도, "Overlapping an Elemental Ground Surface…", "spinning over Blood Ground causes it to become Blood-Enhanced", Blood-Enhanced 115~218%·출혈·Wave radius 2.5m·0.62초마다), `Seviras_Devotion`(Lineage, 65렙, Blood Nova 쿨 4초, 현재 생명력 25% 소모, Blood Ground 1.6m·4초), `Herald_of_Blood`, `Bloodied_Blade` (2026-12-22 조회).
+- **단점·함정**: Sevira's Devotion은 매 발동마다 현재 생명력 25%를 먹는다(자해물). Lineage라 캐릭터당 1개. 새 계열 1.0 저자가 "Cyclone이 초반엔 약하다"며 Charged Slash로 레벨링 후 전환을 권장(가이드 WIP). Greentusk 콤보는 보스전 전용이고, Cyclone 자체는 곧 버프 예고(GGG)되어 본문 수치가 바뀔 수 있다. 장비 요구가 높다(무기 2자루/양손, Ryslatha's Coil 등).
+- **출처**: Ronarray, "[1.0] Cyclone / Charged Slash - Master at Arms Duelist" (Mobalytics Verified, 2026-12-20) https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter · poe2db: `Cyclone`, `Seviras_Devotion`, `Herald_of_Blood`, `Bloodied_Blade`, `Charged_Slash` (2026-12-22 조회)
+- **미확인**: Blood Ground가 지속 4초·반경 1.6m라 실제 전투중 비는 구간, Blood-Enhanced 전환 판정(밟는 순간 전체 전환인지 지속 중 유지인지)의 실측, 한국 시세.
+- **기존 대조**: 톰 #5(회오리바람+화염 주문 발동, 칼날 도관 감전 지대 흡수)는 Cyclone이 **원소 지대를 흡수해 원소 피해 50%를 얻는** 구조이고, 여기는 **Blood Ground를 밟아 Blood-Enhanced 출혈 파동으로 변질**시키는 다른 지대 상호작용 — 결과 방식 모두 다름. Jerry #1·#25·톰 #25·#26의 출혈 축과도 무관(Sevira's Devotion은 기존 55종+톰 #27에 없음).
