@@ -1,4 +1,4 @@
-# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 31개 = 1차 15 + 2차 8 + 3차 8)
+# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 35개 = 1차 15 + 2차 8 + 3차 12)
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
@@ -40,6 +40,10 @@
 29. [보라 불꽃 10중첩 + 토네이도 농포 기폭] — Waking Dream/Lucid Dreaming Choice of Power(모든 불꽃이 7% 추가 카오스×10중첩, Remnant 50%↑) + Archon of Chayula(카오스 토네이도가 Toxic Growth 농포를 생성 즉시 폭발) = 포이즌 보우의 자동 기폭·카오스 스택
 30. [Temporal Rift 마나 리와인드] — Temporal Rift(4~5초 전으로 돌아가 생명·마나·ES를 그때 값으로, 0.25초마다 잔상) + Atmospheric Mana(저마나여도 시전 가능) + 주문 난사 = 마나를 시간을 되돌려 공짜로 쓴다
 31. [Blood-Enhanced Cyclone 나선 출혈] — Sevira's Devotion(공격 명중 시 Blood Nova → Blood Ground) + Herald of Blood(처치 폭발) + Cyclone(Blood Ground 위를 회전하면 Blood-Enhanced: 115~218%·출혈·0.62초마다 2.5m 나선 파동) = 회전만으로 출혈 파동이 화면을 채움
+32. [Repulsion 0버튼 자동폭발] — Wind Dancer(피격 시) + Blasphemy-Repulsion(Fragility 저주→명중 시 폭발) + Living Lightning II·Brutus' Lead Sprinkler ×2의 Molten Shower가 서로를 다시 발동 = 주변에 적이 있으면 끝나지 않는 힘 스태킹 자기순환
+33. [Enduring Legacy 깃발 오라 + Inspiring Leader] — The Fallen Formation(Enduring Legacy: 소켓 깃발 3장을 나를 포함한 오라로) + Inspiring Leader(깃발이 영향 대상에게 모든 원소 저항 +25) = 깃발이 '나에게 적용'되어 저항 +75까지 적립
+34. [Volcanic Fissure 자가 여진 중첩] — 1.0 변경(균열 여진이 같은 대상을 여러 번 적중) + Aftershock II(35%)·무기 접사로 65% 자가 여진 + Marauding Mace(명중당 방어구 150~250 파괴) = 슬램 한 방에 8균열 겹침 → 보스 완전 방어구 파괴
+35. [Sand Disk 방어구 파괴 → 화염 취약] — Sandblast(1.0 신규, 3m 샌드 디스크 10초·0.15초 타격) + Eroding Sands(1.0 신규, 디스크 명중 시 방어구 1~820 파괴 — 스킬 레벨 비례) + The Molten One's Gift(완전 파괴가 화염 명중 피해 증가) = 1.5초 완전 파괴로 화염 딜 +34%
 
 ---
 
@@ -495,3 +499,59 @@
 - **출처**: Ronarray, "[1.0] Cyclone / Charged Slash - Master at Arms Duelist" (Mobalytics Verified, 2026-12-20) https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter · poe2db: `Cyclone`, `Seviras_Devotion`, `Herald_of_Blood`, `Bloodied_Blade`, `Charged_Slash` (2026-12-22 조회)
 - **미확인**: Blood Ground가 지속 4초·반경 1.6m라 실제 전투중 비는 구간, Blood-Enhanced 전환 판정(밟는 순간 전체 전환인지 지속 중 유지인지)의 실측, 한국 시세.
 - **기존 대조**: 톰 #5(회오리바람+화염 주문 발동, 칼날 도관 감전 지대 흡수)는 Cyclone이 **원소 지대를 흡수해 원소 피해 50%를 얻는** 구조이고, 여기는 **Blood Ground를 밟아 Blood-Enhanced 출혈 파동으로 변질**시키는 다른 지대 상호작용 — 결과 방식 모두 다름. Jerry #1·#25·톰 #25·#26의 출혈 축과도 무관(Sevira's Devotion은 기존 55종+톰 #27에 없음).
+
+---
+
+## 32. 맞으면 켜지고, 폭발이 폭발을 부르는 0버튼 자기순환 — Wind Dancer + Repulsion(Blasphemy) + Living Lightning II + Brutus' Lead Sprinkler ×2 (Oracle/Titan, 힘 스태킹)
+
+**[Wind Dancer(1.0: 피격 시 반응 체계) → Blasphemy로 묶인 Repulsion(Verisium Rune 저주: 적에게 Fragility 20 부여, 저주에 걸린 적을 명중하면 저주를 지우고 1.5m 물리 폭발·넉백, 쿨 0.5초×5) → 그 폭발이 적중이 되어 Living Lightning II(번개 명중 시 Living Lightning 소환, 0.2초 쿨×8, 최대 8개, 각각 3발 체인 빔)와 양손에 든 Brutus' Lead Sprinkler ×2의 'Hits with this Weapon → Molten Shower'를 발동 → 그 Molten Shower 명중이 다시 Repulsion 저주를 터뜨림 + Augury/Cannonade 등 힘 25당 화염 플랫] = [한 번 맞는 순간부터 'Repulsion 폭발 → 트리거 연쇄 → Repulsion 재발동'이 주변에 적이 있는 한 스스로 돌아가는 0버튼 힘 스태킹 폭탄]**
+
+- **원래 제약**: Repulsion은 "적을 저주로 건 뒤 그 적을 때려야remove되어 터지는" 수동 견제 스킬이고, 쿨 0.5초×5회, 무엇보다 **적의 레벨이 젬 레벨 상한을 넘으면 저주가 아예 안 걸린다**(poe2db: `Curse does not apply to enemies above level (20—0)`). Living Lightning과 Molten Shower는 각각 "번개 명중", "이 무기 명중"을 발동 조건으로 기다리는 트리거 스킬이다.
+- **비틀기**: `Blasphemy`가 Repulsion을 오라 저주로 바꾸고, `Wind Dancer`가 피격을 계기로 루프에 불을 붙인다. Repulsion의 폭발은 "적중" 취급이라 `Living Lightning II`를 부르고, 거기서 나온 체인 번개 빔과 두 자루의 `Brutus' Lead Sprinkler`(힘 25당 5% 확률로 Molten Shower 발동) 명중이 다시 저주에 걸린 적을 때려 다음 Repulsion 폭발을 터뜨린다. 그래서 가이드 표현 그대로 **"주변에 대상이 있는 한 이 루프는 멈추지 않는다"**. 딜은 힘 스태킹 — Sprinkler의 "힘 25당 공격 화염 피해 5~10 추가"와 Molten Shower 발동률이 같은 힘 하나로 함께 오른다.
+- **poe2db 1.0 확인**: `Repulsion` — Spell(Attack/Trigger/AoE/Physical/Curse), **비용 (6~32) Ward**, "Spend Runic Ward to Curse enemies with a Verisium Rune, inflicting them with Fragility. Hitting these enemies removes the Curse to Trigger an explosion…", 저주 지연 1.5초, 쿨 0.5초(5회), Repulsion Wave 50~204%·반경 1.5m. `Living_Lightning_II` — Tier 4, +5 Int, "Supported Skill Triggers Living Lightning on dealing Lightning Damage Hits", 0.2초 쿨(8회), 최대 8개, 지속 30초, 각 3발 체인. `Wind_Dancer`, `Blasphemy`·`Brutus_Lead_Sprinkler` (2026-12-22 조회).
+- **단점·함정**: **1.0 핵심 변경 — Repulsion이 폭발 발동마다 Runic Ward를 소모**하게 되어(가이드: "Repulsion will cost runic ward on each explosion trigger"), Ward 회복·최대치에 투자해야 한다(기본 재생 5%/초, `Remnants of Kalguur`로 수급, 가이드 기준 300+ Ward면 Sustain 해결). 젬 레벨 18 이전에는 고레벨 적에게 저주가 안 걸려 루프가 안 돈다. 적이 주변에 없으면 정지하며 보스전엔 Shockwave Totem·Forge Hammer·Infernal Cry·Armour Breaker 등 버튼을 더 쓴다. 저자는 1.0 기준 "다른 클래스, Titan이 안전"이라고 수정. 큰 물리 한 방에는 취약.
+- **출처**: UncleJay, "REPULSION AUTOBOMBER - Strength Stack 0 button Oracle" (Mobalytics, 1.0 갱신 2026-12-19) https://mobalytics.gg/poe-2/builds/repulsion-autobomber-strength-stack-unclejay · poe2db: `Repulsion`, `Living_Lightning_II`, `Wind_Dancer`, `Blasphemy`, `Brutus_Lead_Sprinkler` (2026-12-22 조회)
+- **미확인**: 1.0 실전 캐릭터(UncRacle, 80레벨 Oracle)의 폭발 빈도·Ward 소모량 수치, Wind Dancer가 루프에 정확히 어떻게 기여하는지(가이드 요약은 "피격 1회 후 발동"), 한국 시세.
+- **기존 대조**: Jerry #16(Archon of Chayula 토네이도 × Sprinkler)도 Sprinkler의 '무기 명중 시 Molten Shower'를 쓰지만, 거긴 **브리치 과제로 해금되는 토네이도**가 발동원이고, 여기는 **Blasphemy-Repulsion 저주 폭발 ↔ Molten Shower/Living Lightning의 자기순환** — 다른 비틀기. 기존 55종+톰 #27에 Repulsion·Living Lightning II 사례 없음.
+
+---
+
+## 33. 오라로 변한 깃발이 '나 자신도 영향 대상'이라 Inspiring Leader의 저항 +25가 내게도 적립된다 — The Fallen Formation(Enduring Legacy) + Inspiring Leader (Master at Arms)
+
+**[The Fallen Formation(1.0 리워크 체갑옷: +60 Spirit, 13레벨 `Enduring Legacy` 부여) → Enduring Legacy(메타 버프: 소켓한 Banner 스킬들의 오라를 깃발을 설치하지 않고 항상 '나와 주변 아군'에게 적용; 깃발당 60 Spirit 예약, 깃발 아우라 효과 50%↓·범위 42%↓@20) + Inspiring Leader(아노인트 노터블: "Banners also grant +25% to all Elemental Resistances for affected targets") + War/Defiance/Dread Banner 소켓 + Inspiring Leader 자체가 '깃발의 영향 대상'에 나를 포함] = [깃발을 바닥에 발는 번거로운 버프가 아니라 항상 켜지는 자기 오라로 바꾸고, 그 깃발이 나에게 적용된다는 점을 이용해 Inspiring Leader의 모든 원소 저항 +25를 3중으로 챙긴다]**
+
+- **원래 제약**: Banner 스킬은 바닥에 겂으며 그 안에 서야 효과를 받는 설치형 버프라, 전열을 옮기는 동안 오라가 끊기고 Inspiring Leader(+25 all res for affected targets)도 '깃발에 영향을 받는 대상'이 있어야만 의미가 있다. The Fallen Formation은 원래 방어구 계열 보조 스킬만 줬다.
+- **비틀기**: 1.0에서 `The Fallen Formation`이 `Enduring Legacy`를 부여하도록 리워크되었다. 이 메타 버프는 **"Applies the Auras of socketed Banner Skills around you, affecting you and nearby allies constantly without placing the Banners"**라, 깃발이 '나를 포함해' 常시 오라로 작동한다. 여기에 `Inspiring Leader`를 아노인트하면, 깃발의 '영향을 받는 대상'이 하나라도 있으면 모든 원소 저항 +25가 붙는데 — 깃발이 오라로 나 자신을 상대로 적용되므로 **나도 대상**이 된다. 작성자(FGKorbyn21)는 깃발 2장+Inspiring Leader로 3회분, **모든 원소 저항 +75**를 받는다고 보고한다(동시에 War Banner 계열의 12% more damage·12% 공속·정확도 25%·방어/회피 15% more·이동속도 15% 등). 방어구에 +60 Spirit이 내장돼 깃발 1장분 Spirit을 상쇄하고, 품질다 올리면(가이드: 품질이 예약 효율을 올림 — 버그 가능성 명시) 부담이 줄어든다.
+- **poe2db 1.0 확인**: `The_Fallen_Formation` — Lamellar Mail, 13레벨 `Enduring Legacy` 부여, +60 Spirit, 1.0.0 버전 기록 있음. `Enduring_Legacy` — "Applies the Auras of socketed Banner Skills around you, affecting you and nearby allies constantly without placing the Banners", 깃발당 60 Spirit 예약, `Socketed Banner Skills have (69— 50)% less Aura Magnitudes`, `(60— 41)% less Area of Effect`, 품질: 예약 효율 (0—10)%↑. `Inspiring_Leader` — 아노인트(NOTABLE): "Banners also grant +25% to all Elemental Resistances for affected targets" (2026-12-22 조회).
+- **단점·함정**: 깃발 2장이면 120 Spirit 예약(+60 내장 → 부족분 60은 목걸이 Spirit 등으로 메워야 함). 깃발 오라 효과·범위가 절반 가까이 깎이므로 생 Bare 깃발만큼 강하지 않다. 품질로 예약 효율을 올리는 건 작성자도 "버그일 수 있다"고 명시. 저자는 "수백만 골드 장비 업그레이드" 버전 얘기라 저예산도 가능한지는 별개. Inspiring Leader 아노인트 재료(Liquid Paranoia + Diluted Greed×2) 필요.
+- **출처**: FGKorbyn21, "Eviscerate gets Stronger!?! - NEW TECH - HUGE Build Update" (YouTube, 2026-12-17) https://www.youtube.com/watch?v=IVPeXBKNT2A · poe2db: `The_Fallen_Formation`, `Enduring_Legacy`, `Inspiring_Leader` (2026-12-22 조회)
+- **미확인**: "모든 원소 저항 +75"가 깃발 3장분인지 영향 대상 수 계산인지(가이드 구두 설명), Self가 'affected target'에 포함되는지의 인게임 판정, 품질 예약 효율의 버그 여부, 한국 시세.
+- **기존 대조**: 기존 40종·Jerry 23종·톰 27종 중 깃발(Banner)·Enduring Legacy·Inspiring Leader 사례 없음.
+
+---
+
+## 34. 1.0에서 '균열 여진이 같은 대상을 여러 번 때리는' 규칙이 풀리자, 자가 여진 한 방으로 8균열이 겹쳤다 — Volcanic Fissure + Aftershock II + Marauding Mace (Knight)
+
+**[Volcanic Fissure(1.0.0 변경: "Aftershocks of Molten Fissures can now hit the same target multiple times if multiple fissures aftershock underneath them at the same time" — 분기 균열은 같은 균열로 취급, 상한 8개·지속 12초) + Aftershock II(지원 슬램에 35% Surpassing chance to cause an Aftershock) + 무기 접사 'Surpassing chance to cause an Aftershock'·패시브로 65% + Marauding Mace(1.0 신규 엔드게임 원픈 메이스: 명중당 방어구 (150~250) 파괴 — % 방어구 파괴와 곱해짐)] = ["다른 슬램으로 균열을 다시 때려야 여진이 난다"는 제약을 자가 여진으로 없앤 뒤, 8균열 여진이 한 보스에 전부 겹치며 슬램 한 방에 보스 방어구를 완전 파괴한다]**
+
+- **원래 제약**: Volcanic Fissure의 여진은 **"Using a different Slam on a Molten Fissure creates a spreading Aftershock"**라 균열을 다른 슬램으로 다시 때려야 났고, 여진 하나는 보통 한 대상에 한 번만 들어갔다. 1.0에서 VF의 자체 피해는 너프됐지만 이 규칙 변경이 남았다.
+- **비틀기**: 1.0.0에서 Molten Fissure 여진은 **"같은 대상에 여러 번 적중할 수 있다"**로 바뀌었다. `Aftershock II`의 35%에 무기 접사의 여진 확률(+30%)을 더해 65%로 **내 슬램이 스스로 여진을 만들게** 하고, 패시브·무기 세트 포인트로 더 올린다. 그러면 균열 8개(상한)에 이미 여진이 끼어 있고, `Marauding Mace`의 **"Breaks (150~250) Armour on Hit"**가 균열·여진의 모든 다중 적중마다 평탄값으로 방어구를 깎아 % 증가 방어구 파괴와 곱해져 보스 방어구를 한 방에 완전 파괴한다(제목의 "Fully break boss armour in a SINGLE swing"). `Seismic Upheaval`로 균열 수를 늘리고, Knight는 `Summon Squire`·Shockwave Totem·Earthquake를 겹쳐 쓴다.
+- **poe2db 1.0 확인**: `Volcanic_Fissure` — 1.0.0 변경: "Aftershocks of Molten Fissures… can now hit the same target multiple times…", 공속 100%·0.15초 추가 공격 시간, 80% 물리→화염, 여진 70% less, 균열 상한 8·지속 12초·분기 2회, 품질: (0—20)% Surpassing chance to cause an Aftershock. `Aftershock_II` — Tier 4, "35% Surpassing chance to cause an Aftershock". `Marauding_Mace` — 77레벨 원픈 메이스, "Breaks (150— 250) Armour on Hit" (2026-12-22 조회)
+- **단점·함정**: VF의 자체 피해량은 1.0에서 너프됨(제작자: "이 테크와는 무관"). 여진 하나가 한 대상에 70% less라 "8균열 여진 전부가 풀 피해로 꽂히는" 건 아니고 적중 횟수가 늘어나는 셈. 65% 자가 여진은 `Aftershock II` + 무기 접사 + 소량의 패시브가 필요. 균열 12초·상한 8개라 2~3슬램을 미리 깔아야 하고, `Marauding Mace`는 77레벨 드랍(1H 메이스)
+- **출처**: Path of Chores, "[PoE2] New 1.0 tech - Fully break boss armour in a SINGLE swing with this level ONE gem" (pobarchives DLPBXHny, 2026-12-18) https://pobarchives.com/build/DLPBXHny · YouTube https://youtu.be/GM6iCYxc9B8 · poe2db: `Volcanic_Fissure`, `Aftershock_II`, `Marauding_Mace`, `Seismic_Upheaval` (2026-12-22 조회)
+- **미확인**: 8균열 여진이 실제로 한 보스에 몇 회적중하는지의 실측, Marauding Mace 국내 시세, 정확한 자가 여진 확률 합산.
+- **기존 대조**: F10(Volcanic Fissure + Shockwave Totem + Font of Mana + Tectonic Ground)과 D6/D10(지면 분쇄 돌기둥)은 VF를 쓰지만 음열을 "다른 스킬로 발동"시키거나 지대 딜이 핵심이었고, 여기는 **1.0 변경 '여진 단일 대상 다중 적중' + Aftershock II 자가 여진 + Marauding Mace 완전 방어구 파괴**가 핵심. Jerry #25의 VF는 이동 중 덤불 트리거용 — 무관.
+
+---
+
+## 35. 샌드 디스크가 박는 고정 방어구 파괴 820을 '대상이 받는 화염 피해 증가'로 환전 — Sandblast + Eroding Sands + The Molten One's Gift
+
+**[Sandblast(1.0 신규 Tier 13 검 스킬: 공격 명중으로 Glory를 쌓아 100에서 사용 → 내 주위 3m Sand Disk 10초 유지·0.15초 간격 물리 타격, 재사용으로 지속 연장) + Eroding Sands(1.0 신규 Tier 1 서포트: 'Sand Disk를 만드는 스킬'에게만, 샌드 디스크 명중 시 방어구 (1~820) 파괴 — **지원 스킬 젬 레벨의 영향을 받는다**) + The Molten One's Gift(아노인트: "Fully Broken Armour you inflict also increases Fire Damage Taken from Hits" + 완전 파괴 효과 15%↑) + 근접 스킬 레벨 목걸이·장갑] = [1.5초 안에 모든 적을 완전 방어구 파괴 상태로 만들어, '받는 화염 명중 피해'를 34%까지 띄우는 지속형 화염 취약 장판]**
+
+- **원래 제약**: 완전 방어구 파괴는 보통 한 번에 큰 방어구 파괴를 박는 무빙·광역 방어구 파괴 스킬이 필요하고, The Molten One's Gift의 "완전 파괴가 화염 명중 피해를 올린다"는 조건을 보스에 상시 유지하기 어렵다.
+- **비틀기**: `Eroding Sands`의 방어구 파괴가 **상수처럼 보이지만 실제로는 지원 스킬 젬 레벨을 따라 1→820으로 커진다** — 목걸이·장갑의 "+ 근접 스킬 레벨"이 `Sandblast`를 타고 들어가면 `Eroding Sands`의 방어구 파괴가 급등한다. `Sandblast`는 Glory가 차면 3m 디스크를 10초간 내 주변에 그리고 **0.15초마다 자동 타격**하니, 작성자 기준 일반 몹 1.5초·금 몹 0.5초 안에 완전 방어구 파괴가 걸린다. 여기에 `The Molten One's Gift`를 아노인트하면 완전 방어구 파괴가 "받는 화염 명중 피해 증가"로 바뀌어(가이드: 완전 파괴 효과 35% 투자 시 +34% 화염 피해), 같은 빌드의 화염 딜(Oro's Sacrifice/Infernal Step 등)이 곱해서 공합니다. 보너스로 `Ancestral Cry`의 강화를 받은 Sandblast는 "Strike로도 판정돼" Volcanic Eruption 화염구가 추가 타격을 한다(Crouching_Tuna).
+- **poe2db 1.0 확인**: `Sandblast`(1.0.0 신규, Tier 13, 100 Glory, Sand Disk 23~36%·반경 3m·10초·0.15초, 품질: 지속 +3초·반경 +1m), `Eroding_Sands`(1.0.0 신규 서포트 Tier 1, "Supports Skills which create Sand Disks, causing those Sand Disks to Break Armour on Hit — (1~820) Armour"), `The_Molten_Ones_Gift`(아노인트 노터블: "+10% 화염 저항 / 완전 방어구 파괴 효과 15% 증가 / Fully Broken Armour you inflict also increases Fire Damage Taken from Hits") (2026-12-22 조회)
+- **단점·함정**: 완전 방어구 파괴가 전제라 보스 방어구·방어구 파괴 저항에 따라 시간이 길어질 수 있다. Sandblast는 **Glory 100을 공격 명중으로 직접 쌓아야** 하고 유니크 몬스터에게는 생성량 50% 감소. 디스크가 3m로 추적형이라 근접전에서 유리하고, 1.5초의 사전 시간이 필요. The Molten One's Gift는 아노인트(재료 필요). 본인 빌드(#26)는 Shaman 트리라 Sacred Flow와 포인트 경합.
+- **출처**: DevilCat Exile Codex 유입 제안 十狂怒 (2026-12-21) https://devilcatpoe.com/en/builds/tenfrenzy-oro-flicker-shaman · Crouching_Tuna, "Thorns 'Autobomber' Ritualist Build Guide" https://www.youtube.com/watch?v=tuEK3JlLMfs (Ancestral Cry-Sandblast 상호작용) · poe2db: `Sandblast`, `Eroding_Sands`, `The_Molten_Ones_Gift` (2026-12-22 조회)
+- **미확인**: "1.5초 안에 완전 파괴"·"+34% 화염 피해" 수치는 작성자 인게임 관찍 기준, 한국 시세.
+- **기존 대조**: Jerry #13(Warbringer)은 방어구 파괴가 **내 모든 피해 증폭·음수 방어도**로 바뀌는 구조이고, 여기는 **대상이 받는 '화염 명중 피해' 증가** + 1.0 신규 Sandblast/Eroding Sands 샌드 디스크 엔진이 핵심 — 다른 케이스. Sandblast·Eroding Sands 사례는 기존 55종+톰 #27에 없음.
