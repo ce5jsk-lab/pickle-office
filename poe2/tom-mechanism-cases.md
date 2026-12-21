@@ -128,6 +128,22 @@
 - 출처: NickZiri, "Machine Gun Bloodmage" (Mobalytics, 1.0) https://mobalytics.gg/poe-2/builds/machine-gun-bloodmage-nickziri / Craftman 1.0 검수 https://guides.craftman.dev/poe2/1.0/builds/his-scattering-calamity-blood-mage/ / poe2db.tw/kr `His_Scattering_Calamity`
 - **구조**: **[태어나지 않은 리치 (The Unborn Lich, 굶주린 지팡이)의 훼손된 속성으로 얻는 그의 흩어 버리는 대재난 (His Scattering Calamity): 소모 마나 0, 우물정령을 최대 8~10마리 누적, 1.2초마다 순차 발사(3~4회 연쇄) + "이전에 순차 발사한 우물정령 하나당 피해 10% 증폭", 재시전 시 활성 우물정령 지속시간 초기화]** + **[시온의 성미 (Sione's Temper): 연속 시전 보상 + 지속시간 압축 II (Compressed Duration II)로 '발사 간격 1.2초'를 지속시간으로 취급해 단축]** → 3~5번 연타해 우물정령을 쌓아 두면, 압축된 간격 때문에 스프라이트가 거의 동시에 쏟아지며 뒤에 쌓인 우물정령일수록 +10%씩 커진 폭발이 겹친다. 마나 비용이 0이라 남는 마나는 전부 대마법사·물질보다 정신(Mind over Matter) 방어와 원소 상태 이상 시 시전 발동 재료로 돌린다.
 
+### 30. 핀(Pin)을 '적 행동 불능'으로 바꾸는 택티션 — 제압 사격 + 우리가 원하는 그 위치 + 태풍 파열 볼트
+- 출처: Maxroll (Cptn Garbage), "Stormblast Bolts Tactician" (1.0) https://maxroll.gg/poe2/build-guides/stormblast-bolts-tactician / poe2db.tw/kr `Suppressing_Fire`, `Right_Where_We_Want_Them`
+- **구조**: **[제압 사격 (Suppressing Fire, 택티션): 이동 불가(Pin) 축적 40% 증폭]** + **[우리가 원하는 그 위치 (Right Where We Want Them, 택티션): "투사체 피해가 고정(Pin) 축적 · 고정된 적이 행동을 할 수 없음"]** + **[태풍 파열 볼트 (Stormblast Bolts): 바닥에 꽂히는 다수 볼트, 1.0에서 명중 피해 267~632%(9~20레벨)·기폭 시 30% 증폭]** → 두 전직 노드를 함께 찍으면 투사체 명중 하나하나가 고정 축적이 되어, 보스가 고정되는 순간 스킬과 이동을 전부 봉쇄당한다. 빙결·감전·강력 기절보다 축적이 빠르고 재적용 페널티가 낮아, CC를 별도 버튼이 아니라 주력 공격의 부산물로 바꾼 구조(셋째 시험에서 '지옥을 풀어라' 대신 이 두 노드를 같이 찍는다).
+
+### 31. 방어구를 깨서 쌓이는 인내 충전을 공명으로 '격분 충전'으로 바꿔 나선 사격 공세의 탄약으로 — 공명 + 부식/방어구 파괴 III (패스파인더)
+- 출처: Craftman, "Spiral Volley Poison Pathfinder · 1.0" https://guides.craftman.dev/poe2/1.0/builds/spiral-volley-poison-pathfinder/ (Maxroll Crouching_Tuna 가이드 기반) https://maxroll.gg/poe2/build-guides/spiral-volley-poison-pathfinder / poe2db.tw/kr `Resonance`, `Spiral_Volley`
+- **구조**: **[공명 (Resonance) 키스톤: 인내 충전 대신 격분 충전 획득 / 격분 대신 권능 / 권능 대신 인내 — 충전 3종의 순환이 한 칸씩 밀림]** + **[부식 (Corrosion) + 방어구 파괴 III (Armour Break III)을 나선 사격 공세 (Spiral Volley)에 장착: 방어구를 깨면 인내 충전 획득]** + **[나선 사격 공세: 화살 25개, 격분 충전을 소모해 충전당 2회 연쇄·피해 60% 증폭, 소모 시 100% 증폭]** → 방어구를 깰수록 원래는 인내 충전이 쌓이지만, 공명이 그걸 곧바로 격분 충전으로 바꿔 다음 사격의 연쇄·증폭으로 환전한다. 여기에 압도적인 맹독성 (Overwhelming Toxicity)으로 독 상한을 2배로 열어, 사격할 때마다 독이 새로 겹치게 된다.
+
+### 32. '가장 많이 장착한 보조 젬의 색'을 빨강으로 맞춰 치명타 면역을 사는 젬링 — 마석 징 + 여분 보조 젬 색 투표 (젬링 리저네어)
+- 출처: Ulfhednar, "Ulf's Sunder Ground Slam Gemling" (Mobalytics, 1.0) https://mobalytics.gg/poe-2/builds/ulf-s-sunder-ground-slam-gemling / Craftman 1.0 검수 https://guides.craftman.dev/poe2/1.0/builds/sunder-gemling-legionnaire/ / poe2db.tw/kr `Gem_Studded`
+- **구조**: **[마석 징 (Gem Studded, 젬링 리저네어): 가장 많이 장착한 보조 젬의 색에 따라 보상 — 빨강(힘)=플레이어에 대한 명중에 치명타 피해 보너스 없음(치명타 면역) / 파랑=스킬 비용 30% 감폭 / 초록=이동 중 스킬 시전 이동속도 페널티 40% 감폭]** + **[남는 보조 젬 홈에 빨간색·파란색 보조 젬을 일부러 박아 색 다수를 조작]** + **[Virtuous Barrier의 모트(피격 시 소실)를 회피·디플렉션·막기(Chernobog's Pillar)로 지키는 방어]** → 보조 젬을 딜 부품이 아니라 '색 표심'으로 쓰는 발상. 빨간 보조가 가장 많게 맞추면 딜 서포트를 포기하지 않고 치명타 면역을 통째로 얻어, 적의 치명타 변수를 지운다. 피해는 Sunder + Kaom's Madness의 절반 화면 슬램과, Forge Hammer 균열을 Infernal Cry·Ancestral Cry로 기폭하는 이중 구조.
+
+### 33. 차율라의 보라 불꽃 추가 카오스를 소환수 전체가 먹게 — 백일몽 + 자각몽(힘의 선택) + 이타적인 잔류물 (애컬라이트 오브 차율라)
+- 출처: Helm Breaker, "Minion Army Acolyte of Chayula Build Guide (1.0)" (Maxroll, 2026-12-19) https://maxroll.gg/poe2/build-guides/minion-army-acolyte-of-chayula-build-guide / Lightning Minion Acolyte 버전 https://maxroll.gg/poe2/build-guides/lightning-minion-acolyte-of-chayula-build-guide / poe2db.tw/kr `Waking_Dream`, `Lucid_Dreaming`, `Into_the_Breach`, `Selfless_Remnants`
+- **구조**: **[백일몽 (Waking Dream) → 균열 속으로 (Into the Breach): 1.21초마다 8.5m 내에 차율라의 화염 출현 — 보라 불꽃은 '피해의 7%를 추가 카오스 피해'로(다른 불꽃은 생명력·마나 흡혈)]** + **[자각몽 (Lucid Dreaming) '힘의 선택': 내가 만드는 잔류물을 전부 보라 불꽃으로 고정 + 잔류물 효과 50% 증가·수집 반경 50% 증가]** + **[이타적인 잔류물 (Selfless Remnants, 등급 5 보조): 잔류물을 획득하면 플레이어 대신 그에게 접근해 있는 동료들이 효과를 받음]** → 내 몫이던 차율라의 추가 카오스 버프를 보조 젬 한 장으로 소환수 군단에 넘긴다. 소환수들이 불꽃을 직접 주워 각자 추가 카오스를 얹는 구조라, 소환수 빌드가 전직의 잔류물 자원을 소환수 스케일로 빌려 쓴다. (원조 '잔류물 스냅샷' — 지역 진입 순간에만 무기 세트 II의 잔류물 패시브를 켜 두고 세트 I로 되돌아오는 운용은 같은 가이드의 선택 항목.)
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -160,3 +176,7 @@
 27. 고정(Pin)→진정(Pacified)=적 피해 0 + 0.5초마다 영원한 비명 / 방혈(타락한 피 200% 부여, 연쇄당 20% 증폭) → 고정이 방어 스위치이자 비명 발사 버튼
 28. 은신 중 덫 비발동·은신 진입 시 덫 충전 1회 회복 + 연막(킬 시 쿨 리셋) + 기폭(은신 중 사용 시 전부 매복·어둠 피해) + 은폐(어둠 +10) → 깔아둔 덫을 전부 매복 폭탄으로
 29. 태어나지 않은 리치의 그의 흩어 버리는 대재난(0마나·우물정령 누적·하나당 10% 증폭) + 발사 간격 1.2초를 지속시간 압축 II로 단축 + 시온의 성미 → 우물정령 한꺼번에 폭발
+30. 제압 사격(핀 축적 40%↑) + 우리가 원하는 그 위치(고정된 적 행동 불능) + 태풍 파열 볼트 → 투사체 명중이 곧 핀, 보스 무력화
+31. 공명(인내→격분 충전 환전) + 부식·방어구 파괴 III로 깬 방어구 → 인내 대신 격분 충전 → 나선 사격 공세(충전당 연쇄 2·60% 증폭)
+32. 마석 징(최다 보조 젬 색 보상) + 여분 빨간 보조 젬으로 색 다수 조작 → 치명타 면역
+33. 백일몽 보라 불꽃(추가 카오스) + 자각몽 힘의 선택(전부 보라) + 이타적인 잔류물(잔류물 효과를 동료에게) → 소환수 군단이 추가 카오스 획득
