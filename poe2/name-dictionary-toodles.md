@@ -5,7 +5,7 @@
 > 출처: poe2db.tw 영문판(us)·한국어판(kr) 대조. 패시브 노드는 셰리 담당이라 제외.
 > 상태: 완료. poe2db에서 확인된 쌍만 수록했다. 고유템은 룬벼림 표 기준이며, 한국어 표에도 영문으로만 표기된 [DNT] Sanson's Pillars는 제외했다. 메타 룬 5개(Masterwork Rune, Serle's Triumph, Cadigan's Epiphany, Astrid's Creativity, Aldur's Legacy)는 룬 목록에 이미 포함돼 있다. 사전에 없는 이름은 지어내지 말고 poe2db에서 확인할 것.
 > 보강: 2026-12-22 누락분 보강 — poe2db.tw 목록 페이지(스킬 젬·보조 젬·고유템·전직 노드·키워드, us·kr 대조)와 개별 페이지(us·kr 제목 대조)에서 확인된 쌍만 추가했다. `키워드`·`기저 아이템`·`통용 축약형`은 새로 둔 구분이며, `통용 축약형`은 문서에 쓰인 The 생략·단수형 표기를 poe2db 공식 표기의 한글명으로 이어 준 것이다.
-> 수록 항목: 총 3179개 (스킬 젬 545·보조 젬 699·고유템 529·룬 221·전직 노드 309·키워드 858·기저 아이템 8·통용 축약형 10)
+> 수록 항목: 총 3184개 (스킬 젬 545·보조 젬 699·고유템 529·룬 221·전직 노드 310·키워드 858·기저 아이템 8·통용 축약형 14)
 
 ## 스킬 젬 (545개)
 
@@ -2013,7 +2013,7 @@
 - Warding Rune of Stability = 안정성의 수호하는 룬
 - Warding Rune of Symbiosis = 공생의 수호하는 룬
 
-## 전직 노드 (309개)
+## 전직 노드 (310개)
 
 - Titan = 타이탄
 - Ancestral Empowerment = 선대의 강화
@@ -2324,6 +2324,7 @@
 - Brinerot = 부패한 염수단
 - Stay Light, Use Cover = 몸은 가볍게, 엄폐물을 써라
 - Judge, Jury, and Executioner = 판사, 배심원, 사형 집행자
+- Abyssal Apparition = 심연의 유령
 
 ## 키워드 (858개)
 
@@ -3197,7 +3198,7 @@
 - Crescent Dagger = 초승달 단검
 - Closed Helm = 폐쇄형 헬름
 
-## 통용 축약형 (10개)
+## 통용 축약형 (14개)
 
 - Rat Cage = 쥐덫
 - Greatwolf's Rune of Willpower = 위대한 늑대의 의지의 룬
@@ -3209,3 +3210,7 @@
 - Hazard = 위해 요소
 - Bleed = 출혈
 - Wildwood = 야생림
+- Sylvans Effigy = 숲의 제웅
+- Detonator = 기폭 장치
+- Lineage = 혈통
+- Engulfed in Darkness = 어둠에 휩싸임
