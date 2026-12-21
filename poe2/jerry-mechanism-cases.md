@@ -1,4 +1,4 @@
-# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종과 무중복분
+# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종과 무중복분 (총 15개)
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
@@ -70,7 +70,7 @@
 
 ---
 
-## 3. '스킬 마나 코스트 → 물리 자기피해'를 Recoup로 되돌리는데, 방어력이 오히려 방해라 스스로 Vulnerabiltiy 저주로 방어력을 0으로 깎는다
+## 3. '스킬 마나 코스트 → 물리 자기피해'를 Recoup로 되돌리는데, 방어력이 오히려 방해라 스스로 Vulnerability 저주로 방어력을 0으로 깎는다
 
 **[Scold's Bridle: 스킬 마나 코스트의 (25—100)%를 물리 피해로 받음] + [Mana/Life/ES Recoup 100%+ (Midnight Braid 50% 마나 Recoup, Sacrosanctum "Damage taken Recouped as Life is also Recouped as ES", Warmth 오라, Blood of the Warrior)] + [Atziri's Allure 서포트(Vulnerability가 자신에게 반사) + Incessant Cacophony(저주 지속시간 무한)로 자기 방어력 0 강제] + [Lich Soulless Form: 받는 피해 10%가 ES를 우회 → Life Recoup도 같이 돌게 함] = [마나를 쓰면 쓴 만큼 마나·생명·ES가 Recoup로 되돌아오는 '코스트 자가순환' 엔진]**
 
