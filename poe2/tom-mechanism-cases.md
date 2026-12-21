@@ -176,6 +176,10 @@
 - 출처: LexD, "Are These Shield Warrior League Starters Still STRONG? | Path of Exile 2 1.0" (2026-12-12) https://www.youtube.com/watch?v=0Ny_T6jkJZ8 / Mobalytics "The Winter Warbringer" https://mobalytics.gg/poe-2/builds/warbringer-shield-wall-lexd / poe2db.tw/kr `Vestige_of_Darkness`, `Shield_Wall`, `Warcallers_Bellow`
 - **구조**: **[어둠의 자취 (Vestige of Darkness, 어둑한 왕관): "명중의 물리 피해가 냉각 강도 및 동결 축적에 반영" + 접근해 있는 적 실명]** + **[방패의 벽 (Shield Wall, 등급 7): "방패의 방어도 15당 물리 피해 5~7 추가" — 방어도가 곧 물리 피해, 내 스킬로 파괴하면 100% 증폭, 벽 2개 제한]** + **[전쟁 소집자의 고함 (Warcaller's Bellow, 워브링어): 함성 쿨다운 무시로 파괴 담당 함성 연사]** → 냉기 피해를 하나도 올리지 않고 방어도만 쌓은 방패의 벽이, 투구 한 줄 때문에 통째로 '동결 폭탄'이 된다. 벽을 세워 함성으로 터뜨리면 화면이 얼고, 동결의 징표 (Freezing Mark)를 얹은 보스도 얼어붙어 다음 벽을 세울 시간이 벌린다.
 
+### 42. 무기 세트 2의 단검은 '피해'가 아니라 '이동기'로만 — 연막의 킬 리셋을 위한 단검 (크로노맨서)
+- 출처: Phalanx, "Shroud Nova Chronomancer: Day 2 Build Update | Path of Exile 2" (YouTube) https://www.youtube.com/watch?v=4gzJ0pe0lqI / Kami 정리 (2026-12-13) https://kami-labs.fr/en/path-of-exile-2/builds-path-of-exile-2/build-magicienne-ice-nova-chronomancer-saison-1-0/ / poe2db.tw/kr `Shroud`
+- **구조**: **[연막 (Shroud, 단검 전용): 질주해 은신 진입·음영 생성 — "사용 횟수가 없고 은신 중이 아닐 때 적 처치 시 이 스킬의 재사용 대기시간이 초기화됨"]** + **[무기 세트 2에 스탯 무관 단검 한 자루 + 재사용 대기시간 회복 II·새로운 활력 II(Second Wind II)만 장착, 피해 주문은 전부 세트 1 지팡이에 배정]** → 단검은 딜에 1도 보태지 않고, '적 처치마다 리셋되는 연막'을 무한 이동기로 쓰기 위해서만 세트 2에 존재한다. 얼음 폭발로 무리를 얼리고 돌발로 부수면 연막 쿨이 돌아와 다음 무리로 곧장 질주한다. 은신 매복 피해에는 투자하지 않고 이동만 취하는 역발상 — 대신 '은신 중이 아닐 때 킬 시 쿨 리셋' 조건은 그대로 받는다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -220,3 +224,4 @@
 39. 저주받은 자의 속삭임(적 운명 연결 → 연결 대상이 받은 카오스 피해의 25%를 다른 연결 대상이 상실 + 강화 공격에 추가 카오스 34~49% + 은신 유지) → 카오스 피해가 무리 전체로 번짐
 40. 겨울의 추위(최초 일격 시 동결 + 동결 적 5중 꿰뚫기 + 냉기를 물리로 간주) + 일부러 딜을 낮춘 칼날 선회·칼날 소용돌이로 최초 일격 동결 유지 + 차율라의 전령 부패 폭발 → 얼리고 도배한 뒤 수동 폭발
 41. 어둠의 자취(물리 명중이 냉각·동결 축적에 반영) + 방패의 벽(방패 방어도 15당 물리 5~7 추가) + 전쟁 소집자의 고함(함성 쿨 무시) → 방어도만 쌓아 화면을 얼리는 방패 벽
+42. 연막(단검 전용·킬 시 쿨 리셋) + 무기 세트 2에 단검 한 자루·재사용 대기시간 회복 II·Second Wind II, 딜은 세트 1 지팡이 → 단검을 이동기 전용으로
