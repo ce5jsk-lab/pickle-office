@@ -252,6 +252,10 @@
 - 출처: DEADRABB1T, "ED Contagion Leveling and Endgame Build Guide - POE2 1.0 League Starter" https://www.youtube.com/watch?v=M1UwQt3jCCs / 9SKY "Essence Drain Lich Build Guide (PoE2 1.0)" (2026-12-12) https://ninthskygames.com/en/poe2/guides/essence-drain-lich / poe2db.tw/kr `Eternal_Life`, `Visage_of_Ayah`, `Atziris_Disdain`, `Final_Barrage`
 - **구조**: **[영원한 생 (Eternal Life, 리치): "에너지 보호막이 있는 동안 생명력이 변경되지 않음"]** + **[아야의 얼굴 (Visage of Ayah)로 에너지 보호막을 벗고 → 생명력 전환 (Lifetap)을 붙인 스킬로 생명력을 35% 아래로 떨어뜨린 뒤 → 앗지리의 멸시 (Atziri's Disdain)를 다시 착용해 ES 복구와 동시에 생명력을 그 값에 고정]** → '저생명력'이 쓸 때마다 만드는 일시 상태가 아니라 영구 상태가 된다. 최후의 연발 사격 (Final Barrage: 저생명력 시전 속도 20% 증가), 테크로드의 응시 (Tecrod's Gaze: 저생명력 이동속도 10%), 처형 III (저생명력 30% 증폭 + 적 저생명력 시 추가 30% 증폭)가 상시 켜진다. 영원한 생은 ES를 우회하는 피해(영혼 없는 형상 10% + 앗지리의 멸시 10% + 묵직한 완충 5%)까지 지워 주어 방어력 25% 감소로도 작동한다.
 
+### 61. 근처 적을 상시 냉각시키는 목걸이로 '얼음덩어리 추가 타격' 조건을 켜고, 동결된 적의 저항은 반대로 계산 — 대혼란 + 서리 화살침
+- 출처: Palsteron, "10 New PoE2 Build Ideas for Patch 1.0" (07:59~09:06 구간) https://www.youtube.com/watch?v=hEI-yFzo_ng / Kami "DUELIST BOW MASTER AT ARMS BUILD (@JayTX) 1.0" (2026-12-13) https://kami-labs.fr/en/path-of-exile-2/builds-path-of-exile-2/build-duelliste-bow-master-at-arms-saison-1-0/ / poe2db.tw/kr `The_Pandemonius`, `Frost_Darts`, `Heart_of_Ice`
+- **구조**: **[대혼란 (The Pandemonius, 청금석 목걸이, 1.0 리워크): "명중 시 동결된 적 몬스터의 원소 저항을 반대로 간주" + 냉각된 적 명중 시 실명 + 얼음의 심장 (Heart of Ice) 부여(근처 적 동결 임계치 감소·더 세게 냉각)]** + **[서리 화살침 (Frost Darts, 등급 3): "냉각되거나 동결된 대상에게 명중하는 투사체는 지면에 충돌하면 추가 피해를 주는 얼음덩어리를 생성" (냉기 주입 소모 시 각 투사체가 적중 후 폭발)]** → 대혼란의 '얼음의 심장'이 근처 적을 상시 냉각시켜, 서리 화살침이 따로 얼리지 않아도 얼음덩어리 추가 타격 조건을 만족한다. 동결된 적은 원소 저항이 반대로 계산되어(예: 냉기 저항 +30% → -30%) 관통·노출 없이도 피해가 급증한다. 작성자(JayTX)는 이 목걸이 하나로 저격 (Snipe) 피해가 40~50% 늘었다고 봤다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -315,3 +319,4 @@
 58. 불씨 일제 사격(번개 주입 소모 시 일제 사격 전체가 연쇄 번개 광선 생성) + 폭풍 보주(시전 시 연쇄 번개·만료 시 번개 주입) → 화염 주문이 번개 연쇄로 변신
 59. 불의 화신(피해 75% 화염 전환) + 방패의 벽(방패 방어도 15당 물리 5~7 추가 → 화염 점화) + 석탄 때기(화염 저항이 냉기·번개 저항에도 절반 적용) → 방어도가 점화 딜, 불 저항 하나로 3저항
 60. 영원한 생(ES 있는 동안 생명력 고정) + 아야의 얼굴로 ES 벗고 생명력 전환으로 35% 아래로 낙하 + 앗지리의 멸시 재착용 → 저생명력 영구 고정(최후의 연발 사격 20%·처형 III 상시)
+61. 대혼란(동결된 적 원소 저항 반전 + 얼음의 심장으로 근처 적 냉각) + 서리 화살침(냉각·동결 적 명중 시 얼음덩어리 추가 타격) → 얼리지 않아도 조건 성립 + 저항 반전
