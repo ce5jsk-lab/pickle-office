@@ -54,3 +54,7 @@
 ### 11. 제한 1개 폭풍을 3개로 — 배가되는 돌풍 + 주문투척 결투용 마법봉 + 야생쇄도 진언
 - 출처: WesDesu, "PoE2 1.0: Firestorm Stormweaver Sorceress Day 2 Update" (YouTube, 2026-12-13) https://www.youtube.com/watch?v=c1EoSkFsIQ8 (PoB https://www.poebuilds.cc/poe2/build/c1EoSkFsIQ8)
 - **[화염 폭풍 (Firestorm): 1.0에서 '화염 폭풍 1개로 제한', 원소 주입을 소모해 화염 주입 시 피해 100%·타격 빈도 100% 증가·폭풍 반경 +1.5m]** + **[스톰위버 '배가되는 돌풍 (Multiplying Squalls)': 원소 스킬 제한 +2]** + **[결투용 마법봉의 주문투척 (Spellslinger): 다른 주문 시전으로 모은 에너지로 장착된 화염 폭풍을 대신 발동(에너지가 충분하면 여러 번)]** → 1개 제한인 폭풍이 3개까지 동시에 깔리고, 폭풍이 내리는 동안 시전한 주문이 다음 폭풍의 에너지를 모으는 순환. 키스톤 **야생쇄도 진언 (Wildsurge Incantation): 폭풍·식물 주문 피해 50% 증폭·비용 50% 감폭·지속시간 75% 감폭**으로 '짧게, 싸게, 세게' 쪽으로 정체성을 뒤집는다.
+
+### 12. 카오스 피해로 동결을 쌓아 덫으로 터뜨리는 차율라 함정술사 — 무의 덫 + 뇌진탕 덫
+- 출처: Jungroan, "PoE 2 [1.0] Chaos Trapper Chayula League Starter" (Mobalytics, 2026-12-13 업데이트) https://mobalytics.gg/poe-2/builds/chaos-trapper-chayula-league-starter / YouTube https://www.youtube.com/watch?v=SPv5GkfT8Oc
+- **[애컬라이트 오브 차율라 '깨어나는 꿈(Waking Dream)' + '자각몽(Lucid Dreaming, 보라 불꽃 선택): 잔류물 효과 50% 증가·50% 더 먼 곳에서 획득, 잔류물을 전부 카오스 불꽃으로] + [1.0 전직 노드: 카오스 피해가 동결 축적에 기여]** → 원래 냉기·번개만 걸던 동결을 카오스 명중인 **무의 덫 (Null Trap, 등급 11: 물리 100%→카오스 전환, 명중 시 '어둠의 장악' 발동)** 이 쌓게 되어, 지도에선 원버튼 동결 클리어, 보스에선 동결을 소모하는 **뇌진탕 덫 (Concussive Trap: 동결 적 명중 시 얼음장 산산조각 폭발)** 으로 마무리하는 2버튼 구조. 함정 쿨다운은 **고철 수집가 (Scrap Collector): 덫·수탄 폭발 시 고철 부품 → 4개로 다음 덫 추가 사용 횟수**와 그림자(Shroud) 쿨 초기화로 메우고, 키스톤 **위축시키는 분해 (Withering Disintegration): 위축이 받는 카오스 '명중' 피해도 증가(대신 DoT 0)** 로 위축을 명중 딜로 환전한다.
