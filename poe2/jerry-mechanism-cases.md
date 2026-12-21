@@ -1,4 +1,4 @@
-# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 47개 = 1차 15 + 2차 8 + 3차 24)
+# [제리] PoE2 1.0 신규 '비틀기' 메커니즘 사례 — 기존 40종·톰 사례와 무중복분 (총 49개 = 1차 15 + 2차 8 + 3차 26)
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0c** 기준 · 데이터 대조: **poe2db.tw (1.0 데이터)** · 리그: Conquerors of Wraeclast
 수집 기준: 단순 스탯·단순 증폭 나열이 아니라 **`[A] + [B] = [비틀린 결과]`** — 평범한 부품이 다른 조건·스킬·노드와 맞물려 예상 밖의 상승효과를 내는 구조만 수록. 각 케이스의 단점·함정·예산 제약은 솔직하게 병기하고, 미확인은 미확인으로 표시한다.
@@ -58,6 +58,9 @@
 45. [플라스크 키 = 간헐천 공격 키] — Keelhaul(1.0 리워크: 플라스크 사용 시 Geyser 발동·부여) + Cradle of Blood(1.0 신규 마나 플라스크: 충전 없이 사용 가능, 1.0.0C 초당 1회 제한) + Original Sin(원소→카오스, 적 카오스 저항 0) + Withering Disintegration(위축이 카오스 명중 피해도 증가) = 마나 플라스크만 연타하면 발밑에 간헐천이 수십 개 쌓여 화면을 녹인다
 46. [혈액 부채(Corrupted Blood)를 못 갚게 막고 핀으로 이자 받기] — Exsanguinate(명중 시 피해 200%의 Corrupted Blood 부여 = 다음 생명력 상실 2배) + Bushwhack(물리 피해가 Pin을 걸음) + Screamcatcher(핀 걸면 Eternal Screams 발동·핀 적 Pacified) + Dominus' Grasp(체인 100% more) = 부여한 타격이 아닌 '따로 오는 영창 타격'이 부채를 갚아 2배 생명력 상실을 캐시로 바꾼다
 47. [착지할 때마다 천둥 충격 + '달린 적' 판정을 착지로 대신] — Thunderstep(점프 스킬 착지 시 Thunderous Impact 발동 — 무기 비례·스프린트 최근 시 여진 +1~2·범위 32~70% more) + Surefooted Sigil(점프 착지 시 Agility → 스프린트 없이 '달린 적' 판정) + 스킬레벨 브레이크포인트(21·31) + Buried Blade + Coward's Legacy = 점프만 반복해도 여진이 겹치는 낙뢰가 쏟아진다
+
+48. [확정 치명타가 방어구를 깎고 '풀피 대상' 판정을 위조한다] — Hinekora's Sight(공격 확정 치명타) + The Honoured Dead(1.0 신규: 치명타가 500~750 방어구 파괴, 내가 완전 파괴한 대상은 '최대 생명력'으로 간주) + Armour Explosion = 확정 치명타로 매 타격 방어구를 부수고, 완전 파괴된 적은 '풀피 조건'을 상시 충족한다
+49. [자해 투구로 분신 공장을 자동 가동, 깨진 적에게 다중 적중] — Scold's Bridle(스킬 사용 시 마나 비용의 일부를 물리 자해) + Perfect Crime의 Scapegoat(피격 시 Shade 생성) + Winter's Bite(동결 적 5중 임페일·Opening Blows 동결) + Blade of Night(Engulfed in Darkness 임페일 시 어둠 수급, 행동불능 적에게 다중 적중) = 스킬을 누르는 것만으로 Shades가 자동으로 차오르고 Eclipse가 상시 유지된다
 
 
 ---
@@ -736,3 +739,31 @@
 - **출처**: Mordarim, "Electric Feet, Super Speed - Thundersteps Headcrusher Duelist" Mobalytics(1.0, 2026-12-18) https://mobalytics.gg/poe-2/builds/mordarim-duelist-thundersteps · 9SKY Thunderous Impact Titan Guide(2026-12-19, 동일 부품의 Titan 변형) https://ninthskygames.com/en/poe2/guides · poe2db: `Thunderstep`, `Thunderous_Impact`, `Surefooted_Sigil`, `Coward's_Legacy` (2026-12-22 조회)
 - **미확인**: Agility가 실제로 'Sprinted Recently' 플래그를 켜는지의 코드 판정(제작자 서술 기준), 한국 시세.
 - **기존 대조**: Jerry #34(Volcanic Fissure 자가 여진 중첩)은 **스킬 자체의 여진 확률**을 쌓는 것이고, 여기는 **부츠가 점프 착지 시 발동하는 별도 스킬 + 착지로 스프린트 판정 위조** — 다른 부품. D17·D6(타이탄 곰드루/지면 분쇄)와도 무관. 기존 55종+톰 #54에 Thunderstep·Thunderous Impact 사례 없음.
+
+---
+
+## 48. 확정 치명타를 '방어구 500~750 파괴'로 환전하면, 완전 파괴된 적이 전부 '최대 생명력'으로 취급된다 — Hinekora's Sight + The Honoured Dead + Armour Explosion
+
+**[Hinekora's Sight(아뮬: "Inevitable Attack Critical Hits" — 공격이 무조건 치명타) + The Honoured Dead(1.0 신규 Closed Helm: "Critical Hits Break (500—750) Armour"; "Targets you Fully Armour Break count as on Full Life"; 10% 이동속도) + Armour Explosion(방어구가 깨지면 폭발) + Earthquake/Sunder(1.0: Sunder가 완전 파괴된 적에게 Sundered Armour — "causing 25% additional increased Physical damage taken") + Caged Mammoth(폭발 시간 감소)] = [확정 치명타로 '치명타가 방어구 파괴'를 매 타격 발동시켜 방어구를 자동으로 부수고, 완전 파괴된 적은 '최대 생명력' 판정을 받아 풀피 조건부를 상시 켠다]**
+
+- **원래 제약**: 1.0에서 패시브 트리의 방어구 파괴(원소) 노드가 대거 삭제됐고, 치명타 확률 노드도 사라졌다 — 방어구를 빠르게 완전 파괴하면서 동시에 치명타를 챙기는 게 어렵다. "대상이 최대 생명력일 때" 붙는 각종 조건부(예: 'On Full Life' 계열)는 보스전에서 거의 발동하지 않는다.
+- **비틀기**: `Hinekora's Sight`의 "Inevitable Attack Critical Hits"로 **모든 공격이 치명타**가 되니, `The Honoured Dead`의 "Critical Hits Break (500—750) Armour"가 투자 없이 매 타격 발동한다 → 방어구가 눈 깜짝할 사이 완전 파괴되고, 같은 투구의 "**Targets you Fully Armour Break count as on Full Life**"가 **완전 파괴된 적을 '최대 생명력 상태'로 판정**해 풀피 조건부를 상시로 켠다. 부수된 방어구는 `Armour Explosion`(1.0: 공격 피해 40~145%·무기 비례)이 폭발로 바꾸고, `Sunder`는 완전 파괴된 적에게 Sundered Armour(추가 물리 피해 25% 증가)를 얹는다. Palsteron은 렙업 계획(45렙+)에 이 조합을 넣어 "둘이 함께면 Armour Explosion·방어구 파괴가 항상 발동, 방어구가 깨진 보스에게 Sunder 한 방"이라고 정리. Palsteron은 "치명타를 치팅하는" 부분과 'On Full Life' 활용처를 따로 장에 두고 소개(일부 미검증).
+- **poe2db 1.0 확인**: `The_Honoured_Dead`(1.0.0 신규: "Critical Hits Break (500—750) Armour", "Targets you Fully Armour Break count as on Full Life"), `Hinekoras_Sight`("Inevitable Attack Critical Hits"), `Sunder`("Hitting an enemy with Fully Broken Armour applies Sundered Armour… 25% additional increased Physical damage taken"), `Armour_Explosion` (2026-12-22 조회)
+- **단점·함정**: Palsteron 본인이 "완전히 테스트하진 않았다(미검증)"로 소개. 투구 출처는 세계 드롭(Orb of Chance로 Closed Helm; 고유 보스 없음). 방어구 파괴량 500~750은 고정이라 고레벨 방어구에는 반복 타격 필요. 1.0에서 원소 방어구 파괴 보조 젬이 삭제돼 대체 엔진이 이 조합이라는 점. Palsteron의 렙업 계획은 트윙(유니크 8개 선구매) 전제.
+- **출처**: Palsteron, "The Most Underrated Unique Item in PoE2 Patch 1.0 — The Honoured Dead"(YouTube, 2026-12-14) https://www.youtube.com/watch?v=3svY1QnC1mw · PoE 2 1.0 Twink levelling Titan(45렙+ The Honoured Dead + Hinekora's Sight 장비) https://poebuilds.app/builds/earthquake-warrior-twink-levelling-palsteron/ · ExileWatch 요약 https://exile-watch.com/en · poe2db: `The_Honoured_Dead`, `Hinekoras_Sight`, `Sunder`, `Armour_Explosion` (2026-12-22 조회)
+- **미확인**: 'On Full Life' 조건부를 실제로 어떤 스킬·패시브에 얹어 쓰는지의 세부(Palsteron 영상 소개 기준 — 인게임 미검증), 한국 시세.
+- **기존 대조**: Tom #13(Hinekora's Sight + Elemental Expression, 원소 표현 100% 발동)은 **확정 치명타로 확률 발동을 100%로** 만드는 것이고, 여기는 **확정 치명타로 방어구 파괴·'풀피 판정'을 위조**하는 것 — 다른 결과. Jerry #34·#35(여진·샌드 디스크 방어구 파괴)와도 무관. 기존 55종+톰 #54에 The Honoured Dead 사례 없음.
+
+---
+
+## 49. 스킬을 누르면 투구가 나를 때리고, 그 공격이 분신을 만들며, 깨진 적을 때리면 어둠이 차오른다 — Scold's Bridle + Perfect Crime(Scapegoat) + Winter's Bite + Blade of Night (Infiltrator)
+
+**[Scold's Bridle(투구: "Take (25—100)% of Mana Costs you pay for Skills as Physical Damage") + Perfect Crime(Infiltrator: 피격 시 Shade를 만드는 Persistent Trigger 스킬 Scapegoat 부여, 가까운 Shade가 피해 20% 대신 부담) + Winter's Bite(단검: "Hits with this Weapon Impale Frozen Enemies 5 times", "Treat Cold Damage as though it was Physical for determining Impale Magnitude", "Freezes targets with Opening Blows") + Blade of Night("Engulfed in Darkness" 부여 — 그 적을 임페일하면 Darkness 1 획득, 행동불능/동결 적에게 다중 적중) + Eclipse(100 Glory: 그동안 모든 공격이 Ambush 판정·Shades 만료 안 됨)] = [스킬을 쓸 때마다 자해 → Scapegoat 발동 → Shades 자동 생성; Winter's Bite로 얼려 5중 임페일 → Blade of Night이 다중 적중하며 Darkness·Glory를 채워 Eclipse를 거의 상시 유지]**
+
+- **원래 제약**: Blade of Night는 스스로 Shade를 만들지 않아, Shades를 유지하려면 Shadow Assault·Shroud·Nightmare 같은 별도 버튼이 필요하고('2~3버튼' 피로감), Eclipse는 100 Glory가 필요하며 그 Glory는 Darkness 획득에서만 쌓인다.
+- **비틀기**: `Scold's Bridle`이 **스킬을 쓸 때마다 마나 비용의 일부를 물리 자해**로 바꿔, `Perfect Crime`의 `Scapegoat`(피격 시 Shade 생성, 짧은 쿨)을 내가 버튼만 눌러도 계속 발동시켜 **Shades를 자동으로 유지**한다. Darkness·Glory는 `Winter's Bite`가 먼저 얼려(Opening Blows로 동결 보장) 5중 임페일을 박고, `Blade of Night`의 Engulfed in Darkness 적을 임페일 + 행동불능(동결 포함) 적 다중 적중으로 빠르게 쌓는다. Shroud 이동만으로도 Shades가 차고, 처치하면 Shroud 쿨이 리셋돼 지도 주파. 보스는 2세트의 `Shadow Assault`(최종 타격이 Shade를 만들고 다른 Shades 전원이 대상에게 순간이동해 대시 반복)를 Eclipse와 함께 연사. 제작자 KingPinUwU는 이 빌드로 1.0 리더보드 2위.
+- **poe2db 1.0 확인**: `Scolds_Bridle`("Take (25—100)% of Mana Costs you pay for Skills as Physical Damage"), `Winters_Bite`("Hits with this Weapon Impale Frozen Enemies 5 times", "Freezes targets with Opening Blows"), `Eclipse`, `Blade_of_Night`/`Shadow_Assault`(Mobalytics 1.0 DB), Perfect Crime·Scapegoat(어센던시) (2026-12-22 조회 — Eclipse·Scapegoat 세부 문구는 가이드·DB 인용)
+- **단점·함정**: 제작자 스스로 약점: 저예산에선 유리 대포, 보스전은 저예산에서 번거로움, "1.5버튼(0·1버튼 아님)", **Grand Expedition은 비추천**. Scold's Bridle 자해를 버티려 방어도가 좀 필요. Shroud 핫픽스(1.0.0c) 이후 쿨 리셋 조건 변화 주의(다른 스킬 킬은 여전히 리셋으로 가이드 12-20 갱신).
+- **출처**: KingPinUwU, "[POE2 1.0] Infinite Eclipse, Blade of Night SpeedFarmer" Mobalytics(1.0, 2026-12-20 갱신) https://mobalytics.gg/poe-2/builds/infinite-eclipse-blade-of-night-speedfarmer · poe2db: `Scolds_Bridle`, `Winters_Bite` (2026-12-22 조회)
+- **미확인**: Scapegoat 쿨·자해 빈도(가이드 서술 기준), 한국 시세.
+- **기존 대조**: Jerry #23(Eclipse Glory 반환 메이스)·톰 #14(일식+어둠에 휩싸이기+자각몽 잔류물)과 같은 Eclipse를 쓰지만, 여기는 **Scold's Bridle 자해 → Scapegoat로 Shades 자동 공장 + Winter's Bite 5중 임페일·동결 → Blade of Night 다중 적중으로 Darkness 수급**이 비틀기 지점 — 다른 엔진. 톰 #40(겨울의 추위+최초 일격+차율라 전령)과도 무관. 기존 55종+톰 #54에 Scold's Bridle→Scapegoat 사례 없음.
