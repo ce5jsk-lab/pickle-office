@@ -332,6 +332,10 @@
 - 출처: POEGuy, "[PoE 2] - MY BUILD SLAPS! - DAY 1 & 2 UPDATE - POEGUY's AWT SHAMAN BUILD." (YouTube, 2026-12-14) https://www.youtube.com/watch?v=u-_zI-da6mc / arpgcentral "POEGuy PoE 2 Ancestral Warrior Totem Shaman (1.0)" https://www.arpgcentral.com/poeguy-path-of-exile-2-ancestral-warrior-totem-shaman/ / poe2db.tw/kr `Tukohamas_Fury`
 - **구조**: **[투코하마의 광분 (Tukohama's Fury, 성유 노터블): "토템 소환 시 격노 3 획득 · 격노 1당 토템 피해도 1% 증가 · 격노 1당 토템 기절 축적 1% 증가"]** + **[선대의 전사 토템 (Ancestral Warrior Totem, 8초 지속·최대 10개): 8초마다, 그리고 무리마다 새로 깔아 준다 — 1.0에서 설치 마나 비용이 없어지고 토템이 칠 때만 비용을 낸다]** + **[격노 최대치 스태킹(최대 격노 +60~80)]** → 격노를 전투 중에 '때려서' 쌓는 대신, 죽어가던 토템을 새로 소환하는 행위 자체가 격노 3을 채우는 버튼이 된다. 작성자(POEGuy)는 12월 13일 가이드에서 격노 유지 문제로 예정했던 '분개한 원천'을 빼고, 이 노터블로 격노를 공급하는 쪽으로 바꿨다. 격노 1당 토템 피해 1%·기절 축적 1%가 최대 격노만큼 곱해지므로, 격노 최대치를 올리는 패시브·룬이 그대로 토템 딜·기절 축적이 된다.
 
+### 81. 마나 플라스크를 '누르지 않아도' 상시 마나 회복으로 바꾸고, 플라스크 효과를 항상 켜 둔다 — 라비앙가의 혼백 (코EA 얼음 폭발 리치)
+- 출처: Lexyu, "Fix Your Mana with the New Lavianga's Spirit Tech - CoEA Ice Nova Flameblast Build Update - PoE2 1.0" (YouTube, 2026-12-18) https://www.youtube.com/watch?v=SHH2DJxCrRU / poe-vault "Ice Nova Comet Chronomancer Endgame Build" (Lexyu, 1.0, 2026-12-18 갱신) https://www.poe-vault.com/poe2/sorceress/chronomancer/ice-nova-build-guide / poe2db.tw/kr `Laviangas_Spirits`
+- **구조**: **[라비앙가의 혼백 (Lavianga's Spirits, 가르강튀아 마나 플라스크): "이 플라스크는 사용할 수 없지만 효과가 항상 적용됨 · 회복량 (70~80)% 감소" — 충전 소모 없이 마나를 상시 회복]** + **[플라스크 효과가 항상 켜져 있으므로 '플라스크 효과 중' 조건부 접사도 상시 발동]** + **[대신 플라스크를 직접 쓸 수 없어 '강력한 항구 (Potent Port)'·'천상의 조제' 같은 플라스크 사용 조건 패시브는 못 쓰므로 3포인트를 빼고, 벨트의 '창세 나무' 주문 접사로 주문 피해·시전 속도·마나 재생을 채운다]** → 주문을 연사해 마나가 마르는 빌드에서 마나 플라스크 버튼을 아예 없애고, 상시 마나 회복(과 항상 켜진 플라스크 효과)을 얻는 대신 회복량 70~80% 감소를 감수하는 거래. 작성자(Lexyu)는 "마법 최상급 마나 플라스크보다 회복량은 훨씬 적지만, 버튼을 안 눌러도 되어 게으른 플레이어에게는 최고"라고 정리한다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -415,3 +419,4 @@
 78. 어둠의 자취(접근한 적 실명) + 훔친 시야(실명 적이 근접해 있는 동안 정확도·회피 20% 증폭·치명타 확률 30%↑, 실명 강도 속성도 적용) → 실명 스킬 없이 버프 상시 (인필트레이터)
 79. 피의 지배(스킬 부여: 지배) + 지배(1.5초 지연 저주, 저주 걸린 적 처치 시 15초 동안 소환수가 되어 조종·소환수 피해 50%) → 적 처치가 곧 증원 (블러드 메이지)
 80. 투코하마의 광분(토템 소환 시 격노 3 획득 + 격노 1당 토템 피해·기절 축적 1% 증가) + 선대의 전사 토템을 8초마다 재소환 + 격노 최대치 스태킹 → 토템 깔기가 곧 격노 충전 버튼 (샤먼)
+81. 라비앙가의 혼백(사용 불가·효과 항상 적용, 회복량 -70~80%) → 충전 없이 상시 마나 회복 + 플라스크 효과 상시 발동, 대신 플라스크 사용 조건 패시브 포기 (Lexyu CoEA 얼음 폭발)
