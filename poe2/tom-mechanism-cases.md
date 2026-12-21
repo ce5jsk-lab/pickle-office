@@ -372,6 +372,10 @@
 - 출처: Spud the King, "PoE2 Ice Strike Invoker Build – Hollow Palm Leveling" (poe2builds.net, 1.0.0b Hotfix 2 · 2026-12-16) https://poe2builds.net/ice-strike-invoker-build / Rynze (9SKY 정리), "Glacial Cascade Monk Leveling Guide (PoE2 1.0): Act 1 to Atlas with Hollow Palm" (2026-12-14) https://ninthskygames.com/en/poe2/guides/glacial-cascade-monk / poe2db.tw/kr `Hollow_Palm_Technique`
 - **구조**: **[공허의 손아귀 기술 (Hollow Palm Technique, 몽크 키스톤): 두 손 슬롯을 비운 채 몽크 지팡이 스킬을 쓸 수 있음 — 피해는 무기 기본 피해가 아니라 '근접 스킬 레벨'에서 나온다]** + **[같은 키스톤의 환산: "장착한 방어구의 아이템 회피도 75당 공격 속도 1% 증폭 · 장착한 방어구의 아이템 에너지 보호막 10당 기본 치명타 확률 +0.1%" — 캐릭터 시트 수치가 아니라 방어구에 찍힌 '아이템 수치' 기준]** + **[그래서 무기 쇼핑을 멈추고 '근접 스킬 +2'가 붙는 장갑·목걸이와 '아이템 회피·ES가 높은 방어구'를 산다]** → 보통은 무기를 갈아치워 딜을 올리는데, 이 키스톤을 켜면 방어구 업그레이드가 곧 공격 속도·치명타 업그레이드가 된다. 작성자들은 Act 1 끝에 지팡이를 벗자마자 딜이 크게 오르고, Act 4 이후 좋은 지팡이가 나오면(같은 장비로 10% 이내라면) 키스톤을 환불해 다시 지팡이로 돌아간다고 정리한다.
 
+### 91. '부패'라는 저금통을 매초 쌓고, 영혼 추출로 한 번에 꺼내 보스딜로 바꾼다 — 영혼 추출 + 부패 (ED/역병 리치)
+- 출처: Volta's Grimoire, "The Lich That Refuses to Die: ED Contagion League Starter | PoE2 1.0" (DEADRABB1T 빌드, pobarchives, 2026-12-17 갱신) https://pobarchives.com/build/QV8dBTRC / DEADRABB1T, "[1.0] ED Contagion Infernalist League Starter (Level 1 to Endgame)" (Mobalytics, 2026-12-11) https://mobalytics.gg/poe-2/builds/edc-blackflame-infernalist-league-starter-to-endgame / poe2db.tw/kr `Soul_Extraction`
+- **구조**: **[영혼 추출 (Soul Extraction, 1.0 신규 카오스 주문·등급 11): 앞의 적 영혼을 채널로 뽑아 카오스 피해 — "대상의 부패 (Decay)를 제거하면 막대하게 증가된 피해" (레벨 20: 기본 초당 151.6, 부패 보유 시 초당 1,516 추가)]** + **[1.0에서 부패는 피해가 아니라 '비-피해 디버프' — 역병 (Contagion)·정수 흡수 (Essence Drain)·신성한 의식 (Profane Ritual)·썩은 저주 (Decaying Hex)가 초당 쌓기만 하고, 영혼 추출(Soul Extraction)·소울렌드 (Soulrend)만 이를 먹어 피해로 바꾼다]** + **[보스전 순환: 원한 (Despair) → 어둠의 허수아비 → 정수 흡수 → 역병 → 영혼 추출 채널 → 정수 흡수 갱신]** → 부패를 '미리 쌓아 둔 보스 전용 탄약'으로 쓰는 셈이다. 작성자(Volta 정리)는 '영혼 추출은 Act 4 이후 보스 마무리용, 그 전에는 뼈 폭풍으로 대신'이라고 안내한다.
+
 ---
 
 ## 한 줄 요약 (A + B → 비틀린 C)
@@ -465,3 +469,4 @@
 88. 폭발성 혼합물(충전 5 소모·비무장 공격·1.0에서 계수 100→408%·점화된 적에게 미니 플라스크 추가) + 화염꽃(점화 시 자해, 화염 스킬 레벨↑) + 지속 가능 영업/탈출 전략(회피도 100%) → 무기 없이 점화 순서가 딜 (패스파인더)
 89. 딱정벌레 이빨(접근 거리에 들어오는 적 출혈 격화 + 출혈 적 50% 밀쳐내기 + 딱정벌레 무리 부여) + 딱정벌레 무리(시신 먹으면 딱정벌레 2마리씩 부화→폭발로 방어구 파괴) → 출혈 빌드에 방어구 파괴 자동 보충 (출혈 천공)
 90. 공허의 손아귀 기술(두 손 비우고 지팡이 스킬·피해는 근접 스킬 레벨, 방어구 아이템 회피 75당 공속 1% 증폭·아이템 ES 10당 기본 치명타 +0.1%) → 방어구가 무기를 대신한다 (빈손 몽크)
+91. 영혼 추출(1.0 신규: 대상의 부패를 제거해 막대한 추가 카오스 피해, 레벨20 초당 +1,516) + 부패 쌓기(역병·정수 흡수·신성한 의식·썩은 저주) → 부패가 보스전 탄약으로 (ED/역병 리치)
