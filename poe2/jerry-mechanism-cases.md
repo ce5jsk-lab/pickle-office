@@ -131,3 +131,36 @@
 - **단점·함정**: 필수 고유템이 많다(Brutus' Lead Sprinkler 2자루 포함 — "Depends on Unique Items"). Brutus의 Molten Shower 발동은 Squire에게 쥐여도 터지지 않음(추가 화염 피해만 적용 — Game8 명시). Irongrasp의 Iron Grip으로 힘이 Life를 못 올려 Kaom's Roots/Trampletoe로 보완. 소환수 AI 불안정, 클리어 느림.
 - **출처**: Game8 "PoE 2 1.0 Strength Stacking Squire Knight Duelist Build" (Jorgen 빌드, 2026-12-13) https://game8.co/games/Path-of-Exile-2/archives/649690 · Jorgen "The STRONGEST Strength Stacking SQUIRE Knight! Build Update 2" (2026-12-13) https://www.youtube.com/watch?v=qKyh2W4DeB0 · poe2db `Sturdy_Ally`, `Brutus_Lead_Sprinkler` (2026-12-22 조회)
 - **기존 40종 대조**: D16(종자 캐리 힘 스태킹 나이트)과 이름은 비슷하나 D16은 '종자(Seed) 소환물 + 셉터 힘 전달 + 브루투스 쌍수'로 종자에 스탯을 싣는 구조이고, 이건 **Knight의 Squire(용병 동반자) + Sturdy Ally + Geofri's Sanctuary로 내 ES까지** — 다른 케이스. (D16과의 차이를 모르면 중복으로 오해할 수 있으니 유의)
+
+---
+
+## 9. '받는 피해의 일부를 마나가 대신 받음'을 100%까지 채워, 마나를 공격력과 생명력을 동시에 겸하는 풀(Pool)로 만들기 (Twisted Empyrean Lich)
+
+**[Twisted Empyrean: 이 무기 공격에 최대 마나의 (6~8)%~(10~12)% 냉기 피해 추가 + 최대 마나 +300~400 + 받는 피해의 (10~20)%를 생명력 대신 마나로] + [트리 42% + Greatwolf's Rune of Willpower 15% + 주얼 2개 18% + 무기·Feathered Raiment 25% = 'Mana before Life' 정확히 100%] + [5~7천 마나 + ~900 재생 + ~90% 마나 Recoup] = [마나 스택 하나가 '무기 냉기 피해 증가 + 모든 피격을 마나가 대신 받는 체력 풀'로 이중 전환]**
+
+- **핵심 구조**: 평소 'Mana before Life'는 보조 생존 스탯인데, 100%로 맞추면 사실상 생명력 바가 마나 바가 된다. 그런데 Twisted Empyrean은 최대 마나의 6~12%를 공격 냉기 피해로 바꿔 주므로 **생존을 위해 올린 마나가 그대로 무기 딜**이 된다. Lich의 Soulless Form(재생의 6%만큼 마나 회복)까지 붙으면 마나 회복이 생명 회복을 대신한다.
+- **단점·함정**: 무기 요구 레벨 70(힘 163). 저자는 1.0 리그스타트 때 1렙부터 마체로 키우다 실패했다고 적음(18렙까지 일반 위치 빌드 → 액트2 첫 보스 후 전환 권장). 느린 편. 여러 소스의 %를 정확히 100%로 맞춰야 한다. 한국 시세 미확인.
+- **출처**: PaintMasterPoE "[1.0] Twisted Empyrean Lich" (Mobalytics, 1.0, 2026-12-21 업데이트) https://mobalytics.gg/poe-2/builds/twisted-empyrean-lich · poe2db `Twisted_Empyrean` (2026-12-22 조회)
+- **기존 40종 대조**: 40종에 Mana before Life 스택·마나→무기 피해 사례 없음.
+
+---
+
+## 10. '동결 소비는 1회'라는 제약이 1.0에서 3회로 풀리자, Snap 하나가 동결을 먹어 인퓨전을 다시 만들어 동결을 재공급하는 루프 (Ice Nova Chronomancer)
+
+**[1.0 Snap: 쿨다운 삭제, 티어 3(6렙), Frozen/Shocked/Ignited 적의 원소 에너지를 소비해 폭발 + 해당 원소 Infusion Remnant 생성] + [1.0: 동결 소비 스킬을 적 등급별로 1/2/3회(일반·매직/레어/유니크) 사용 가능] + [Ice Nova: 냉기 인퓨전을 소비해 강화 + Snap으로 얼린 적을 다시 얼림] + [Chronomancer Quicksand Hourglass: 10초 주기로 스킬 속도 60% ↔ 범위 60% 교대] = [동결 1회 = Snap 3연타 + 냉기 인퓨전 재공급 → Ice Nova 강화 → 재동결; Stormweaver의 인퓨전 우위(Refracted Infusion + Storm's Recollection 4배)가 1.0 변경으로 무의미해짐]**
+
+- **핵심 구조**: 원래 동결은 강력한 보스 제어이자 '1회성 소비 자원'이라 Snap이 한 번 먹으면 끝이었다. 1.0이 동결 소비를 유니크 3회까지 허용 + Snap 쿨다운 삭제 + Frost Bomb·Orb of Storms의 인퓨전을 거리 무관 자동 획득으로 바꿔, '동결 → Snap×3(폭발 3회 + 인퓨전) → Ice Nova 강화 → 재동결'의 자가 순환이 된다. 또 Snap은 모든 원소로 취급되어 Rising Tempest(8초 내 사용 원소 종류당 12% more) 3원소 36% more를 혼자 채운다.
+- **단점·함정**: Snap 시전 0.75초(이전 0.5초)로 길어져 빙결 중 딜 타임이 빡빡함. Frost Wall 1회 충전으로 너프. 보스는 재동결이 안 되는 구간이 있어 로테이션이 복잡(OperatorOtter가 '피아노 연주'에 비유). 1.0 트리 치확 삭제로 치명타 대신 인퓨전·동결 위주 세팅 강제.
+- **출처**: OperatorOtter "[1.0] S Tier – ChronoNova Campaign Guide" (Mobalytics, 2026-12-07) https://mobalytics.gg/poe-2/builds/chrononova-campaign-guide-operatorotter · raiddex "Ice Nova Chronomancer: League Starter 1.0.0" (2026-12-12) https://raiddex.com/en/path-of-exile-2/builds/ice-nova-chronomancer-league-starter · poe2db `Snap` (1.0 변경 기록) · poe2db `Chronomancer` (Quicksand Hourglass) (2026-12-22 조회)
+- **기존 40종 대조**: F15(Spark+Call of the Brotherhood+Shaper of Storms 이중 충전)와 스톰위버/인퓨전 소재가 일부 겹치나, 여기는 **동결 소비 3회 + Snap 쿨다운 삭제 자가순환** — 다른 케이스.
+
+---
+
+## 11. 'Tame Beast는 레어 몹만' 제약을 전직으로 뚫어 보스 자체를 펫으로, 거기에 '내 무기 피해 60%를 동반자에게'를 얹기 (Spirit Walker)
+
+**[Tame Beast: 레어 야수를 엔티티로 감싸 처치 시 젬이 그 야수를 소환하는 동반자로 변환] + [Spirit Walker `The Natural Order`: Tame Beast가 유니크 야수(=보스) 포획 가능, 최대 1마리, 20초마다 Azmeri 영혼에 빙의돼 변함] + [`The Mórrigan's Balance`: 동반자는 내 주무기 피해의 60%에 해당하는 공격 피해를 추가로 받음] = [보스를 펫으로 데리고 다니며, 내 주무기 한 자루가 본인과 펫의 딜을 동시에 결정]**
+
+- **핵심 구조**: Tame Beast는 원래 레어 야수만 잡는다. The Natural Order가 유니크 야수(보스)까지 잡게 해 주고, 1.0에서 고화력 공격형 야수(예: Mighty Silverfist)에 '추가 피해 +363% more' 보정이 붙음(단 1.0에서 기본 치확 25%→15%, 치명 보너스 삭제). 여기에 The Mórrigan's Balance를 찍으면 내 주무기의 60%가 동반자 공격 피해로 넘어가, **고물리 무기 한 자루(+ Giant's Blood로 양손무기)를 들면 본인과 펫이 같이 센다**. Wild Protector 곰은 피해 10% 경감을 걸고, Idolatry는 장착 우상 1개당 동반자 피해 +10%(대신 우상 아닌 각인마다 원소 저항 -4%)라는 리스크-보상 구조를 만든다.
+- **단점·함정**: Tame Beast가 티어 7(22렙)이라 초반은 Twister 등으로 키워 액트3 이후 2차 시험 후 전환(리스펙 ~2만 골드). 동반자 부활 15초(1.0에서 7.5→15), AI가 엉뚱한 적을 무는 경우 있어 무기 세트 스왑·이동기로 위치 조정 필요. Idolatry를 우상 없이 먼저 찍으면 저항이 무너짐. 1.0에서 Monkey(실버피스트) 너프, Loyalty 중첩 불가(1개만).
+- **출처**: CaptainLance9 "[1.0] Spirit Walker Beast Master" (Mobalytics, 1.0, 2026-12-09 업데이트) https://mobalytics.gg/poe-2/builds/spirit-walker-beast-master · Craftman "Wild Protector Companion Spirit Walker · 1.0" (2026-12-14) https://guides.craftman.dev/poe2/1.0/builds/companion-spirit-walker/ · poe2db `Spirit_Walker`, `Tame_Beast` (2026-12-22 조회)
+- **기존 40종 대조**: F18(Spirit Walker 반려수 7종 동물원 — Sylvans Effigy로 종류 상한 삭제)과 같은 전직이나, 여기는 **유니크 야수 포획 + 주무기 피해 60% 전이**로 완전히 다른 메커니즘.
