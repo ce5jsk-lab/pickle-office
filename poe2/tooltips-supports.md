@@ -2,7 +2,7 @@
 
 - 가져온 날짜: 2026-12-22
 - 게임 버전: 1.0
-- 총 개수: 원 젬 572개 (일반 484 + 계보 88) / 계열로 묶은 항목 47개
+- 총 개수: 원 젬 572개 (일반 484 + 계보 88) / 계열로 묶은 항목 86개
 - 범위: 제작 가능 보조 젬 484개 + 계보 보조. 등급 변형(I/II/III)은 계열로 묶고 등급별 차이를 항목 안에 적었다.
 - 출처: poe2db.tw/kr 개별 페이지 (영문명 목록은 poe2builds.wiki 1.0 데이터/RePoE 기준, 각 항목 poe2db 대조)
 - 기준: 20렙·퀄 0%. poe2db 팝업에 범위(예: 5—20)로 적힌 수치는 그 범위 그대로 표기했다.
@@ -340,58 +340,285 @@
 - 조건 문구: 명중하는 스킬에 적용됩니다. 스킬로 적을 처치했을 때 플라스크 및 호신부가 충전됩니다. / 보조 대상 스킬로 적 처치 시 생명력 플라스크, 마나 플라스크 및 호신부 5 충전 / 보조 대상 스킬로 적 처치 시 4초 후에 생명력 플라스크, 마나 플라스크 및 호신부 10 충전 (영문: Supports any Skill that Hits, causing enemies it kills to grant Flask and Charm charges. Gain 5 Life Flask, Mana Flask and Charm Charges when you kill an enemy with Supported Skills Gain 10 Life Flask, Mana Flask and Charm Charges 4 seconds after you kill an enemy with Supported Skills)
 - 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
 
+## Brambleslam (가시나무 강타)
+- 태그: 보조, 공격, 발동, 근접, 강타, 효과 범위, 물리, 지속시간, 위해 요소, 식물
+- 제한/스탯: 등급: 5 (아이템 레벨 55); 유형: 가시나무 강타; 보조 요구사항: +5 힘
+- 툴팁: 강타에 적용됩니다. 보조 대상 스킬이 위해를 끼치는 가시나무를 발동시킵니다. 가시나무는 대상에게 피해를 주고 힘줄을 절단합니다. 소환수나 토템이 사용하는 스킬에는 적용되지 않습니다. / 지면에 위해를 끼치는 가시나무를 생성합니다. 가시나무는 잠시 후 활성화되고, 가시와 접촉하는 적들은 피해를 받고 힘줄이 절단됩니다. 가시나무는 한 번에 최대 20개 있을 수 있습니다. / 하위 스킬: 보조, 가시나무 / 보조 대상 강타가 가시나무 발동 / 가시 피해 증가 및 감소가 이 스킬의 명중 피해에도 적용 / 명중 시 힘줄 절단 / 플레이어가 아닌 다른 개체에 의해 0.5초 내에 파괴되면 피해 80% 감폭 / 과성장 시 피해 50% 증폭 / 찔레가시 반경 1미터 / 찔레가시 지속시간 8초 / 가시나무 3개 생성
+- 조건 문구: 강타에 적용됩니다. 보조 대상 스킬이 위해를 끼치는 가시나무를 발동시킵니다. 가시나무는 대상에게 피해를 주고 힘줄을 절단합니다. 소환수나 토템이 사용하는 스킬에는 적용되지 않습니다. / 지면에 위해를 끼치는 가시나무를 생성합니다. 가시나무는 잠시 후 활성화되고, 가시와 접촉하는 적들은 피해를 받고 힘줄이 절단됩니다. 가시나무는 한 번에 최대 20개 있을 수 있습니다. / 보조 대상 강타가 가시나무 발동 / 명중 시 힘줄 절단 (영문: Supports Slams, making them Trigger Hazardous Brambles which damage and Maim targets. Cannot Support Skills used by Minions or Totems. Supported Slams Trigger Brambles)
+- 제한/충돌: 강타에 적용됩니다. 보조 대상 스킬이 위해를 끼치는 가시나무를 발동시킵니다. 가시나무는 대상에게 피해를 주고 힘줄을 절단합니다. 소환수나 토템이 사용하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Breachlord's Amalgam (균열 군주의 융합체)
+- 태그: 보조, 혈통, 투사체, 번개, 냉기
+- 제한/스탯: 유형: 재사용 대기시간 부여; 재사용 대기시간: 6.00 초 (3 Times); 요구 사항: 레벨 65
+- 툴팁: 투사체를 발사하고 재사용 대기시간이 없으며 플레이어가 직접 사용하는 번개 또는 냉기 스킬에 적용됩니다. 보조 대상 스킬에 재사용 대기시간을 추가하고 투사체가 돌아오며 대상을 관통하게 합니다. / 보조 대상 스킬의 투사체가 자신에게 돌아옴 / 보조 대상 스킬의 돌아오는 투사체가 모든 대상 관통
+- 조건 문구: 투사체를 발사하고 재사용 대기시간이 없으며 플레이어가 직접 사용하는 번개 또는 냉기 스킬에 적용됩니다. 보조 대상 스킬에 재사용 대기시간을 추가하고 투사체가 돌아오며 대상을 관통하게 합니다. / 보조 대상 스킬의 돌아오는 투사체가 모든 대상 관통 (영문: Supports Lightning or Cold Skills you use yourself which fire Projectiles and do not already have Cooldowns, adding a Cooldown and making the Projectiles return, piercing through targets as they do so. Projectiles from Supported Skills Return to you Returning Projectiles from Supported Skills Pierce)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Breachlord's Rift (균열 군주의 틈새)
+- 태그: 보조, 혈통, 번개, 냉기
+- 제한/스탯: 유형: 방어구 파괴; 요구 사항: 레벨 65
+- 툴팁: 명중하는 스킬에 적용되어, 해당 스킬로 동결 또는 전기 처형되는 대상의 방어구를 파괴하고 방어구가 완전히 파괴되면 냉기 및 번개 피해도 증가시킵니다. / 보조 대상 스킬로 대상을 동결시키거나 전기 처형하면 방어도의 50% 파괴 / 보조 대상 스킬로 완전히 파괴된 방어구를 유발하면 명중으로 받는 냉기 및 번개 피해도 증가
+- 조건 문구: 명중하는 스킬에 적용되어, 해당 스킬로 동결 또는 전기 처형되는 대상의 방어구를 파괴하고 방어구가 완전히 파괴되면 냉기 및 번개 피해도 증가시킵니다. (영문: Supports any Skill that Hits, causing it to Break Armour of targets it Freezes or Electrocutes, and also increases Cold and Lightning damage taken when Fully Breaking Armour. Supported Skills Break 50% of Armour when Freezing or Electrocuting targets Fully Broken Armour inflicted with Supported Skil)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Break Endurance (인내 파괴)
+- 태그: 보조, 
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 인내 파괴; 보조 요구사항: +5 힘
+- 툴팁: 명중하는 스킬에 적용됩니다. 대상의 방어구를 완전히 파괴하면 대상의 위세에 기반하여 일정 확률로 인내 충전을 부여합니다. / 보조 대상 스킬로 방어구를 완전히 파괴한 적의 위세 하나당 10% 초과 확률로 인내 충전 1개 획득
+- 조건 문구: 명중하는 스킬에 적용됩니다. 대상의 방어구를 완전히 파괴하면 대상의 위세에 기반하여 일정 확률로 인내 충전을 부여합니다. / 보조 대상 스킬로 방어구를 완전히 파괴한 적의 위세 하나당 10% 초과 확률로 인내 충전 1개 획득 (영문: Supports Skills that Hit, causing the Skill to have a chance based on the target's Power to grant an Endurance Charge when Fully Breaking target Armour. 10% Surpassing Chance to gain an Endurance Charge per Power of enemies Fully Armour Broken by Supported Skills)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Break Posture (자세 파괴)
+- 태그: 보조, 공격
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 자세 파괴; 보조 요구사항: +5 민첩
+- 툴팁: 명중하는 공격에 적용됩니다. 공격이 방어구를 완전히 파괴하면 대상을 혼미하게 합니다. / 보조 대상 스킬이 방어구를 완전히 파괴하면 혼미 유발 / 혼미가 8초 동안 지속
+- 조건 문구: 혼미가 8초 동안 지속 (영문: Supports Attacks that Hit, causing them to Daze targets when they fully Break Armour. Supported Skills apply Daze when fully Breaking Armour Daze lasts for 8 seconds)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Breaking Pin (궁지 탈출)
+- 태그: 보조, 물리
+- 제한/스탯: 등급: 1; 유형: 궁지 탈출; 레벨: (1—20); 이 스킬은 스킬이 장착되어 있는 젬의 레벨을 따릅니다.; 소모 배율: 120%; 보조 요구사항: +5 힘
+- 툴팁: 명중하는 스킬에 적용됩니다. 보조 대상 스킬으로 고정된 대상이 명중당하면 방어구도 파괴됩니다. / 보조 대상 스킬로 유발된 고정이 적에 대한 명중이 방어구를 (1—1639) 파괴하게 함
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Brink (목전 I)
+- 태그: 보조, 공격, 근접
+- 제한/스탯: 등급: 1; 유형: 목전; 보조 요구사항: +5 힘
+- 툴팁: 명중하는 근접 공격에 적용됩니다. 보조 대상 스킬이 강력 기절을 더 빨리 축적하지만, 직접 강력 기절을 유발하지는 못합니다. / 보조 대상 스킬이 유발하는 기절 축적이 100% 도달 불가 / 보조 대상 스킬이 명중 시 유발하는 기절 축적 30% 증폭
+- 조건 문구: 보조 대상 스킬이 명중 시 유발하는 기절 축적 30% 증폭 (영문: Supports Melee Attacks that Hit. Supported Skills build up Heavy Stun more quickly, but cannot themselves Heavy Stun. Stun buildup caused by Supported Skills cannot reach 100% Hits with Supported Skills cause 30% more Stun buildup)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 3 (아이템 레벨 33); 유형: 목전; 보조 요구사항: +5 힘 / 명중하는 근접 공격에 적용됩니다. 보조 대상 스킬이 강력 기절을 더 빨리 축적하지만, 직접 강력 기절을 유발하지는 못합니다. / 보조 대상 스킬이 유발하는 기절 축적이 100% 도달 불가 / 보조 대상 스킬이 명중 시 유발하는 기절 축적 50% 증폭
+
+## Brittle Armour (깨지기 쉬운 방어구)
+- 태그: 보조, 물리, 냉기
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 방어구 파괴; 보조 요구사항: +5 지능
+- 툴팁: 명중하는 스킬에 적용됩니다. 보조 대상 스킬로 대상을 동결시키면, 대상에 대한 물리 피해가 방어구를 파괴합니다. 보조 대상 스킬로 방어구가 완전히 파괴되면 명중으로 받는 냉기 피해도 증가합니다. / 보조 대상 스킬로 동결된 대상 명중 시 준 물리 피해의 100%와 동일한 방어구 파괴 / 보조 대상 스킬로 유발하는 완전히 파괴된 방어구가 명중으로 받는 냉기 피해도 증가시킴
+- 조건 문구: 보조 대상 스킬로 동결된 대상 명중 시 준 물리 피해의 100%와 동일한 방어구 파괴 (영문: Supports any Skill that Hits. Freezing a target with Supported Skills causes Physical damage against them to Break Armour. Fully Breaking Armour with Supported Skills also increases Cold damage taken from Hits. Hits against targets Frozen by Supported Skills Break Armour equal to 100% of Physical da)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Brutality (포악함 I)
+- 태그: 보조, 물리
+- 제한/스탯: 등급: 1; 유형: 포악함; 소모 배율: 120%; 보조 요구사항: +5 힘
+- 툴팁: 피해를 주는 스킬에 적용됩니다. 물리 피해가 커지고, 대신 그 외 모든 피해 유형의 피해가 줄어듭니다. / 보조 대상 스킬이 피해의 25%를 추가 물리 피해로 획득 / 보조 대상 스킬로 주는 원소 피해 50% 감폭
+- 조건 문구: 피해를 주는 스킬에 적용됩니다. 물리 피해가 커지고, 대신 그 외 모든 피해 유형의 피해가 줄어듭니다. / 보조 대상 스킬이 피해의 25%를 추가 물리 피해로 획득 (영문: Supports any Skill that deals damage, boosting its Physical damage at the expense of all other Damage Types. Supported Skills Gain 25% of Damage as Extra Physical Damage Supported Skills deal 50% less Elemental Damage)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 2 (아이템 레벨 16); 유형: 포악함; 소모 배율: 120%; 보조 요구사항: +5 힘 / 피해를 주는 스킬에 적용됩니다. 물리 피해가 커지고, 대신 그 외 모든 피해 유형의 피해가 줄어듭니다. / 보조 대상 스킬이 피해의 30%를 추가 물리 피해로 획득 / 보조 대상 스킬로 주는 원소 피해 50% 감폭
+
+## Burgeon (급성장 I)
+- 태그: 보조, 집중 유지
+- 제한/스탯: 등급: 1; 유형: 급성장; 소모 배율: 120%; 보조 요구사항: +5 지능
+- 툴팁: 직접 사용하는 집중 유지 스킬에 적용되어, 집중 유지 시간이 길수록 더 많은 피해를 주게 합니다. / 보조 대상 스킬이 집중 유지한 시간 1초당 주는 피해 10% 증폭, 최대 40% 증폭
+- 조건 문구: 직접 사용하는 집중 유지 스킬에 적용되어, 집중 유지 시간이 길수록 더 많은 피해를 주게 합니다. / 보조 대상 스킬이 집중 유지한 시간 1초당 주는 피해 10% 증폭, 최대 40% 증폭 (영문: Supports Channelling Skills you use yourself, causing them to deal more damage the longer they have been Channelled. Supported Skills deal 10% more Damage per second spent Channelling, up to 40%)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 4 (아이템 레벨 45); 유형: 급성장; 소모 배율: 120%; 보조 요구사항: +5 지능 / 직접 사용하는 집중 유지 스킬에 적용되어, 집중 유지 시간이 길수록 더 많은 피해를 주게 합니다. / 보조 대상 스킬이 집중 유지한 시간 1초당 주는 피해 20% 증폭, 최대 40% 증폭
+
+## Burning Inscription (용암 명문)
+- 태그: 보조, 발동, 효과 범위, 화염, 지속시간
+- 제한/스탯: 등급: 4 (아이템 레벨 45); 유형: 용암 명문; 소모 배율: 110%; 보조 요구사항: +5 지능
+- 툴팁: 점화 지대를 생성하여 최대 마나 대비 비율에 따라 적을 점화합니다. / 하위 스킬: 보조, 용암 명문 / 보조 대상 스킬이 룬 명문 만료 후 용암 명문 발동 / 점화 지대 반경 2미터 / 점화 지대 지속시간 4초
+- 조건 문구: 점화 지대를 생성하여 최대 마나 대비 비율에 따라 적을 점화합니다. / 보조 대상 스킬이 룬 명문 만료 후 용암 명문 발동 (영문: Supports any Skill which creates Runic Inscriptions when Cast, causing those Runic Inscriptions to trigger Burning Inscription when they expire. Burning Inscription is a Spell which creates Ignited Ground based off of your Maximum Mana.)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Burst Nova (격발 폭발)
+- 태그: 보조, 투사체
+- 제한/스탯: 등급: 4 (아이템 레벨 45); 유형: 추가 투사체, 폭발 투사체; 재사용 대기시간: 4.00 초; 보조 요구사항: +5 민첩
+- 툴팁: 투사체 스킬에 적용되어, 원형으로 추가 투사체를 발사하게 합니다. 대신 피해는 줄어들고 재사용 대기시간이 생깁니다. 투사체를 위에서 비처럼 떨어뜨리는 스킬에는 적용되지 않습니다. 이미 재사용 대기시간이 있는 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 투사체 6개 추가 발사 / 보조 대상 스킬이 원형으로 투사체 발사 / 보조 대상 스킬로 주는 피해 50% 감폭
+- 조건 문구: 투사체 스킬에 적용되어, 원형으로 추가 투사체를 발사하게 합니다. 대신 피해는 줄어들고 재사용 대기시간이 생깁니다. 투사체를 위에서 비처럼 떨어뜨리는 스킬에는 적용되지 않습니다. 이미 재사용 대기시간이 있는 스킬에는 적용되지 않습니다. (영문: Supports Projectile Skills, making them fire extra Projectiles in a circle, at the cost of damage and gaining a Cooldown. Does not Support Skills which rain down Projectiles from above. Cannot Support Skills which already have a Cooldown. Supported Skills fire 6 additional Projectiles Supported Skil)
+- 제한/충돌: 투사체 스킬에 적용되어, 원형으로 추가 투사체를 발사하게 합니다. 대신 피해는 줄어들고 재사용 대기시간이 생깁니다. 투사체를 위에서 비처럼 떨어뜨리는 스킬에는 적용되지 않습니다. 이미 재사용 대기시간이 있는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Bursting Plague (터져 나오는 역병)
+- 태그: 보조, 발동, 효과 범위, 물리, 카오스, 청산
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 터져 나오는 역병; 소모 배율: 120%; 보조 요구사항: +5 민첩
+- 툴팁: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 중독시키는 적이 시간이 지남에 따라 역병을 획득하고 죽을 때 폭발하며 역병 확산을 일으킵니다. 소환수가 사용하는 스킬에는 적용되지 않습니다. / 지원되는 스킬로 중독된 적이 사망하면 발동하여 대상 주위의 적들에게 누적된 역병에 따라 물리 피해를 줍니다. / 하위 스킬: 보조, 역병 확산 / 보조 대상 스킬로 유발된 중독이 적에게 초당 피해의 100%를 적 최대 생명력의 최대 20%까지 역병으로 추가 / 치명타 확률 +5% / 발동하는 적에게 걸린 역병의 100%와 동일한 물리 피해를 줌 / 최대 역병일 때 효과 범위 최대 100% 증폭 / 적이 역병에 걸린 상태로 사망하면 이 스킬 발동 / 격발 반경 1.8미터
+- 조건 문구: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 중독시키는 적이 시간이 지남에 따라 역병을 획득하고 죽을 때 폭발하며 역병 확산을 일으킵니다. 소환수가 사용하는 스킬에는 적용되지 않습니다. / 지원되는 스킬로 중독된 적이 사망하면 발동하여 대상 주위의 적들에게 누적된 역병에 따라 물리 피해를 줍니다. / 보조 대상 스킬로 유발된 중독이 적에게 초당 피해의 100%를 적 최대 생명력의 최대 20%까지 역병으로 추가 / 발동하는 적에게 걸린 역병의 100%와 동일한 물리 피해를 줌 (영문: Supports any Skill that Hits, causing enemies it Poisons to gain Plague over time and explode in a Plague Burst on death. Cannot Support Skills used by Minions. Poison from Supported Skills also adds 100% of Damage per Second to Enemy as Plague, up to a maximum of 20% of Enemy's maximum Life)
+- 제한/충돌: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 중독시키는 적이 시간이 지남에 따라 역병을 획득하고 죽을 때 폭발하며 역병 확산을 일으킵니다. 소환수가 사용하는 스킬에는 적용되지 않습니다. / 최대 역병일 때 효과 범위 최대 100% 증폭 / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Cadence (운율)
+- 태그: 보조, 공격
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 운율; 보조 요구사항: +5 민첩
+- 툴팁: 직접 사용하는 공격에 적용됩니다. 보조 대상 스킬을 사용할 때마다 공격 속도가 증폭되지만, 짧은 시간 내에 너무 자주 사용하면 스킬을 사용할 수 없게 됩니다. 지속형 스킬은 그 대신 사용하는 동안 주기적으로 공격 속도를 얻습니다. / 보조 대상 스킬을 최근 4초 이내 사용한 횟수 1회당 보조 대상 스킬의 공격 속도 8% 증폭 / 보조 대상 스킬을 최근 4초 이내 6회 이상 사용한 경우 10초 동안 보조 대상 스킬 사용 불가
+- 조건 문구: 직접 사용하는 공격에 적용됩니다. 보조 대상 스킬을 사용할 때마다 공격 속도가 증폭되지만, 짧은 시간 내에 너무 자주 사용하면 스킬을 사용할 수 없게 됩니다. 지속형 스킬은 그 대신 사용하는 동안 주기적으로 공격 속도를 얻습니다. / 보조 대상 스킬을 최근 4초 이내 사용한 횟수 1회당 보조 대상 스킬의 공격 속도 8% 증폭 / 보조 대상 스킬을 최근 4초 이내 6회 이상 사용한 경우 10초 동안 보조 대상 스킬 사용 불가 (영문: Supports Attacks you use yourself. Supported Skills gain more Attack speed each time you use them, but will become unusable if used too frequently in a short time frame. Sustained Skills will instead gain Attack speed periodically while being used. Supported Skills have 8% more Attack speed for each)
+- 제한/충돌: 직접 사용하는 공격에 적용됩니다. 보조 대상 스킬을 사용할 때마다 공격 속도가 증폭되지만, 짧은 시간 내에 너무 자주 사용하면 스킬을 사용할 수 없게 됩니다. 지속형 스킬은 그 대신 사용하는 동안 주기적으로 공격 속도를 얻습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Calculated Traps (계산된 덫)
+- 태그: 보조, 덫
+- 제한/스탯: 등급: 4 (아이템 레벨 45); 유형: 계산된 덫; 소모 배율: 110%; 보조 요구사항: +5 지능
+- 툴팁: 덫 스킬에 적용됩니다. 덫이 적의 접근으로 발동하지 않지만, 기폭 스킬로 기폭할 수 있게 되며 주는 피해가 증폭됩니다. / 보조 대상 스킬로 주는 덫 피해 15% 증폭 / 보조 대상 덫이 적에 의해 발동되지 않음 / 보조 대상 덫을 기폭 스킬로 기폭 가능
+- 조건 문구: 덫 스킬에 적용됩니다. 덫이 적의 접근으로 발동하지 않지만, 기폭 스킬로 기폭할 수 있게 되며 주는 피해가 증폭됩니다. / 보조 대상 덫이 적에 의해 발동되지 않음 / 보조 대상 덫을 기폭 스킬로 기폭 가능 (영문: Supports Trap Skills, preventing them from being Triggered when enemies approach them, but instead allow them to be Detonated by Detonators, dealing more Damage. Supported Skills deal 15% more Trap Damage Supported Traps cannot be Triggered by Enemies Supported Traps can be Detonated by Detonator sk)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Caltrops (마름쇠)
+- 태그: 보조, 공격, 발동, 투사체, 효과 범위, 지속시간, 위해 요소
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 마름쇠; 소모 배율: 120%; 공격 속도: 0.00 초; 보조 요구사항: +5 민첩
+- 툴팁: 원거리 창 공격에 적용됩니다. 보조 대상 스킬이 생성하는 투사체의 비행이 종료되면 마름쇠가 생성됩니다. / 적에 의해 발동하면 힘줄 절단을 유발하고 공격 범위 피해를 줍니다. 마름쇠는 발동 시 파괴되고, 한 번에 최대 20개의 마름쇠가 활성화되어 있을 수 있습니다. / 하위 스킬: 보조, 마름쇠 / 보조 대상 스킬로 생성된 투사체의 비행이 종료되면 마름쇠 발동 / 가시 피해 증가 및 감소가 이 스킬의 명중 피해에도 적용 / 명중 시 힘줄 절단 / 마름쇠 반경 0.5미터 / 투사체의 충격 지점으로부터 3미터 반경 내에 마름쇠가 떨어짐 / 마름쇠 1개 생성 / 마름쇠 지속시간 8초
+- 조건 문구: 원거리 창 공격에 적용됩니다. 보조 대상 스킬이 생성하는 투사체의 비행이 종료되면 마름쇠가 생성됩니다. / 적에 의해 발동하면 힘줄 절단을 유발하고 공격 범위 피해를 줍니다. 마름쇠는 발동 시 파괴되고, 한 번에 최대 20개의 마름쇠가 활성화되어 있을 수 있습니다. / 보조 대상 스킬로 생성된 투사체의 비행이 종료되면 마름쇠 발동 / 명중 시 힘줄 절단 (영문: Supports ranged Spear Attacks. Supported Skills create Caltrops when Projectiles they create reach the end of their flight. Projectiles from Supported Skills Trigger Caltrops when they reach the end of their flight)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Cannibalism (식인 I)
+- 태그: 보조, 버프, 유지형
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 식인; 추가 점유: 15 정신력; 보조 요구사항: +5 힘
+- 툴팁: 유지형 버프 스킬에 적용됩니다. 스킬이 활성화되어 있는 동안 처치 시 생명력을 회복합니다. / 보조 대상 스킬이 활성화된 동안 처치 시 생명력의 2% 회복
+- 조건 문구: 유지형 버프 스킬에 적용됩니다. 스킬이 활성화되어 있는 동안 처치 시 생명력을 회복합니다. / 보조 대상 스킬이 활성화된 동안 처치 시 생명력의 2% 회복 (영문: Supports Persistent Buff Skills, causing you to recover Life on kill while the Skill is active. 2% of maximum Life recovered on kill while a Supported Skill is active)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 4 (아이템 레벨 45); 유형: 식인; 추가 점유: 30 정신력; 보조 요구사항: +5 힘 / 유지형 버프 스킬에 적용됩니다. 스킬이 활성화되어 있는 동안 처치 시 생명력을 회복합니다. / 보조 대상 스킬이 활성화된 동안 처치 시 생명력의 3% 회복
+
+## Catalysing Elements (촉진시키는 원소)
+- 태그: 보조, 주문, 공격, 발동, 효과 범위, 번개, 냉기, 화염
+- 제한/스탯: 등급: 5 (아이템 레벨 55); 유형: 원소 방출; 보조 요구사항: +5 지능
+- 툴팁: 원소 지대 효과의 증폭을 받는 스킬에 적용되어, 스킬이 동료의 원소 지대 효과로 향상될 때 해당하는 유형의 촉진시키는 방출을 발동합니다. / 보조 대상 스킬이 원소 지대 효과로 향상될 때 발동되어 해당하는 원소 피해를 줍니다. / 보조 대상 스킬이 원소 지대 효과로 향상될 때 발동되어, 무기 공격력에 기반하지 않은 해당하는 원소의 공격 피해를 줍니다. / 하위 스킬: 보조, 촉진시키는 방출 (<<support_context_attack>>), 화염, 번개, 냉기, 촉진시키는 방출 (<<support_context_attack>>), 화염, 번개, 냉기 / 보조 대상 스킬이 원소 지대 효과로 향상되면 일치하는 촉진시키는 방출 스킬 발동 / 방출 반경 2미터 / (9—298)~(13—446) 화염 피해 / 방출 반경 2미터 / (1—37)~(21—707) 번개 피해 / 방출 반경 2미터 / (7—250)~(11—375) 냉기 피해 / 방출 반경 2미터 / 방출 반경 2미터 / 기본 화염 피해 (9—298)~(13—446) / 방출 반경 2미터 / 기본 번개 피해 (1—37)~(21—707) / 방출 반경 2미터 / 기본 냉기 피해 (7—250)~(11—375) / 방출 반경 2미터
+- 조건 문구: 원소 지대 효과의 증폭을 받는 스킬에 적용되어, 스킬이 동료의 원소 지대 효과로 향상될 때 해당하는 유형의 촉진시키는 방출을 발동합니다. / 보조 대상 스킬이 원소 지대 효과로 향상될 때 발동되어 해당하는 원소 피해를 줍니다. / 보조 대상 스킬이 원소 지대 효과로 향상될 때 발동되어, 무기 공격력에 기반하지 않은 해당하는 원소의 공격 피해를 줍니다. / 보조 대상 스킬이 원소 지대 효과로 향상되면 일치하는 촉진시키는 방출 스킬 발동 (영문: Supports Skills which are boosted by Elemental Ground Surfaces, Triggering Catalysing Discharge of the corresponding type when they are boosted by an allied Elemental Ground Surface. Supported Skills Trigger the Matching Catalysing Discharge skill when boosted by an Elemental Ground Surface)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Chain (연쇄 I)
+- 태그: 보조, 투사체, 연쇄
+- 제한/스탯: 등급: 1; 유형: 연쇄; 보조 요구사항: +5 민첩
+- 툴팁: 투사체 스킬과 연쇄하는 스킬에 적용됩니다. 보조 대상 스킬이 연쇄하는 횟수가 늘어납니다. / 보조 대상 스킬 연쇄 +1회 / 연쇄 후 보조 대상 스킬로 주는 명중 피해 30% 감폭
+- 조건 문구: 투사체 스킬과 연쇄하는 스킬에 적용됩니다. 보조 대상 스킬이 연쇄하는 횟수가 늘어납니다. / 보조 대상 스킬 연쇄 +1회 / 연쇄 후 보조 대상 스킬로 주는 명중 피해 30% 감폭 (영문: Supports Projectile Skills and any other Skills that Chain, causing them to Chain additional times. Supported Skills Chain +1 times Supported Skills deal 30% less Hit damage after Chaining)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 2 (아이템 레벨 16); 유형: 연쇄; 보조 요구사항: +5 민첩 / 투사체 스킬과 연쇄하는 스킬에 적용됩니다. 보조 대상 스킬이 연쇄하는 횟수가 늘어납니다. / 보조 대상 스킬 연쇄 +2회 / 연쇄 후 보조 대상 스킬로 주는 명중 피해 50% 감폭
+- 등급 III 차이: 등급: 5 (아이템 레벨 55); 유형: 연쇄; 보조 요구사항: +5 민첩 / 투사체 스킬과 연쇄하는 스킬에 적용됩니다. 보조 대상 스킬이 연쇄하는 횟수가 늘어납니다. / 보조 대상 스킬 연쇄 +2회 / 연쇄 후 보조 대상 스킬로 주는 명중 피해 40% 감폭
+
+## Chain Reaction (연쇄 반응)
+- 태그: 보조, 덫
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 연쇄 반응; 소모 배율: 120%; 보조 요구사항: +5 민첩
+- 툴팁: 덫 스킬에 적용되어, 매복 시 순차적으로 발동하는 덫 하나당 주는 피해를 증폭시킵니다. / 보조 대상 스킬로 주는 덫 피해 25% 감폭 / 은신 상태를 벗어날 때 이전에 발동한 덫 하나당 보조 대상 스킬로 주는 피해 10% 증폭
+- 조건 문구: 덫 스킬에 적용되어, 매복 시 순차적으로 발동하는 덫 하나당 주는 피해를 증폭시킵니다. / 은신 상태를 벗어날 때 이전에 발동한 덫 하나당 보조 대상 스킬로 주는 피해 10% 증폭 (영문: Supports Trap Skills, causing them to deal more damage for each Trap Triggered in sequence when you Ambush. Supported Skills deal 25% less Trap Damage Supported Skills deal 10% more Damage for each previous Trap Triggered when leaving Stealth)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Chaos Attunement (카오스 조율)
+- 태그: 보조, 카오스
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 카오스 조율; 소모 배율: 120%; 보조 요구사항: +5 지능
+- 툴팁: 명중하는 스킬에 적용됩니다. 스킬이 공격이 카오스 피해를 획득하지만 마나 소모가 커집니다. / 보조 대상 스킬이 피해의 20%를 추가 카오스 피해로 획득
+- 조건 문구: 명중하는 스킬에 적용됩니다. 스킬이 공격이 카오스 피해를 획득하지만 마나 소모가 커집니다. / 보조 대상 스킬이 피해의 20%를 추가 카오스 피해로 획득 (영문: Supports any Skill that Hits, causing it to Gain Chaos damage but cost more Mana. Supported Skills Gain 20% of Damage as extra Chaos Damage)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Chaos Mastery (카오스 숙련)
+- 태그: 보조, 카오스
+- 제한/스탯: 등급: 5 (아이템 레벨 55); 유형: 숙련; 보조 요구사항: +5 지능
+- 툴팁: 카오스 스킬에 적용되어, 레벨을 1 추가합니다. 레벨이 없는 스킬에는 적용되지 않습니다. / 보조 대상 카오스 스킬 레벨 +1
+- 제한/충돌: 카오스 스킬에 적용되어, 레벨을 1 추가합니다. 레벨이 없는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Chaotic Freeze (혼돈의 동결)
+- 태그: 보조, 주문, 카오스
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 혼돈의 동결; 보조 요구사항: +5 지능
+- 툴팁: 비-상태 이상 지속 카오스 피해를 주는 주문에 적용됩니다. 보조 대상 스킬로 유발한 디버프로 인해 지속 피해를 받는 대상이 받는 모든 카오스 피해 명중이 동결을 축적합니다. 소환수가 사용하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬로 지속 피해를 받는 대상에 명중한 카오스 피해가 동결 축적에 반영
+- 제한/충돌: 비-상태 이상 지속 카오스 피해를 주는 주문에 적용됩니다. 보조 대상 스킬로 유발한 디버프로 인해 지속 피해를 받는 대상이 받는 모든 카오스 피해 명중이 동결을 축적합니다. 소환수가 사용하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Charge Inhibitor (충전 억제자)
+- 태그: 보조, 주문
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 충전 억제자; 보조 요구사항: +5 민첩
+- 툴팁: 직접 사용하거나 발동시키는 스킬에 적용됩니다. 충전이 있을 경우 보조 대상 스킬이 주는 피해가 증폭되지만, 보조 대상 스킬이 주입을 소모하지 않습니다. 사용하려면 충전이 필요한 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 충전 소모 불가 / 충전 보유 시 보조 대상 스킬로 주는 피해 15% 증폭
+- 조건 문구: 직접 사용하거나 발동시키는 스킬에 적용됩니다. 충전이 있을 경우 보조 대상 스킬이 주는 피해가 증폭되지만, 보조 대상 스킬이 주입을 소모하지 않습니다. 사용하려면 충전이 필요한 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 충전 소모 불가 / 충전 보유 시 보조 대상 스킬로 주는 피해 15% 증폭 (영문: Supports any Skill you use or Trigger yourself, causing it to deal more Damage if you have a Charge but prevents it from consuming Charges. Cannot Support Skills which require Charges to be used. Supported Skills cannot consume Charges Supported Skills deal 15% more damage if you have a Charge)
+- 제한/충돌: 직접 사용하거나 발동시키는 스킬에 적용됩니다. 충전이 있을 경우 보조 대상 스킬이 주는 피해가 증폭되지만, 보조 대상 스킬이 주입을 소모하지 않습니다. 사용하려면 충전이 필요한 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Charge Profusion (넘치는 충전 I)
+- 태그: 보조, 
+- 제한/스탯: 등급: 1; 유형: 넘치는 충전; 소모 배율: 120%; 보조 요구사항: +5 민첩
+- 툴팁: 충전을 생성하는 스킬에 적용됩니다. 스킬이 충전을 생성할 때 일정 확률로 추가 충전을 생성합니다. / 보조 대상 스킬이 30%의 확률로 / 충전 1개 추가 부여
+- 조건 문구: 충전을 생성하는 스킬에 적용됩니다. 스킬이 충전을 생성할 때 일정 확률로 추가 충전을 생성합니다. / 보조 대상 스킬이 30%의 확률로 / 충전 1개 추가 부여 (영문: Supports Skills that can generate Charges, giving them a chance to generate an additional Charge when they do so. Supported Skills have 30% chance to grant an additional Charge)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 5 (아이템 레벨 55); 유형: 넘치는 충전; 소모 배율: 120%; 보조 요구사항: +5 민첩 / 충전을 생성하는 스킬에 적용됩니다. 스킬이 충전을 생성할 때 일정 확률로 추가 충전을 생성하고, 일정 확률로 무작위 유형의 추가 충전을 생성합니다. / 보조 대상 스킬이 30%의 확률로 / 충전 1개 추가 부여 / 보조 대상 스킬이 15%의 확률로 / 무작위 충전 1개 추가 부여
+
+## Charged Mark (충전된 징표)
+- 태그: 보조, 주문, 발동, 효과 범위, 징표, 지속시간
+- 제한/스탯: 등급: 5 (아이템 레벨 55); 유형: 충전된 징표; 보조 요구사항: +5 민첩
+- 툴팁: 징표 스킬에 적용됩니다. 보조 대상 스킬이 활성화되면 충전된 징표가 발동합니다. 충전된 징표는 대상의 위치에 감전 지대를 생성합니다. / 하위 스킬: 보조, 충전된 징표 / 보조 대상 징표 스킬 활성화 시 충전된 징표 발동 / 감전 지대 반경 (1.4—2.3)미터 / 지속시간이 6초인 감전 지대 생성
+- 조건 문구: 징표 스킬에 적용됩니다. 보조 대상 스킬이 활성화되면 충전된 징표가 발동합니다. 충전된 징표는 대상의 위치에 감전 지대를 생성합니다. / 하위 스킬: 보조, 충전된 징표 / 보조 대상 징표 스킬 활성화 시 충전된 징표 발동 (영문: Supports Mark Skills, causing them to Trigger Charged Mark when they are Activated. Charged Mark creates Shocked Ground at the target's location. Supported Mark Skills Trigger Charged Mark when they are Activated)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Charged Shots (충전 사격 I)
+- 태그: 보조, 공격, 투사체
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 충전 사격; 소모 배율: 110%; 보조 요구사항: +5 민첩
+- 툴팁: 명중하는 활 공격에 적용됩니다. 보조 대상 스킬로 세 번 사격할 때마다 마나 소모량의 일부를 회복하고 피해를 추가 번개 피해로 획득합니다. / 보조 대상 스킬 3번 사격 시 1번 충전 사격 / 보조 대상 스킬로 충전 사격 시 피해의 30%를 추가 번개 피해로 획득 / 보조 대상 스킬로 충전 사격 시 마나 소모량의 100% 회복
+- 조건 문구: 명중하는 활 공격에 적용됩니다. 보조 대상 스킬로 세 번 사격할 때마다 마나 소모량의 일부를 회복하고 피해를 추가 번개 피해로 획득합니다. / 보조 대상 스킬 3번 사격 시 1번 충전 사격 / 보조 대상 스킬로 충전 사격 시 피해의 30%를 추가 번개 피해로 획득 / 보조 대상 스킬로 충전 사격 시 마나 소모량의 100% 회복 (영문: Supports Bow Attacks that Hit. Every third shot with Supported Skills restores a portion of its Mana cost and Gains damage as extra Lightning damage. One in every 3 shots with Supported Skills is a Charged Shot Charged Shots with Supported Skills Gain 30% of Damage as extra Lightning Damage Charged )
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 5 (아이템 레벨 55); 유형: 충전 사격; 소모 배율: 120%; 보조 요구사항: +5 민첩 / 명중하는 활 공격에 적용됩니다. 보조 대상 스킬로 세 번 사격할 때마다 피해를 추가 번개 피해로 획득합니다. / 보조 대상 스킬 3번 사격 시 1번 충전 사격 / 보조 대상 스킬로 충전 사격 시 피해의 60%를 추가 번개 피해로 획득
+
+## Charged Sparks (충전된 전기불꽃)
+- 태그: 보조, 발동, 투사체, 번개, 지속시간
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 충전된 전기불꽃; 보조 요구사항: +5 지능
+- 툴팁: 충전을 생성하는 스킬에 적용됩니다. 보조 대상 스킬로 권능 충전을 생성하면, 다음 몇 회의 주문 시전 시 충전된 전기불꽃을 발동시키는 버프를 얻습니다. / 하위 스킬: 보조, 기본 / 보조 대상 스킬로 권능 충전 생성 시, 다음 3회의 주문 시전 시 전기불꽃을 발동시키는 버프 획득 / (1—8)~(7—144) 번개 피해 / 투사체 (4—9)개 발사 / 투사체 지속시간 2초 / 동시에 발사된 투사체가 동일한 대상에게 / 0.66초마다 최대 1번 명중 가능
+- 조건 문구: 충전을 생성하는 스킬에 적용됩니다. 보조 대상 스킬로 권능 충전을 생성하면, 다음 몇 회의 주문 시전 시 충전된 전기불꽃을 발동시키는 버프를 얻습니다. / 보조 대상 스킬로 권능 충전 생성 시, 다음 3회의 주문 시전 시 전기불꽃을 발동시키는 버프 획득 / 동시에 발사된 투사체가 동일한 대상에게 / 0.66초마다 최대 1번 명중 가능 (영문: Supports Skills which generate Charges. Generating a Power Charge with Supported Skills provides a Buff that causes your next Spell casts to Trigger Charged Sparks. Generate a Power Charge with Supported Skills provides a Buff that causes your next 3 Spell casts to Trigger Spark)
+- 제한/충돌: 동시에 발사된 투사체가 동일한 대상에게 / 0.66초마다 최대 1번 명중 가능 / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Cirel's Cultivation (키렐의 함양)
+- 태그: 보조, 혈통, 토템
+- 제한/스탯: 유형: 토템 제어; 소모 배율: 115%; 요구 사항: 레벨 65; 보조 요구사항: +5 힘
+- 툴팁: 토템을 생성하는 스킬에 적용되어 그 토템을 1개 넘게 보유하지 못하게 하지만, 토템 주변에 있는 동료의 토템 개수에 따라 보조 대상 토템에 큰 혜택을 부여합니다. 소환수가 사용하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 한 번에 하나의 토템만 활성화 가능 / 효과 반경 내 동료의 토템 하나당 보조 대상 스킬로 생성된 토템의 효과 범위 5% 증가 / 효과 반경 내 동료의 토템 하나당 보조 대상 스킬로 생성된 토템이 주는 피해 10% 증폭 / 보조 대상 스킬로 생성된 토템이 효과 반경 내 동료의 토템 하나당 1초마다 생명력 최대치의 1% 재생 / 4미터 반경 내 동료의 토템 계산 / 보조 대상 토템이 효과 반경 내 토템 최대 5개 / 보유 시까지 혜택 획득
+- 조건 문구: 효과 반경 내 동료의 토템 하나당 보조 대상 스킬로 생성된 토템의 효과 범위 5% 증가 / 효과 반경 내 동료의 토템 하나당 보조 대상 스킬로 생성된 토템이 주는 피해 10% 증폭 / 보조 대상 스킬로 생성된 토템이 효과 반경 내 동료의 토템 하나당 1초마다 생명력 최대치의 1% 재생 / 보조 대상 토템이 효과 반경 내 토템 최대 5개 / 보유 시까지 혜택 획득 (영문: Supports Skills which create Totems, preventing you from having more than one of that Totem but granting significant benefits for Supported Totems based how many allied Totems are near them. Does not Support Skills used by Minions. Supported Skills can only have one active Totem Totems created by Su)
+- 제한/충돌: 토템을 생성하는 스킬에 적용되어 그 토템을 1개 넘게 보유하지 못하게 하지만, 토템 주변에 있는 동료의 토템 개수에 따라 보조 대상 토템에 큰 혜택을 부여합니다. 소환수가 사용하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Clarity (명상 I)
+- 태그: 보조, 버프, 유지형
+- 제한/스탯: 등급: 1; 유형: 명상; 추가 점유: 10 정신력; 보조 요구사항: +5 지능
+- 툴팁: 유지형 버프 스킬에 적용됩니다. 스킬이 활성화되어 있는 동안 마나 재생이 증가합니다. / 보조 대상 스킬이 활성화된 동안 마나 재생 속도 30% 증가
+- 조건 문구: 유지형 버프 스킬에 적용됩니다. 스킬이 활성화되어 있는 동안 마나 재생이 증가합니다. / 보조 대상 스킬이 활성화된 동안 마나 재생 속도 30% 증가 (영문: Supports Persistent Buff Skills, causing you to gain increased Mana Regeneration while the Skill is active. 30% Increased Mana Regeneration Rate while a Supported Skill is active)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 4 (아이템 레벨 45); 유형: 명상; 추가 점유: 20 정신력; 보조 요구사항: +5 지능 / 유지형 버프 스킬에 적용됩니다. 스킬이 활성화되어 있는 동안 마나 재생이 증가합니다. / 보조 대상 스킬이 활성화된 동안 마나 재생 속도 50% 증가
+
+## Clash (격돌)
+- 태그: 보조, 공격, 근접
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 격돌; 소모 배율: 120%; 보조 요구사항: +5 힘
+- 툴팁: 명중하는 근접 공격에 적용됩니다. 플레이어의 남은 생명력 백분율이 타격한 대상보다 낮은 경우 보조 대상 스킬로 주는 피해가 커지지만, 반대의 경우 주는 피해가 줄어듭니다. / 보조 대상 스킬이 플레이어보다 남은 생명력 백분율이 높은 적에게 주는 근접 피해 40% 증폭, 플레이어보다 남은 생명력 백분율이 낮은 적에게 주는 근접 피해 20% 감폭
+- 조건 문구: 명중하는 근접 공격에 적용됩니다. 플레이어의 남은 생명력 백분율이 타격한 대상보다 낮은 경우 보조 대상 스킬로 주는 피해가 커지지만, 반대의 경우 주는 피해가 줄어듭니다. (영문: Supports Melee Attacks that Hit. Supported Skills deal more damage while you have a lower percentage of your Life remaining than the target struck, but less damage when the reverse is true. Supported Skills deal 40% more Melee Damage against Enemies with a higher percentage of their Life remaining t)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Cleaving Stance (쪼개기 태세)
+- 태그: 보조, 
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 쪼개기 태세; 소모 배율: 120%; 보조 요구사항: +5 민첩
+- 툴팁: 플레이어를 준비 태세에 진입시키는 스킬에 적용됩니다. 준비 상태에서 사용하는 스킬의 효과 범위가 증가합니다. / 보조 대상 준비 태세에서 사용하는 스킬의 효과 범위 25% 증가
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Close Combat (근접 전투 I)
+- 태그: 보조, 공격
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 근접 전투; 소모 배율: 120%; 보조 요구사항: +5 민첩
+- 툴팁: 명중하는 공격에 적용됩니다. 플레이어와 근접해 있는 정도에 따라 대상에게 주는 피해가 커집니다. / 보조 대상 스킬이 플레이어로부터 1미터 내에 있는 / 적들에게 주는 공격 피해 20% 증폭, / 보너스는 점차 감소하여 3.5미터 이상이 되면 없어짐
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 5 (아이템 레벨 55); 유형: 근접 전투; 소모 배율: 120%; 보조 요구사항: +5 민첩 / 명중하는 공격에 적용됩니다. 플레이어와 근접해 있는 정도에 따라 대상에게 주는 피해가 커집니다. / 보조 대상 스킬이 플레이어로부터 1미터 내에 있는 / 적들에게 주는 공격 피해 30% 증폭, / 보너스는 점차 감소하여 3.5미터 이상이 되면 없어짐
+
+## Cloud Of Vipers (독사 구름)
+- 태그: 보조, 주문, 공격, 발동, 효과 범위, 지속형, 물리, 지속시간, 반복 가능
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 독사 구름; 소모 배율: 120%; 보조 요구사항: +5 민첩
+- 툴팁: 독성 가스 구름을 생성하는 스킬에 적용됩니다. 가스 구름에 독사가 들끓어 주기적으로 적을 물고 피해를 주며 감속시킵니다. / 하위 스킬: 보조, 독사 구름 (<<support_context_attack>>), 독사 구름 (<<support_context_spell>>) / 보조 대상 스킬이 가스 구름 생성 시 독사 구름 발동 / 0.33초마다 독사 부착 / 부착된 독사 하나당 적 15% 감속 / 적마다 독사 최대 2마리 부착 가능 / 독사가 최대 1초까지 부착되어 있음 / (1—51)~(2—77) 물리 피해 / 0.33초마다 독사 부착 / 부착된 독사 하나당 적 15% 감속 / 적마다 독사 최대 2마리 부착 가능 / 독사가 최대 1초까지 부착되어 있음
+- 조건 문구: 보조 대상 스킬이 가스 구름 생성 시 독사 구름 발동 / 0.33초마다 독사 부착 / 부착된 독사 하나당 적 15% 감속 / 적마다 독사 최대 2마리 부착 가능 (영문: Supports Skills that create Poisonous gas clouds, causing them to be riddled with vipers that periodically bite enemies, damaging and Slowing them. Supported Skill Triggers Cloud of Vipers on creating a gas cloud)
+- 제한/충돌: 독사가 최대 1초까지 부착되어 있음 / 독사가 최대 1초까지 부착되어 있음 / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Cold Attunement (냉기 조율)
+- 태그: 보조, 냉기
+- 제한/스탯: 등급: 1; 유형: 냉기 조율; 보조 요구사항: +5 지능
+- 툴팁: 명중하는 스킬에 적용됩니다. 스킬이 냉기 피해를 획득하지만 화염 피해와 번개 피해는 줄어듭니다. / 보조 대상 스킬이 피해의 25%를 추가 냉기 피해로 획득 / 보조 대상 스킬로 주는 화염 및 번개 피해 50% 감폭
+- 조건 문구: 명중하는 스킬에 적용됩니다. 스킬이 냉기 피해를 획득하지만 화염 피해와 번개 피해는 줄어듭니다. / 보조 대상 스킬이 피해의 25%를 추가 냉기 피해로 획득 (영문: Supports any Skill that Hits, causing it to Gain Cold damage but deal less Fire and Lightning damage. Supported Skills Gain 25% of Damage as Extra Cold Damage Supported Skills deal 50% less Fire and Lightning Damage)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Cold Exposure (냉기 노출)
+- 태그: 보조, 냉기, 지속시간
+- 제한/스탯: 등급: 4 (아이템 레벨 45); 유형: 냉기 노출; 소모 배율: 120%; 보조 요구사항: +5 지능
+- 툴팁: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 동결 유발 시 노출을 유발합니다. / 보조 대상 스킬이 동결 유발 시 8초 동안 노출 유발
+- 조건 문구: 보조 대상 스킬이 동결 유발 시 8초 동안 노출 유발 (영문: Supports any Skill that Hits, causing it to inflict Exposure when it inflicts Freeze. Supported Skills inflict Exposure for 8 seconds on inflicting Freeze)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Cold Inhibitor (냉기 억제자)
+- 태그: 보조, 냉기
+- 제한/스탯: 등급: 4 (아이템 레벨 45); 유형: 주입 억제자; 보조 요구사항: +5 지능
+- 툴팁: 직접 사용하거나 발동하는 주입 가능한 주문에 적용됩니다. 냉기 주입이 있을 경우 보조 대상 주문이 주는 화염 및 번개 피해가 증폭되지만, 보조 대상 스킬이 냉기 주입을 소모하지 않습니다. / 보조 대상 스킬이 냉기 주입 소모 불가 / 냉기 주입 보유 시 보조 대상 스킬로 주는 화염 및 번개 피해 15% 증폭
+- 조건 문구: 직접 사용하거나 발동하는 주입 가능한 주문에 적용됩니다. 냉기 주입이 있을 경우 보조 대상 주문이 주는 화염 및 번개 피해가 증폭되지만, 보조 대상 스킬이 냉기 주입을 소모하지 않습니다. / 보조 대상 스킬이 냉기 주입 소모 불가 (영문: Supports Infusible Spells you use or Trigger yourself, causing them to deal more Fire and Lightning Damage if you have a Cold Infusion but prevents them from consuming Cold Infusions. Supported Skills cannot consume Cold Infusions Supported Skills deal 15% more Fire and Lightning Damage if you have )
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Cold Mastery (냉기 숙련)
+- 태그: 보조, 냉기
+- 제한/스탯: 등급: 5 (아이템 레벨 55); 유형: 숙련; 보조 요구사항: +5 지능
+- 툴팁: 냉기 스킬에 적용되어, 레벨을 1 추가합니다. 레벨이 없는 스킬에는 적용되지 않습니다. / 보조 대상 냉기 스킬 레벨 +1
+- 제한/충돌: 냉기 스킬에 적용되어, 레벨을 1 추가합니다. 레벨이 없는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Combo Finisher (연계 마무리 I)
+- 태그: 보조, 공격, 근접, 타격, 조건부
+- 제한/스탯: 등급: 1; 유형: 연계 마무리; 보조 요구사항: +5 민첩
+- 툴팁: 직접 사용하는 근접 공격에 적용됩니다. 보조 대상 스킬은 연계가 충분히 축적될 때까지 사용할 수 없지만, 주는 피해가 증가합니다. 이미 연계되는 스킬에는 적용되지 않습니다. / 보조 대상 스킬로 주는 피해 40% 증폭 / 보조 대상 스킬을 사용하려면 연계 6 필요
+- 제한/충돌: 직접 사용하는 근접 공격에 적용됩니다. 보조 대상 스킬은 연계가 충분히 축적될 때까지 사용할 수 없지만, 주는 피해가 증가합니다. 이미 연계되는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 3 (아이템 레벨 33); 유형: 연계 마무리; 보조 요구사항: +5 민첩 / 직접 사용하는 근접 공격에 적용됩니다. 보조 대상 스킬은 연계가 충분히 축적될 때까지 사용할 수 없지만, 주는 피해가 크게 증가합니다. 이미 연계되는 스킬에는 적용되지 않습니다. / 보조 대상 스킬로 주는 피해 50% 증폭 / 보조 대상 스킬을 사용하려면 연계 8 필요
+
 ## 미확인
 
-- Brambleslam
-- Breachlord's Amalgam
-- Breachlord's Rift
-- Break Endurance
-- Break Posture
-- Breaking Pin
-- Brink I
-- Brink II
-- Brittle Armour
-- Brutality I
-- Brutality II
-- Burgeon I
-- Burgeon II
-- Burning Inscription
-- Burst Nova
-- Bursting Plague
-- Cadence
-- Calculated Traps
-- Caltrops
-- Cannibalism I
-- Cannibalism II
-- Catalysing Elements
-- Chain I
-- Chain II
-- Chain III
-- Chain Reaction
-- Chaos Attunement
-- Chaos Mastery
-- Chaotic Freeze
-- Charge Inhibitor
-- Charge Profusion I
-- Charge Profusion II
-- Charged Mark
-- Charged Shots I
-- Charged Shots II
-- Charged Sparks
-- Cirel's Cultivation
-- Clarity I
-- Clarity II
-- Clash
-- Cleaving Stance
-- Close Combat I
-- Close Combat II
-- Cloud Of Vipers
-- Cold Attunement
-- Cold Exposure
-- Cold Inhibitor
-- Cold Mastery
-- Combo Finisher I
-- Combo Finisher II
 - Combustion
 - Compound Fracture
 - Compressed Duration I
