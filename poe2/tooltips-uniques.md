@@ -2,11 +2,11 @@
 
 > 가져온 날짜: 2026-12-22
 > 게임 버전: 1.0
-> 수록 항목: 진행 중 100 / 목표 500 (이름 사전 고유템 272 + PoB Uniques 영문 이름 합집합 500. 예상 514~518과 달리 합집합은 500개였으며, poe2db 한국어 페이지 대조로 최종 확정 중)
+> 수록 항목: 진행 중 200 / 목표 500 (이름 사전 고유템 272 + PoB Uniques 영문 이름 합집합 500. 예상 514~518과 달리 합집합은 500개였으며, poe2db 한국어 페이지 대조로 최종 확정 중)
 > 범위: 고유템 전체. 이름 목록 출발점은 `name-dictionary-toodles.md` 고유템 272개와 PoB `src/Data/Uniques/*.lua` 영문 이름 전체의 합집합이다. 사전에만 있는 이름은 Gatecrasher·Heretic's Veil·Loreweave 3개, PoB에만 있는 이름은 228개다. Grand Spectrum은 PoB에 변형 3종이 있으나 이름 기준 1개로 셌다.
 > 출처: poe2db.tw 한국어판(kr) 페이지. kr 페이지 본문 툴팁이 추출되지 않는 항목은 poe2db 영문판(us) 페이지와 대조해 한글로 옮기고 조건 문구에 영문 원문을 병기했다. 추출이 깨진 문구는 PoB 로컬 데이터로 문구만 대조 확인했다. 재개분(9번 Amor Mandragora부터)은 poe2db 목록 페이지 추출에서 키워드 링크가 빠져 문구가 깨지므로, PoB 로컬 데이터(`src/Data/Uniques/`, 현재 버전 문구)와 poe2db 수치·요구치를 대조해 한글로 옮기고 조건 문구에 영문 원문을 병기했다. 요구 레벨·능력치는 PoB 베이스 데이터(`src/Data/Bases/`) 기준이며 고유템 자체 요구 레벨 표기가 있으면 그쪽을 따랐다. 한글명은 `name-dictionary-toodles.md` 기준, 사전에 없는 이름은 poe2db kr 페이지 제목으로 확인했다.
 > 기준: 20레벨·퀄리티 0% (부여 스킬 레벨 표기 기준)
-> 진행 상태: 알파벳순 수집 중, 100번째 Crown of Thorns까지 수록. 다음 항목은 Cursecarver부터이며, 남은 400개 목록은 파일 맨 아래 「남은 목록」에 있다. 재개 시 그 목록 순서대로 이어서 수집하고 완료 후 목록을 지울 것.
+> 진행 상태: 알파벳순 수집 중, 200번째 Hinekora's Sight까지 수록. 다음 항목은 Hinekora's Will부터이며, 남은 300개 목록은 파일 맨 아래 「남은 목록」에 있다. 재개 시 그 목록 순서대로 이어서 수집하고 완료 후 목록을 지울 것.
 
 ## Ab Aeterno (아브 아이테르노)
 - 태그: 장화 / 우수한 허벅지 방어구 (Grand Cuisses), 방어도 89·회피 81·에너지 보호막 25
@@ -629,110 +629,642 @@
 - 툴팁: 에너지 보호막 최대치 +(100—150) / 스킬 사용 시 생명력 5 상실 / 물리 가시 피해 (3—5)~(6—10) / 고통의 조율 (Pain Attunement)
 - 조건 문구: 스킬 사용마다 생명력 상실.
 - 제한/충돌: 핵심 노드 고통의 조율 내장.
+## Cursecarver (저주난자)
+- 태그: 마법봉 / Acrid Wand
+- 제한/스탯: 요구 레벨 33, 지능 60
+- 툴팁: 부여 스킬: 20레벨 부패 (Level 20 Decompose) / 주문 피해 (34—44)% 증폭 / 시전 속도 (10—20)% 증가 / 처치한 적 하나당 생명력 10 상실 / 마나 재생 속도 (30—50)% 증가 / 변형 저주(절망·원소 약화·쇠약·시간의 사슬·취약성 중 1개) 스킬 레벨 +4
+- 조건 문구: 처치 시 생명력 상실.
+- 제한/충돌: 부여 스킬 있음, 저주 변형 5종.
+
+## Daevata's Wind (다이바타의 바람)
+- 태그: 창 / War Spear
+- 제한/스탯: 요구 레벨 21, 힘 14·민첩 31
+- 툴팁: 부여 스킬: 창 투척 (Spear Throw, 베이스 내재) / 이 무기의 투사체 속도 (25—35)% 증가 / 물리 피해 (10—15)~(21—26) 추가 / 회피 +100 / 공격 속도 (10—20)% 증가 / 지난 8초 동안 투사체 공격 명중을 준 경우 근접 피해 (30—60)% 증가 / 지난 8초 동안 근접 명중을 준 경우 투사체 피해 (30—60)% 증가
+- 조건 문구: 근접·투사체 명중 교대 시 서로 피해 증가.
+- 제한/충돌: 부여 스킬 있음.
+
+## Daresso's Defiance (다레소의 저항)
+- 태그: 갑옷 / Gladiator Armour
+- 제한/스탯: 요구 레벨 58, 힘 51·민첩 51
+- 툴팁: 적에게 명중당할 때 영광 1 생성 / 방어도 및 회피 (120—160)% 증가 / 힘 및 민첩 +(10—20) / 격분 충전 소모 시마다 다레소의 춤 1 획득 (Gain 1 Daresso's Dance whenever you Consume a Frenzy Charge) / 명중으로 피해를 받을 때 다레소의 춤 1 상실 / 그 명중을 빗겨낼 확률 5%당 방어도 +5%도 원소 피해에 적용 (+5% of Armour also applies to Elemental Damage per 5% Chance to Deflect that Hit)
+- 조건 문구: 격분 충전 소모·피격으로 다레소의 춤 증감, 빗겨내기 확률 비례 방어도 원소 적용.
+
+## Darkness Enthroned (어둠에 대한 경외)
+- 태그: 허리띠 / Fine Belt
+- 제한/스탯: 요구 레벨 62
+- 툴팁: 호신부 슬롯 (1—2)개 / 플라스크가 1초마다 충전 (0.25—0.33)개 획득 / 장착한 강화 아이템 효과 (50—100)% 증가 / 장착한 아이템 보너스를 갑옷·장화·장갑·투구·방패 중 하나의 부위인 것처럼 받음 (변형 5종 중 1개)
+- 조건 문구: 소켓 강화 효과 증폭, 부위 변형 선택형.
+- 제한/충돌: 부위 변형 아이템.
+
+## Darkray Vectors (어두운 빛의 궤적)
+- 태그: 장화 / Braced Sabatons
+- 제한/스탯: 요구 레벨 16, 힘 14·민첩 14
+- 툴팁: 방어도 및 회피 (50—100)% 증가 / 번개 저항 +(20—30)% / 시야 반경 25% 감소 / 격분 충전 하나당 이동 속도 5% 증가 / 격분 충전 최대치 +1
+- 조건 문구: 격분 충전 수 비례 이동 속도.
+
+## Death Articulated (또렷하게 들려오는 죽음)
+- 태그: 장갑 / Ornate Gauntlets
+- 제한/스탯: 요구 레벨 61, 힘 42·민첩 42
+- 툴팁: 방어도 및 회피 (100—150)% 증가 / 공격 속도 (5—10)% 증가 / 카오스 저항 +(17—23)% / 1초마다 생명력 최대치의 5% 상실 / 1초마다 격노 5 재생 / 기본 격노 상실 없음
+- 조건 문구: 생명력 지속 상실과 격노 재생·상실 방지 동시 적용.
+
+## Death Rush (죽음의 재촉)
+- 태그: 반지 / Emerald Ring
+- 제한/스탯: 요구 레벨 26
+- 툴팁: 명중도 +(120—160) / 명중도 +(75—125) / 회피 +(75—125) / 물리 공격 피해의 5%를 생명력으로 흡수 / 처치 시 4초 동안 맹공 획득
+- 조건 문구: 처치 시 맹공.
+
+## Death's Hand (죽음의 손길)
+- 태그: 셉터 / Clasped Sceptre
+- 제한/스탯: 요구 레벨 36, 지능 65
+- 툴팁: 부여 스킬: 20레벨 얼음의 심장 (Level 20 Heart of Ice) / 정신력 (30—50)% 증가 / 소환수의 생명력 최대치 (15—30)% 감소 / 소환수가 부활할 때 10초 동안 불경한 힘 획득 / 소환수가 부활할 때 10초 동안 불경한 힘 획득 / 소환수가 주는 모든 피해가 동결 축적에 기여 / 소환수 부활 속도 (15—25)% 빨라짐
+- 조건 문구: 소환수 부활 연동 본체·소환수 불경한 힘, 소환수 피해 동결 축적 기여.
+- 제한/충돌: 부여 스킬 있음.
+
+## Death's Harp (죽음의 하프)
+- 태그: 활 / Dualstring Bow
+- 제한/스탯: 요구 레벨 28, 민첩 52
+- 툴팁: 활 공격이 화살 1개 추가 발사 / 치명타 피해 보너스 +(20—25)% / 활 공격이 화살 3개 추가 발사 / 처치한 적 하나당 생명력 (20—30) 획득 / 처치한 적 하나당 마나 (12—18) 획득
+- 조건 문구: 화살 총 4개 추가 발사.
+
+## Deathblow (죽음의 일격)
+- 태그: 장갑 / Doubled Gauntlets
+- 제한/스탯: 요구 레벨 33, 힘 24·민첩 24
+- 툴팁: 방어도 및 회피 (100—150)% 증가 / 공격 속도 (5—10)% 증가 / 처치한 적 하나당 생명력 (20—30) 획득 / 처치한 적 하나당 마나 (20—30) 획득 / 처치한 희귀·고유 적의 힘 하나당 사신의 손길 1 획득 (Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies) / 마무리 타격 (Culling Strike)
+- 조건 문구: 희귀·고유 처치 힘 비례 사신의 손길 획득.
+
+## Deathrattle (단말마의 숨소리)
+- 태그: 집중구 / Twig Focus
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 에너지 보호막 최대치 +(10—20) / 주문 피해 (13—16)% 증폭 / 지능 +(5—10) / 적 처치 시 20% 확률로 에너지 보호막 재충전 시작
+- 조건 문구: 처치 시 확률 재충전 개시.
+
+## Decree of Acuity (예민함의 법령)
+- 태그: 투구 / Ancient Visor
+- 제한/스탯: 요구 레벨 65, 힘 59·민첩 59
+- 툴팁: 방어도 및 회피 (150—250)% 증가 / 민첩 +(25—35) / 회피의 (15—30)%를 추가 방어도도 획득 (Gain (15-30)% of Evasion Rating as extra Armour) / 실명 상태임 (You are Blind) / 자신에게 적용되는 실명 효과가 반전됨 (The Effect of Blind on you is reversed)
+- 조건 문구: 상시 실명 효과 반전, 회피 비례 추가 방어도.
+
+## Decree of Flight (비행의 법령)
+- 태그: 장화 / Ancient Leggings
+- 제한/스탯: 요구 레벨 65, 힘 56·지능 56
+- 툴팁: 이동 속도 30% 증가 / 방어도 및 에너지 보호막 (150—200)% 증가 / 구르기 속도 (20—30)% 빨라짐 / 구르기 시 4초 동안 부족한 에너지 보호막의 (10—20)%와 동일한 가호 획득 (Gain Guard equal to (10-20)% of missing Energy Shield for 4 seconds when you Dodge Roll) / 가호 최대량이 대신 에너지 보호막 최대치 기준 / 신성한 비행 (Divine Flight)
+- 조건 문구: 구르기 시 부족한 보호막 비례 가호.
+
+## Decree of Loyalty (충성의 법령)
+- 태그: 갑옷 / Ancient Mail
+- 제한/스탯: 요구 레벨 70, 힘 67·지능 67
+- 툴팁: 방어도 및 에너지 보호막 (100—200)% 증가 / 힘 및 지능 +(15—25) / 카오스 저항 최대치 +(1—5)% / 카오스 저항이 0%를 초과하는 1%마다 생명력 최대치의 1%를 두 배의 방어도도 전환 (Convert 1% of maximum Life to twice as much Armour per 1% Chaos Resistance above 0%) / 에너지 보호막이 있는 동안 방어도 (150—200)%로 방어 (Defend with (150-200)% of Armour while you have Energy Shield) / 지속 피해가 에너지 보호막을 우회할 수 없음
+- 조건 문구: 카오스 저항 비례 생명력→방어도 전환, 보호막 보유 시 방어도 증폭 방어.
+
+## Defiance of Destiny (운명의 저항)
+- 태그: 목걸이 / Jade Amulet
+- 제한/스탯: 요구 레벨 56
+- 툴팁: 민첩 +(10—15) / 생명력 최대치 (6—10)% 증가 / 힘 +(10—20) / 마나 재생 속도 (25—40)% 증가 / 적에게 명중당하기 전에 부족한 생명력의 (20—30)% 회복 (Recover (20-30)% of Missing Life before being Hit by an Enemy)
+- 조건 문구: 피격 직전 부족한 생명력 비례 회복.
+
+## Deidbell (죽음의 종)
+- 태그: 투구 / Elite Greathelm
+- 제한/스탯: 요구 레벨 33, 힘 48
+- 툴팁: 방어도 (60—100)% 증가 / 힘 +(10—20) / 함성 속도 (20—30)% 증가 / 함성이 시체를 폭발시켜 그 생명력의 10%만큼 물리 피해 (Warcries Explode Corpses dealing 10% of their Life as Physical Damage) / 함성 스킬 효과 범위 (20—30)% 증가
+- 조건 문구: 함성 시체 폭발, 시체 생명력 비례 물리 피해.
+
+## Demon Stitcher (악마 봉합자)
+- 태그: 장갑 / Intricate Gloves
+- 제한/스탯: 요구 레벨 33, 지능 42
+- 툴팁: 에너지 보호막 최대치 +(40—60) / 생명력 최대치 +(80—120) / 시전 속도 (6—12)% 증가 / 주문 시전 시 생명력 최대치의 (5—15)%를 희생해 그만큼 에너지 보호막 획득 (Sacrifice (5-15)% of maximum Life to gain that much Energy Shield when you Cast a Spell)
+- 조건 문구: 주문 시전마다 생명력 희생→에너지 보호막 전환.
+
+## Dionadair (다이오나데어)
+- 태그: 방패 / Splintered Tower Shield
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 부여 스킬: 방패 들기 (Raise Shield, 베이스 내재) / 방어도 (60—80)% 증가 / 힘 +(10—15) / 1초마다 생명력 (3—5) 재생 / 기절 한계치 20% 감소 / 막는 동안 기절 한계치 2배 (Stun Threshold is Doubled while Blocking)
+- 조건 문구: 막기 중 기절 한계치 배가.
+- 제한/충돌: 부여 스킬 있음.
+
+## Doedre's Damning (도이드리의 파멸)
+- 태그: 반지 / Lazuli Ring
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 마나 최대치 +(20—30) / 모든 원소 저항 +(5—15)% / 처치한 적 하나당 마나 (1—10) 획득 / 저주 1개 추가 적용 가능
+
+## Doedre's Tenure (도이드리의 임기)
+- 태그: 장갑 / Stitched Gloves
+- 제한/스탯: 요구 레벨 16, 지능 22
+- 툴팁: 에너지 보호막 최대치 +(20—30) / 주문 피해 100% 증가 / 지능 +(10—15) / 주문의 총 시전 시간 +0.1초
+- 조건 문구: 주문 시전 시간 고정 증가 페널티.
+
+## Doomfletch (죽음의 깃)
+- 태그: 활 / Composite Bow
+- 제한/스탯: 요구 레벨 22, 민첩 41
+- 툴팁: 물리 피해 (5—7)~(10—12) 추가 / 민첩 +10 / 마나 재생 속도 (30—50)% 증가 / 이 무기의 공격이 물리 피해의 100%를 각 원소의 추가 피해로 획득 (Attacks with this Weapon Gain 100% of Physical damage as extra damage of each Element)
+- 조건 문구: 물리 피해 전량을 화염·냉기·번개 각각 추가 피해로 획득.
+
+## Doomgate (멸망문)
+- 태그: 방패 / Braced Tower Shield
+- 제한/스탯: 요구 레벨 12, 힘 19
+- 툴팁: 부여 스킬: 방패 들기 (Raise Shield, 베이스 내재) / 막기 확률 (80—100)% 증가 / 방어도 (100—150)% 증가 / 카오스 저항 +(13—17)% / 막아낸 명중 피해의 (25—40)%를 받음 / 막아낼 때 적 마무리 (Enemies are Culled on Block)
+- 조건 문구: 막아낸 피해 일부 수령, 막기 시 적 마무리.
+- 제한/충돌: 부여 스킬 있음.
+
+## Doryani's Prototype (도리아니의 프로토타입)
+- 태그: 갑옷 / Scale Mail
+- 제한/스탯: 요구 레벨 37, 힘 34·민첩 34
+- 툴팁: 방어도 및 회피 (50—100)% 증가 / 생명력 최대치 +(60—80) / 번개 저항 -(40—20)% / 방어도 +100%도 번개 피해에 적용 / 접근해 있는 적의 번개 저항이 자신의 번개 저항과 동일 (Enemies in your Presence have Lightning Resistance equal to yours) / 번개 저항이 받는 번개 피해에 영향 없음 (Lightning Resistance does not affect Lightning damage taken)
+- 조건 문구: 적 번개 저항 본체 연동, 본체 번개 저항 무효화.
+
+## Double Vision (이중 시각)
+- 태그: 석궁 / Dyad Crossbow
+- 제한/스탯: 요구 레벨 20, 힘 22·민첩 22
+- 툴팁: 부여 스킬: 20레벨 쌍둥이 쇄도 (Level 20 Gemini Surge) / 비 스킬이 투사체 1개 추가 발사 / 물리 피해 (14—21)~(25—37) 추가 / 치명타 명중 확률 +5% / 재장전 속도 (15—25)% 증가 / 재장전 시 쌍둥이 쇄도가 발동해 냉기 쇄도 (2—6)개 또는 화염 쇄도 (2—6)개를 번갈아 획득 (When you Reload, triggers Gemini Surge to alternately gain (2-6) Cold Surges or (2-6) Fire Surges)
+- 조건 문구: 재장전 연동 냉기·화염 쇄도 교대 획득.
+- 제한/충돌: 부여 스킬 있음.
+
+## Dreadfist (공포주먹)
+- 태그: 장갑 / Bolstered Mitts
+- 제한/스탯: 요구 레벨 27, 힘 35
+- 툴팁: 방어도 (60—100)% 증가 / 치명타 피해 보너스 (20—30)% 증가 / 치명타 명중이 꿰뚫기 유발 (Critical Hits Impale) / 물리 가시 피해 (20—31)~(32—49)
+- 조건 문구: 치명타 한정 꿰뚫기.
+
+## Dreadroar (불안의 포효)
+- 태그: 목걸이 / Bloodstone Amulet
+- 제한/스탯: 요구 레벨 42
+- 툴팁: 부여 스킬: 20레벨 사나운 발톱 (Level 20 Maul) / 생명력 최대치 +(30—40) / 공격에 물리 피해 (8—13)~(17—22) 추가 / 방어도 (30—40)% 증가 / 생명력 최대치 +(60—80) / 기절 축적 (30—40)% 증가 / 함성 사용 시 격노를 모두 상실하고 상실한 격노 15당 공격 1회 추가 강화 (Lose all Rage when you use a Warcry to empower 1 additional Attack per 15 Rage Lost) / 격노 최대치에서 함성 사용 시 4초에 걸쳐 격노 최대치 하나당 생명력 최대치의 1% 회복 / 야성 (Feral)
+- 조건 문구: 함성 시 격노 전량 소모→공격 강화, 최대 격노 함성 시 회복.
+- 제한/충돌: 부여 스킬 있음.
+
+## Dream Fragments (꿈의 조각)
+- 태그: 반지 / Sapphire Ring
+- 제한/스탯: 요구 레벨 12
+- 툴팁: 냉기 저항 +(20—30)% / 마나 최대치 (10—15)% 증가 / 마나 재생 속도 (30—50)% 증가 / 냉각·동결될 수 없음
+
+## Dreamer's Benediction (몽상가의 축도)
+- 태그: 장갑 / Spiral Wraps
+- 제한/스탯: 요구 레벨 55, 민첩 24·지능 24
+- 툴팁: 부여 스킬: 20레벨 차율라의 손아귀 (Level 20 Chayula's Grasp) / 회피 +(40—70) / 에너지 보호막 최대치 +(30—50) / 능력치 요구사항 100% 증가 / 시전 속도 (10—15)% 증가 / 저주의 마나 소모 효율 (40—60)% 증가 / 저주 스킬 효과 지속시간 (30—50)% 증가
+- 조건 문구: 능력치 요구사항 배가 페널티.
+- 제한/충돌: 부여 스킬 있음.
+
+## Drillneck (치명적 송곳)
+- 태그: 화살통 / Penetrating Quiver
+- 제한/스탯: 요구 레벨 55
+- 툴팁: 대상 관통 초과 확률 +100% / 생명력 최대치 +(60—90) / 공격 속도 (8—12)% 증가 / 회피의 (24—32)%와 동일한 빗겨내기 수치 획득 / 공격 투사체가 최소 (2—4)회 관통한 경우 귀환 (Attack Projectiles Return if they Pierced at least (2-4) times) / 투사체가 관통한 횟수마다 명중 피해 (42—64)% 증가 / 투사체가 관통한 횟수마다 치명타 명중 확률 (42—64)% 증가
+- 조건 문구: 관통 횟수 비례 피해·치명타 증가, 일정 관통 후 귀환.
+
+## Duality (이중성)
+- 태그: 육척봉 / Warding Quarterstaff
+- 제한/스탯: 요구 레벨 65, 민첩 127·지능 50
+- 툴팁: 룬 수호 최대치 +(30—50) / 물리 피해 (200—300)% 증가 / 치명타 피해 보너스 +(20—30)% / 공격 속도 (12—22)% 증가 / 스킬 사용 시 소모한 연계 하나당 0.5초 동안 종결 획득 (Gain Finality for 0.5 seconds per Combo expended when using Skills) / 스킬 사용 시 소모한 연계 하나당 0.5초 동안 가호 (500—1000) 획득
+- 조건 문구: 연계 소모량 비례 종결·가호 지속시간.
+
+## Dunkelhalt (둥켈할트)
+- 태그: 버클러 / Leather Buckler
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 부여 스킬: 흘려보내기 (Parry, 베이스 내재) / 막기 확률 (20—30)% 증가 / 회피 +(20—30) / 막아낸 명중 피해의 50%를 받음 / 흘려보내기 디버프 강도 50% 증가
+- 조건 문구: 막아낸 피해 절반 수령.
+- 제한/충돌: 부여 스킬 있음.
+
+## Dusk Vigil (황혼의 불침번)
+- 태그: 지팡이 / Ashen Staff
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 부여 스킬: 20레벨 화염 화살 (Level 20 Firebolt) / 부여 스킬: 20레벨 불씨 일제 사격 (Level 20 Ember Fusillade) / 피해의 (30—50)%를 추가 화염 피해로 획득 / 주문 피해 (52—59)% 증폭 / 처치한 적 하나당 생명력 (5—10) 획득 / 마나 재생 속도 25% 증가 / 주문 시전 시 불씨 일제 사격 스킬 발동 (Trigger Ember Fusillade Skill on casting a Spell)
+- 조건 문구: 주문 시전 연동 불씨 일제 사격 발동.
+- 제한/충돌: 부여 스킬 2종.
+
+## Duskblight (황혼의 황폐)
+- 태그: 장화 / Bold Sabatons
+- 제한/스탯: 요구 레벨 61, 힘 45·민첩 45
+- 툴팁: 부여 스킬: 20레벨 부정함 (Level 20 Impurity) / 이동 속도 (20—25)% 증가 / 방어도 및 회피 (120—150)% 증가 / 시야 반경 (20—30)% 증가 / 방어도 +(40—50)%도 카오스 피해에 적용 / 회피의 (40—50)%도 카오스 피해 감소 부여 ((40-50)% of Evasion Rating also grants Chaos Damage reduction)
+- 조건 문구: 방어도·회피 일부 카오스 피해 방어에도 적용.
+- 제한/충돌: 부여 스킬 있음.
+
+## Dustbloom (황혼꽃)
+- 태그: 갑옷 / Studded Vest
+- 제한/스탯: 요구 레벨 26, 민첩 43
+- 툴팁: 회피 (100—150)% 증가 / 냉기 저항 +(20—30)% / 에너지 보호막 재충전 속도 (10—50)% 증가 / 플라스크의 생명력 및 마나 회복 (10—50)% 증가 / 1초마다 깨지기 쉬운 재생 1 획득 (Gain 1 Fragile Regrowth each second) / 생명력 및 마나 재생 속도 (10—50)% 증가 / 회생 효과 속도 (10—50)% 증가
+- 조건 문구: 초당 깨지기 쉬운 재생 누적.
+
+## Earthbound (대지결속)
+- 태그: 지팡이 / Voltaic Staff
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 부여 스킬: 20레벨 낙뢰 (Level 20 Lightning Bolt) / 부여 스킬: 20레벨 전기불꽃 (Level 20 Spark) / 주문 피해 (51—62)% 증폭 / 시전 속도 (10—20)% 증가 / 마나 재생 속도 (20—30)% 증가 / 감전 확률 (20—40)% 증가 / 감전된 적 처치 시 전기불꽃 스킬 발동 (Trigger Spark Skill on killing a Shocked Enemy)
+- 조건 문구: 감전 대상 처치 시 전기불꽃 발동.
+- 제한/충돌: 부여 스킬 2종.
+
+## Edge of Confluence (합류의 칼날)
+- 태그: 양손 검 / Arced Blade
+- 제한/스탯: 요구 레벨 27, 힘 33·민첩 24
+- 툴팁: 물리 피해 (80—120)% 증가 / 공격 속도 (10—20)% 증가 / 모래 원반 명중이 바람 칼날 1개 유발 (Hits from your Sand Disks inflict 1 Wind Blade) / 고유 대상에게 바람 칼날을 유발하는 명중이 바람 칼날 +1개 유발 / 바람 칼날 총 50개 유발 후 모래에 물듦 획득 (Gain Sand-Ingrained after inflicting a total of 50 Wind Blades)
+- 조건 문구: 바람 칼날 누적 50개 시 모래에 물듦, 고유 대상 추가 유발.
+
+## Edyrn's Tusks (에디른의 엄니)
+- 태그: 갑옷 / Iron Cuirass
+- 제한/스탯: 요구 레벨 11, 힘 21
+- 툴팁: 방어도 (120—160)% 증가 / 전력 질주 중 강력 기절당할 수 없음 / 멧돼지 혼백에 빙의됨 (Possessed by Spirit Of The Boar) / 물리 가시 피해 (15—20)~(25—30)
+- 조건 문구: 전력 질주 중 강력 기절 면역.
+
+## Effigy of Cruelty (잔혹성의 인형)
+- 태그: 집중구 / Antler Focus
+- 제한/스탯: 요구 레벨 10, 지능 17
+- 툴팁: 에너지 보호막 최대치 +(20—30) / 주문 피해 (13—18)% 증폭 / 지능 +10 / 카오스 저항 +(7—13)% / 주문 치명타 명중이 치명적 약점 (1—3)중첩 적용 (Critical Hits with Spells apply (1-3) Stack of Critical Weakness)
+- 조건 문구: 주문 치명타 시 치명적 약점 중첩.
+
+## Elevore (원소포식)
+- 태그: 투구 / Hunter Hood
+- 제한/스탯: 요구 레벨 33, 민첩 48
+- 툴팁: 회피 (50—80)% 증가 / 호신부 하나당 생명력 최대치 +(30—50) / 민첩 +(20—30) / 명중을 빗겨낼 때 무작위 호신부 사용 (Use a Random Charm when you Deflect a Hit) / 호신부가 충전을 소모하지 않음
+- 조건 문구: 빗겨내기 시 무작위 호신부 자동 사용, 호신부 수 비례 생명력.
+
+## Elysium (극락)
+- 태그: 한손 검 / Sickle Sword
+- 제한/스탯: 요구 레벨 27, 힘 24·민첩 33
+- 툴팁: 부여 스킬: 흘려보내기 (Parry, 베이스 내재) / 부여 스킬: 20레벨 모래의 공성전 (Level 20 Siege of Sands) / 이 무기의 근접 타격 범위 25% 증가 / 물리 피해 (26—32)~(40—48) 추가 / 명중도 +(200—300) / 공격 속도 (10—15)% 증가 / 효과 범위 (20—30)% 증가 / 준비 자세에서 스킬 사용 후 모래에 물듦 획득 (Gain Sand-Ingrained after using a Skill from Ready Stance) / 명중 시 방어도 (100—150) 파괴
+- 조건 문구: 준비 자세 스킬 후 모래에 물듦, 명중 시 방어도 파괴.
+- 제한/충돌: 부여 스킬 2종.
+
+## Empire's Grasp (제국의 손아귀)
+- 태그: 장갑 / Titan Mitts
+- 제한/스탯: 요구 레벨 54, 힘 67
+- 툴팁: 방어도 (150—200)% 증가 / 힘 +(20—30) / 처치한 적 하나당 생명력 (30—50) 획득 / 밀쳐내기 방향 반전 (Knockback direction is reversed) / 완전히 파괴된 방어구의 적을 밀쳐낼 때 산산조각난 방어구 유발 (Inflict Sundered Armour on Knocking back enemies with Fully Broken Armour)
+- 조건 문구: 밀쳐내기 방향 반전, 파괴된 방어구 대상 밀쳐내기 연동.
+
+## Enezun's Charge (에네준의 돌진)
+- 태그: 마법봉 / Volatile Wand
+- 제한/스탯: 요구 레벨 16, 지능 31
+- 툴팁: 부여 스킬: 20레벨 시체 불덩이 (Level 20 Volatile Dead) / 주문 피해 (36—45)% 증폭 / 주문 치명타 명중 확률 (30—50)% 증가 / 처치한 적 하나당 마나 (10—15) 획득 / 시체 소모 시 25% 확률로 시체 파괴 안 함 (25% chance to not destroy Corpses when Consuming them)
+- 조건 문구: 시체 소모 시 확률 시체 보존.
+- 제한/충돌: 부여 스킬 있음.
+
+## Enfolding Dawn (감싸 안는 여명)
+- 태그: 갑옷 / Pilgrim Vestments
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 방어도 및 에너지 보호막 (50—100)% 증가 / 정신력 +100 / 모든 원소 저항 +(10—20)% / 지능의 기본 보너스 획득 없음 (Gain no inherent bonus from Intelligence)
+- 조건 문구: 지능 기본 보너스 무효.
+
+## Erian's Cobble (에리안의 수선)
+- 태그: 투구 / Guarded Helm
+- 제한/스탯: 요구 레벨 11, 힘 11·민첩 11
+- 툴팁: 방어도 +(0—40) / 회피 +(0—30) / 에너지 보호막 최대치 +(0—20) / 명중도 +(0—60) / 생명력 최대치 +(0—30) / 마나 최대치 +(0—20) / 발견하는 아이템 희귀도 (0—20)% 증가 / 치명타 명중 확률 (0—30)% 증가 / 힘 +(0—10) / 민첩 +(0—10) / 지능 +(0—10) / 화염 저항 +(0—10)% / 냉기 저항 +(0—10)% / 번개 저항 +(0—10)% / 1초마다 생명력 (0—6) 재생
+- 조건 문구: 모든 수치 0부터 무작위 롤.
+
+## Ervig's Cane (에르빅의 지팡이)
+- 태그: 지팡이 / Druidic Staff
+- 제한/스탯: 요구 레벨 11, 지능 23, 힘 요구사항 +20
+- 툴팁: 부여 스킬: 20레벨 타쇄하는 대지 (Level 20 Crushing Earth) / 부여 스킬: 20레벨 곰팡이 지형 (Level 20 Fungal Terrain) / 주문 물리 피해 (49—61)% 증폭 / 시전 속도 (5—10)% 증가 / 기절 축적 (70—100)% 증가 / 효과 범위 (10—20)% 증가 / 집중 유지 중 가벼운 기절당할 수 없음 / 강력 기절시킨 적이 영구히 으스러짐 (Enemies you Heavy Stun are permanently Crushed) / 이동 방해한 적이 멍해짐 (Enemies you Hinder are Dazed)
+- 조건 문구: 강력 기절 대상 영구 으스러짐, 이동 방해 대상 멍해짐.
+- 제한/충돌: 부여 스킬 2종.
+
+## Eshtera's Path (에슈테라의 길)
+- 태그: 반지 / Ring, 사파이어 주얼 소켓
+- 제한/스탯: 요구 레벨 40
+- 툴팁: 이 아이템에는 사파이어 주얼만 장착 가능 / 발견하는 아이템 희귀도 (10—20)% 증가 / 모든 능력치 +(10—20) / 번개 저항 속성이 있는 장착 아이템 하나당 화염 및 냉기 저항 +(5—10)% (+(5-10)% to Fire and Cold Resistances per Equipped Item with a Lightning Resistance Modifier)
+- 조건 문구: 번개 저항 속성 장착 아이템 수 비례 화염·냉기 저항.
+- 제한/충돌: 사파이어 주얼 전용 소켓.
+
+## Essentia Sanguis (피의 정수)
+- 태그: 장갑 / Furtive Wraps
+- 제한/스탯: 요구 레벨 54, 민첩 37·지능 37
+- 툴팁: 회피 및 에너지 보호막 (50—70)% 증가 / 공격에 번개 피해 1~(30—50) 추가 / 지능 +(15—25) / 번개 저항 +(25—35)% / 생명력 흡수가 에너지 보호막 흡수로 전환 (Life Leech is Converted to Energy Shield Leech)
+- 조건 문구: 흡수 대상 생명력→에너지 보호막 전환.
+
+## Eventide Petals (해거름 꽃잎)
+- 태그: 목걸이 / Veridical Chain
+- 제한/스탯: 요구 레벨 55
+- 툴팁: 부여 스킬: 20레벨 심야의 북극성 (Level 20 Midnight Zenith) / 룬 수호 최대치 +(30—40) / 치명타 명중 확률 (30—50)% 증가 / 지능 +(25—35) / 시야 반경 (30—50)% 증가 / 얼음 결정의 생명력 최대치가 자신의 냉기 저항 5%당 (-3—3)% 감소 (Ice Crystals have (-3-3)% reduced maximum Life per 5% Cold Resistance you have)
+- 조건 문구: 냉기 저항 비례 얼음 결정 생명력 변동.
+- 제한/충돌: 부여 스킬 있음.
+
+## Evergrasping Ring (거머쥐는 손아귀의 반지)
+- 태그: 반지 / Pearl Ring
+- 제한/스탯: 요구 레벨 32
+- 툴팁: 시전 속도 (7—10)% 증가 / 마나 최대치 +(60—100) / 접근해 있는 동료가 피해의 (15—25)%를 추가 카오스 피해로 획득 / 접근해 있는 적이 피해의 (6—12)%를 추가 카오스 피해로 획득
+- 조건 문구: 접근 범위 동료·적 양쪽 추가 카오스 피해.
+
+## Eye of Chayula (차율라의 눈)
+- 태그: 목걸이 / Gold Amulet
+- 제한/스탯: 요구 레벨 35
+- 툴팁: 발견하는 아이템 희귀도 (12—20)% 증가 / 생명력 최대치 (20—30)% 감소 / 모든 능력치 +(10—15) / 가벼운 기절당할 수 없음
+
+## Eyes of the Runefather (룬 아버지의 눈)
+- 태그: 방패 / Venerable Defender
+- 제한/스탯: 요구 레벨 62, 힘 64·민첩 64
+- 툴팁: 부여 스킬: 흘려보내기 (Parry, 베이스 내재) / 방어도 및 회피 (300—400)% 증가 / 냉기 저항 +(40—50)% / 보조 손 명중이 룬 아버지의 도전 유발 (Off-hand Hits inflict Runefather's Challenge) / 방패를 들 때 전방 6미터 적에게 룬 아버지의 도전 유발, 2초마다 최대 1회 (Inflicts Runefather's Challenge on enemies 6 metres in front of you when Raised, no more than once every 2 seconds) / 룬 아버지의 도전에 영향받은 대상 처치 시 그 힘 하나당 룬 아버지의 자랑 1 획득
+- 조건 문구: 보조 손 명중·방패 들기 연동 도전 유발, 도전 대상 처치 힘 비례 자랑 획득.
+- 제한/충돌: 부여 스킬 있음.
+
+## Ezomyte Peak (에조미어의 면갑)
+- 태그: 투구 / Soldier Greathelm
+- 제한/스탯: 요구 레벨 12, 힘 19
+- 툴팁: 방어도 (50—100)% 증가 / 생명력 최대치 +(50—80) / 1초마다 생명력 (3—6) 재생 / 기절 한계치 +(100—160) / 효과 범위 (15—25)% 증가 / 흔들림 없는 자세 (Unwavering Stance)
+- 제한/충돌: 핵심 노드 흔들림 없는 자세 내장.
+
+## Facebreaker (페이스브레이커)
+- 태그: 장갑 / Stocky Mitts
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 물리 피해 8~12 보유, 부순 보스 얼굴 하나당 +3~+4 (Has 8 to 12 Physical damage, +3 to +4 per Boss's Face Broken) / 기절 축적 (30—50)% 증가 / 힘 5당 맨손 피해 1% 증폭 / 맨손일 때 근접 타격 범위 +0.3미터 / 힘 하나당 방어도 +1 / 양손 슬롯이 모두 비어 있을 때 한손 철퇴를 사용하는 것처럼 공격 가능 / 장착한 한손 철퇴 피해를 사용할 맨손 공격이 이 아이템 피해 사용
+- 조건 문구: 맨손 전용, 힘 비례 피해 증폭·방어도, 보스 얼굴 파괴 누적.
+- 제한/충돌: 무기 미장착 전제.
+
+## Fairgraves' Curse (페어그레이브즈의 저주)
+- 태그: 활 / Artillery Bow
+- 제한/스탯: 요구 레벨 45, 민첩 80
+- 툴팁: 부여 스킬: 20레벨 환영의 화살 (Level 20 Phantasmal Arrow) / 활 비 스킬이 투사체 수 50% 증가해 발사 / 화염 피해 (76—98)~(126—193) 추가 / 인화성 강도 (200—300)% 증가 / 점화 강도 (75—100)% 증가 / 생명력 회복 속도 30% 감소 / 명중으로 받는 물리 피해 -30 / 공격 명중이 8초 동안 영체 화염 유발 (Attack Hits inflict Spectral Fire for 8 seconds)
+- 조건 문구: 공격 명중 시 영체 화염 유발.
+- 제한/충돌: 부여 스킬 있음.
+
+## Feathered Fortress (깃털 달린 요새)
+- 태그: 방패 / Crescent Targe
+- 제한/스탯: 요구 레벨 26, 힘 22·민첩 22
+- 툴팁: 부여 스킬: 흘려보내기 (Parry, 베이스 내재) / 힘 +(20—30) / 민첩 +(20—30) / 화염 저항 +(20—30)% / 냉기 저항 +(20—30)% / 막기 스킬의 이동 속도 페널티 없음
+- 조건 문구: 막기 스킬 이동 속도 페널티 제거.
+- 제한/충돌: 부여 스킬 있음.
+
+## Fellflight (지옥비행)
+- 태그: 목걸이 / Stellar Amulet
+- 제한/스탯: 요구 레벨 42
+- 툴팁: 부여 스킬: 20레벨 분리 (Level 20 Rend) / 모든 능력치 +(5—7) / 공격에 화염 피해 (5—8)~(11—15) 추가 / 공격에 번개 피해 1~(17—21) 추가 / 인화성 강도 (30—40)% 증가 / 감전 확률 (20—30)% 증가 / 전력 질주 중 3초마다 권능 충전 획득 / 전력 질주 중 1초마다 격노 2 획득 / 야성 (Feral)
+- 조건 문구: 전력 질주 중 권능 충전·격노 획득.
+- 제한/충돌: 부여 스킬 있음.
+
+## Fidelio (피델리오)
+- 태그: 투구 / Shaded Mask
+- 제한/스탯: 요구 레벨 54, 민첩 42·지능 42
+- 툴팁: 부여 스킬: 20레벨 커튼콜 (Level 20 Curtain Call) / 회피 및 에너지 보호막 (100—120)% 증가 / 민첩 및 지능 +(10—20) / 최근 은신이 깨진 경우 명중 빗겨내기 확률이 행운 적용 (Chance to Deflect Hits is Lucky if Stealth has broken Recently) / 은신이 깨질 때 접근해 있는 적을 기습 (Surprise enemies in your Presence when you break Stealth) / 징표가 활성화될 때 커튼콜 발동 (Trigger Curtain Call when your Marks Activate)
+- 조건 문구: 은신 해제 연동 기습·빗겨내기 행운, 징표 활성화 시 커튼콜 발동.
+- 제한/충돌: 부여 스킬 있음.
+
+## Fireflower (화염꽃)
+- 태그: 목걸이 / Solar Amulet
+- 제한/스탯: 요구 레벨 52
+- 툴팁: 정신력 +(10—15) / 발견하는 아이템 희귀도 (10—15)% 증가 / 모든 화염 스킬 레벨 +(1—4) / 마나 재생 속도 (30—40)% 증가 / 적 점화 시 화염 피해 100 받음 (Take 100 Fire Damage when you Ignite an Enemy)
+- 조건 문구: 점화 유발마다 자기 화염 피해.
+
+## Fixation of Yix (익스의 집착)
+- 태그: 목걸이 / Stellar Amulet
+- 제한/스탯: 요구 레벨 24
+- 툴팁: 모든 능력치 +(5—7) / 생명력 최대치 +100 / 접근해 있는 동료의 치명타 명중 확률 (30—50)% 증가 / 접근해 있는 동료의 치명타 피해 보너스 (30—50)% 증가 / 접근해 있는 동료의 공격 속도 (10—20)% 증가 / 접근해 있는 동료의 시전 속도 (10—20)% 증가 / 접근 효과 범위 50% 감소
+- 조건 문구: 접근 범위 동료 강화, 접근 범위 축소 페널티.
+
+## Font of Power (힘의 샘)
+- 태그: 셉터 / Omen Sceptre
+- 제한/스탯: 요구 레벨 16, 힘 12·지능 25
+- 툴팁: 부여 스킬: 20레벨 적의 (Level 20 Malice) / 정신력 (30—50)% 증가 / 마나 최대치 +(40—60) / 마나 재생 속도 (20—30)% 증가 / 접근해 있는 파티원이 주문을 시전하면 마나의 20%를 희생하고 그 파티원이 그 마나를 흡수 (When a Party Member in your Presence Casts a Spell, you Sacrifice 20% of Mana and they Leech that Mana)
+- 조건 문구: 파티원 주문 시전 연동 마나 희생·전달.
+- 제한/충돌: 부여 스킬 있음.
+
+## For Utopia (유토피아를 위해)
+- 태그: 호신부 / Stone Charm
+- 제한/스탯: 요구 레벨 8
+- 툴팁: 기절당할 때 사용됨 (Used when you become Stunned) / 효과 중 방어도 200%로 방어 (Defend with 200% of Armour during effect)
+- 조건 문구: 기절 시 자동 발동, 효과 중 방어도 증폭 방어.
+
+## Forbidden Gaze (금단의 응시)
+- 태그: 투구 / Chain Tiara (사슬 티아라)
+- 제한/스탯: 요구 레벨 26, 지능 38
+- 툴팁: 에너지 보호막 (60—100)% 증가 / 냉기 저항 최대치 +(3—5)% / 냉기 저항 +(30—50)% / 시야 반경 25% 감소
+- 제한/충돌: poe2db에 드롭 비활성(Drop disabled)으로 표기됨. 한글명은 poe2db kr 페이지 제목 기준.
+
+## Forgotten Warden (잊혀진 간수)
+- 태그: 갑옷 / Primal Markings
+- 제한/스탯: 요구 레벨 70, 민첩 67·지능 67
+- 툴팁: 부여 스킬: 20레벨 혼백 그릇 (Level 20 Spirit Vessel) / 회피 및 에너지 보호막 (150—200)% 증가 / 민첩 +(20—30) / 부족한 에너지 보호막 50당 빗겨내기 수치 +(70—100) / 동료의 생명력 최대치 (30—50)% 증가 / 빗겨낸 명중 피해의 (10—15)%를 자신보다 피해를 받을 수 있는 동료의 생명력에서 먼저 받음 ((10-15)% of Damage from Deflected Hits is taken from Damageable Companion's Life before you)
+- 조건 문구: 부족한 보호막 비례 빗겨내기, 빗겨낸 피해 일부 동료 전가.
+- 제한/충돌: 부여 스킬 있음.
+
+## Forsaken Bangle (버림받은 팔찌)
+- 태그: 호신부 / Amethyst Charm
+- 제한/스탯: 요구 레벨 40
+- 툴팁: 명중으로 카오스 피해를 받을 때 사용됨 (Used when you take Chaos damage from a Hit) / 지속시간 (15—25)% 증가 / 효과 중 명중 시 방지한 카오스 피해의 50%를 생명력 및 마나로 회생 (50% of Chaos damage you prevent when Hit Recouped as Life and Mana during effect)
+- 조건 문구: 카오스 명중 피격 시 자동 발동, 방지한 피해 비례 회생.
+
+## Foxshade (여우 그림자)
+- 태그: 갑옷 / Quilted Vest
+- 제한/스탯: 요구 레벨 1, 민첩 10
+- 툴팁: 회피 +(80—120) / 민첩 +(20—30) / 생명력이 가득 찬 상태일 때 이동 속도 20% 증가 / 생명력이 가득 찬 상태일 때 회피 100% 증가
+- 조건 문구: 생명력 가득 찬 상태 한정 이동 속도·회피.
+
+## Frostbreath (서리 숨결)
+- 태그: 한손 철퇴 / Slim Mace
+- 제한/스탯: 요구 레벨 10, 힘 21
+- 툴팁: 물리 피해 (8—12)~(16—20) 추가 / 냉기 피해 (8—12)~(16—20) 추가 / 치명타 명중 확률 +5% / 이 무기로 명중하는 모든 피해가 동결 축적에 기여 (All Damage from Hits with this Weapon Contributes to Freeze Buildup) / 동결된 적 상대 마무리 타격 (Culling Strike against Frozen Enemies)
+- 조건 문구: 피해 속성 무관 동결 축적, 동결 대상 마무리 타격.
+
+## Fury of the King (왕의 광분)
+- 태그: 부적 / Ashbark Talisman
+- 제한/스탯: 요구 레벨 72, 힘 94·지능 67
+- 툴팁: 부여 스킬: 20레벨 용암 충격 (Level 20 Molten Crash) / 인화성 강도 (50—80)% 증가 / 화염 피해 (503—589)~(647—713) 추가 / 곰 스킬이 물리 피해의 80%를 화염 피해로 전환 / 공격 속도 (15—20)% 감소 / 힘 +(30—40) / 영광이 필요한 스킬이 2초마다 영광 (2—5) 생성 / 접근해 있는 적에게 노출 유발 (Enemies in your Presence have Exposure)
+- 조건 문구: 곰 스킬 물리→화염 전환, 영광 주기 생성, 접근 범위 노출.
+- 제한/충돌: 부여 스킬 있음.
+
+## Gamblesprint (도박질주)
+- 태그: 장화 / Embossed Boots
+- 제한/스탯: 요구 레벨 16, 민첩 23
+- 툴팁: 회피 (100—140)% 증가 / 발견하는 아이템 희귀도 (10—15)% 증가 / 민첩 +(10—15) / 번개 저항 +(15—25)% / 명중당할 때 무작위로 이동 속도 0~40% 증가 획득, 다시 명중당할 때까지 지속 (Gain 0% to 40% increased Movement Speed at random when Hit, until Hit again)
+- 조건 문구: 피격마다 이동 속도 무작위 재롤.
+
+## Gatecrasher (관문파괴자)
+- 태그: 석궁 / Sturdy Crossbow
+- 제한/스탯: 요구 레벨 10, 힘 13·민첩 13
+- 툴팁: poe2db 페이지에 고유 속성 미수록 (확인 필요). 물리 피해 11~25, 치명타 명중 확률 5%, 공격 속도 1.45, 재장전 시간 0.75만 표기됨
+- 제한/충돌: PoB 로컬 데이터에도 없음. 드롭 비활성 상태로 알려져 속성 확정 전에는 지어내지 않음.
+
+## Geofri's Sanctuary (조프리의 성역)
+- 태그: 갑옷 / Revered Vestments
+- 제한/스탯: 요구 레벨 61, 힘 62·지능 62
+- 툴팁: 저주 면역 / 방어도 (150—200)% 증가 / 모든 원소 저항 +(10—20)% / 에너지 보호막 최대치가 힘의 (200—300)%와 동일 (Your maximum Energy Shield is equal to (200-300)% of your Strength) / 에너지 보호막 최대치 전환 불가 / 지능 10당 1초마다 생명력 2 재생 / 광신자의 맹세 (Zealot's Oath)
+- 조건 문구: 힘 비례 에너지 보호막 최대치 고정, 지능 비례 생명력 재생.
+- 제한/충돌: 핵심 노드 광신자의 맹세 내장.
+
+## Ghostmarch (유령의 행진)
+- 태그: 장화 / Threaded Shoes
+- 제한/스탯: 요구 레벨 16, 민첩 14·지능 14
+- 툴팁: 이동 속도 15% 증가 / 회피 및 에너지 보호막 (100—150)% 증가 / 마나 최대치 +(30—50) / 카오스 저항 +(17—23)% / 구르기가 적을 통과 (Dodge Roll passes through Enemies)
+- 조건 문구: 구르기 적 통과.
+
+## Ghostwrithe (유령의 몸서리)
+- 태그: 갑옷 / Tattered Robe
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 에너지 보호막 최대치 +100 / 카오스 저항 +(29—37)% / 생명력 최대치의 35%가 에너지 보호막으로 전환 (35% of Maximum Life Converted to Energy Shield)
+- 조건 문구: 생명력 최대치 일부 에너지 보호막 전환.
+
+## Gifts from Above (하늘에서 내려준 선물)
+- 태그: 반지 / Prismatic Ring
+- 제한/스탯: 요구 레벨 35
+- 툴팁: 모든 원소 저항 +(7—10)% / 치명타 명중 확률 (20—30)% 증가 / 시야 반경 (20—30)% 증가 / 치명타 명중으로 처치한 적이 떨어뜨리는 아이템 희귀도 (20—30)% 증가 / 정지 상태일 때 주위에 신성한 지대 보유 (You have Consecrated Ground around you while stationary)
+- 조건 문구: 정지 상태 한정 신성한 지대, 치명타 처치 한정 희귀도.
+
+## Glimpse of Chaos (혼돈의 섬광)
+- 태그: 투구 / Tribal Mask
+- 제한/스탯: 요구 레벨 52, 민첩 27·지능 27
+- 툴팁: 타락 상태에서도 변경 가능 (Can be modified while Corrupted) / 생명력 최대치 +(50—150) / 마나 최대치 +(50—150) / 화염 저항 +(-30—30)% / 냉기 저항 +(-30—30)% / 번개 저항 +(-30—30)% / 카오스 저항 0 (Chaos Resistance is zero)
+- 조건 문구: 원소 저항 양·음 무작위 롤, 카오스 저항 0 고정.
+- 제한/충돌: 타락 후에도 변경 가능.
+
+## Gloamgown (석양법복)
+- 태그: 갑옷 / Elementalist Robe
+- 제한/스탯: 요구 레벨 45, 지능 72
+- 툴팁: 에너지 보호막 (100—140)% 증가 / 정신력 +(30—40) / 냉기 저항 +(25—35)% / 에너지 보호막 재충전 속도 1000% 증가 / 기본 에너지 보호막 재충전 지연 10초 (Your base Energy Shield Recharge Delay is 10 seconds)
+- 조건 문구: 재충전 지연 대폭 증가와 재충전 속도 대폭 증가 동시 적용.
+
+## Gloomform (순흑체)
+- 태그: 갑옷 / Waxed Jacket
+- 제한/스탯: 요구 레벨 11, 민첩 13·지능 13
+- 툴팁: 부여 스킬: 20레벨 그림자 환상 (Level 20 Shadow Illusion) / 회피 및 에너지 보호막 (100—150)% 증가 / 민첩 +(10—20) / 화염 저항 +(10—20)% / 시야 반경 20% 감소 / 전력 질주 중 회피 2배 / 접근해 있는 적이 실명됨 (Enemies in your Presence are Blinded)
+- 조건 문구: 전력 질주 중 회피 배가, 접근 범위 실명.
+- 제한/충돌: 부여 스킬 있음.
+
+## Glowswarm (빛무리)
+- 태그: 반지 / Lazuli Ring
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 마나 최대치 +(20—30) / 마나 최대치 +(40—60) / 플라스크 마나 회복 속도 (20—30)% 증가 / 마나 플라스크가 1초마다 충전 (0.3—0.5)개 획득 / 마나 플라스크 사용 시 4초 동안 플라스크 회복량의 100%와 동일한 가호 부여 (Using a Mana Flask grants Guard equal to 100% of Flask's recovery amount for 4 seconds)
+- 조건 문구: 마나 플라스크 사용 연동 가호.
+
+## Goldrim (금테)
+- 태그: 투구 / Felt Cap
+- 제한/스탯: 요구 레벨 10, 민첩 17
+- 툴팁: 회피 +(30—50) / 발견하는 아이템 희귀도 10% 증가 / 모든 원소 저항 +(25—35)%
+
+## Goregirdle (선혈의 요대)
+- 태그: 허리띠 / Plate Belt
+- 제한/스탯: 요구 레벨 24
+- 툴팁: 방어도 +(140—180) / 호신부 슬롯 (1—2)개 / 힘 +(20—30) / 1초마다 생명력 (10—20) 재생 / 방어도 200%로 방어 (Defend with 200% of Armour) / 최대 물리 피해 감소 50% (Maximum Physical Damage Reduction is 50%)
+- 조건 문구: 방어도 증폭 방어, 물리 피해 감소 상한.
+
+## Grand Spectrum (장대한 파장)
+- 태그: 주얼 / Ruby·Emerald·Sapphire 3종, 제한 3개
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 루비: 장착한 장대한 파장 하나당 생명력 최대치 2% 증가 / 에메랄드: 장착한 장대한 파장 하나당 정신력 2% 증가 / 사파이어: 장착한 장대한 파장 하나당 모든 원소 저항 +6%
+- 조건 문구: 장착 개수 비례 스케일링, 색상별 효과 상이.
+- 제한/충돌: 최대 3개 장착 제한, 변형 3종을 이름 기준 1개로 셈.
+
+## Grasp of Undeath (불사의 손아귀)
+- 태그: 마법봉 / Galvanic Wand
+- 제한/스탯: 요구 레벨 25, 지능 46
+- 툴팁: 부여 스킬: 20레벨 마나 고갈 (Level 20 Mana Drain) / 부여 스킬: 20레벨 허스크 소환 (Level 20 Raise Husk) / 모든 주문 스킬 레벨 +2 / 시전 속도 15% 증가 / 소환수의 생명력 최대치 50% 감소 / 시전하는 주문이 근처 소환수의 생명력 최대치 100%를 제거해 피해 (40—60)% 증폭 (Spells you cast remove 100% of your maximum Life from a nearby Minion to deal (40-60)% more Damage) / 이 방식으로 소환수가 죽으면 허스크 소환 발동
+- 조건 문구: 주문 시전마다 소환수 생명력 희생→피해 증폭, 사망 시 허스크 소환 발동.
+- 제한/충돌: 부여 스킬 2종.
+
+## Gravebind (무덤의 속박)
+- 태그: 장갑 / Rope Cuffs
+- 제한/스탯: 요구 레벨 5, 힘 6·지능 6
+- 툴팁: 방어도 및 에너지 보호막 (40—60)% 증가 / 발견하는 아이템 희귀도 20% 증가 / 발견하는 아이템 희귀도에 대한 다른 속성이 적용되지 않음 (Your other Modifiers to Rarity of Items found do not apply) / 냉기 저항 +(10—15)% / 처치한 적 하나당 생명력 (7—10) 획득 / 처치한 적 하나당 마나 (4—6) 획득 / 접근해 있는 적이 누구에게 죽든 자신이 처치한 것으로 간주 (Enemies in your Presence killed by anyone count as being killed by you instead)
+- 조건 문구: 접근 범위 처치 판정 본인 귀속, 희귀도 속성 고정.
+
+## Greed's Embrace (탐욕의 포옹)
+- 태그: 갑옷 / Vaal Cuirass
+- 제한/스탯: 요구 레벨 37, 힘 60 (힘 요구사항 50% 증가)
+- 툴팁: 이동 속도 20% 감소 / 방어도 (100—150)% 증가 / 발견하는 아이템 희귀도 (30—50)% 증가 / 화염 저항 +(20—30)%
+
+## Greentusk (초록엄니)
+- 태그: 한손 검 / Sanctuary Sword
+- 제한/스탯: 요구 레벨 10, 힘 11·민첩 15
+- 툴팁: 부여 스킬: 흘려보내기 (Parry, 베이스 내재) / 흘려보내기 지속시간 +(1—2)초 추가 / 물리 피해 (8—12)~(14—20) 추가 / 공격 속도 (10—15)% 증가 / 민첩 +(10—20) / 보조 손에 있을 때 교전이 명중 시 흘려보내기 적용 (Engage applies Parried on Hit while in Off-hand) / 주 손에 있을 때 명중이 흘려보내기 디버프를 제거하지 않음 / 주 손에 있을 때 모든 명중이 흘려보내기 디버프를 소모한 것으로 간주
+- 조건 문구: 주 손/보조 손 위치에 따라 흘려보내기 적용·소모 판정 상이.
+- 제한/충돌: 부여 스킬 있음.
+
+## Greymake (회색작품)
+- 태그: 투구 / Brimmed Helm
+- 제한/스탯: 요구 레벨 5, 힘 7·민첩 7
+- 툴팁: 힘 +(30—50) / 민첩 +(30—50) / 지능 +(30—50) / 레벨당 모든 능력치 -1 / 강화 소켓 4개 보유 (Has 4 Augment Sockets)
+- 조건 문구: 레벨 비례 모든 능력치 감소.
+
+## Grip of Winter (겨울의 손아귀)
+- 태그: 장갑 / Firm Bracers
+- 제한/스탯: 요구 레벨 11, 민첩 16
+- 툴팁: 회피 (30—50)% 증가 / 공격에 냉기 피해 (3—5)~(6—8) 추가 / 냉기 저항 +(20—30)% / 동결 축적 (40—50)% 증가 / 유발하는 냉각 강도 (20—30)% 증가
+
+## Guiding Palm (한글명 확인 필요)
+- 태그: 셉터 / Shrine Sceptre (성소 셉터)
+- 제한/스탯: 요구 레벨 65, 힘 17·지능 38
+- 툴팁: 변형 3종: 화염 변형은 20레벨 불의 순수함 부여·접근해 있는 동료 공격 화염 피해 (15—23)~(28—35) 추가, 냉기 변형은 20레벨 얼음의 순수함 부여·동료 공격 냉기 피해 (15—23)~(28—35) 추가, 번개 변형은 20레벨 번개의 순수함 부여·동료 공격 번개 피해 1~(56—70) 추가 / 기본 생명력 재생의 50%가 접근해 있는 동료에게 부여됨 / 모든 능력치 +(5—10) / 시야 반경 25% 증가
+- 조건 문구: 접근 범위 동료 추가 원소 피해·생명력 재생 공유.
+- 제한/충돌: 부여 스킬 있음, 원소 변형 3종. 현재는 눈·심장·정신의 인도하는 손바닥으로 분리된 구 명칭으로 보이며 한글명 미확인.
+
+## Guiding Palm of the Eye (눈의 인도하는 손바닥)
+- 태그: 셉터 / Shrine Sceptre (성소 셉터)
+- 제한/스탯: 요구 레벨 65, 힘 17·지능 38
+- 툴팁: 부여 스킬: 20레벨 얼음의 순수함 (Level 20 Purity of Ice) / 정신력 50% 감소 / 피해의 25%를 추가 냉기 피해로 획득 / 접근해 있는 동료가 주는 공격 냉기 피해 (15—23)~(28—35) 추가 / 기본 생명력 재생의 50%가 접근해 있는 동료에게 부여됨 / 지능 +(20—30) / 시야 반경 25% 증가 / 유도 동결의 성소 효과 부여 (Grants effect of Guided Freezing Shrine)
+- 조건 문구: 접근 범위 동료 추가 냉기 피해·재생 공유, 성소 효과 상시.
+- 제한/충돌: 부여 스킬 있음.
+
+## Guiding Palm of the Heart (심장의 인도하는 손바닥)
+- 태그: 셉터 / Shrine Sceptre (성소 셉터)
+- 제한/스탯: 요구 레벨 65, 힘 17·지능 38
+- 툴팁: 부여 스킬: 20레벨 불의 순수함 (Level 20 Purity of Fire) / 정신력 50% 감소 / 피해의 25%를 추가 화염 피해로 획득 / 접근해 있는 동료가 주는 공격 화염 피해 (15—23)~(28—35) 추가 / 기본 생명력 재생의 50%가 접근해 있는 동료에게 부여됨 / 힘 +(20—30) / 시야 반경 25% 증가 / 유도 유성 성소 효과 부여 (Grants effect of Guided Meteoric Shrine)
+- 조건 문구: 접근 범위 동료 추가 화염 피해·재생 공유, 성소 효과 상시.
+- 제한/충돌: 부여 스킬 있음.
+
+## Guiding Palm of the Mind (정신의 인도하는 손바닥)
+- 태그: 셉터 / Shrine Sceptre (성소 셉터)
+- 제한/스탯: 요구 레벨 65, 힘 17·지능 38
+- 툴팁: 부여 스킬: 20레벨 번개의 순수함 (Level 20 Purity of Lightning) / 정신력 50% 감소 / 피해의 25%를 추가 번개 피해로 획득 / 접근해 있는 동료가 주는 공격 번개 피해 1~(56—70) 추가 / 기본 생명력 재생의 50%가 접근해 있는 동료에게 부여됨 / 민첩 +(20—30) / 시야 반경 25% 증가 / 유도 폭풍의 성소 효과 부여 (Grants effect of Guided Tempest Shrine)
+- 조건 문구: 접근 범위 동료 추가 번개 피해·재생 공유, 성소 효과 상시.
+- 제한/충돌: 부여 스킬 있음.
+
+## Hand of Weeping Black (검은 눈물의 손)
+- 태그: 셉터 / Rattling Sceptre
+- 제한/스탯: 요구 레벨 26
+- 툴팁: 부여 스킬: 20레벨 해골 전사 소환수 (Level 20 Skeletal Warrior Minion) / 정신력 없음 (Has No Spirit) / 접근해 있는 동료가 주는 공격 물리 피해 (6—10)~(12—17) 추가 / 좀비 소환이 시체나 권능 충전을 소모하지 않음 / 좀비 소환 시 생명력 최대치와 에너지 보호막 최대치 합의 20%와 동일한 물리 피해 받음 (Take Physical Damage equal to 20% of your maximum Life plus maximum Energy Shield when you Raise a Zombie) / 소환된 좀비가 항상 강화됨 / 소환된 좀비 지속시간 무한
+- 조건 문구: 좀비 소환 무소모·영구·강화, 소환 시 자기 물리 피해.
+- 제한/충돌: 부여 스킬 있음, 정신력 0.
+
+## Hand of Wisdom and Action (지혜와 행동의 손아귀)
+- 태그: 장갑 / Spiral Wraps
+- 제한/스탯: 요구 레벨 33, 민첩 24·지능 24
+- 툴팁: 민첩 +(15—25) / 지능 +(15—25) / 민첩 20당 공격 속도 1% 증가 / 지능 20당 공격에 번개 피해 1~10 추가
+- 조건 문구: 민첩 비례 공격 속도, 지능 비례 추가 번개 피해.
+
+## Hateforge (증오의 탄생)
+- 태그: 장갑 / Moulded Mitts
+- 제한/스탯: 요구 레벨 60, 힘 42
+- 툴팁: 방어도 (300—400)% 증가 / 명중 시 격노 (3—6) 획득 / 격노 최대치 도달 시 무작위 충전 획득, (3—6)초마다 최대 1번 / 격노 최대치 도달 시 격노 모두 상실 / 격노 최대치 +(-10—10)
+- 조건 문구: 최대 격노 도달 시 무작위 충전 획득 후 격노 전량 상실.
+
+## Headhunter (헤드헌터)
+- 태그: 허리띠 / Heavy Belt
+- 제한/스탯: 요구 레벨 50
+- 툴팁: 호신부 슬롯 (1—2)개 / 기절 한계치 (20—30)% 증가 / 생명력 최대치 +(40—60) / 힘 +(10—20) / 민첩 +(10—20) / 희귀 몬스터 처치 시 60초 동안 그 속성을 획득 (When you kill a Rare monster, you gain its Modifiers for 60 seconds)
+- 조건 문구: 희귀 몬스터 처치 시 속성 일시 획득.
+
+## Heartbound Loop (마음에 묶인 고리)
+- 태그: 반지 / Pearl Ring
+- 제한/스탯: 요구 레벨 32
+- 툴팁: 시전 속도 (7—10)% 증가 / 소환수의 생명력 최대치 (10—15)% 증가 / 1초마다 생명력 (10—15) 재생 / 마나 재생 속도 (20—40)% 증가 / 소환수 사망 시 물리 피해 300 받음 / 소환수 부활 속도 (10—15)% 빨라짐
+- 조건 문구: 소환수 사망마다 자기 물리 피해.
+
+## Heatshiver (열기와 오한)
+- 태그: 투구 / Velvet Cap
+- 제한/스탯: 요구 레벨 54, 민첩 77
+- 툴팁: 회피 (50—70)% 증가 / 적의 냉각 강도 1%당 냉기 피해의 1%를 추가 화염 피해로 획득 (Gain 1% of Cold damage as Extra Fire damage per 1% Chill Magnitude on enemy) / 마나 최대치 +(60—100) / 화염 저항 +(20—30)% / 냉기 저항 +(20—30)%
+- 조건 문구: 적 냉각 강도 비례 추가 화염 피해.
+
+## Heretic's Veil (이단자의 면사포)
+- 태그: 투구 / Twilight Tiara
+- 제한/스탯: 요구 레벨 59, 지능 83 (베이스 기준, 확인 필요)
+- 툴팁: poe2db kr/us 페이지에 고유 속성 미수록 (확인 필요). 설명 문구만 표기됨
+- 제한/충돌: PoB 로컬 데이터에도 없음. 속성 확정 전에는 지어내지 않음.
+
+## Heroic Tragedy (영웅적인 비극)
+- 태그: 주얼 / Timeless Jewel
+- 제한/스탯: 요구 레벨 1
+- 툴팁: 변형 3종: 보라나·메드베드·올로스 가문의 노래할 만한 업적 (100—8000)개를 회상 (Remembrancing (100-8000) songworthy deeds) / 반경 내 패시브가 칼구르에게 정복됨 (Passives in radius are Conquered by the Kalguur) / 역사적 (Historic)
+- 조건 문구: 반경 내 패시브 변환형, 수치·가문 변형.
+- 제한/충돌: 변형 아이템.
+
+## Hiltless (고통의 검)
+- 태그: 양손 검 / Arced Blade
+- 제한/스탯: 요구 레벨 27, 힘 33·민첩 24
+- 툴팁: 물리 피해 (90—130)% 증가 / 공격 속도 (8—12)% 증가 / 피에 젖음 상태임 (You are Blood-Soaked) / 피에 젖음을 소모하는 공격이 자신의 혈액상실 10당 물리 피해 3~6 추가 (Attacks that consume Blood-Soaked deal 3 to 6 Added Physical Damage per 10 Blood Loss on you) / 공격 사용 시 생명력 최대치의 8%와 동일한 물리 피해 받음 / 이 방식으로 받는 물리 피해가 혈액상실 유발
+- 조건 문구: 공격마다 자기 물리 피해→혈액상실 누적, 소모 시 혈액상실 비례 추가 피해.
+
+## Hinekora's Sight (히네코라의 통찰력)
+- 태그: 목걸이 / Stellar Amulet
+- 제한/스탯: 요구 레벨 44
+- 툴팁: 모든 능력치 +(5—7) / 명중도 +(500—1000) / 회피 +(500—1000) / 실명될 수 없음 / 공격 치명타 명중 불가피 (Inevitable Attack Critical Hits)
+- 조건 문구: 공격 치명타 확정.
 
 
-## 남은 목록 (400개, 재개용)
+## 남은 목록 (300개, 재개용)
 
-101. Cursecarver
-102. Daevata's Wind
-103. Daresso's Defiance
-104. Darkness Enthroned
-105. Darkray Vectors
-106. Death Articulated
-107. Death Rush
-108. Death's Hand
-109. Death's Harp
-110. Deathblow
-111. Deathrattle
-112. Decree of Acuity
-113. Decree of Flight
-114. Decree of Loyalty
-115. Defiance of Destiny
-116. Deidbell
-117. Demon Stitcher
-118. Dionadair
-119. Doedre's Damning
-120. Doedre's Tenure
-121. Doomfletch
-122. Doomgate
-123. Doryani's Prototype
-124. Double Vision
-125. Dreadfist
-126. Dreadroar
-127. Dream Fragments
-128. Dreamer's Benediction
-129. Drillneck
-130. Duality
-131. Dunkelhalt
-132. Dusk Vigil
-133. Duskblight
-134. Dustbloom
-135. Earthbound
-136. Edge of Confluence
-137. Edyrn's Tusks
-138. Effigy of Cruelty
-139. Elevore
-140. Elysium
-141. Empire's Grasp
-142. Enezun's Charge
-143. Enfolding Dawn
-144. Erian's Cobble
-145. Ervig's Cane
-146. Eshtera's Path
-147. Essentia Sanguis
-148. Eventide Petals
-149. Evergrasping Ring
-150. Eye of Chayula
-151. Eyes of the Runefather
-152. Ezomyte Peak
-153. Facebreaker
-154. Fairgraves' Curse
-155. Feathered Fortress
-156. Fellflight
-157. Fidelio
-158. Fireflower
-159. Fixation of Yix
-160. Font of Power
-161. For Utopia
-162. Forbidden Gaze
-163. Forgotten Warden
-164. Forsaken Bangle
-165. Foxshade
-166. Frostbreath
-167. Fury of the King
-168. Gamblesprint
-169. Gatecrasher
-170. Geofri's Sanctuary
-171. Ghostmarch
-172. Ghostwrithe
-173. Gifts from Above
-174. Glimpse of Chaos
-175. Gloamgown
-176. Gloomform
-177. Glowswarm
-178. Goldrim
-179. Goregirdle
-180. Grand Spectrum
-181. Grasp of Undeath
-182. Gravebind
-183. Greed's Embrace
-184. Greentusk
-185. Greymake
-186. Grip of Winter
-187. Guiding Palm
-188. Guiding Palm of the Eye
-189. Guiding Palm of the Heart
-190. Guiding Palm of the Mind
-191. Hand of Weeping Black
-192. Hand of Wisdom and Action
-193. Hateforge
-194. Headhunter
-195. Heartbound Loop
-196. Heatshiver
-197. Heretic's Veil
-198. Heroic Tragedy
-199. Hiltless
-200. Hinekora's Sight
 201. Hinekora's Will
 202. Hoghunt
 203. Horns of Brynden
