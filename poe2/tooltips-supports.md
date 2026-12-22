@@ -2,7 +2,7 @@
 
 - 가져온 날짜: 2026-12-22
 - 게임 버전: 1.0
-- 총 개수: 원 젬 572개 (일반 484 + 계보 88) / 계열로 묶은 항목 452개
+- 총 개수: 원 젬 572개 (일반 484 + 계보 88) / 계열로 묶은 항목 455개
 - 범위: 제작 가능 보조 젬 484개 + 계보 보조. 등급 변형(I/II/III)은 계열로 묶고 등급별 차이를 항목 안에 적었다.
 - 출처: poe2db.tw/kr 개별 페이지 (영문명 목록은 poe2builds.wiki 1.0 데이터/RePoE 기준, 각 항목 poe2db 대조)
 - 기준: 20렙·퀄 0%. poe2db 팝업에 범위(예: 5—20)로 적힌 수치는 그 범위 그대로 표기했다.
@@ -1982,6 +1982,13 @@
 - 조건 문구: 폭풍 스킬에 적용됩니다. 보조 대상 스킬의 제한이 증가하고, 폭풍이 사용자에게서 목표 지점을 향해 빠르게 이동합니다. 발동형 스킬에는 적용되지 않습니다. (영문: Supports Storm Skills, increasing their Limit and causing them to move quickly from the user to the target location. Cannot Support Triggered Skills. Supported Skills have 25% less area of effect Supported Skills have 60% more Storm travel speed Supported Storm Skills have +1 to Limit Supported Skil)
 - 제한/충돌: 폭풍 스킬에 적용됩니다. 보조 대상 스킬의 제한이 증가하고, 폭풍이 사용자에게서 목표 지점을 향해 빠르게 이동합니다. 발동형 스킬에는 적용되지 않습니다. / 보조 대상 폭풍 스킬 제한 +1 / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
 
+## Mórrigan's Insight (모리건의 통찰)
+- 태그: 보조, 혈통, 발동, 냉기, 지속시간, 청산
+- 제한/스탯: 유형: 살을 에는 서리; 요구 사항: 레벨 65
+- 툴팁: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 대상에게 유발된 동결을 소모할 시 피해가 증폭되고 자연의 교환을 발동합니다. 이미 동결을 소모하는 스킬에는 적용되지 않습니다. / 하위 스킬: 보조, 자연의 교환 / 보조 대상 스킬이 동결을 소모할 때 자연의 교환 발동 / 보조 대상 스킬로 동결 축적 유발 불가 / 보조 대상 스킬이 적의 동결을 소모하여 50% 증폭한 피해를 줌 / 버프 지속시간 8초 / 가호 (16—531) 부여 / 냉기 가시 피해 (3—106)~(5—159) 부여
+- 조건 문구: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 대상에게 유발된 동결을 소모할 시 피해가 증폭되고 자연의 교환을 발동합니다. 이미 동결을 소모하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 동결을 소모할 때 자연의 교환 발동 / 보조 대상 스킬이 적의 동결을 소모하여 50% 증폭한 피해를 줌 (영문: Supports any Skill that Hits, causing it to deal more damage and trigger Nature's Exchange when consuming Freeze on targets. Cannot Support Skills that already Consume Freeze. Supported Skills trigger Nature's Exchange when Consuming Freeze Supported Skills cannot cause Freeze buildup Supported Skil)
+- 제한/충돌: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 대상에게 유발된 동결을 소모할 시 피해가 증폭되고 자연의 교환을 발동합니다. 이미 동결을 소모하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
 ## Multishot (다중 사격 I)
 - 태그: 보조, 투사체
 - 제한/스탯: 등급: 1; 유형: 추가 투사체; 보조 요구사항: +5 민첩
@@ -2036,6 +2043,13 @@
 - 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 폭발 투사체; 보조 요구사항: +5 민첩
 - 툴팁: 투사체 스킬에 적용되어, 원형으로 투사체를 발사하게 합니다. 투사체를 위에서 비처럼 떨어뜨리는 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 원형으로 투사체 발사
 - 제한/충돌: 투사체 스킬에 적용되어, 원형으로 투사체를 발사하게 합니다. 투사체를 위에서 비처럼 떨어뜨리는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Oisín's Oath (오이신의 서약)
+- 태그: 보조, 혈통
+- 제한/스탯: 유형: 마나 흡수; 요구 사항: 레벨 65; 보조 요구사항: +5 지능
+- 툴팁: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 물리 피해가 아닌 [Elementaldamage|원소] 피해에 기반하여 마나를 흡수합니다. / 보조 대상 스킬의 마나 흡수가 물리 피해 대신 원소 피해 유형에 기반하여 회복
+- 조건 문구: 보조 대상 스킬의 마나 흡수가 물리 피해 대신 원소 피해 유형에 기반하여 회복 (영문: Supports any Skill that Hits, causing it to Leech Mana based on Elemental damage instead of Physical damage. Mana Leech from Supported Skills recovers based on Elemental Damage Types instead of Physical Damage)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
 
 ## Olroth's Conviction (올로스의 신념)
 - 태그: 보조, 혈통
@@ -2988,6 +3002,13 @@
 - 조건 문구: 보조 대상 스킬로 방어구를 완전히 파괴하면 영향을 받은 대상이 받는 물리 피해 영구적으로 5% 증가, 최대 20% 증가 (영문: Supports any Skill, causing Armour Break it inflicts to be stronger. Fully Breaking Armour with Supported Skills permanently increases the Physical damage taken by the target, up to a cap. Fully Breaking Armour with Supported Skills causes affected targets to permanently take 5% increased Physical D)
 - 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
 
+## Uul-Netol's Embrace (울네톨의 포옹)
+- 태그: 보조, 혈통, 물리, 카오스
+- 제한/스탯: 유형: 균열 군주; 소모 배율: 120%; 요구 사항: 레벨 65; 보조 요구사항: +5 힘
+- 툴팁: 명중하는 스킬에 적용되어, 추가 카오스 피해를 부여하고 카오스 피해가 방어구를 파괴하게 합니다. / 보조 대상 스킬로 준 카오스 피해의 5%와 동일한 방어구 파괴 / 보조 대상 스킬로 물리 피해의 40%를 추가 카오스 피해로 획득
+- 조건 문구: 보조 대상 스킬로 물리 피해의 40%를 추가 카오스 피해로 획득 (영문: Supports Skills that Hit, granting extra Chaos damage and causing Chaos damage to Break Armour. Break Armour equal to 5% of Chaos Damage dealt by Supported Skills Supported Skills Gain 40% of Physical Damage as Extra Chaos Damage)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
 ## Vampirism (흡혈)
 - 태그: 보조, 공격, 근접, 타격
 - 제한/스탯: 등급: 1; 유형: 증폭된 타격; 소모 배율: 120%; 보조 요구사항: +5 민첩
@@ -3171,9 +3192,3 @@
 - 툴팁: 직접 사용하는 공격과 함성에 적용됩니다. 보조 대상 스킬에 영광 조건이 생기고, 스킬에 생명력을 사용할 때 영광이 생성됩니다. 보조 대상 스킬이 주는 피해가 증폭되고 / 효과 범위가 크게 증가합니다. / 보조 대상 스킬을 사용하려면 영광 50 필요 / 보조 대상 스킬이 다른 스킬에 사용한 생명력의 / 5%와 동일한 영광 획득 / 보조 대상 스킬의 효과 범위 50% 증가 / 보조 대상 스킬로 주는 피해 50% 증폭
 - 조건 문구: 보조 대상 스킬이 다른 스킬에 사용한 생명력의 / 5%와 동일한 영광 획득 (영문: Supports Attacks and Warcries you use yourself. Supported Skills gain a Glory requirement, and build Glory when you spend Life on Skills. Supported Skills deal more damage and have significantly increased area of effect. Supported Skills require 50 Glory to use Supported Skills gain Glory equal to 5)
 - 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
-
-## 미확인
-
-- Mórrigan's Insight
-- Oisín's Oath
-- Uul-Netol's Embrace
