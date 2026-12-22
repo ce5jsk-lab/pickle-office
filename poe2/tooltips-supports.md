@@ -2,75 +2,346 @@
 
 - 가져온 날짜: 2026-12-22
 - 게임 버전: 1.0
-- 총 개수: 원 젬 572개 (일반 484 + 계보 88) / 계열로 묶은 항목 0개
+- 총 개수: 원 젬 572개 (일반 484 + 계보 88) / 계열로 묶은 항목 47개
 - 범위: 제작 가능 보조 젬 484개 + 계보 보조. 등급 변형(I/II/III)은 계열로 묶고 등급별 차이를 항목 안에 적었다.
 - 출처: poe2db.tw/kr 개별 페이지 (영문명 목록은 poe2builds.wiki 1.0 데이터/RePoE 기준, 각 항목 poe2db 대조)
 - 기준: 20렙·퀄 0%. poe2db 팝업에 범위(예: 5—20)로 적힌 수치는 그 범위 그대로 표기했다.
 
 
+## Abiding Hex (변치 않는 사술)
+- 태그: 보조, 저주
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 변치 않는 사술; 보조 요구사항: +5 지능
+- 툴팁: 직접 시전하는 저주 스킬에 적용됩니다. 보조 대상 스킬이 사용 시 권능 충전을 소모하여 상당한 저주 지속시간을 획득합니다. 이미 권능 충전을 소모하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬 사용 시 권능 충전 소모 / 권능 충전 소모 시 보조 대상 스킬의 지속시간 80% 증폭
+- 조건 문구: 직접 시전하는 저주 스킬에 적용됩니다. 보조 대상 스킬이 사용 시 권능 충전을 소모하여 상당한 저주 지속시간을 획득합니다. 이미 권능 충전을 소모하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬 사용 시 권능 충전 소모 / 권능 충전 소모 시 보조 대상 스킬의 지속시간 80% 증폭 (영문: Supports Curse Skills you cast yourself. Supported Skills will consume a Power Charge on use, gaining significant Curse duration if they do. Cannot Support Skills which already consume Power Charges. Supported Skills consume a Power Charge on use Supported Skills have 80% more duration when consumin)
+- 제한/충돌: 직접 시전하는 저주 스킬에 적용됩니다. 보조 대상 스킬이 사용 시 권능 충전을 소모하여 상당한 저주 지속시간을 획득합니다. 이미 권능 충전을 소모하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
 
+## Abundant Remnants (풍부한 잔류물 I)
+- 태그: 보조, 잔류물
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 풍부한 잔류물; 보조 요구사항: +5 지능
+- 툴팁: 잔류물을 생성하는 스킬에 적용되어, 스킬이 추가 잔류물을 생성하게 합니다. / 보조 대상 스킬이 25%의 확률로 추가 잔류물 생성
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 4 (아이템 레벨 45); 유형: 풍부한 잔류물; 보조 요구사항: +5 지능 / 잔류물을 생성하는 스킬에 적용되어, 스킬이 추가 잔류물을 생성하게 합니다. / 보조 대상 스킬이 35%의 확률로 추가 잔류물 생성
+
+## Accelerated Growth (가속된 성장)
+- 태그: 보조, 주문, 공격, 발동, 효과 범위, 물리, 식물
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 가속된 성장; 보조 요구사항: +5 지능
+- 툴팁: 식물 스킬에 적용되어, 스킬이 과성장 시 폭발하듯 피어나는 꽃을 발동시키게 합니다. / 자라나서 폭발하는 무성한 꽃을 생성합니다. / 자라나서 폭발하며 공격 피해를 주는 무성한 꽃을 생성합니다. / 하위 스킬: 보조, 가속된 성장 (<<support_context_spell>>), 가속된 성장 (<<support_context_spell>>) / 보조 대상 스킬의 식물이 과성장하는 동안 상응하는 가속된 성장 스킬 발동 / (3—150)~(5—225) 물리 피해 / 폭발 반경 1.8미터 / 1.2초 후 폭발 발생 / 폭발 반경 1.8미터 / 1.2초 후 폭발 발생
+- 조건 문구: 식물 스킬에 적용되어, 스킬이 과성장 시 폭발하듯 피어나는 꽃을 발동시키게 합니다. / 보조 대상 스킬의 식물이 과성장하는 동안 상응하는 가속된 성장 스킬 발동 (영문: Supports Plant Skills, causing them to Trigger an explosive blooming flower when they Overgrow. Plants from Supported Skills Trigger the Matching Accelerated Growth skill when Overgrowing)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Acrimony (신랄)
+- 태그: 보조, 
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 신랄; 소모 배율: 120%; 보조 요구사항: +5 지능
+- 툴팁: 피해를 주는 스킬에 적용됩니다. 보조 대상 스킬의 비-[Ailment|상태 이상] 지속 피해로 주는 피해가 커지고, 대상의 생명력 재생 속도를 감소시킵니다. 소환수가 사용하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬로 비-상태 이상 지속 피해를 받는 적의 생명력 재생 속도 100% 감소 / 보조 대상 스킬로 주는 비-상태 이상 지속 피해 20% 증폭
+- 제한/충돌: 피해를 주는 스킬에 적용됩니다. 보조 대상 스킬의 비-[Ailment|상태 이상] 지속 피해로 주는 피해가 커지고, 대상의 생명력 재생 속도를 감소시킵니다. 소환수가 사용하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Acute Affliction (격심한 고통)
+- 태그: 보조, 지속시간
+- 제한/스탯: 등급: 5 (아이템 레벨 55); 유형: 고통 격화; 보조 요구사항: +5 민첩
+- 툴팁: 피해를 주는 스킬에 적용됩니다. 지속시간이 1초 미만인 효과가 주는 비-상태 이상 지속 피해가 커집니다. / 보조 대상 스킬의 지속시간이 1초 미만인 경우 해당 스킬로 주는 비-상태 이상 지속 피해 50% 증폭 / 보조 대상 스킬의 지속시간 및 피해를 주는 상태 이상 지속시간 30% 감폭
+- 조건 문구: 보조 대상 스킬의 지속시간이 1초 미만인 경우 해당 스킬로 주는 비-상태 이상 지속 피해 50% 증폭 (영문: Supports any Skill that deals damage, causing effects with a duration of one second or less to deal more non-Ailment damage over time. Supported Skills deal 50% more non-Ailment damage over time if their duration is less than one second 30% less Duration of Supported Skills and Damaging Ailments the)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Adhesive Grenades (접착 유탄 I)
+- 태그: 보조, 유탄
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 접착 유탄; 보조 요구사항: +5 민첩
+- 툴팁: 유탄 스킬에 적용됩니다. 보조 대상 스킬의 유탄이 튕기지 않고 처음 떨어진 곳에서 멈춥니다. / 보조 대상 유탄 스킬이 처음 떨어진 곳에서 정지
+- 조건 문구: 보조 대상 유탄 스킬이 처음 떨어진 곳에서 정지 (영문: Supports Grenade Skills. Grenades from Supported Skills do not bounce, instead halting movement where they initially land. Supported Grenade Skills stop where they initially land)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 3 (아이템 레벨 33); 유형: 접착 유탄; 보조 요구사항: +5 민첩 / 유탄 스킬에 적용됩니다. 보조 대상 스킬의 유탄이 튕기지 않고 처음 떨어진 곳에서 멈추고, 더 오래 멈춰 있을수록 주는 피해가 커집니다. / 보조 대상 유탄 스킬이 처음 떨어진 곳에서 정지 / 보조 대상 스킬로 발사된 유탄이 정지 상태를 유지한 시간 1초당 피해가 10%씩, 최대 40%까지 증폭
+
+## Advancing Storm (전진하는 폭풍)
+- 태그: 보조, 폭풍
+- 제한/스탯: 등급: 4 (아이템 레벨 45); 유형: 전진하는 폭풍; 보조 요구사항: +5 지능
+- 툴팁: 폭풍 스킬에 적용됩니다. 보조 대상 스킬이 사용자의 위치에 나타나 목표 지점을 향해 이동합니다. / 보조 대상 스킬이 플레이어를 중심으로 시작되어 목표 지점을 향해 이동
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Aftershock (여진 I)
+- 태그: 보조, 공격, 근접, 강타
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 여진; 보조 요구사항: +5 힘
+- 툴팁: 직접 사용하는 강타 스킬에 적용되어, 여진을 생성할 확률을 부여합니다. / 보조 대상 스킬이 25%의 초과 확률로 여진 유발
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 4 (아이템 레벨 45); 유형: 여진; 보조 요구사항: +5 힘 / 직접 사용하는 강타 스킬에 적용되어, 여진을 생성할 확률을 부여합니다. / 보조 대상 스킬이 35%의 초과 확률로 여진 유발
+
+## Ahn's Citadel (안의 성채)
+- 태그: 보조, 혈통
+- 제한/스탯: 유형: 요새; 요구 사항: 레벨 65; 보조 요구사항: +5 지능
+- 툴팁: 일직선으로 벽을 생성하는 스킬에 적용되어, 벽이 균열을 따라 생성되게 합니다. / 보조 대상 스킬로 생성되는 벽이 대신 균열을 따라 생성됨
+- 조건 문구: 보조 대상 스킬로 생성되는 벽이 대신 균열을 따라 생성됨 (영문: Supports Skills that create walls in a line, causing them to instead be created along a fissure. Walls from Supported Skills are created along a Fissure instead)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Ailith's Chimes (아일리트의 종)
+- 태그: 보조, 혈통
+- 제한/스탯: 유형: 아일리트의 종; 요구 사항: 레벨 65; 보조 요구사항: +5 민첩
+- 툴팁: 연계를 소모할 수 있는 스킬에 적용됩니다. 보조 대상 스킬로 연계를 소모할 때 권능 충전을 획득합니다. / 보조 대상 스킬로 연계 소진 시 / 권능 충전 1개 획득
+- 조건 문구: 연계를 소모할 수 있는 스킬에 적용됩니다. 보조 대상 스킬로 연계를 소모할 때 권능 충전을 획득합니다. / 보조 대상 스킬로 연계 소진 시 / 권능 충전 1개 획득 (영문: Supports Skills which can expend Combo. On expending Combo with Supported Skills, you gain a Power Charge Gain a Power Charge when expending Combo with Supported Skills)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Amanamu's Tithe (아마나무의 십일조)
+- 태그: 보조, 혈통
+- 제한/스탯: 유형: 아마나무의 십일조; 요구 사항: 레벨 65; 보조 요구사항: +5 힘
+- 툴팁: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 대상에게 마무리 타격을 가하면 심연 몬스터 속성을 1개 부여합니다. / 보조 대상 스킬로 적에게 마무리 타격 시 20초 동안 심연 몬스터 속성 획득 / 이 방식으로 심연 몬스터 속성 최대 1개 획득 가능
+- 조건 문구: 보조 대상 스킬로 적에게 마무리 타격 시 20초 동안 심연 몬스터 속성 획득 / 이 방식으로 심연 몬스터 속성 최대 1개 획득 가능 (영문: Supports any Skill that Hits, granting an Abyssal Monster Modifier when it Culls a target. Gain an Abyssal Monster Modifier for 20 seconds when Supported Skills Cull an Enemy Maximum 1 Abyssal Monster Modifiers gained this way)
+- 제한/충돌: 보조 대상 스킬로 적에게 마무리 타격 시 20초 동안 심연 몬스터 속성 획득 / 이 방식으로 심연 몬스터 속성 최대 1개 획득 가능 / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Ambrosia (암브로시아 I)
+- 태그: 보조, 
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 암브로시아; 보조 요구사항: +5 지능
+- 툴팁: 직접 사용하고 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 최대 마나 플라스크 충전의 일정 비율을 소모하여 소모한 마나 플라스크 충전당 피해의 일부를 추가 번개 피해로 획득합니다. / 보조 대상 스킬 사용시 최대 마나 플라스크 충전의 14% 소모 / 보조 대상 스킬이 소모한 마나 플라스크 충전 1당 피해의 2%를 추가 번개 피해로 획득
+- 조건 문구: 직접 사용하고 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 최대 마나 플라스크 충전의 일정 비율을 소모하여 소모한 마나 플라스크 충전당 피해의 일부를 추가 번개 피해로 획득합니다. / 보조 대상 스킬 사용시 최대 마나 플라스크 충전의 14% 소모 / 보조 대상 스킬이 소모한 마나 플라스크 충전 1당 피해의 2%를 추가 번개 피해로 획득 (영문: Supports Skills you use yourself which Hit. Supported Skills consume a percentage of your maximum Mana Flask charges, Gaining a percentage of damage as extra Lightning damage per Mana Flask charge consumed. Supported Skills consume 14% of your maximum Mana Flask charges on use Supported Skills Gain )
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 3 (아이템 레벨 33); 유형: 암브로시아; 보조 요구사항: +5 지능 / 직접 사용하고 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 최대 마나 플라스크 충전의 일정 비율을 소모하여 소모한 마나 플라스크 충전당 피해의 일부를 추가 번개 피해로 획득합니다. / 보조 대상 스킬 사용시 최대 마나 플라스크 충전의 35% 소모 / 보조 대상 스킬이 소모한 마나 플라스크 충전 1당 피해의 1%를 추가 번개 피해로 획득
+
+## Ammo Conservation (탄약 보존 I)
+- 태그: 보조, 탄약, 투사체
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 탄약 보존; 보조 요구사항: +5 민첩
+- 툴팁: 석궁 탄약 스킬에 적용되어, 발사 시 일정 확률로 볼트를 소모하지 않게 해 줍니다. / 보조 대상 석궁 공격으로 발사된 볼트가 20%의 확률로 탄약을 소모하지 않음
+- 조건 문구: 석궁 탄약 스킬에 적용되어, 발사 시 일정 확률로 볼트를 소모하지 않게 해 줍니다. / 보조 대상 석궁 공격으로 발사된 볼트가 20%의 확률로 탄약을 소모하지 않음 (영문: Supports Crossbow Ammunition Skills, granting a chance to not consume a bolt when firing. Bolts fired by Supported Crossbow Attacks have 20% chance to not expend Ammunition)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 4 (아이템 레벨 45); 유형: 탄약 보존; 보조 요구사항: +5 민첩 / 석궁 탄약 스킬에 적용되어, 발사 시 일정 확률로 볼트를 소모하지 않게 해 줍니다. / 보조 대상 석궁 공격으로 발사된 볼트가 25%의 확률로 탄약을 소모하지 않음
+
+## Amplification (증폭)
+- 태그: 보조, 번개
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 증폭; 소모 배율: 120%; 보조 요구사항: +5 민첩
+- 툴팁: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 유발하는 감전의 효과가 커집니다. / 보조 대상 스킬로 유발하는 감전 상태 이상의 강도 30% 증가
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Ancestral Advantage (선대의 우위)
+- 태그: 보조, 공격, 근접
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 선대의 우위; 보조 요구사항: +5 힘
+- 툴팁: 흘려보내기를 소모할 수 있는 스킬에 적용되어, 소모 후 다음 타격 또는 강타가 선대의 힘으로 증폭되게 합니다. / 보조 대상 스킬로 흘려보내기를 소모하면 다음 1번의 타격 또는 강타가 선대의 힘으로 증폭됨, 2초마다 최대 1번 발동
+- 조건 문구: 흘려보내기를 소모할 수 있는 스킬에 적용되어, 소모 후 다음 타격 또는 강타가 선대의 힘으로 증폭되게 합니다. / 보조 대상 스킬로 흘려보내기를 소모하면 다음 1번의 타격 또는 강타가 선대의 힘으로 증폭됨, 2초마다 최대 1번 발동 (영문: Supports Skills which can Consume Parried, causing your next Strike or Slam after doing so to be Ancestrally Boosted. Consuming Parried with a Supported Skill causes your next Strike or Slam to be Ancestrally Boosted, no more than once every 2 seconds)
+- 제한/충돌: 보조 대상 스킬로 흘려보내기를 소모하면 다음 1번의 타격 또는 강타가 선대의 힘으로 증폭됨, 2초마다 최대 1번 발동 / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Ancestral Call (선대의 부름 I)
+- 태그: 보조, 공격, 근접, 타격
+- 제한/스탯: 등급: 4 (아이템 레벨 45); 유형: 증폭된 타격; 소모 배율: 120%; 보조 요구사항: +5 힘
+- 툴팁: 직접 사용하는 타격에 적용되어, 몇 초마다 강력한 선대의 힘 증폭을 부여합니다. 소환수가 사용하는 스킬이나 사용 조건이 있는 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 5초에 1번씩 / 선대의 힘으로 증폭
+- 조건 문구: 직접 사용하는 타격에 적용되어, 몇 초마다 강력한 선대의 힘 증폭을 부여합니다. 소환수가 사용하는 스킬이나 사용 조건이 있는 스킬에는 적용되지 않습니다. (영문: Supports Strikes you use yourself, providing a powerful Ancestral Boost every few seconds. Cannot Support Skills used by Minions or Skills with a Usage Condition. Supported Skills are Ancestrally Boosted once every 5 seconds)
+- 제한/충돌: 직접 사용하는 타격에 적용되어, 몇 초마다 강력한 선대의 힘 증폭을 부여합니다. 소환수가 사용하는 스킬이나 사용 조건이 있는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 5 (아이템 레벨 55); 유형: 증폭된 타격; 소모 배율: 120%; 보조 요구사항: +5 힘 / 직접 사용하는 타격에 적용되어, 몇 초마다 강력한 선대의 힘 증폭을 부여합니다. 소환수가 사용하는 스킬이나 사용 조건이 있는 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 3초에 1번씩 / 선대의 힘으로 증폭
+
+## Ancestral Crescendo (선대의 크레센도)
+- 태그: 보조, 공격, 근접, 타격
+- 제한/스탯: 등급: 5 (아이템 레벨 55); 유형: 크레센도; 소모 배율: 120%; 보조 요구사항: +5 지능
+- 툴팁: 연계 공격 끝에 최후 타격을 가하는 타격에 적용됩니다. 최후 타격이 선대의 힘으로 증폭됩니다. / 보조 대상 스킬의 최후 타격이 선대의 힘으로 증폭
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Ancestral Inferno (선대의 지옥불)
+- 태그: 보조, 주문, 화염
+- 제한/스탯: 등급: 4 (아이템 레벨 45); 유형: 전쟁의 주먹; 소모 배율: 150%; 보조 요구사항: +5 힘
+- 툴팁: 직접 시전하는 화염 주문에 적용되어, 몇 초마다 강력한 선대의 힘 증폭을 부여합니다. / 보조 대상 화염 주문이 선대의 힘으로 증폭, 6초마다 최대 1번 적용
+- 조건 문구: 직접 시전하는 화염 주문에 적용되어, 몇 초마다 강력한 선대의 힘 증폭을 부여합니다. / 보조 대상 화염 주문이 선대의 힘으로 증폭, 6초마다 최대 1번 적용 (영문: Supports Fire Spells you cast yourself, providing a powerful Ancestral Boost every few seconds. Supported Fire Spells are Ancestrally Boosted, no more than once every 6 seconds)
+- 제한/충돌: 보조 대상 화염 주문이 선대의 힘으로 증폭, 6초마다 최대 1번 적용 / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Arakaali's Lust (아라칼리의 욕망)
+- 태그: 보조, 혈통
+- 제한/스탯: 유형: 아라칼리의 욕망; 요구 사항: 레벨 65; 보조 요구사항: +5 민첩
+- 툴팁: 명중하는 스킬에 적용되어, 대상에게 걸린 중독이 많을수록 더 많은 피해를 주게 합니다. / 보조 대상 스킬로 명중 시 적에게 중첩된 중독 하나당 주는 피해 8% 증폭, 최대 40%
+- 조건 문구: 보조 대상 스킬로 명중 시 적에게 중첩된 중독 하나당 주는 피해 8% 증폭, 최대 40% (영문: Supports any Skill that Hits, causing it to deal more damage the more Poisons are on the target. Supported Skills deal 8% more Damage with Hits for each Poison on the Enemy, up to 40%)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Arbiter's Ignition (중재자의 점화)
+- 태그: 보조, 혈통, 주문, 화염
+- 제한/스탯: 유형: 중재자의 점화; 요구 사항: 레벨 65; 보조 요구사항: +5 지능
+- 툴팁: 화염 주문에 적용됩니다. 보조 대상 주문으로 적을 점화할 때 원소 집정관을 획득합니다. / 적 점화 시 원소 집정관 획득
+- 조건 문구: 화염 주문에 적용됩니다. 보조 대상 주문으로 적을 점화할 때 원소 집정관을 획득합니다. / 적 점화 시 원소 집정관 획득 (영문: Supports Fire Spells, causing you to gain Elemental Archon when Igniting with them. Gain Elemental Archon when you Ignite an Enemy)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Arbiter's Reach (중재자의 역량)
+- 태그: 보조, 혈통, 버프, 유지형, 지속시간
+- 제한/스탯: 유형: 중재자의 역량; 추가 점유: 30 정신력; 요구 사항: 레벨 65
+- 툴팁: 유지형 버프 스킬에 적용됩니다. 보조 대상 스킬이 활성화되어 있는 동안 플레이어가 접근해 있는 동료들에게 주기적으로 가호를 부여합니다. / 보조 대상 스킬이 활성화된 동안 플레이어에게 접근해 있는 동료들이 6초마다 6초 동안 / 플레이어의 생명력 최대치의 10%와 동일한 가호 획득
+- 조건 문구: 유지형 버프 스킬에 적용됩니다. 보조 대상 스킬이 활성화되어 있는 동안 플레이어가 접근해 있는 동료들에게 주기적으로 가호를 부여합니다. / 보조 대상 스킬이 활성화된 동안 플레이어에게 접근해 있는 동료들이 6초마다 6초 동안 / 플레이어의 생명력 최대치의 10%와 동일한 가호 획득 (영문: Supports Persistent Buff Skills, causing you periodically grant Guard to allies in your Presence while the Skill is active. Allies in your Presence gain Guard equal to 10% of your maximum Life for 6 seconds, every 6 seconds while a Supported Skill is active)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Arcane Surge (비전 쇄도)
+- 태그: 보조, 주문, 지속시간
+- 제한/스탯: 등급: 1; 유형: 비전 쇄도; 보조 요구사항: +5 지능
+- 툴팁: 직접 시전하는 주문에 적용되어, 보조 대상 주문에 소모한 마나를 계산합니다. 마나를 일정량 이상 소모하면 마나 재생과 시전 속도가 순간적으로 증가합니다. / 보조 대상 스킬의 초기 비용 또는 효과로 총 40의 마나 소모 시 비전 쇄도 획득
+- 조건 문구: 직접 시전하는 주문에 적용되어, 보조 대상 주문에 소모한 마나를 계산합니다. 마나를 일정량 이상 소모하면 마나 재생과 시전 속도가 순간적으로 증가합니다. / 보조 대상 스킬의 초기 비용 또는 효과로 총 40의 마나 소모 시 비전 쇄도 획득 (영문: Supports Spells you cast yourself, tracking the mana you spend to cast them. Spending enough mana grants a burst of Mana Regeneration and Cast Speed. Gain Arcane Surge after Spending a total of 40% of your Maximum Mana on Supported Skills)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Arjun's Medal (아르준의 메달)
+- 태그: 보조, 혈통, 탄약, 투사체
+- 제한/스탯: 유형: 탄약 보존; 요구 사항: 레벨 65; 보조 요구사항: +5 민첩
+- 툴팁: 석궁 스킬에 적용되어, 적 처치 시 모든 석궁 탄약에 볼트가 1개 장전되게 합니다. / 보조 대상 스킬로 최후의 일격 시 25%의 확률로 모든 석궁 스킬에 볼트 1개 장전
+- 조건 문구: 석궁 스킬에 적용되어, 적 처치 시 모든 석궁 탄약에 볼트가 1개 장전되게 합니다. (영문: Supports Crossbow Skills, causing them to load a bolt into all Crossbow Ammunition on kill. 25% chance to load a bolt into all Crossbow skills on dealing a Killing Blow with Supported Skill)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Armour Demolisher (방어구 철거자 I)
+- 태그: 보조, 
+- 제한/스탯: 등급: 1; 유형: 방어구 철거자; 보조 요구사항: +5 힘
+- 툴팁: 명중하는 스킬에 적용됩니다. 스킬이 부여하는 방어구 파괴가 더 강해집니다. / 보조 대상 스킬이 파괴하는 방어구 50% 증폭
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 3 (아이템 레벨 33); 유형: 방어구 철거자; 보조 요구사항: +5 힘 / 명중하는 스킬에 적용됩니다. 스킬이 부여하는 방어구 파괴가 더 강해집니다. / 보조 대상 스킬이 파괴하는 방어구 70% 증폭
+
+## Armour Explosion (방어구 폭발)
+- 태그: 보조, 공격, 함성, 발동, 효과 범위, 화염, 청산
+- 제한/스탯: 등급: 1; 유형: 방어구 폭발; 보조 요구사항: +5 힘
+- 툴팁: 명중하는 공격과 함성에 적용됩니다. 공격이 적의 방어구를 완전히 파괴하면 화염 폭발이 발동됩니다. / 하위 스킬: 보조, 불타는 폭발 / 보조 대상 스킬이 적의 방어구를 완전히 파괴할 때 폭발 발동 / 물리 피해의 100%를 화염 피해로 전환 / 방어구 파괴 불가 / 폭발 반경 1.6미터
+- 조건 문구: 명중하는 공격과 함성에 적용됩니다. 공격이 적의 방어구를 완전히 파괴하면 화염 폭발이 발동됩니다. / 보조 대상 스킬이 적의 방어구를 완전히 파괴할 때 폭발 발동 (영문: Supports Attacks and Warcries that Hit, causing them to Trigger a Fiery Explosion when they Fully Break an enemy's Armour. Supported Skills trigger an Explosion when they Fully Break an enemy's Armour)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Armour Implosion (방어구 내파)
+- 태그: 보조, 공격, 함성, 발동, 효과 범위, 청산
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 방어구 폭발; 보조 요구사항: +5 힘
+- 툴팁: 명중하는 공격과 함성에 적용됩니다. 스킬이 방어구가 완전히 파괴된 적에게 명중하면 내파가 발동되지만, 스킬이 직접 방어구를 파괴하지는 않습니다. 파괴된 방어구를 소모하는 스킬에는 적용되지 않습니다. / 하위 스킬: 보조, 내파 / 보조 대상 스킬로 방어구 파괴 불가 / 보조 대상 스킬 명중 시 완전히 파괴된 방어구를 소모하여 내파 발동 / 고유 적에게 주는 피해 50% 증폭 / 방어구 파괴 불가 / 내파 반경 1.2미터
+- 조건 문구: 명중하는 공격과 함성에 적용됩니다. 스킬이 방어구가 완전히 파괴된 적에게 명중하면 내파가 발동되지만, 스킬이 직접 방어구를 파괴하지는 않습니다. 파괴된 방어구를 소모하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬 명중 시 완전히 파괴된 방어구를 소모하여 내파 발동 (영문: Supports Attacks and Warcries that Hit, causing them to Trigger an Implosion when they Hit an enemy with Fully Broken Armour but preventing it from Breaking Armour itself. Cannot Support Skills that Consume Broken Armour. Supported Skills cannot Break Armour Supported Skills Consume Fully Broken Arm)
+- 제한/충돌: 명중하는 공격과 함성에 적용됩니다. 스킬이 방어구가 완전히 파괴된 적에게 명중하면 내파가 발동되지만, 스킬이 직접 방어구를 파괴하지는 않습니다. 파괴된 방어구를 소모하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Astral Projection (우주의 영사)
+- 태그: 보조, 
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 우주의 영사; 보조 요구사항: +5 지능
+- 툴팁: 폭발 스킬을 보조하여, 해당하는 스킬이 플레이어의 위치가 아니라 대상 지점을 중심으로 하게 합니다. / 보조 대상 스킬을 시전자 주변 대신 목표 지점에 시전
+- 조건 문구: 보조 대상 스킬을 시전자 주변 대신 목표 지점에 시전 (영문: Supports Nova Skills, causing those Skills to be centred on the target location instead of your location. Supported Skills Cast at the targeted location instead of around you)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Atalui's Bloodletting (아탈루이의 사혈)
+- 태그: 보조, 혈통, 물리
+- 제한/스탯: 유형: 생명력 전환; 요구 사항: 레벨 65; 보조 요구사항: +5 힘
+- 툴팁: 모든 스킬에 적용되어, 마나 소모의 일부를 생명력 소모로 바꿉니다. 보조 대상 스킬이 생명력 비용의 일부를 추가 물리 피해로 획득합니다. 정신력을 점유하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬의 마나 소모가 생명력 소모로 전환 / 보조 대상 스킬이 생명력 비용 20당 피해의 2%를 추가 물리 피해로 획득, 최대 40%
+- 조건 문구: 모든 스킬에 적용되어, 마나 소모의 일부를 생명력 소모로 바꿉니다. 보조 대상 스킬이 생명력 비용의 일부를 추가 물리 피해로 획득합니다. 정신력을 점유하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬의 마나 소모가 생명력 소모로 전환 / 보조 대상 스킬이 생명력 비용 20당 피해의 2%를 추가 물리 피해로 획득, 최대 40% (영문: Supports any Skill, turning a portion of its Mana cost into a Life cost. Supported Skills also Gain a portion of their Life cost as extra Physical damage. Cannot Support Skills which reserve Spirit. Supported Skills have Mana Costs Converted to Life Costs Supported Skills Gain 2% of Damage as extra )
+- 제한/충돌: 모든 스킬에 적용되어, 마나 소모의 일부를 생명력 소모로 바꿉니다. 보조 대상 스킬이 생명력 비용의 일부를 추가 물리 피해로 획득합니다. 정신력을 점유하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Atmospheric Mana (대기의 마나)
+- 태그: 보조, 버프, 유지형
+- 제한/스탯: 등급: 5 (아이템 레벨 55); 유형: 대기의 마나; 추가 점유: 30 정신력; 보조 요구사항: +5 지능
+- 툴팁: 유지형 버프 스킬에 적용됩니다. 낮은 마나 상태가 되면 짧은 시간 동안 마나가 부족해도 주문을 시전하거나 발동할 수 있습니다. / 보조 대상 스킬이 활성화된 동안 최근 4초 이내에 낮은 마나 상태가 된 경우 마나가 부족해도 주문 시전 또는 발동 가능
+- 조건 문구: 유지형 버프 스킬에 적용됩니다. 낮은 마나 상태가 되면 짧은 시간 동안 마나가 부족해도 주문을 시전하거나 발동할 수 있습니다. / 보조 대상 스킬이 활성화된 동안 최근 4초 이내에 낮은 마나 상태가 된 경우 마나가 부족해도 주문 시전 또는 발동 가능 (영문: Supports Persistent Buff Skills, causing reaching Low Mana to cause insufficient Mana to not prevent your Spell casts or Triggers for a short duration. Insufficient Mana doesn't prevent casting or Triggering Spells if you reached Low Mana Recently while a Supported Skill is active)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Atziri's Allure (앗지리의 매혹)
+- 태그: 보조, 혈통, 저주
+- 제한/스탯: 유형: 앗지리의 매혹; 요구 사항: 레벨 65; 보조 요구사항: +5 지능
+- 툴팁: 직접 시전하는 저주 주문에 적용됩니다. 저주가 평소의 저주 제한을 무시하지만, 유발되면 플레이어에게 반사됩니다. / 보조 대상 스킬로 유발한 저주가 저주 제한 무시 / 보조 대상 스킬로 유발되는 저주가 플레이어에게 반사됨
+- 조건 문구: 직접 시전하는 저주 주문에 적용됩니다. 저주가 평소의 저주 제한을 무시하지만, 유발되면 플레이어에게 반사됩니다. (영문: Supports Curse Spells you cast yourself, causing those Curses to ignore the usual Curse Limit, but be reflected back to you when inflicted. Curses inflicted by Supported Skills ignore Curse limit Curses inflicted by Supported Skills are reflected back to you)
+- 제한/충돌: 직접 시전하는 저주 주문에 적용됩니다. 저주가 평소의 저주 제한을 무시하지만, 유발되면 플레이어에게 반사됩니다. / 보조 대상 스킬로 유발한 저주가 저주 제한 무시 / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Atziri's Communion (앗지리의 성찬식)
+- 태그: 보조, 혈통, 유지형
+- 제한/스탯: 유형: 앗지리의 성찬식; 요구 사항: 레벨 65; 보조 요구사항: +5 지능
+- 툴팁: 유지형 스킬에 적용됩니다. 보조 대상 스킬이 정신력이 아닌 [Life|생명력]을 점유합니다. 소환수를 생성하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 생명력 최대치 중 기본 정신력 점유의 66%와 / 동일한 비율을 점유
+- 조건 문구: 유지형 스킬에 적용됩니다. 보조 대상 스킬이 정신력이 아닌 [Life|생명력]을 점유합니다. 소환수를 생성하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 생명력 최대치 중 기본 정신력 점유의 66%와 / 동일한 비율을 점유 (영문: Supports Persistent Skills, making them Reserve Life instead of Spirit. Cannot Support Skills which create Minions. Supported Skills Reserve a percentage of your maximum Life equal to 66% of base Spirit Reservation)
+- 제한/충돌: 유지형 스킬에 적용됩니다. 보조 대상 스킬이 정신력이 아닌 [Life|생명력]을 점유합니다. 소환수를 생성하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Atziri's Impatience (앗지리의 조바심)
+- 태그: 보조, 혈통
+- 제한/스탯: 유형: 재사용 대기시간 회복; 요구 사항: 레벨 65; 보조 요구사항: +5 민첩
+- 툴팁: 직접 사용하며 재사용 대기시간이 있는 스킬에 적용됩니다. 재사용 대기시간이 회복되는 속도가 크게 빨라지지만, 스킬을 사용하면 생명력, 마나, 에너지 보호막을 잃습니다. 메타 스킬이나 유지형 스킬, 소환수가 사용하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬 사용 시 생명력, 마나, 에너지 보호막 최대치의 25% 상실 / 보조 대상 스킬의 재사용 대기시간 회복 속도 100% 증가
+- 조건 문구: 직접 사용하며 재사용 대기시간이 있는 스킬에 적용됩니다. 재사용 대기시간이 회복되는 속도가 크게 빨라지지만, 스킬을 사용하면 생명력, 마나, 에너지 보호막을 잃습니다. 메타 스킬이나 유지형 스킬, 소환수가 사용하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬 사용 시 생명력, 마나, 에너지 보호막 최대치의 25% 상실 (영문: Supports Skills you use yourself that have Cooldowns, dramatically increasing the rate at which those Cooldowns Recover, but causing you to lose Life, Mana, and Energy Shield when they are used. Cannot Support Meta Skills or Persistent Skills, or Skills used by Minions. Lose 25% of maximum Life, Man)
+- 제한/충돌: 직접 사용하며 재사용 대기시간이 있는 스킬에 적용됩니다. 재사용 대기시간이 회복되는 속도가 크게 빨라지지만, 스킬을 사용하면 생명력, 마나, 에너지 보호막을 잃습니다. 메타 스킬이나 유지형 스킬, 소환수가 사용하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Barbs (미늘 I)
+- 태그: 보조, 공격, 근접, 타격
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 미늘; 소모 배율: 120%; 보조 요구사항: +5 힘
+- 툴팁: 타격에 적용됩니다. 가시 피해로 보복한 후 보조 대상 스킬이 명중한 대상들에게 가시 피해를 추가로 줍니다. / 가시로 보복한 후 보조 대상 스킬이 명중한 다음 적 4마리에게 가시 피해를 줌
+- 조건 문구: 타격에 적용됩니다. 가시 피해로 보복한 후 보조 대상 스킬이 명중한 대상들에게 가시 피해를 추가로 줍니다. (영문: Supports Strikes. After you Retaliate with Thorns damage, you also deal your Thorns damage to targets you Hit with Supported Skills. Deal your Thorns damage to the next 4 enemies Hit by Supported Skills after you Retaliate with Thorns)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 5 (아이템 레벨 55); 유형: 미늘; 소모 배율: 120%; 보조 요구사항: +5 힘 / 타격에 적용됩니다. 가시 피해로 보복한 후 보조 대상 스킬이 명중한 대상들에게 가시 피해를 추가로 줍니다. / 가시로 보복한 후 보조 대상 스킬이 명중한 다음 적 6마리에게 가시 피해를 줌
+
+## Battershout (구타하는 고함)
+- 태그: 보조, 함성, 발동, 효과 범위, 물리, 청산
+- 제한/스탯: 등급: 1; 유형: 구타하는 고함; 소모 배율: 130%; 보조 요구사항: +5 힘
+- 툴팁: 함성 스킬에 적용됩니다. 보조 대상 스킬이 완전히 파괴된 방어구를 소모하여 범위 내의 대상에게 물리 피해 폭발을 발동시킵니다. 하지만 스킬이 직접 방어구를 파괴할 수는 없습니다. / 이 폭발을 발동시킨 대상의 파괴된 방어구에 따라 물리 범위 피해를 줍니다. / 하위 스킬: 보조, 구타하는 고함 / 보조 대상 스킬로 방어구 파괴 불가 / 보조 대상 스킬이 범위 내 적의 완전히 파괴된 방어구를 소모하여 구타하는 고함 발동 / (3—215)~(5—322) 물리 피해 / 치명타 확률 +5% / 고유 적에게 주는 피해 50% 증폭 / 방어구 파괴 불가 / 폭발 반경 2미터 / 대상이 발동한 파괴된 방어구의 40%와 동일한 물리 피해를 줌
+- 조건 문구: 함성 스킬에 적용됩니다. 보조 대상 스킬이 완전히 파괴된 방어구를 소모하여 범위 내의 대상에게 물리 피해 폭발을 발동시킵니다. 하지만 스킬이 직접 방어구를 파괴할 수는 없습니다. / 이 폭발을 발동시킨 대상의 파괴된 방어구에 따라 물리 범위 피해를 줍니다. / 보조 대상 스킬이 범위 내 적의 완전히 파괴된 방어구를 소모하여 구타하는 고함 발동 / 대상이 발동한 파괴된 방어구의 40%와 동일한 물리 피해를 줌 (영문: Supports Warcry Skills. Supported Skills Consume Fully Broken Armour to trigger Physical damage explosions on targets within their range but cannot themselves Break Armour. Supported Skills cannot Break Armour Supported Skills Consume Fully Broken Armour on Enemies within range to Trigger Battershou)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Beguiling Shades (음흉한 음영)
+- 태그: 보조, 
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 음흉한 음영; 소모 배율: 110%; 보조 요구사항: +5 지능
+- 툴팁: 플레이어를 은신 상태로 만들 수 있는 스킬에 적용됩니다. 플레이어가 감지되기 직전에 가장 가까운 음영을 희생하여 잠시 동안 감지를 피하게 합니다. 이 효과는 여러 번 발생할 수 있습니다. / 음영 희생 시 1초 동안 감지를 피함
+- 조건 문구: 플레이어를 은신 상태로 만들 수 있는 스킬에 적용됩니다. 플레이어가 감지되기 직전에 가장 가까운 음영을 희생하여 잠시 동안 감지를 피하게 합니다. 이 효과는 여러 번 발생할 수 있습니다. / 음영 희생 시 1초 동안 감지를 피함 (영문: Supports Skills which can put you into Stealth, causing them to sacrifice your nearest Shade when you are about to be detected to avoid detection for a short time. This can occur multiple times. Sacrificing a Shade avoids detection for 1 second)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Behead (참수 I)
+- 태그: 보조, 공격, 근접, 타격
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 참수; 보조 요구사항: +5 힘
+- 툴팁: 타격 스킬에 적용됩니다. 보조 대상 스킬로 처치하는 희귀 적의 속성을 1개 훔칩니다. / 보조 대상 타격 스킬을 사용해서 희귀 몬스터를 상대로 최후의 일격 시, 해당 몬스터의 속성 1개를 30초 동안 획득
+- 조건 문구: 타격 스킬에 적용됩니다. 보조 대상 스킬로 처치하는 희귀 적의 속성을 1개 훔칩니다. / 보조 대상 타격 스킬을 사용해서 희귀 몬스터를 상대로 최후의 일격 시, 해당 몬스터의 속성 1개를 30초 동안 획득 (영문: Supports Strike Skills, causing them to steal a Modifier from Rare monsters they kill. Killing Blows from Supported Strike Skills against Rare monsters grant one of their Modifiers for 30 seconds)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 3 (아이템 레벨 33); 유형: 참수; 보조 요구사항: +5 힘 / 타격 스킬에 적용됩니다. 보조 대상 스킬로 처치하는 희귀 적의 속성을 2개 훔칩니다. / 보조 대상 타격 스킬을 사용해서 희귀 몬스터를 상대로 최후의 일격 시, 해당 몬스터의 속성 2개를 20초 동안 획득
+
+## Bhatair's Vengeance (바타이르의 복수)
+- 태그: 보조, 공격, 함성, 냉기, 지속시간
+- 제한/스탯: 유형: 얼음 쐐기; 소모 배율: 110%; 요구 사항: 레벨 65; 보조 요구사항: +5 지능
+- 툴팁: 직접 사용하거나 발동시켜 명중하는 공격과 함성에 적용됩니다. 보조 대상 스킬로 대상을 동결시키면 잠시 동안 플레이어와 동료들에게 냉기가 주입됩니다. / 보조 대상 스킬로 대상을 동결시키면, 보유한 격노 2당 플레이어와 플레이어에게 접근해 있는 동료가 15초 동안 피해의 1%를 냉기 피해로 획득
+- 조건 문구: 직접 사용하거나 발동시켜 명중하는 공격과 함성에 적용됩니다. 보조 대상 스킬로 대상을 동결시키면 잠시 동안 플레이어와 동료들에게 냉기가 주입됩니다. / 보조 대상 스킬로 대상을 동결시키면, 보유한 격노 2당 플레이어와 플레이어에게 접근해 있는 동료가 15초 동안 피해의 1%를 냉기 피해로 획득 (영문: Supports Attacks and Warcries you use or Trigger yourself that Hit. Freezing a target with Supported Skills infuses you and your allies with Cold for a short time. When you Freeze a target with Supported Skills, for each 2 Rage you have, you and Allies in your Presence gain 1% of Damage as Cold Dama)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Bidding (지시 I)
+- 태그: 보조, 소환수, 명령
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 지시; 소모 배율: 130%; 보조 요구사항: +5 지능
+- 툴팁: 소환수 스킬에 적용됩니다. 보조 대상 소환수가 주는 피해가 커지고 명령 스킬의 재사용 대기시간 회복 속도가 증가합니다. / 보조 대상 소환수의 명령 스킬 재사용 대기시간 회복 속도 20% 증가 / 보조 대상 소환수가 명령 스킬로 주는 피해 20% 증폭
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 4 (아이템 레벨 45); 유형: 지시; 보조 요구사항: +5 지능 / 소환수 스킬에 적용됩니다. 보조 대상 소환수가 주는 피해가 커지고 명령 스킬 재사용 대기시간 회복 속도가 증가합니다. / 보조 대상 소환수의 명령 스킬 재사용 대기시간 회복 속도 30% 증가 / 보조 대상 소환수가 명령 스킬로 주는 피해 30% 증폭
+
+## Biting Frost (살을 에는 서리 I)
+- 태그: 보조, 냉기, 청산
+- 제한/스탯: 등급: 3 (아이템 레벨 33); 유형: 살을 에는 서리; 소모 배율: 120%; 보조 요구사항: +5 지능
+- 툴팁: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 동결된 대상에게 주는 피해가 커지지만, 대상의 동결을 소모합니다. 이미 동결을 소모하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬로 동결 축적 유발 불가 / 보조 대상 스킬이 적의 동결을 소모하여 40% 증폭한 피해를 줌
+- 조건 문구: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 동결된 대상에게 주는 피해가 커지지만, 대상의 동결을 소모합니다. 이미 동결을 소모하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬이 적의 동결을 소모하여 40% 증폭한 피해를 줌 (영문: Supports any Skill that Hits, causing it to deal more damage to Frozen targets but consume their Freeze. Cannot Support Skills that already Consume Freeze. Supported Skills cannot cause Freeze buildup Supported Skills Consume Freeze on enemies to deal 40% more Damage)
+- 제한/충돌: 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 동결된 대상에게 주는 피해가 커지지만, 대상의 동결을 소모합니다. 이미 동결을 소모하는 스킬에는 적용되지 않습니다. / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 5 (아이템 레벨 55); 유형: 살을 에는 서리; 소모 배율: 120%; 보조 요구사항: +5 지능 / 명중하는 스킬에 적용됩니다. 보조 대상 스킬이 동결된 대상에게 주는 피해가 커지지만, 대상의 동결을 소모하고 냉각 상태로 만듭니다. 이미 동결을 소모하는 스킬에는 적용되지 않습니다. / 보조 대상 스킬로 동결 축적 유발 불가 / 보조 대상 스킬이 적의 동결을 소모하여 40% 증폭한 피해를 줌 / 보조 대상 스킬로 동결 소모 시 대상 냉각 가능
+
+## Blade Eruption (칼날 분출)
+- 태그: 보조, 공격, 발동, 근접, 지속형, 지속시간
+- 제한/스탯: 등급: 1; 유형: 칼날 분출; 보조 요구사항: +5 민첩
+- 툴팁: 직접 사용하고 명중하는 근접 공격에 적용되어, 명중 시 매장된 칼날을 발동하게 합니다. 매장된 칼날을 발동하는 스킬에는 적용되지 않습니다. / 칼날이 지면에서 솟구쳐 나와 주변의 적들에게 피해를 주고 일정 시간 동안 유지됩니다. 칼날은 연쇄되는 번개 광선으로 충전할 수 있으며, 충전된 칼날은 주변의 대상에게 연쇄 번개를 발사합니다. / 하위 스킬: 보조, 분출, 충전된 칼날 / 보조 대상 스킬 명중 시 5% 확률로 매장된 칼날 발동, 0.15초에 한 번씩만 발동 / 분출 반경 1미터 / 칼날 지속시간 8초 / 활성화된 칼날 10개로 제한 / 칼날이 번개 광선에 명중당할 시 4초 충전 / 물리 피해의 100%를 번개 피해로 전환 / 0.8초마다 전기를 뿜음 / 3.5미터 반경 내의 대상에게 전기를 뿜음 / 대상 3마리에게 전기를 뿜음
+- 조건 문구: 직접 사용하고 명중하는 근접 공격에 적용되어, 명중 시 매장된 칼날을 발동하게 합니다. 매장된 칼날을 발동하는 스킬에는 적용되지 않습니다. / 칼날이 지면에서 솟구쳐 나와 주변의 적들에게 피해를 주고 일정 시간 동안 유지됩니다. 칼날은 연쇄되는 번개 광선으로 충전할 수 있으며, 충전된 칼날은 주변의 대상에게 연쇄 번개를 발사합니다. / 하위 스킬: 보조, 분출, 충전된 칼날 / 보조 대상 스킬 명중 시 5% 확률로 매장된 칼날 발동, 0.15초에 한 번씩만 발동 (영문: Supports Melee Attacks you use yourself that Hit, causing them to Trigger Buried Blade on Hit. Does not support Skills which Trigger Buried Blades. Supported Skills have 5% chance to Trigger Buried Blade on Hit, no more than once every 0.15 seconds)
+- 제한/충돌: 직접 사용하고 명중하는 근접 공격에 적용되어, 명중 시 매장된 칼날을 발동하게 합니다. 매장된 칼날을 발동하는 스킬에는 적용되지 않습니다. / 활성화된 칼날 10개로 제한 / 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Blazing Critical (타오르는 치명타)
+- 태그: 보조, 공격, 화염, 지속시간
+- 제한/스탯: 등급: 4 (아이템 레벨 45); 유형: 타오르는 치명타; 보조 요구사항: +5 지능
+- 툴팁: 직접 사용하고 명중하는 스킬에 적용됩니다. 보조 대상 스킬의 치명타 명중이 일정 시간 동안 모든 공격에 화염 피해를 불어넣습니다. / 보조 대상 스킬 치명타 명중 시 5초 동안 공격이 피해의 15%를 화염 피해로 획득
+- 조건 문구: 직접 사용하고 명중하는 스킬에 적용됩니다. 보조 대상 스킬의 치명타 명중이 일정 시간 동안 모든 공격에 화염 피해를 불어넣습니다. / 보조 대상 스킬 치명타 명중 시 5초 동안 공격이 피해의 15%를 화염 피해로 획득 (영문: Supports Skills you use yourself which Hit. Critical Hits with Supported Skills imbue all of your Attacks with Fire damage for a duration. Attacks Gain 15% of Damage as Fire Damage for 5 seconds on Critically Hitting with Supported Skills)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Blinding Potency (눈부신 효력)
+- 태그: 보조, 
+- 제한/스탯: 등급: 5 (아이템 레벨 55); 유형: 실명; 소모 배율: 110%; 보조 요구사항: +5 민첩
+- 툴팁: 명중하는 스킬에 적용되어, 스킬이 유발하는 실명의 효과를 증가시킵니다. / 보조 대상 스킬로 유발하는 실명 효과 40% 증가
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Blood Reave (피 약탈)
+- 태그: 보조, 공격, 근접, 물리
+- 제한/스탯: 등급: 4 (아이템 레벨 45); 유형: 피 약탈; 소모 배율: 120%; 보조 요구사항: +5 민첩
+- 툴팁: 명중하는 근접 공격에 적용됩니다. 공격이 출혈 중인 대상을 처치하면 플레이어가 피투성이를 얻지만, 공격이 출혈을 유발하지 않습니다. / 보조 대상 스킬이 명중으로 출혈 중인 대상을 처치하면 피투성이 부여 / 보조 대상 스킬이 출혈 유발 불가
+- 조건 문구: 명중하는 근접 공격에 적용됩니다. 공격이 출혈 중인 대상을 처치하면 플레이어가 피투성이를 얻지만, 공격이 출혈을 유발하지 않습니다. / 보조 대상 스킬이 명중으로 출혈 중인 대상을 처치하면 피투성이 부여 (영문: Supports Melee Attacks that Hit, causing you to gain Blood-Soaked when they kill a Bleeding target but preventing them from inflicting Bleeding. Supported Skills grant Blood-Soaked when their Hits kill Bleeding targets Supported Skills cannot inflict Bleeding)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Bloodthirst (피의 갈증)
+- 태그: 보조, 공격, 근접
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 격노; 보조 요구사항: +5 힘
+- 툴팁: 명중하는 근접 공격에 적용됩니다. 보조 대상 스킬이 출혈 중인 대상 명중 시 격노를 생성합니다. / 보조 대상 스킬이 출혈 중인 적 명중 시 격노 6 부여
+- 조건 문구: 명중하는 근접 공격에 적용됩니다. 보조 대상 스킬이 출혈 중인 대상 명중 시 격노를 생성합니다. / 보조 대상 스킬이 출혈 중인 적 명중 시 격노 6 부여 (영문: Supports Melee Attacks that Hit, causing them to generate Rage on Hitting a Bleeding target. Supported Skills grant 6 Rage on Hitting a Bleeding enemy)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Bone Shrapnel (뼈 파편)
+- 태그: 보조, 주문, 발동, 효과 범위, 물리
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 뼈 파편; 보조 요구사항: +5 지능
+- 툴팁: 고정된 대상을 처치할 때 대상의 최대 생명력에 따라 물리 범위 피해를 줍니다. / 하위 스킬: 보조, 뼈 파편 폭발 / 보조 대상 스킬로 고정 축적 유발 불가 / 보조 대상 스킬로 고정된 적에게 최후의 일격을 가하면 뼈 파편 폭발 발동 / 고정 축적 유발 불가 / 폭발 반경 2미터
+- 조건 문구: 고정된 대상을 처치할 때 대상의 최대 생명력에 따라 물리 범위 피해를 줍니다. / 보조 대상 스킬로 고정된 적에게 최후의 일격을 가하면 뼈 파편 폭발 발동 (영문: Supports Skills which Hit targets. Supported Skills trigger Bone Shrapnel explosions with Killing Blows against Pinned enemies. Supported Skills cannot cause Pin buildup Supported Skills trigger Bone Shrapnel Explosions on Killing Blow against Pinned Enemies)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+
+## Boundless Energy (무한한 에너지 I)
+- 태그: 보조, 
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 무한한 에너지; 소모 배율: 115%; 보조 요구사항: +5 지능
+- 툴팁: 메타 스킬에 적용됩니다. 보조 대상 스킬이 에너지를 훨씬 빨리 생성합니다. / 보조 대상 스킬의 에너지 획득 35% 증가
+- 조건 문구: 보조 대상 스킬의 에너지 획득 35% 증가 (영문: Supports Meta Skills. Supported Skills generate Energy significantly faster. Supported Skills gain 35% increased Energy)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
+- 등급 II 차이: 등급: 4 (아이템 레벨 45); 유형: 무한한 에너지; 소모 배율: 115%; 보조 요구사항: +5 지능 / 메타 스킬에 적용됩니다. 보조 대상 스킬이 에너지를 훨씬 빨리 생성합니다. / 보조 대상 스킬의 에너지 획득 45% 증가
+
+## Bounty (하사품)
+- 태그: 보조, 
+- 제한/스탯: 등급: 2 (아이템 레벨 16); 유형: 하사품; 보조 요구사항: +5 민첩
+- 툴팁: 명중하는 스킬에 적용됩니다. 스킬로 적을 처치했을 때 플라스크 및 호신부가 충전됩니다. / 보조 대상 스킬로 적 처치 시 생명력 플라스크, 마나 플라스크 및 호신부 5 충전 / 보조 대상 스킬로 적 처치 시 4초 후에 생명력 플라스크, 마나 플라스크 및 호신부 10 충전
+- 조건 문구: 명중하는 스킬에 적용됩니다. 스킬로 적을 처치했을 때 플라스크 및 호신부가 충전됩니다. / 보조 대상 스킬로 적 처치 시 생명력 플라스크, 마나 플라스크 및 호신부 5 충전 / 보조 대상 스킬로 적 처치 시 4초 후에 생명력 플라스크, 마나 플라스크 및 호신부 10 충전 (영문: Supports any Skill that Hits, causing enemies it kills to grant Flask and Charm charges. Gain 5 Life Flask, Mana Flask and Charm Charges when you kill an enemy with Supported Skills Gain 10 Life Flask, Mana Flask and Charm Charges 4 seconds after you kill an enemy with Supported Skills)
+- 제한/충돌: 스킬 창에서 스킬의 보조 젬 홈에 삽입해서 젬의 효과를 해당 스킬에 적용합니다. 한 스킬에 동일한 유형의 보조 젬을 동시에 여러 개 삽입할 수 없습니다.
 
 ## 미확인
 
-- Abiding Hex
-- Abundant Remnants I
-- Abundant Remnants II
-- Accelerated Growth
-- Acrimony
-- Acute Affliction
-- Adhesive Grenades I
-- Adhesive Grenades II
-- Advancing Storm
-- Aftershock I
-- Aftershock II
-- Ahn's Citadel
-- Ailith's Chimes
-- Amanamu's Tithe
-- Ambrosia I
-- Ambrosia II
-- Ammo Conservation I
-- Ammo Conservation II
-- Amplification
-- Ancestral Advantage
-- Ancestral Call I
-- Ancestral Call II
-- Ancestral Crescendo
-- Ancestral Inferno
-- Arakaali's Lust
-- Arbiter's Ignition
-- Arbiter's Reach
-- Arcane Surge
-- Arjun's Medal
-- Armour Demolisher I
-- Armour Demolisher II
-- Armour Explosion
-- Armour Implosion
-- Astral Projection
-- Atalui's Bloodletting
-- Atmospheric Mana
-- Atziri's Allure
-- Atziri's Communion
-- Atziri's Impatience
-- Barbs I
-- Barbs II
-- Battershout
-- Beguiling Shades
-- Behead I
-- Behead II
-- Bhatair's Vengeance
-- Bidding I
-- Bidding II
-- Biting Frost I
-- Biting Frost II
-- Blade Eruption
-- Blazing Critical
-- Blinding Potency
-- Blood Reave
-- Bloodthirst
-- Bone Shrapnel
-- Boundless Energy I
-- Boundless Energy II
-- Bounty
 - Brambleslam
 - Breachlord's Amalgam
 - Breachlord's Rift
