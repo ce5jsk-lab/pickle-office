@@ -7,13 +7,6 @@
 - 출처: poe2db.tw/kr 전직 클래스 페이지·룬 문구를 옮긴 2차 출처(e-builders.co.kr 전직 해설 2026-12-15 확인 표기, poe2.infinitybuilds.gg 룬 목록)와 metabot.gg, poe.ninja 빌드 페이지 노드 문구를 대조. 노드별 isNotable 개별 확인은 하지 않았고, 수치 불일치는 항목 안에 병기함.
 - 기준: 20렙·퀄 0% (전직 노드·룬에는 레벨·퀄리티가 없어 해당 없음. 룬 요구 레벨은 항목에 표기)
 
-- 날짜: 2026-12-22
-- 게임 버전: 1.0
-- 총 개수: 진행 중 30 / 목표 전직 주목 약 260개 + 룬 226개 (2026-12-22 11:07 KST경 browser.open 429 속도제한으로 중단. 완료: 타이탄 8·워브링어 8·스미스 오브 키타바 14. 스미스 미수집 4개: Kitavan Imprint, Living Weapon, Smith's Masterwork, Tribute to Utula — 클래스 페이지에서 갑옷 보너스 '영광 생성 60% 증가'·'정신력 30% 증가'와 '일반 갑옷만 사용 가능/연결된 주요 패시브 할당 하나당 방어도 +200' 문구는 확인했으나 이름 대조 미완)
-- 범위: 전직 주목(notable) 노드 전부 + 룬 전부. 이름 목록 출발점은 `name-dictionary-toodles.md`의 전직 노드 300개·룬 221개 섹션. 전직은 poe2db `isNotable` 확인해 작은 노드·전직 시작 노드 제외. 룬은 사전 221개와 목표 226개 차이를 poe2db 대조로 확정해 수록.
-- 출처: poe2db.tw/kr 개별 페이지(룬), 전직은 poe2db.tw/kr 전직 클래스 페이지의 한글 툴팁 + poe2db.tw/us 개별 노드 페이지의 isNotable·영문 원문 대조 (kr 개별 노드 페이지는 툴팁 텍스트가 추출되지 않음)
-- 기준: 20렙·퀄 0% (전직 노드·룬에는 레벨·퀄리티가 없어 해당 없음. 룬 요구 레벨은 항목에 표기)
-
 ## Ancestral Empowerment (선대의 강화)
 - 태그: 타이탄(Titan) 주목
 - 툴팁: 강타 스킬을 두 번째로 직접 사용할 때마다 선대의 힘으로 증폭됨 (Every second Slam Skill you use yourself is Ancestrally Boosted)

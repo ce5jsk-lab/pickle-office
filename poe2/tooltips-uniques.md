@@ -2,11 +2,11 @@
 
 > 가져온 날짜: 2026-12-22
 > 게임 버전: 1.0
-> 수록 항목: 500 / 목표 500 완료 (이름 사전 고유템 272 + PoB Uniques 영문 이름 합집합 500. 예상 514~518과 달리 합집합은 500개였으며, poe2db 한국어 페이지 대조로 최종 확정 중)
-> 범위: 고유템 전체. 이름 목록 출발점은 `name-dictionary-toodles.md` 고유템 272개와 PoB `src/Data/Uniques/*.lua` 영문 이름 전체의 합집합이다. 사전에만 있는 이름은 Gatecrasher·Heretic's Veil·Loreweave 3개, PoB에만 있는 이름은 228개다. Grand Spectrum은 PoB에 변형 3종이 있으나 이름 기준 1개로 셌다.
-> 출처: poe2db.tw 한국어판(kr) 페이지. kr 페이지 본문 툴팁이 추출되지 않는 항목은 poe2db 영문판(us) 페이지와 대조해 한글로 옮기고 조건 문구에 영문 원문을 병기했다. 추출이 깨진 문구는 PoB 로컬 데이터로 문구만 대조 확인했다. 재개분(9번 Amor Mandragora부터)은 poe2db 목록 페이지 추출에서 키워드 링크가 빠져 문구가 깨지므로, PoB 로컬 데이터(`src/Data/Uniques/`, 현재 버전 문구)와 poe2db 수치·요구치를 대조해 한글로 옮기고 조건 문구에 영문 원문을 병기했다. 요구 레벨·능력치는 PoB 베이스 데이터(`src/Data/Bases/`) 기준이며 고유템 자체 요구 레벨 표기가 있으면 그쪽을 따랐다. 한글명은 `name-dictionary-toodles.md` 기준, 사전에 없는 이름은 poe2db kr 페이지 제목으로 확인했다.
+> 수록 항목: 512 (기존 500 + 슬롯별 목록 대조로 확인한 누락 12개 추가. 본문 `##` 항목 수와 일치)
+> 범위: 장비 고유템 전체. 이름 목록 출발점은 `name-dictionary-toodles.md` 고유템 272개와 PoB `src/Data/Uniques/*.lua` 영문 이름 전체의 합집합 500개였고, 이후 poe2db 슬롯별 목록·ExileDB·poe2database·metabot 목록과 대조해 누락 12개(Against the Darkness·Echo of Kalandra·Flesh Crucible·From Nothing·Graveturn Bell·Grip of Kulemak·Heart of the Well·Megalomaniac·Prism of Belief·Requiem·Silver Wolves Heirloom·Zalatl's Ire)를 추가했다. Grand Spectrum은 변형 3종을 이름 기준 1개로 세고, Guiding Palm과 그 변형 3종은 슬롯 목록 기준대로 각각 세며, 개명 전 옛 이름은 중복 수록하지 않았다. 외부 총개수와의 차이는 이 셈법과 Heretic's Veil 수록 여부 등에서 생긴다.
+> 출처: poe2db 대조분은 poe2db.tw 한국어판(kr) 페이지와, kr 본문 추출이 안 되는 항목의 영문판(us) 페이지 대조분이다. PoB 대조분은 재개분(9번 Amor Mandragora부터)으로, poe2db 목록 추출에서 키워드 링크가 빠져 문구가 깨지므로 PoB 로컬 데이터(`src/Data/Uniques/`) 문구에 poe2db 수치·요구치를 대조한 부분이다. 추가 12개는 슬롯별 목록으로 후보를 확정하고 poe2db 개별 페이지·poe2wiki·공식 공지 등 개별 데이터로 실존·수치를 확인했다. 요구 레벨·능력치는 PoB 베이스 데이터(`src/Data/Bases/`) 기준이며 고유템 자체 요구 레벨 표기가 있으면 그쪽을 따랐다. 한글명은 `name-dictionary-toodles.md` 기준, 사전에 없는 이름은 poe2db kr 페이지 제목 또는 한국어 데이터 대조로 확인했다.
 > 기준: 20레벨·퀄리티 0% (부여 스킬 레벨 표기 기준)
-> 진행 상태: 완료. 남은 목록 없음.
+> 진행 상태: 대조 완료. 속성이 미공개·미수록인 항목은 본문에 확인 필요로 표기해 유지한다.
 
 ## Ab Aeterno (아브 아이테르노)
 - 태그: 장화 / 우수한 허벅지 방어구 (Grand Cuisses), 방어도 89·회피 81·에너지 보호막 25
@@ -32,6 +32,13 @@
 - 제한/스탯: 요구 레벨 61, 힘 48·지능 48
 - 툴팁: 방어도 및 에너지 보호막 (200—300)% 증가 / 냉기 저항 최대치 +5% / 모든 원소 저항 +(15—25)% / 막아낼 시 4초에 걸쳐 방어도의 2%와 동일한 에너지 보호막 회복
 - 조건 문구: 막기 성공 시 방어도 비례 에너지 보호막 회복.
+
+## Against the Darkness (어둠 저항)
+- 태그: 주얼 / Time-Lost Diamond, 제한 1개, 반경 작음 (Small)
+- 제한/스탯: 제한 1개 (Limited to: 1)
+- 툴팁: 무작위 주얼 속성 2개 (2 Random Jewel Modifiers). 반경 내 소형 패시브 스킬 또는 주목할 만한 패시브 스킬에 추가 효과를 부여하는 형태이며, 예로 주목할 만한 패시브 스킬이 정신력 +(6—8)도 부여 (Notable Passive Skills in Radius also grant +(6-8) to Spirit, 1.0 기준), 소형 패시브 스킬이 생명력 최대치 +8도 부여 등이 있음
+- 조건 문구: 반경 내 할당된 패시브 종류(소형/주목할 만한)에 따라 추가 효과 적용.
+- 제한/충돌: 최대 1개 장착 제한, 무작위 속성 조합 변형.
 
 ## Agnar (아그나)
 - 태그: 양손 검 / 흡혈 장검 (Vampiric Longsword)
@@ -850,6 +857,13 @@
 - 조건 문구: 감전 대상 처치 시 전기불꽃 발동.
 - 제한/충돌: 부여 스킬 2종.
 
+## Echo of Kalandra (칼란드라의 메아리)
+- 태그: 양손 검 / Primordial Blade, 물리 피해 64~119, 치명타 명중 확률 7%, 공격 속도 1.25
+- 제한/스탯: 요구 레벨 90, 힘 84·민첩 84
+- 툴팁: 부여 스킬: 20레벨 반사 (Level 20 Reflection) / 보석 장착 가능 (Bejewelled) / 물리 피해 (150—200)% 증가 / 장착한 루비 하나당 물리 피해의 10%를 추가 화염 피해로 획득 (Gain 10% of Physical Damage as Extra Fire Damage per Ruby Socketed) / 장착한 에메랄드 하나당 물리 피해의 10%를 추가 번개 피해로 획득 (Gain 10% of Physical Damage as Extra Lightning Damage per Emerald Socketed) / 장착한 사파이어 하나당 물리 피해의 10%를 추가 냉기 피해로 획득 (Gain 10% of Physical Damage as Extra Cold Damage per Sapphire Socketed) / 장착한 다이아몬드 하나당 물리 피해의 10%를 각 피해 유형의 추가 피해로 획득 (Gain 10% of Physical Damage as each Damage Types per Diamond Socketed) / 발견하는 아이템 희귀도 (10—15)% 증가 / 공격 속도 15% 증가 / 모든 검 스킬 젬 레벨 +(5—10) / 모든 능력치 +(10—15) / 주손에만 장착 가능 (Can only be wielded in the Main Hand)
+- 조건 문구: 장착한 주얼 색상·개수에 비례해 추가 피해 획득.
+- 제한/충돌: 주손 전용. 획득 조건 미공개. 일부 데이터베이스는 베이스를 Montante로 표기해 베이스 확인 필요.
+
 ## Edge of Confluence (합류의 칼날)
 - 태그: 양손 검 / Arced Blade
 - 제한/스탯: 요구 레벨 27, 힘 33·민첩 24
@@ -1004,6 +1018,13 @@
 - 툴팁: 모든 능력치 +(5—7) / 생명력 최대치 +100 / 접근해 있는 동료의 치명타 명중 확률 (30—50)% 증가 / 접근해 있는 동료의 치명타 피해 보너스 (30—50)% 증가 / 접근해 있는 동료의 공격 속도 (10—20)% 증가 / 접근해 있는 동료의 시전 속도 (10—20)% 증가 / 접근 효과 범위 50% 감소
 - 조건 문구: 접근 범위 동료 강화, 접근 범위 축소 페널티.
 
+## Flesh Crucible (살점 도가니)
+- 태그: 주얼 / Diamond, 타락, 제한 1개
+- 제한/스탯: 제한 1개 (Limited to: 1)
+- 툴팁: 무작위 핵심 패시브 스킬 1개의 효과 부여 (<Keystone Passive Skill>) / 무작위 스탯 페널티 1개: 피해, 방어, 생명력 최대치, 마나 최대치, 이동 속도, 정신력 중 하나 (10—20)% 감폭 ((20-10)% less Damage / Defences / maximum Life / maximum Mana / Movement Speed / Spirit)
+- 조건 문구: 핵심 패시브 효과 부여와 스탯 페널티가 한 쌍으로 무작위 결정.
+- 제한/충돌: 최대 1개 장착 제한, 타락 상태. 핵심 패시브 자체를 할당하는 것은 아니며 트리에서 따로 할당해도 추가 효과 없음.
+
 ## Font of Power (힘의 샘)
 - 태그: 셉터 / Omen Sceptre
 - 제한/스탯: 요구 레벨 16, 힘 12·지능 25
@@ -1041,6 +1062,13 @@
 - 제한/스탯: 요구 레벨 1, 민첩 10
 - 툴팁: 회피 +(80—120) / 민첩 +(20—30) / 생명력이 가득 찬 상태일 때 이동 속도 20% 증가 / 생명력이 가득 찬 상태일 때 회피 100% 증가
 - 조건 문구: 생명력 가득 찬 상태 한정 이동 속도·회피.
+
+## From Nothing (허무의 산물)
+- 태그: 주얼 / Diamond, 타락, 제한 1개, 반경 작음 (Small)
+- 제한/스탯: 제한 1개 (Limited to: 1)
+- 툴팁: 지정된 핵심 패시브 반경 내 패시브를 트리에 연결되지 않아도 할당 가능 (Passives in Radius of <Keystone> can be Allocated without being connected to your tree)
+- 조건 문구: 주얼 홈 위치가 아니라 지정된 핵심 패시브를 중심으로 한 반경 내 패시브 비연결 할당.
+- 제한/충돌: 최대 1개 장착 제한, 타락 상태. 핵심 패시브 자체는 이 방식으로 할당 불가.
 
 ## Frostbreath (서리 숨결)
 - 태그: 한손 철퇴 / Slim Mace
@@ -1149,6 +1177,13 @@
 - 툴팁: 방어도 및 에너지 보호막 (40—60)% 증가 / 발견하는 아이템 희귀도 20% 증가 / 발견하는 아이템 희귀도에 대한 다른 속성이 적용되지 않음 (Your other Modifiers to Rarity of Items found do not apply) / 냉기 저항 +(10—15)% / 처치한 적 하나당 생명력 (7—10) 획득 / 처치한 적 하나당 마나 (4—6) 획득 / 접근해 있는 적이 누구에게 죽든 자신이 처치한 것으로 간주 (Enemies in your Presence killed by anyone count as being killed by you instead)
 - 조건 문구: 접근 범위 처치 판정 본인 귀속, 희귀도 속성 고정.
 
+## Graveturn Bell (무덤회전 종)
+- 태그: 마법봉 / Torture Wand
+- 제한/스탯: 요구 레벨 49, 지능 87
+- 툴팁: 부여 스킬: 카오스 화살 (Chaos Bolt, 베이스 내재) / 부여 스킬: Dead Ringer (한글명 확인 필요) / 그 외 고유 속성 미공개 (확인 필요)
+- 조건 문구: 속성 미공개로 확인 필요.
+- 제한/충돌: 1.0 출시 직전 드롭 비활성화됐고 복귀 예정으로 공지됨 (2026-12-16 공지 기준). 구명 Dead Ringer. 한글명은 한국어 데이터 대조 기준.
+
 ## Greed's Embrace (탐욕의 포옹)
 - 태그: 갑옷 / Vaal Cuirass
 - 제한/스탯: 요구 레벨 37, 힘 60 (힘 요구사항 50% 증가)
@@ -1166,6 +1201,13 @@
 - 제한/스탯: 요구 레벨 5, 힘 7·민첩 7
 - 툴팁: 힘 +(30—50) / 민첩 +(30—50) / 지능 +(30—50) / 레벨당 모든 능력치 -1 / 강화 소켓 4개 보유 (Has 4 Augment Sockets)
 - 조건 문구: 레벨 비례 모든 능력치 감소.
+
+## Grip of Kulemak (쿨레막의 손아귀)
+- 태그: 반지 / Abyssal Signet
+- 제한/스탯: 요구 레벨 40
+- 툴팁: 명중 시 심연의 피폐 유발 (Inflict Abyssal Wasting on Hit) / 접근 효과 범위 (20—30)% 감소 / 시야 반경 (20—30)% 감소 / 전용 모독 속성 0~4개 획득 가능 (Can gain 0-4 custom Desecrated Modifiers)
+- 조건 문구: 전용 모독 속성은 조우 진행에 따라 개수가 늘고 무작위 풀로 결정.
+- 제한/충돌: 모독 속성 개수·종류 가변 변형.
 
 ## Grip of Winter (겨울의 손아귀)
 - 태그: 장갑 / Firm Bracers
@@ -1224,6 +1266,13 @@
 - 제한/스탯: 요구 레벨 50
 - 툴팁: 호신부 슬롯 (1—2)개 / 기절 한계치 (20—30)% 증가 / 생명력 최대치 +(40—60) / 힘 +(10—20) / 민첩 +(10—20) / 희귀 몬스터 처치 시 60초 동안 그 속성을 획득 (When you kill a Rare monster, you gain its Modifiers for 60 seconds)
 - 조건 문구: 희귀 몬스터 처치 시 속성 일시 획득.
+
+## Heart of the Well (우물의 심장)
+- 태그: 주얼 / Diamond, 제한 1개
+- 제한/스탯: 제한 1개 (Limited to: 1)
+- 툴팁: 전용 모독 접두사 2개와 전용 모독 접미사 2개가 미공개 상태로 드롭 (<Custom Desecrated prefix> x2 / <Custom Desecrated suffix> x2). 접두사 예: 피해의 (9—15)%를 추가 화염 피해로 획득, 접미사 예: 화염 저항 최대치 +1%
+- 조건 문구: 전용 모독 속성 풀에서 접두사·접미사 각 2개 무작위 결정.
+- 제한/충돌: 최대 1개 장착 제한. 아틀라스 패시브로 추가 모독 속성이 붙을 확률 획득 가능.
 
 ## Heartbound Loop (마음에 묶인 고리)
 - 태그: 반지 / Pearl Ring
@@ -1578,6 +1627,13 @@
 - 툴팁: 유발하는 동결이 제거되기 전에 +1회 소모 가능 (Freeze you inflict can be Consumed +1 times before being removed) / 냉기 피해 (6—9)~(10—15) 추가 / 번개 피해 1~(19—29) 추가 / 치명타 명중 확률 +(3—5)% / 공격 속도 (15—20)% 증가 / 마나 재생 속도 (25—40)% 증가 / 스킬이 정신력 50% 적게 점유 (Skills reserve 50% less Spirit)
 - 조건 문구: 동결 소모 횟수 추가, 정신력 점유 절반.
 
+## Megalomaniac (과대망상)
+- 태그: 주얼 / Diamond, 타락, 제한 1개
+- 제한/스탯: 제한 1개 (Limited to: 1)
+- 툴팁: 무작위 주목할 만한 패시브 스킬 2~3개 할당 (Allocates <2-3 random notable passive skills>)
+- 조건 문구: 장착 즉시 지정된 주목할 만한 패시브들을 경로 없이 할당.
+- 제한/충돌: 최대 1개 장착 제한, 타락 상태. 같은 주목할 만한 패시브 중복 없음.
+
 ## Meginord's Girdle (메기노드의 허리띠)
 - 태그: 허리띠 / Rawhide Belt
 - 제한/스탯: 요구 레벨 40
@@ -1865,6 +1921,13 @@
 - 조건 문구: 생명력 최대치 비례 버프 점유 효율.
 - 제한/충돌: 부여 스킬 있음.
 
+## Prism of Belief (믿음의 분광기)
+- 태그: 주얼 / Diamond, 타락, 제한 1개
+- 제한/스탯: 제한 1개 (Limited to: 1)
+- 툴팁: 무작위 특정 스킬의 모든 스킬 레벨 +(1—3) (+(1—3) to Level of all <Random skill> Skills)
+- 조건 문구: 드롭 시 결정된 특정 스킬 하나에만 레벨 보너스 적용.
+- 제한/충돌: 최대 1개 장착 제한, 타락 상태.
+
 ## Prized Pain (귀한 고통)
 - 태그: 반지 / Iron Ring
 - 제한/스탯: 요구 레벨 48
@@ -1949,6 +2012,13 @@
 - 제한/스탯: 요구 레벨 60
 - 툴팁: 스킬 마나 소모의 (15—25)%가 생명력 소모로 전환 / 방어도 (25—50)% 증가 / 생명력 최대치 +(175—225) / 유발하는 출혈 강도 (20—30)% 증가 / 생명력을 상실하면 그만큼 타락한 피 획득 / 타락한 피의 추가 생명력 상실 (25—100)% 감소 / 타락한 피가 생명력 최대치의 절반에 도달하면 제거하고 석화된 피 획득 (When Corrupted Blood reaches half your maximum Life, remove it to gain Petrified Blood)
 - 조건 문구: 생명력 상실량 비례 타락한 피 누적, 절반 도달 시 석화된 피 전환.
+
+## Requiem (진혼곡)
+- 태그: 한손 검 / Dark Blade, 물리 피해 33~69, 치명타 명중 확률 5%, 공격 속도 1.45
+- 제한/스탯: 요구 레벨 63, 힘 51·민첩 72
+- 툴팁: 명중 시 격노 (2—3) 획득 (Grants (2-3) Rage on Hit) / 격노 하나당 카오스 피해 1~2 추가 획득 (Gains 1 to 2 Added Chaos damage per Rage) / 부여 스킬: 진혼곡 (Grants Skill: Requiem). 베이스 내재 문구와 고유 속성의 구분 및 전체 속성 목록은 미공개 (확인 필요)
+- 조건 문구: 격노 보유량에 비례해 추가 카오스 피해 획득.
+- 제한/충돌: 속성 전체 미공개로 확정 전 지어내지 않음. 동명의 스킬 젬·부여 스킬과 혼동 주의. 한글명은 한국어 데이터 대조 기준.
 
 ## Revered Resin (신성한 수지)
 - 태그: 목걸이 / Amber Amulet
@@ -2195,6 +2265,13 @@
 - 제한/스탯: 요구 레벨 67, 지능 121
 - 툴팁: 원소 주입 최대 개수 +1 / 에너지 보호막 (150—200)% 증가 / 정신력 +(30—50) / 지능 +(20—30) / 에너지 보호막 재충전 속도 (30—50)% 증가 / 현재 에너지 보호막이 원소 피해 감소도 부여 (Current Energy Shield also grants Elemental Damage reduction)
 - 조건 문구: 현재 에너지 보호막 비례 원소 피해 감소.
+
+## Silver Wolves Heirloom (은 늑대 가보)
+- 태그: 한손 검 / Shortsword (일부 데이터베이스 기준, 확인 필요)
+- 제한/스탯: 요구 레벨 1 (확인 필요)
+- 툴팁: 알려진 문구: 물리 피해 (6—10)~(13—19) 추가 / 치명타 명중 확률 +5% / 공격 속도 7% 증가. 최종 고유 속성 미공개 (확인 필요)
+- 조건 문구: 속성 미공개로 확인 필요.
+- 제한/충돌: 1.0에서 드롭 비활성화됐고 복귀 시기 미정으로 공지됨 (2026-12-16 공지 기준). 구명 Domhan's Despair. 한글명은 한국어 데이터 대조 기준.
 
 ## Silverthorne (은빛가시)
 - 태그: 버클러 / Spiked Buckler
@@ -3133,6 +3210,13 @@
 - 툴팁: 이 아이템에는 에메랄드 주얼만 장착 가능 / 발견하는 아이템 희귀도 (10—20)% 증가 / 모든 능력치 +(10—20) / 냉기 저항 속성이 있는 장착 아이템 하나당 화염·번개 저항 +(5—10)%
 - 조건 문구: 냉기 저항 속성 장비 수 비례 화염·번개 저항.
 - 제한/충돌: 홈 장착 에메랄드 주얼 전용.
+
+## Zalatl's Ire (잘라틀의 노여움)
+- 태그: 부적 / Fang Talisman, 물리 피해 74~124, 치명타 명중 확률 8%, 공격 속도 1.20
+- 제한/스탯: 요구 레벨 77, 힘 89·지능 68
+- 툴팁: 소환수 피해 (30—50)% 증가 (Minions deal (30-50)% increased Damage, 베이스 내재) / 그 외 고유 속성 미공개 (확인 필요)
+- 조건 문구: 속성 미공개로 확인 필요.
+- 제한/충돌: 1.0 출시 직전 드롭 비활성화됐고 복귀 예정으로 공지됨 (2026-12-16 공지 기준). 한글명은 한국어 데이터 대조 기준.
 
 ## Zerphi's Genesis (제르피의 시원)
 - 태그: 허리띠 / Heavy Belt
