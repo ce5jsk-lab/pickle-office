@@ -1,0 +1,584 @@
+# PoE2 툴팁 사전 — 패시브 주목 앞 절반·핵심 (셰리)
+
+- 가져온 날짜: 2026-12-22
+- 게임 버전: 1.0
+- 총 개수: 0개 항목 (주목 앞 절반 532 + 핵심 38 = 570개 중 수집 0개)
+- 범위: name-dictionary-passives.md 알파벳순 주목 노드 앞 532개(Insulated Treads까지) + 핵심 노드 38개. 뒤 절반은 투들스 담당.
+- 출처: poe2db.tw/kr 개별 페이지 (영문명 목록은 poe2builds.wiki 1.0 데이터/RePoE 기준, 각 항목 poe2db 대조)
+- 기준: 20렙·퀄 0%. poe2db 팝업에 범위(예: 5—20)로 적힌 수치는 그 범위 그대로 표기했다.
+
+
+
+
+## 미확인
+
+- A Debt to Darkness
+- A Thirst for More
+- Abasement
+- Acceleration
+- Adaptable Assault
+- Adaptive Skin
+- Admonisher
+- Adrenaline Rush
+- Advanced Munitions
+- Adverse Growth
+- Affliction Enforcer
+- Afterimage
+- Aftershocks
+- Against the Elements
+- Aggravation
+- Agile Sprinter
+- Agile Succession
+- Agonising Calamity
+- Alchemical Oil
+- All For One
+- All Natural
+- Altered Brain Chemistry
+- Alternating Current
+- Among the Hordes
+- Ancestral Alacrity
+- Ancestral Artifice
+- Ancestral Blockade
+- Ancestral Boon
+- Ancient Aegis
+- Anger Management
+- Anticipation
+- Apocalypse
+- Apostle of Decay
+- Arcane Alchemy
+- Arcane Blossom
+- Arcane Intensity
+- Arcane Mixtures
+- Arcane Nature
+- Arcane Remnants
+- Archon of the Blizzard
+- Archon of the Storm
+- Archon of Undeath
+- Armed Force
+- Arohongui's Crescent
+- Arsonist
+- Artillery Strike
+- Asceticism
+- Aspect of the Sisters
+- Aspiring Genius
+- At your Command
+- Augmented Flesh
+- Authority
+- Autumn Forest
+- Avalanche
+- Avoiding Deflection
+- Back in Action
+- Backup Plan
+- Ball and Chain
+- Bannerman
+- Barbaric Strength
+- Barbed Head
+- Barrier of Venarius
+- Bashing Beast
+- Bastion of Light
+- Battle Dance
+- Battle Fever
+- Battle Trance
+- Battle-hardened
+- Bear's Roar
+- Beastial Skin
+- Beef
+- Behemoth
+- Bestial Rage
+- Bhatair's Storm
+- Biting Frost
+- Blackfire Brew
+- Blade Capacitor
+- Blade Catcher
+- Blade Flurry
+- Blade Transistor
+- Bladekeeper
+- Blademaster
+- Blazing Arms
+- Bleeding Out
+- Blessing of the Moon
+- Blighted Barbs
+- Blighted Blade
+- Blinding Strike
+- Blistering Sandstorm
+- Blood of Rage
+- Blood of the Wolf
+- Blood Rush
+- Blood Transfusion
+- Bloodletting
+- Bloodthirsty
+- Blur
+- Blurred Motion
+- Bolstering Presence
+- Bolstering Yell
+- Bond of the Ape
+- Bond of the Cat
+- Bond of the Mamba
+- Bond of the Owl
+- Bond of the Viper
+- Bond of the Wolf
+- Bone Armour
+- Bone Spike
+- Boon of the Beast
+- Boundless Growth
+- Bounty Hunter
+- Brain Freeze
+- Brain Storm
+- Branching Bolts
+- Bravado
+- Breakage
+- Breaking Blows
+- Breaking Point
+- Breath of Fire
+- Breath of Ice
+- Breath of Lightning
+- Brinerot Ferocity
+- Bringer of Order
+- Briny Carapace
+- Brother in Arms
+- Brush Off
+- Brutal
+- Brute Strength
+- Building Toxins
+- Burn Away
+- Burning Nature
+- Burning Strikes
+- Burnout
+- Cacophony
+- Calculated Hunter
+- Call Upon the Deep
+- Captivating Companionship
+- Careful Aim
+- Careful Consideration
+- Careful Planning
+- Casting Cascade
+- Cataclysm
+- Catalysis
+- Catalytic Trigger
+- Catapult
+- Catlike Agility
+- Cautious Concoctions
+- Celestial Concoction
+- Chakra of Breathing
+- Chakra of Elements
+- Chakra of Impact
+- Chakra of Life
+- Chakra of Rhythm
+- Chakra of Sight
+- Chakra of Stability
+- Chakra of Thought
+- Champion of Sarn
+- Champion of Theopolis
+- Channelled Heritage
+- Chilled to the Bone
+- Chillproof
+- Chronomancy
+- Cirel of Tarth's Light
+- Clawed Hammer
+- Clean Shot
+- Clever Construction
+- Climate Change
+- Close Confines
+- Cluster Bombs
+- Coagulation
+- Coated Arms
+- Cold Coat
+- Cold Nature
+- Colossal Shield
+- Colossal Weapon
+- Combat Alchemy
+- Combat Prowess
+- Coming Calamity
+- Commanding Rage
+- Commandments of Silence
+- Comradery
+- Conall the Hunted
+- Concussive Attack
+- Conductive Embrace
+- Congelation
+- Conjurer's Catalyst
+- Conjurer's Cocktail
+- Conservative Casting
+- Consistent Intake
+- Constricting
+- Convalescence
+- Cooked
+- Core of the Guardian
+- Corruption Endures
+- Counterstancing
+- Coursing Energy
+- Cower Before the First Ones
+- Cranial Impact
+- Crashing Wave
+- Craving Slaughter
+- Cremating Cries
+- Cremation
+- Crippling Toxins
+- Critical Overload
+- Cross Strike
+- Cruel Fate
+- Cruel Methods
+- Crushing Fear
+- Crushing Judgement
+- Crushing Verdict
+- Crypt Acolyte
+- Crypt Keeper
+- Crystal Elixir
+- Crystalline Flesh
+- Crystalline Resistance
+- Crystallised Immunities
+- Cull the Hordes
+- Curved Weapon
+- Cut to the Bone
+- Dampening Shield
+- Danger Close
+- Dangerous Blossom
+- Dark Entries
+- Dark Entropy
+- Dead can Dance
+- Deadly Flourish
+- Deadly Invocations
+- Deadly Swarm
+- Deadly Thorns
+- Deafening Cries
+- Death from Afar
+- Deceptive Coin
+- Decisive Retreat
+- Decrepifying Curse
+- Deep Chalice
+- Deep Freeze
+- Deep Trance
+- Defender's Resolve
+- Defensive Reflexes
+- Defensive Stance
+- Defiance
+- Dekhara Swiftness
+- Delayed Danger
+- Demolitionist
+- Dependable Ward
+- Desensitisation
+- Desert's Scorn
+- Desperate Times
+- Despoliation
+- Deterioration
+- Devastating Devices
+- Devastation
+- Devoted Protector
+- Dimensional Weakspot
+- Direct Approach
+- Disciplined Training
+- Disorientation
+- Dispatch Foes
+- Dissimulation
+- Distant Dreamer
+- Distilled Power
+- Distracted Target
+- Dizzying Hits
+- Dizzying Sweep
+- Dominion
+- Dominus' Providence
+- Doomsayer
+- Draiocht Cleansing
+- Dread Engineer's Concoction
+- Dreamcatcher
+- Drenched
+- Dynamism
+- Eagle Eye
+- Easy Going
+- Easy Target
+- Echoes of Ferocity
+- Echoing Flames
+- Echoing Frost
+- Echoing Pulse
+- Echoing Thunder
+- Effervescent
+- Efficient Alchemy
+- Efficient Casting
+- Efficient Contraptions
+- Efficient Inscriptions
+- Efficient Killing
+- Efficient Loading
+- Eldritch Will
+- Electric Amplification
+- Electric Blood
+- Electrified Claw
+- Electrifying Daze
+- Electrifying Nature
+- Electrocuting Exposure
+- Electrocution
+- Electrotherapy
+- Elemental Force
+- Embodiment of Death
+- Embodiment of Frost
+- Embodiment of Lightning
+- Emboldened Avatar
+- Emboldening Casts
+- Emboldening Lead
+- Embracing Frost
+- Emergency Cork
+- Empowering Infusions
+- Empowering Remains
+- Empowering Remnants
+- Encompassing Domain
+- Endless Blizzard
+- Endless Circuit
+- Endless Dance
+- Endlessly Soaring
+- Endurance
+- Endured Suffering
+- Enduring Archon
+- Enduring Deflection
+- Energise
+- Energising Archon
+- Energising Deflection
+- Engineered Blaze
+- Engineering Enigma
+- Enhanced Barrier
+- Enhanced Reflexes
+- Enhancing Attacks
+- Enraged Reaver
+- Entropic Incarnation
+- Enveloping Presence
+- Equilibrium
+- Erraticism
+- Escalating Mayhem
+- Escalating Toxins
+- Escalation
+- Escape Strategy
+- Escape Velocity
+- Essence Infusion
+- Essence of the Mountain
+- Essence of the Storm
+- Eternal Agony
+- Ether Flow
+- Event Horizon
+- Everlasting Bloom
+- Everlasting Glory
+- Everlasting Infusions
+- Evocational Practitioner
+- Excruciation
+- Exhaust All Power
+- Expendable Army
+- Exploit
+- Exploit the Elements
+- Explosive Empowerment
+- Explosive Impact
+- Exposed to the Cosmos
+- Exposed to the Inferno
+- Exposed to the Storm
+- Exposed Wounds
+- Extinguishing Exhalation
+- Eye for Trouble
+- Falcon Technique
+- Fan the Flames
+- Far Sighted
+- Fast Acting Toxins
+- Fate Finding
+- Fated End
+- Favourable Odds
+- Fearful Paralysis
+- Feathered Fletching
+- Feel no Pain
+- Feel the Earth
+- Fervour
+- Festering Wounds
+- Final Barrage
+- Finality
+- Finesse
+- Finish the Job
+- Finish Them
+- Firestarter
+- First Approach
+- First Principle of the Hollow
+- First Sting
+- First Teachings of the Keeper
+- Flamekeeper
+- Flamewalker
+- Flare
+- Flash Storm
+- Flashy Parrying
+- Flesh Withstands
+- Fleshcrafting
+- Flip the Script
+- Flow Like Water
+- Flow of Life
+- Flow of Time
+- Flow State
+- Flurry
+- Focused Channel
+- Focused Thrust
+- For Battle
+- For Honour
+- For Justice
+- Forager
+- Forbidden Path
+- Forces of Nature
+- Forcewave
+- Forthcoming
+- Fortified Aegis
+- Fortified Flask
+- Fortified Location
+- Fortifying Blood
+- Frantic Fighter
+- Frantic Reach
+- Frantic Swings
+- Frazzled
+- Freedom of Movement
+- Frenetic
+- Friend to Many
+- Frostwalker
+- Frozen Claw
+- Frozen Limit
+- Fuel the Fight
+- Full Counter
+- Full Recovery
+- Full Salvo
+- Fulmination
+- Gelid Fangs
+- Gem Enthusiast
+- General Electric
+- General's Bindings
+- Giants Bellow
+- Giantslayer
+- Gift of the Plains
+- Gigantic Following
+- Give Up Your Essence
+- Glaciated
+- Glaciation
+- Glancing Deflection
+- Glazed Flesh
+- Glorious Anticipation
+- Goring
+- Grace of the Ancestors
+- Grandstanding
+- Gravedigger
+- Greatest Defence
+- Greatsword
+- Grenadier
+- Grip of Evil
+- Grit
+- Groundbreaking
+- Grounded Chalice
+- Grounded in the Earth
+- Growing Peril
+- Growing Swarm
+- Guided Hand
+- Guts
+- Guttural Roar
+- Hail
+- Hale Heart
+- Hale Traveller
+- Hallowed
+- Hard to Kill
+- Harmonic Generator
+- Harness the Elements
+- Harsh Winter
+- Hastening Barrier
+- Headshot
+- Heart of the Brave
+- Heart Tissue
+- Heartstopping Presence
+- Heatproof
+- Heavy Ammunition
+- Heavy Armour
+- Heavy Blade
+- Heavy Buffer
+- Heavy Contact
+- Heavy Drinker
+- Heavy Frost
+- Heavy Weaponry
+- Hefty Unit
+- Her Final Bite
+- Hidden Forms
+- Hidden Hand
+- Hide of the Bear
+- High Alert
+- Hindered Capabilities
+- Hindering Obstacles
+- Hinekora's Fury
+- Hinekora's Protection
+- Hoarfrost
+- Holy Protector
+- Honed Blade
+- Honed Instincts
+- Honourless
+- Hulking Smash
+- Hunker Down
+- Hunter
+- Hunter's Talisman
+- Hunting Companion
+- Ice Storm
+- Ice Walls
+- Icebreaker
+- Ichlotl's Inferno
+- Ignore Pain
+- Ikiaho's Teachings
+- Illuminated Crown
+- Imbibed Power
+- Immaterial
+- Immolation
+- Immortal Infamy
+- Immortal Thirst
+- Impact Area
+- Impact Force
+- Impair
+- Impending Doom
+- Impenetrable Shell
+- In the Thick of It
+- In Your Face
+- Incendiary
+- Inescapable Cold
+- Infernal Limit
+- Infused Edge
+- Infused Flesh
+- Infused Limits
+- Infusing Power
+- Infusion of Power
+- Ingenuity
+- Inherited Strength
+- Initiative
+- Innate Rune
+- Inner Faith
+- Insightfulness
+- Inspiring Ally
+- Inspiring Leader
+- Instilled Venom
+- Insulated Treads
+- Ancestral Bond
+- Arcane Archery
+- Avatar of Fire
+- Blackflame Covenant
+- Blood Magic
+- Bulwark
+- Chaos Inoculation
+- Conduit
+- Crimson Assault
+- Eldritch Battery
+- Elemental Equilibrium
+- Embrace the Night
+- Emergency Aid
+- Eternal Youth
+- Giant's Blood
+- Glancing Blows
+- Heartstopper
+- Hollow Palm Technique
+- Indomitable Will
+- Iron Reflexes
+- Lord of the Wilds
+- Mind Over Matter
+- Necromantic Talisman
+- Oasis
+- Pain Attunement
+- Primal Hunger
+- Resolute Technique
+- Resonance
+- Ritual Cadence
+- Scarred Faith
+- Trarthan Ingenuity
+- Trusted Kinship
+- Unwavering Stance
+- Vaal Pact
+- Whispers of Doom
+- Wildsurge Incantation
+- Withering Disintegration
+- Zealot's Oath

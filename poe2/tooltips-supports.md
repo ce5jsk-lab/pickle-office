@@ -1,0 +1,586 @@
+# PoE2 툴팁 사전 — 보조·계보 젬 (셰리)
+
+- 가져온 날짜: 2026-12-22
+- 게임 버전: 1.0
+- 총 개수: 원 젬 572개 (일반 484 + 계보 88) / 계열로 묶은 항목 0개
+- 범위: 제작 가능 보조 젬 484개 + 계보 보조. 등급 변형(I/II/III)은 계열로 묶고 등급별 차이를 항목 안에 적었다.
+- 출처: poe2db.tw/kr 개별 페이지 (영문명 목록은 poe2builds.wiki 1.0 데이터/RePoE 기준, 각 항목 poe2db 대조)
+- 기준: 20렙·퀄 0%. poe2db 팝업에 범위(예: 5—20)로 적힌 수치는 그 범위 그대로 표기했다.
+
+
+
+
+## 미확인
+
+- Abiding Hex
+- Abundant Remnants I
+- Abundant Remnants II
+- Accelerated Growth
+- Acrimony
+- Acute Affliction
+- Adhesive Grenades I
+- Adhesive Grenades II
+- Advancing Storm
+- Aftershock I
+- Aftershock II
+- Ahn's Citadel
+- Ailith's Chimes
+- Amanamu's Tithe
+- Ambrosia I
+- Ambrosia II
+- Ammo Conservation I
+- Ammo Conservation II
+- Amplification
+- Ancestral Advantage
+- Ancestral Call I
+- Ancestral Call II
+- Ancestral Crescendo
+- Ancestral Inferno
+- Arakaali's Lust
+- Arbiter's Ignition
+- Arbiter's Reach
+- Arcane Surge
+- Arjun's Medal
+- Armour Demolisher I
+- Armour Demolisher II
+- Armour Explosion
+- Armour Implosion
+- Astral Projection
+- Atalui's Bloodletting
+- Atmospheric Mana
+- Atziri's Allure
+- Atziri's Communion
+- Atziri's Impatience
+- Barbs I
+- Barbs II
+- Battershout
+- Beguiling Shades
+- Behead I
+- Behead II
+- Bhatair's Vengeance
+- Bidding I
+- Bidding II
+- Biting Frost I
+- Biting Frost II
+- Blade Eruption
+- Blazing Critical
+- Blinding Potency
+- Blood Reave
+- Bloodthirst
+- Bone Shrapnel
+- Boundless Energy I
+- Boundless Energy II
+- Bounty
+- Brambleslam
+- Breachlord's Amalgam
+- Breachlord's Rift
+- Break Endurance
+- Break Posture
+- Breaking Pin
+- Brink I
+- Brink II
+- Brittle Armour
+- Brutality I
+- Brutality II
+- Burgeon I
+- Burgeon II
+- Burning Inscription
+- Burst Nova
+- Bursting Plague
+- Cadence
+- Calculated Traps
+- Caltrops
+- Cannibalism I
+- Cannibalism II
+- Catalysing Elements
+- Chain I
+- Chain II
+- Chain III
+- Chain Reaction
+- Chaos Attunement
+- Chaos Mastery
+- Chaotic Freeze
+- Charge Inhibitor
+- Charge Profusion I
+- Charge Profusion II
+- Charged Mark
+- Charged Shots I
+- Charged Shots II
+- Charged Sparks
+- Cirel's Cultivation
+- Clarity I
+- Clarity II
+- Clash
+- Cleaving Stance
+- Close Combat I
+- Close Combat II
+- Cloud Of Vipers
+- Cold Attunement
+- Cold Exposure
+- Cold Inhibitor
+- Cold Mastery
+- Combo Finisher I
+- Combo Finisher II
+- Combustion
+- Compound Fracture
+- Compressed Duration I
+- Compressed Duration II
+- Conceal
+- Concentrated Area
+- Concoct I
+- Concoct II
+- Concussive Spells
+- Considered Casting
+- Controlled Destruction
+- Controlled Hazard
+- Cool Headed
+- Cooldown Recovery I
+- Cooldown Recovery II
+- Corpse Conservation
+- Corrosion
+- Corrupting Cry I
+- Corrupting Cry II
+- Coursing Current
+- Crater
+- Crazed Minions
+- Creeping Chill
+- Crescendo I
+- Crescendo II
+- Crystalline Shards
+- Culling Strike I
+- Culling Strike II
+- Culmination I
+- Culmination II
+- Cursed Ground
+- Danse Macabre
+- Daresso's Passion
+- Dark Torture
+- Darktongue's Reproach
+- Deadly Herald
+- Deadly Poison I
+- Deadly Poison II
+- Deadly Resolve
+- Deatheater
+- Deathmarch
+- Decay
+- Decaying Hex
+- Deep Cuts I
+- Deep Cuts II
+- Deep Freeze
+- Defensive Stance
+- Defy I
+- Defy II
+- Delayed Gratification
+- Delayed Reaction
+- Deliberation
+- Derange
+- Dialla's Desire
+- Direstrike I
+- Direstrike II
+- Dismember I
+- Dismember II
+- Doedre's Undoing
+- Dominus' Grasp
+- Double Barrel I
+- Double Barrel II
+- Double Barrel III
+- Drain Ailments
+- Durability I
+- Durability II
+- Echoing Cry
+- Efficiency I
+- Efficiency II
+- Einhar's Beastrite
+- Electrocute
+- Electromagnetism
+- Elemental Armament I
+- Elemental Armament II
+- Elemental Army
+- Elemental Confluence
+- Elemental Discharge
+- Elemental Focus
+- Elemental Penetration
+- Embitter
+- Encroaching Ground
+- Enduring Impact I
+- Enduring Impact II
+- Energy Capacitor
+- Energy Retention
+- Enraged Warcry I
+- Enraged Warcry II
+- Eonyr's Thunder
+- Eroding Sands
+- Escalating Poison
+- Escalating Totems
+- Esh's Prowess
+- Esh's Radiance
+- Essence Harvest
+- Eternal Flame I
+- Eternal Flame II
+- Eternal Mark
+- Excision
+- Execute I
+- Execute II
+- Execute III
+- Expand
+- Expanse
+- Exploit Weakness
+- Explosive Retreat
+- Exposing Cry
+- Extraction
+- Fan The Flames I
+- Fan The Flames II
+- Feeding Frenzy I
+- Feeding Frenzy II
+- Fiery Death
+- Find Weakness
+- Fire Attunement
+- Fire Exposure
+- Fire Inhibitor
+- Fire Mastery
+- Fist of War I
+- Fist of War II
+- Fist of War III
+- Fluke
+- Focused Curse
+- Font of Anger
+- Font of Blood
+- Font of Mana
+- Fork
+- Fortress I
+- Fortress II
+- Freeze
+- Frenzied Riposte
+- Fresh Clip
+- From the Icy Brink
+- Frost Nexus
+- Frostfire
+- Frozen Spite
+- Galvanising Blades I
+- Galvanising Blades II
+- Gambleshot
+- Garukhan's Resolve
+- Glacier
+- Glorious Carnage
+- Gorge
+- Gouge
+- Greatwolf's Bane
+- Grounding Rod
+- Growing Storm
+- Guatelitzi's Ablation
+- Haemocrystals
+- Hardy Totems I
+- Hardy Totems II
+- Harmonic Remnants I
+- Harmonic Remnants II
+- Hayoxi's Fulmination
+- Heavy Projectiles I
+- Heavy Projectiles II
+- Heavy Swing
+- Heft
+- Heightened Accuracy I
+- Heightened Accuracy II
+- Heightened Charges
+- Heightened Curse
+- Helbrym's Hide
+- Her Declaration
+- Herbalism I
+- Herbalism II
+- Hex Bloom
+- Hit and Run
+- Holy Descent
+- Hourglass
+- Hulking Minions
+- Hyrri's Draw
+- Ice Bite I
+- Ice Bite II
+- Icicle
+- Ignite I
+- Ignite II
+- Ignite III
+- Imminent Doom
+- Immolate
+- Impact Shockwave
+- Impale
+- Impaling Blade I
+- Impaling Blade II
+- Impaling Blade III
+- Impending Doom
+- Infernal Empowerment
+- Infernal Legion I
+- Infernal Legion II
+- Inferno
+- Infusion Inhibitor
+- Inner Rage
+- Innervate
+- Innocence's Ambition
+- Intense Agony
+- Ixchel's Torment
+- Jagged Ground
+- Kalisa's Crescendo
+- Kaom's Madness
+- Khatal's Rejuvenation
+- Knockback
+- Kulemak's Dominion
+- Kurgal's Leash
+- Last Gasp
+- Lasting Shock
+- Life Drain
+- Life Leech I
+- Life Leech II
+- Life Leech III
+- Lifetap
+- Lightning Attunement
+- Lightning Exposure
+- Lightning Inhibitor
+- Lightning Mastery
+- Living Lightning I
+- Living Lightning II
+- Long Fuse I
+- Long Fuse II
+- Longshot I
+- Longshot II
+- Loyalty
+- Lunar Bombardment
+- Lundara's Gale
+- Magnified Area I
+- Magnified Area II
+- Maim
+- Malignant Growth
+- Mana Flare
+- Mana Leech
+- Mark for Death I
+- Mark for Death II
+- Mark of Siphoning I
+- Mark of Siphoning II
+- Master's Will
+- Measured Ammo Conservation
+- Meat Shield I
+- Meat Shield II
+- Medved's Felling
+- Meginord's Pride
+- Minion Instability
+- Minion Mastery
+- Minion Pact I
+- Minion Pact II
+- Minion Splash I
+- Minion Splash II
+- Mobility
+- Momentum
+- Morgana's Tempest
+- Mórrigan's Insight
+- Multishot I
+- Multishot II
+- Multitrap
+- Muster
+- Mysticism I
+- Mysticism II
+- Neural Overload
+- Ngamahu's Fire
+- Nimble Reload
+- Nova Projectiles
+- Oisín's Oath
+- Olroth's Conviction
+- Olroth's Hubris
+- Open Wound
+- Open Wound II
+- Opening Move
+- Overabundance I
+- Overabundance II
+- Overamplification
+- Overchannel
+- Overpowering Fury
+- Paquate's Pact
+- Payload
+- Perfected Endurance
+- Perfection
+- Perpetual Charge
+- Persistent Ground I
+- Persistent Ground II
+- Pervasive Profanity
+- Phasing
+- Physical Mastery
+- Pierce I
+- Pierce II
+- Pierce III
+- Pin
+- Pinned
+- Planned Fuse
+- Poison Spores
+- Polar Sparks
+- Potent Exposure
+- Practical Magic
+- Practiced Combo
+- Precision I
+- Precision II
+- Profanity
+- Projectile Acceleration
+- Prolonged Duration I
+- Prolonged Duration II
+- Prolonged Electrocution
+- Prototype Seventeen
+- Punch Through
+- Puppet Master I
+- Puppet Master II
+- Pure Brutality
+- Pursuit I
+- Pursuit II
+- Pursuit III
+- Quench
+- Quill Burst
+- Rage I
+- Rage II
+- Rage III
+- Rageforged I
+- Rageforged II
+- Raging Cry
+- Rakiata's Flow
+- Rapid Attacks I
+- Rapid Attacks II
+- Rapid Casting I
+- Rapid Casting II
+- Rapid Clip
+- Ratha's Assault
+- Rearm I
+- Rearm II
+- Refraction I
+- Refraction II
+- Relentless Stun
+- Remnant Potency
+- Remnant Resonance
+- Reprieve
+- Resilient Shades I
+- Resilient Shades II
+- Retaliate I
+- Retaliate II
+- Retreat I
+- Retreat II
+- Retreat III
+- Ricochet I
+- Ricochet II
+- Rigwald's Ferocity
+- Rip
+- Rising Tempest
+- Ritualistic Curse
+- Romira's Requital
+- Sacrificial Lamb I
+- Sacrificial Lamb II
+- Sacrificial Offering
+- Salvo
+- Sand and Death
+- Sandstorm
+- Searing Flame I
+- Searing Flame II
+- Searing Flame III
+- Second Wind I
+- Second Wind II
+- Second Wind III
+- Seismic Upheaval
+- Selfless Remnants
+- Seraph's Heart
+- Sevira's Devotion
+- Sevira's Malice
+- Sharpened Blades
+- Shattering Parry
+- Shifting Rapid Casting
+- Shock
+- Shock Conduction I
+- Shocking Leap
+- Short Fuse I
+- Short Fuse II
+- Silas' Hunger
+- Sin's Lament
+- Sione's Temper
+- Sitting Duck
+- Skitterbots
+- Skittering Stone I
+- Skittering Stone II
+- Slow Potency
+- Solerai's Spite
+- Soul Drain
+- Spectral Staggershot
+- Spectral Twinshot
+- Spectral Volley
+- Spell Cascade
+- Spell Echo
+- Splinter Totem I
+- Splinter Totem II
+- Splintering Ice
+- Static Shocks
+- Steadfast I
+- Steadfast II
+- Stoicism I
+- Stoicism II
+- Stomping Ground
+- Stormfire
+- Streamlined Rounds
+- Strong Hearted
+- Stun I
+- Stun II
+- Stunforged
+- Styrn's Ferocity
+- Styrn's Mountain
+- Subjugation
+- Supercritical
+- Surprise Attack
+- Swift Affliction I
+- Swift Affliction II
+- Tacati's Ire
+- Tangmazu's Thurible
+- Tasalio's Rhythm
+- Tawhoa's Tending
+- Tear
+- Tecrod's Revenge
+- Tectonic Ground
+- Tectonic Slams
+- Thornskin I
+- Thornskin II
+- Thrill of the Kill I
+- Thrill of the Kill II
+- Tireless
+- Trickster's Shard
+- Tul's Avalanche
+- Tul's Stillness
+- Uhtred's Augury
+- Uhtred's Constellation
+- Uhtred's Exodus
+- Uhtred's Omen
+- Uhtred's Rite
+- Unleash
+- Unstable Ground
+- Upheaval
+- Urgent Totems I
+- Urgent Totems II
+- Uruk's Smelting
+- Uul-Netol's Embrace
+- Vampirism
+- Vanguard I
+- Vanguard II
+- Varashta's Blessing
+- Verglas
+- Vilenta's Propulsion
+- Viridi's Lead
+- Vitality I
+- Vitality II
+- Volatile Shades
+- Volcanic Eruption
+- Volt
+- Vorana's Siege
+- Vruun's Aftermath
+- Vruun's Inevitability
+- Warm Blooded
+- Wasting Hex
+- Wildfire
+- Wildshards I
+- Wildshards II
+- Wind Blades
+- Window of Opportunity I
+- Window of Opportunity II
+- Withering Touch
+- Xibaqua's Rending
+- Xoph's Pyre
+- Zarokh's Refrain
+- Zarokh's Revolt
+- Zenith I
+- Zenith II
+- Zerphi's Infamy
