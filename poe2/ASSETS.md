@@ -27,6 +27,8 @@
 - `poe2/synergy-reassembly-v1.md` — '부산물→연료' 재조립 심사
 - 용도: 빌드 해킹 뼈대. 새 후보와 기존 케이스 중복 대조.
 
+- `poe2/greentusk-slicing-winds-mechanism.md` / `-summary.md` — 초록엄니+저미는 바람 무기 세트 충전·방어구 파괴 메커니즘 분해 (2026-12-23, 파동 무기 귀속 미확인)
+
 ## 기준 빌드
 - `poe2/comet-baseline-190.md` — Spark Comet Stormweaver 190판 해킹 기준 (2026-12-22)
 
