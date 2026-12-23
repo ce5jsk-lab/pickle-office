@@ -29,6 +29,7 @@
 
 - `poe2/greentusk-slicing-winds-mechanism.md` / `-summary.md` — 초록엄니+저미는 바람 무기 세트 충전·방어구 파괴 메커니즘 분해 (2026-12-23, 파동 무기 귀속 미확인)
 - `poe2/rule-break-uniques-synergy.md` / `-summary.md` — 규칙 파손 문구 고유템 3종(공허한 포효·칭송받는 망자·경계 감개) 시너지 탐색 (2026-12-23)
+- `poe2/honoured-dead-full-life.md` / `-summary.md` — 칭송받는 망자 풀피 조건부 전수·완전 파괴 유지·빌드 그림 3종 (2026-12-23, 간주 상호작용 가정)
 
 ## 기준 빌드
 - `poe2/comet-baseline-190.md` — Spark Comet Stormweaver 190판 해킹 기준 (2026-12-22)
