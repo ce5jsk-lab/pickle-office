@@ -1,0 +1,646 @@
+{
+ "author": "톰 (KallTorak 97렙 리추얼리스트 실캐릭터 · Mobalytics 가이드 기반)",
+ "link": "https://mobalytics.gg/poe-2/builds/radiant-grief-righteous-fire-ritualist",
+ "ascendancy": "Huntress3",
+ "inventory_slots": [
+  {
+   "inventory_id": "Weapon1",
+   "additional_text": "<gold>{룬 탐구자의 소명 (룬 쇠스랑) — 최종 무기}\n<grey>{룬 5소켓 · 완벽한 사막 룬 x5: 피해의 180%를 추가 화염 피해로 획득 · 결속: 점화 강도 300% 증가 · 룬 효과 100% 증가 · 룬 수호 +300}\n<grey>{부여: 20레벨 별들의 응답(마나 10,000 이상일 때만 — 이 빌드는 안 씀)}\n<red>{그 전까지는 재 소환사(1엑잘 마법봉, 추가 화염 피해 50%)나 심장의 인도하는 손바닥(저렴, 정신력 확보)으로 버티세요.}"
+  },
+  {
+   "inventory_id": "Offhand1",
+   "additional_text": "<gold>{스발린 (도가니 거대 방패) — 막기 확률 80%, 막기에 행운 적용}\n<grey>{룬: 소 우상 x2 (막기 확률 +30% · 결속: 나를 명중시킨 적의 피해 30% 확률로 불운)}\n<grey>{부여: 방패 들기 · 막기 시 시전(막을 때마다 전염 자동 발동)}\n<grey>{입문용: 체르노보그의 기둥(약 2디바인, 막기 50% · 막기 1%당 추가 화염 피해 1%)}"
+  },
+  {
+   "inventory_id": "Helm1",
+   "additional_text": "<gold>{찬란한 슬픔 (레이스 두건) — 빌드의 심장}\n<grey>{부여: 20레벨 광휘 · 시야 반경 +36%(기본 30% · 퀄리티 20%) · 시야 반경 증감이 점화 강도에도 적용 · 화염 저항 +36% · 생명력 · 회피}\n<red>{살 때: 광휘 레벨 18 이상(9레벨은 31렙에서 성장 멈춤) + 높은 시야 반경 롤. 나중에 완벽한 유동체로 20렙.}\n<grey>{룬: 타카티의 영혼 핵 (+13% 카오스 저항)}"
+  },
+  {
+   "inventory_id": "BodyArmour1",
+   "additional_text": "<gold>{모리오르 인빅투스 (우수한 예복) — 채운 소켓마다 정신력·생명력·모든 원소 저항}\n<grey>{룬: 완벽한 육신 룬 x2 · 토끼 우상 · 흑표 우상 · 막사리우스의 우상(호신부 슬롯 +1)}\n<grey>{방어도·회피·에너지 보호막 (300~400)% 증가 · 룬 결속으로 방어도의 일부가 카오스 피해에도 적용}"
+  },
+  {
+   "inventory_id": "Gloves1",
+   "additional_text": "<gold>{희귀 장갑 — 룬으로 제련된 화려한 미트}\n<grey>{점화 강도 +47% · 방어도 · 번개 저항 +41~45% · 처치/희귀도}\n<grey>{룬: 카틀라의 순흑(부패 속성 허용 · 결속: 자신에게 적용되는 비-피해 상태이상 효과 25% 감소) · 양초 제작자의 유산(인화성 강도 2배 · 화염 피해 +40% · 점화 지속 +20%)}\n<red>{캠페인 동안은 양초 제작자(장갑)가 훨씬 셉니다 — 화염 피해 증가 + 소각·화염꽃 자해 관리.}"
+  },
+  {
+   "inventory_id": "Boots1",
+   "additional_text": "<gold>{희귀 장화 — 룬으로 제련된 방벽 각반}\n<grey>{이동 속도 35% · 생명력 +140~159 · 카오스 저항 +24~27% · 냉기/번개 저항 · 방어도}\n<grey>{룬: 페룰의 추격의 룬(이동 속도 +5% · 결속: 재사용 대기시간 회복 +10%) · 타카티의 영혼 핵(카오스 저항 +13%)}"
+  },
+  {
+   "inventory_id": "Amulet1",
+   "additional_text": "<gold>{화염꽃 (태양의 목걸이) — 화염 스킬 레벨}\n<grey>{+화염 스킬 레벨 1~4 (신비한 조율로 실효 +1) · 정신력 10~15 · 마나 재생 · 적을 점화할 때마다 화염 피해 100 받음}\n<grey>{속성 부여: 필생의 걸작 — 빈 호신부 칸 1칸당 호신부 효과 +100%}\n<red>{퀄리티는 정확히 25%에서 정지! 26~27%가 되면 자해 피해가 100 → 127로 오릅니다.}\n<grey>{필생의 걸작 전에는 통찰의 차크라(시야 반경 +30% · 실명 면역) 아노인트가 가성비.}"
+  },
+  {
+   "inventory_id": "Belt1",
+   "additional_text": "<gold>{솔레라이의 광휘 (판금 허리띠) — 맹렬한 섬광 부여}\n<grey>{부여: 20레벨 맹렬한 섬광 · 호신부 2칸 · 화염 저항 +30~50% · 시야 반경 +10~20% · 실명된 대상에게 유발하는 점화가 108% 빠르게 · 자신이 실명시킨 대상은 피해 상태이상 불가}\n<red>{맹렬한 섬광에 원소 집중을 꼭 끼우세요 — 약한 섬광 점화가 광휘의 강한 점화를 덮어씁니다.}\n<grey>{피격 시 맹렬한 섬광이 주변을 실명 → 실명 대상 점화 108% 가속이 빌드 딜의 절반.}"
+  },
+  {
+   "inventory_id": "Ring1",
+   "additional_text": "<gold>{검은화염 (자수정 반지) — 점화를 카오스로 전환}\n<grey>{유발하는 점화가 화염 대신 카오스 피해 · 점화 강도 +106% · 적의 점화 지속시간 -54% · 점화시킨 적의 위축이 만료되지 않음 · 카오스 저항 +7~13%}\n<red>{구매 기준: 점화 지속시간 감소는 낮게, 점화 강도는 높게.}\n<grey>{카오스로 바뀌어도 점화 원천은 화염이라 추가 화염 피해·화염 피해 증가는 그대로 적용됩니다.}"
+  },
+  {
+   "inventory_id": "Ring2",
+   "additional_text": "<gold>{희귀 반지 — 시야 반경 · 저항 · 화염 피해}\n<grey>{화염 피해 +35~40% · 생명력 +120~139 · 모든 원소 저항 +12~14% · 시야 반경 +15% · 마나 재생 · 희귀도}\n<grey>{신비한 조율로 이 반지의 옵션도 1.25배.}"
+  },
+  {
+   "inventory_id": "Ring3",
+   "additional_text": "<gold>{희귀 반지 — 3번째 칸 (펼쳐진 손가락)}\n<grey>{화염 피해 +29~34% · 생명력 +100~119 · 냉기 저항 +41~45% · 시야 반경 +10% · 마나 재생 · 희귀도}\n<grey>{시야 반경을 최우선으로. 반지 마나 품질(촉매)로 시야 반경을 더 올릴 수 있습니다.}"
+  },
+  {
+   "inventory_id": "Flask1",
+   "slot_x": 0,
+   "additional_text": "<gold>{극한의 생명력 플라스크}\n<grey>{회복량 +56~60% · 충전 획득 +47~54%. 큰 몹팩(리그 메커니즘)에서 화염꽃 자해가 아플 때 연타.}"
+  },
+  {
+   "inventory_id": "Flask1",
+   "slot_x": 1,
+   "additional_text": "<gold>{극한의 마나 플라스크}\n<grey>{초당 충전 +0.2 · 회복량 +41~45%.}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 0,
+   "additional_text": "<gold>{루비 호신부 — 수호(Guard) 부여 (핵심)}\n<grey>{피격으로 화염 피해를 받으면 사용: 수호 +355~500 · 사용당 충전 -27~29%}\n<grey>{필생의 걸작으로 빈 4칸 → 수호 2,000+. 화염꽃 자해가 발동을 계속 걸어 줍니다.}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 1,
+   "additional_text": "<gold>{통과의례 (황금 호신부)}\n<grey>{희귀·고유 적 처치 시 사용: 10~20초 동안 소의 영혼에 빙의}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 2,
+   "additional_text": "<gold>{호신부 빈 칸 — 비워 두세요}\n<grey>{필생의 걸작: 빈 호신부 칸 1개당 호신부 효과 +100%. 6칸 중 2칸만 끼고 4칸을 비웁니다.}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 3,
+   "additional_text": "<gold>{호신부 빈 칸 — 비워 두세요}\n<grey>{필생의 걸작으로 루비 호신부 수호가 2,000+로 커집니다.}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 4,
+   "additional_text": "<gold>{호신부 빈 칸 — 비워 두세요}\n<grey>{칸이 빈 만큼 호신부 효과가 커집니다.}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 5,
+   "additional_text": "<gold>{호신부 빈 칸 — 비워 두세요}\n<grey>{호신부 6칸 = 허리띠 2 + 액트2 유물 1 + 모리오르 인빅투스 1 + 정교한 인장 1 + 사냥꾼의 부적 1.}"
+  }
+ ],
+ "name": "[톰] 리추얼리스트 광휘 오토봄버 SC (18~100레벨)",
+ "passives": [
+  {
+   "id": "evasion11"
+  },
+  {
+   "id": "dexterity25"
+  },
+  {
+   "id": "dexterity24_"
+  },
+  {
+   "id": "dexterity23_"
+  },
+  {
+   "id": "dexterity31"
+  },
+  {
+   "id": "ranger_huntress_notable1",
+   "additional_text": "<gold>{흐릿함 — 이동 속도 +4% · 회피 +20% · 민첩 +10}\n<grey>{시작 직후 첫 주목. 여기서부터 속성 노드를 따라 점화·상태이상 클러스터로 갑니다.}"
+  },
+  {
+   "id": "dexterity33"
+  },
+  {
+   "id": "attributes67"
+  },
+  {
+   "id": "dexterity66"
+  },
+  {
+   "id": "dexterity65_"
+  },
+  {
+   "id": "strength87"
+  },
+  {
+   "id": "dexterity64"
+  },
+  {
+   "id": "attributes47"
+  },
+  {
+   "id": "attributes19"
+  },
+  {
+   "id": "attributes43"
+  },
+  {
+   "id": "dexterity71"
+  },
+  {
+   "id": "attributes20-"
+  },
+  {
+   "id": "ailments23",
+   "additional_text": "<silver>{점화·상태이상 갈래 시작}\n<gold>{18렙 구간 범위 팁 — 범위 확대 I 보조(+35%) + 도깨비불 보조(16렙+, 0.5초 뒤 1.5m 확산) + 광휘 퀄리티 20%(반지름 +0.4m)}\n<grey>{광휘 반지름 = 2.4m x 루트(1 + 시야 반경·효과 범위 증가 합). 시야 반경이 곧 범위이자 점화 강도입니다.}"
+  },
+  {
+   "id": "attributes60"
+  },
+  {
+   "id": "attributes37"
+  },
+  {
+   "id": "ailments25"
+  },
+  {
+   "id": "ailments35"
+  },
+  {
+   "id": "attributes46"
+  },
+  {
+   "id": "dexterity80"
+  },
+  {
+   "id": "ailments22"
+  },
+  {
+   "id": "ailments36"
+  },
+  {
+   "id": "dexterity73"
+  },
+  {
+   "id": "charms15"
+  },
+  {
+   "id": "ailments38",
+   "additional_text": "<gold>{작용이 빠른 독소 — 피해 상태이상이 12% 빠르게}\n<grey>{점화가 짧은 시간에 더 많이 들어갑니다. 검은화염의 점화 지속 -60~75%와 상성 좋음.}"
+  },
+  {
+   "id": "ailments39_",
+   "additional_text": "<gold>{소모성 — 피해 상태이상 지속 +15% · 상태이상이 걸린 적에게 주는 명중 피해 +30%}"
+  },
+  {
+   "id": "mercenary_fire9"
+  },
+  {
+   "id": "attributes42"
+  },
+  {
+   "id": "charms13"
+  },
+  {
+   "id": "charms8",
+   "additional_text": "<gold>{사냥꾼의 부적 — 호신부 슬롯 +1}\n<grey>{호신부 6칸(허리띠 2 + 액트2 유물 1 + 모리오르 인빅투스 1 + 정교한 인장 1 + 이 노드 1)의 마지막 한 칸.}"
+  },
+  {
+   "id": "mercenary_fire6"
+  },
+  {
+   "id": "attributes45"
+  },
+  {
+   "id": "strength82"
+  },
+  {
+   "id": "charms6",
+   "additional_text": "<gold>{행운의 토끼 발 — 호신부가 활성화된 동안 피해 +30% · 이동 속도 +6%}\n<grey>{화염꽃 자해로 루비 호신부가 상시 발동 → 사실상 영구 적용.}"
+  },
+  {
+   "id": "mercenary_fire5"
+  },
+  {
+   "id": "strength80"
+  },
+  {
+   "id": "fire14"
+  },
+  {
+   "id": "charms17_"
+  },
+  {
+   "id": "mercenary_fire4"
+  },
+  {
+   "id": "attributes72"
+  },
+  {
+   "id": "fire_penetration25",
+   "additional_text": "<gold>{연기 흡입 — 유발한 점화가 12% 빠르게 · 피해 상태이상 지속 +15%}"
+  },
+  {
+   "id": "jewel_slot1968",
+   "additional_text": "<silver>{주얼 소켓 1}\n<grey>{점화 강도 · 점화 가속 · 처치 시 생명력 회복 2% · 처치 시 마나 회복 2% 주얼.}"
+  },
+  {
+   "id": "mercenary_fire1",
+   "additional_text": "<gold>{저지력 — 유발한 점화가 12% 빠르게}\n<grey>{볼트 속도 +15%는 덤.}"
+  },
+  {
+   "id": "strength78_"
+  },
+  {
+   "id": "charms12"
+  },
+  {
+   "id": "attributes44"
+  },
+  {
+   "id": "charms7",
+   "additional_text": "<gold>{밀림의 위상 — 자신에게 적용된 호신부 효과 +25%}\n<grey>{루비 호신부의 수호(Guard)까지 25% 커집니다.}"
+  },
+  {
+   "id": "strength76"
+  },
+  {
+   "id": "attributes59_"
+  },
+  {
+   "id": "strength75"
+  },
+  {
+   "id": "attributes82"
+  },
+  {
+   "id": "shield1"
+  },
+  {
+   "id": "strength73"
+  },
+  {
+   "id": "shield16"
+  },
+  {
+   "id": "attributes58"
+  },
+  {
+   "id": "armour13_"
+  },
+  {
+   "id": "shield15"
+  },
+  {
+   "id": "attributes48"
+  },
+  {
+   "id": "shield21"
+  },
+  {
+   "id": "armour15"
+  },
+  {
+   "id": "shield5",
+   "additional_text": "<gold>{공성 작전 — 막기 확률 1%당 피해 +1%}\n<grey>{스발린 세팅은 막기 확률 80% → 피해 +80%.}"
+  },
+  {
+   "id": "strength68"
+  },
+  {
+   "id": "shield22"
+  },
+  {
+   "id": "armour16"
+  },
+  {
+   "id": "jewel_slot1995",
+   "additional_text": "<silver>{주얼 소켓 2}\n<grey>{점화 강도 · 점화 가속 · 처치 시 생명력 회복 주얼.}"
+  },
+  {
+   "id": "slow_attacks2_"
+  },
+  {
+   "id": "strength67"
+  },
+  {
+   "id": "shield25",
+   "additional_text": "<gold>{경계 — 막기 확률 +12% · 막아낼 때 생명력 10 획득 · 최대 막기 확률 +2%}"
+  },
+  {
+   "id": "armour17",
+   "additional_text": "<gold>{내열 처리 — 방어도 +10% · 방어도의 30%가 화염 피해에도 적용 · 자신에게 적용되는 점화 30% 감소}\n<grey>{화염꽃 자해를 줄이는 방어 핵심.}"
+  },
+  {
+   "id": "slow_attacks4"
+  },
+  {
+   "id": "attributes71"
+  },
+  {
+   "id": "slow_attacks6_"
+  },
+  {
+   "id": "strength65_"
+  },
+  {
+   "id": "slow_attacks11",
+   "additional_text": "<gold>{지속되는 외상 — 상태이상 강도 +30% · 피해 상태이상 지속 +20% (공격 속도 -5%는 무관)}"
+  },
+  {
+   "id": "strength64"
+  },
+  {
+   "id": "fire_penetration21"
+  },
+  {
+   "id": "attributes5"
+  },
+  {
+   "id": "fire17"
+  },
+  {
+   "id": "attributes70"
+  },
+  {
+   "id": "fire21_"
+  },
+  {
+   "id": "fire68"
+  },
+  {
+   "id": "attributes84"
+  },
+  {
+   "id": "maximum_resistances2"
+  },
+  {
+   "id": "fire40",
+   "additional_text": "<gold>{노호 — 인화성 강도 +80% · 점화된 적에게 주는 명중 피해 +40%}\n<grey>{인화성 강도 = 점화가 얼마나 쉽게 걸리는가. 점화가 늦게 걸리면 이 노드부터.}"
+  },
+  {
+   "id": "fire69"
+  },
+  {
+   "id": "strength48"
+  },
+  {
+   "id": "maximum_resistances3_"
+  },
+  {
+   "id": "fire70"
+  },
+  {
+   "id": "ignite_mitigation1"
+  },
+  {
+   "id": "strength47"
+  },
+  {
+   "id": "maximum_resistances21",
+   "additional_text": "<gold>{분광의 수호병 — 방어도의 30%가 원소 피해에도 적용}\n<grey>{화염꽃 자해 방어의 핵심.}"
+  },
+  {
+   "id": "fire75",
+   "additional_text": "<gold>{불길수호자 — 화염 피해 +20% · 점화 강도 +15% · 자신에게 적용되는 점화 30% 감소}"
+  },
+  {
+   "id": "ignite_mitigation3"
+  },
+  {
+   "id": "strength46"
+  },
+  {
+   "id": "fire49_"
+  },
+  {
+   "id": "attributes4"
+  },
+  {
+   "id": "ignite_mitigation8",
+   "additional_text": "<gold>{녹아내린 존재 — 피해의 5%를 추가 화염 피해로 획득 · 받는 물리 피해의 5%를 화염으로}"
+  },
+  {
+   "id": "intelligence8"
+  },
+  {
+   "id": "energy_shield_and_armour8"
+  },
+  {
+   "id": "ignite_mitigation7",
+   "additional_text": "<gold>{자신에게 적용되는 점화 15% 감소}"
+  },
+  {
+   "id": "ignite4"
+  },
+  {
+   "id": "shield13"
+  },
+  {
+   "id": "energy_shield_and_armour6_"
+  },
+  {
+   "id": "jewel_slot2018",
+   "additional_text": "<silver>{주얼 소켓 3}\n<grey>{점화 강도 · 점화 가속 · 처치 시 생명력 회복 주얼.}"
+  },
+  {
+   "id": "ignite_mitigation13",
+   "additional_text": "<gold>{자기 번제 — 자신이 유발한 점화가 자신에게 반사 · 자신에게 적용되는 점화 40% 감소}\n<grey>{화염꽃으로 항상 점화 상태가 되어 녹아내린 갑각이 상시 켜집니다.}"
+  },
+  {
+   "id": "ignite3"
+  },
+  {
+   "id": "shield14_",
+   "additional_text": "<gold>{수호자의 요추 — 막기 확률 +30% · 최대 에너지 보호막 -20%}"
+  },
+  {
+   "id": "energy_shield_and_armour7"
+  },
+  {
+   "id": "ignite_mitigation5",
+   "additional_text": "<gold>{자신에게 적용되는 점화 15% 감소}\n<grey>{내열 처리 30 + 불길수호자 30 + 자기 번제 40 + 이 소형 15+15 = 130% 감소 → 적이 건 점화가 아예 걸리지 않습니다(점화 면역).}"
+  },
+  {
+   "id": "ignite2__"
+  },
+  {
+   "id": "shield11"
+  },
+  {
+   "id": "energy_shield_and_armour11",
+   "additional_text": "<gold>{고대의 비호 — 장착한 갑옷의 방어도·에너지 보호막 +60%}"
+  },
+  {
+   "id": "ignite_mitigation4",
+   "additional_text": "<gold>{녹아내린 갑각 — 점화 상태일 때 방어도 +50% · 최대 화염 저항 +2% · 화염 피해 +50%}\n<grey>{화염꽃으로 항상 점화 상태 → 영구 적용.}"
+  },
+  {
+   "id": "ignite5",
+   "additional_text": "<gold>{번제 — 점화 강도 +25% · 힘 +10}"
+  },
+  {
+   "id": "shield12"
+  },
+  {
+   "id": "jewel_slot1969",
+   "additional_text": "<silver>{주얼 소켓 4}\n<grey>{점화 강도 · 점화 가속 · 처치 시 생명력 회복 주얼. 여유가 되면 화염 저항 최대치 +1% 주얼로 화염꽃 자해를 줄이세요.}"
+  },
+  {
+   "id": "shield18_",
+   "additional_text": "<gold>{방어 태세 — 최대 막기 확률 +4%}"
+  },
+  {
+   "id": "AscendancyHuntress3Small1_1",
+   "additional_text": "<silver>{1차 시련 — 펼쳐진 손가락으로 가는 길}\n<grey>{최대 마나 30% 감소}"
+  },
+  {
+   "id": "AscendancyHuntress3Notable2",
+   "additional_text": "<gold>{1차 전직 · 펼쳐진 손가락 — 반지 슬롯 +1}\n<grey>{반지 3칸. 시야 반경(범위+점화 강도) 반지를 하나 더 낄 수 있습니다.}"
+  },
+  {
+   "id": "AscendancyHuntress3Small2",
+   "additional_text": "<silver>{2차 시련 — 신비한 조율로 가는 길}\n<grey>{속성 +3%}"
+  },
+  {
+   "id": "AscendancyHuntress3Notable1_",
+   "additional_text": "<gold>{2차 전직 · 신비한 조율 — 반지·목걸이에서 얻는 보너스 +25%}\n<grey>{화염꽃의 +화염 스킬 레벨, 반지의 시야 반경·저항·화염 피해가 전부 1.25배.}"
+  },
+  {
+   "id": "AscendancyHuntress3Small4",
+   "additional_text": "<silver>{3차 시련 — 정교한 인장으로 가는 길}\n<grey>{호신부 충전 획득 +15%}"
+  },
+  {
+   "id": "AscendancyHuntress3Notable3_",
+   "additional_text": "<gold>{3차 전직 · 정교한 인장 — 호신부 슬롯 +1 · 호신부 충전 획득 +20%}"
+  },
+  {
+   "id": "AscendancyHuntress3Small3",
+   "additional_text": "<silver>{4차 시련 — 정신 성구함으로 가는 길}\n<grey>{호신부 충전 획득 +15%}"
+  },
+  {
+   "id": "AscendancyHuntress3Notable4",
+   "additional_text": "<gold>{4차 전직 · 정신 성구함 — 호신부 충전이 모자라면 대신 최대 마나 20%를 소모해 발동}\n<grey>{이 빌드는 마나를 거의 안 써서 호신부가 마르지 않습니다. 루비 호신부 수호(Guard) 2,000+ 무한 리필의 핵심.}"
+  }
+ ],
+ "skills": [
+  {
+   "id": "Metadata/Items/Gems/SkillGemRadiance",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemEternalFlameTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFireMastery"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemSwiftAfflictionTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemScouringFlame"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemIgnitionThree"
+    }
+   ],
+   "additional_text": "<gold>{광휘 — 빌드의 전부. 97렙 기준 점화 472k DPS}\n<red>{+화염 스킬 레벨만 적용됩니다 — 버프·유지형·효과 범위·화염(비-주문·비-공격·정신력 0). +주문/+공격 스킬 레벨은 무효.}\n<grey>{보조 5개: 영원한 화염 II · 화염 숙련 · 고통 격화 II · 정제의 불길 · 점화 III}\n<grey>{정제의 불길: 원래 비용 25%를 룬 수호로 떼 가는데 광휘는 비용 0 → 공짜로 점화 강도 50% 증폭.}\n<grey>{18렙 구간에는 범위 확대 I + 도깨비불을 임시로 끼우고, 광휘 퀄리티 20%(반지름 +0.4m)부터 챙기세요.}"
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemCastOnBlock",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SkillGemContagion"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemEnergyRetention"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemImpetusTwo"
+    }
+   ],
+   "additional_text": "<gold>{막기 시 시전 — 스발린 부여. 막아낼 때마다 에너지를 모아 가득 차면 전염 발동}\n<grey>{구성: 발동 대상 전염 + 범위 확대 II · 에너지 유지 · 무한한 에너지 II}\n<grey>{검은화염 카오스 점화를 전염으로 넓게 퍼뜨리는 자동 확산 장치.}"
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemBlazingGlare",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemElementalFocus"
+    }
+   ],
+   "additional_text": "<gold>{맹렬한 섬광 — 솔레라이의 광휘 부여. 피격 시 발동해 주변을 실명}\n<red>{원소 집중을 꼭 끼우세요 — 안 끼우면 맹렬한 섬광의 약한 점화가 광휘의 강한 점화를 덮어씁니다. (가이드 권장 — 캐릭터 PoB에는 비어 있어 직접 장착)}\n<grey>{실명된 대상에게 유발하는 점화가 108% 빠르게. 피격으로 발동하므로 보스는 한 대 맞고 시작.}"
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemTheStarsAnswer",
+   "additional_text": "<gold>{별들의 응답 — 룬 탐구자의 소명 부여}\n<grey>{마나 10,000 이상일 때만 시전 가능 — 이 빌드는 마나가 494라 실제로 쓰지는 않습니다. 무기의 진짜 값은 룬 5개(추가 화염 피해 180% · 점화 강도 300%).}"
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemBlink",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemIngenuityTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMobility"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemReprieve"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemArcaneTempoTwo"
+    }
+   ],
+   "additional_text": "<gold>{점멸 — 이동기}\n<grey>{보조: 재사용 대기시간 회복 II · 기동성 · 유예 · 빠른 시전 II}"
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemWitheringPresence",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemChaosMastery"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemClarity"
+    }
+   ],
+   "additional_text": "<gold>{고사시키는 존재 — 정신력 30, 10렙+ · 지능 21+}\n<grey>{주변 적에게 주기적으로 위축 부여. 검은화염과 함께면 위축이 만료되지 않습니다.}\n<grey>{보조: 지속시간 연장 II · 카오스 숙련 · 명상 I}"
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemBlasphemy",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SkillGemDespair"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemHeightenedCurse"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemRitualisticCurse"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemHexBloom"
+    }
+   ],
+   "additional_text": "<gold>{신성 모독 — 저주 1개당 정신력 60. 절망을 오라로}\n<grey>{구성: 절망 + 범위 확대 II · 고조된 저주 · 의식의 저주 · 사술의 꽃}\n<grey>{캠페인: 압도적인 존재감(30)과 함께. 검은화염 전환 후에는 고사시키는 존재(30)까지 3개.}"
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemShieldBlock",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMobility"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemSteadfastTwo"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemVanguardTwo"
+    }
+   ],
+   "additional_text": "<gold>{방패 들기 — 스발린 부여}\n<grey>{보조: 기동성 · 요지부동 II · 선봉대 II}\n<grey>{예고된 큰 공격은 방패 들기로 막습니다. 막으면 맹렬한 섬광과 막기 시 시전이 같이 터집니다.}"
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemElementalConflux",
+   "additional_text": "<gold>{원소 융합 — 정신력 60 예약. 무작위 원소 피해 53~59% 증폭(8초마다 변경)}\n<grey>{97렙 캐릭터가 켜 둔 버프. 정신력이 빠듯하면 이것부터 빼세요.}"
+  }
+ ],
+ "description": "[톰] 리추얼리스트 광휘 오토봄버 — KallTorak 97렙 실캐릭터(광휘 점화 472k DPS) + Mobalytics 1.0 가이드 기반.\n소프트코어. 18렙부터 100렙까지 이 파일 하나로 따라갑니다. (패시브 121 + 전직 8)\n\n[지금 18렙 — 범위가 짧게 느껴질 때]\n- 광휘 반지름 = 2.4m x 루트(1 + 시야 반경·효과 범위 증가 합). 악세사리 +55%만이면 3.26m라 좁은 게 정상입니다.\n- 범위 확대 I 보조(+35%) → 3.56m. 도깨비불 보조(16렙+, 0.5초 뒤 1.5m 확산) → 뭉친 몹이 도미노처럼 번집니다.\n- 광휘 퀄리티 20% → 기본 반지름 2.4 → 2.8m(+0.4m). 시야 반경을 더 쌓을수록 이득이 가장 큰 투자.\n- 나중에 범위 확대 II(3등급, 아이템 레벨 33, +45%)로 교체.\n\n[광휘 스케일링 — 이것만 기억]\n- 광휘 태그는 버프·유지형·효과 범위·화염 뿐(주문 아님, 공격 아님, 정신력 0).\n- 그래서 +화염 스킬 레벨만 적용됩니다. +주문 스킬 레벨·+공격 스킬 레벨은 무효.\n- 시야 반경 증가·감소가 광휘의 효과 범위와 점화 강도에 둘 다 적용됩니다(찬란한 슬픔). 시야 반경 = 딜 + 범위.\n\n[오라 (정신력)]\n- 캠페인: 압도적인 존재감(30, 26렙+) + 신성 모독(60, 절망) = 90.\n- 검은화염으로 카오스 점화 전환 후: 고사시키는 존재(30, 10렙+) 추가.\n- 97렙 캐릭터는 신성 모독(절망) + 고사시키는 존재 + 원소 융합(60)을 켜 둡니다. 정신력이 빠듯하면 원소 융합부터 빼세요.\n\n[핵심 장비와 함정]\n- 찬란한 슬픔 (레이스 두건): 광휘 부여. 광휘 레벨 18 이상으로 살 것(9렙은 31렙에서 성장 멈춤). 나중에 완벽한 유동체로 20렙.\n- 솔레라이의 광휘 (판금 허리띠): 맹렬한 섬광 부여. 맹렬한 섬광에 원소 집중을 꼭 장착 — 안 끼우면 약한 섬광 점화가 광휘의 강한 점화를 덮어씁니다.\n- 화염꽃 (태양의 목걸이): 화염 스킬 레벨. 퀄리티는 정확히 25%에서 정지! 26~27%는 자해 피해가 100 → 127로 오릅니다. 신비한 조율로 한 번 더(+1).\n- 검은화염 (자수정 반지): 점화가 화염 대신 카오스. 점화 강도는 높게, 점화 지속시간 감소는 낮게.\n- 광휘 보조 '정제의 불길': 원래 비용 25%를 룬 수호로 떼 가는데 광휘는 비용이 0 → 대가 없이 점화 강도 50% 증폭만.\n- 화염꽃 자해: 최대 화염 저항 76~77% + 처치 시 생명력 회복 주얼 + 방어도가 원소에 적용. 패시브의 '자신에게 적용되는 점화 감소'를 다 합치면(자기 번제 40 · 내열 처리 30 · 불길수호자 30 · 소형 15+15 = 130%) 적 점화는 아예 걸리지 않습니다.\n\n[리추얼리스트 전직 — 파일 순서]\n1차 펼쳐진 손가락(반지 +1칸) → 2차 신비한 조율(반지·목걸이 보너스 +25%) → 3차 정교한 인장(호신부 +1칸·충전 20% 증가) → 4차 정신 성구함(호신부 충전이 없으면 최대 마나 20%를 대신 소모해 발동).\n- 반지 3칸 + 신비한 조율: 반지의 시야 반경·저항·화염 피해가 1.25배.\n- 정신 성구함(호신부 충전 무시) → 루비 호신부(수호 부여)가 마르지 않고 4초마다 수호 2,000+를 다시 채웁니다(호신부 6칸 중 2칸만 끼고 4칸 비우기 + 필생의 걸작 아노인트).\n\n[패시브 순서 — 파일 순서 = 추천 순서]\n- 시작(사냥꾼)에서 흐릿함 → 점화·상태이상(작용이 빠른 독소 → 소모성) → 호신부(사냥꾼의 부적 → 행운의 토끼 발 → 밀림의 위상) → 화염·점화 가속(연기 흡입 → 저지력) → 방어(경계 → 내열 처리 → 분광의 수호병 → 불길수호자) → 점화 면역·최종(자기 번제 → 수호자의 요추 → 녹아내린 갑각 → 번제 → 방어 태세).\n- <gold> 표시가 붙은 주목 노드만 순서대로 보면 됩니다. 무기 세트 전용 노드는 없습니다.\n- 주얼: 살점 도가니(마인드 오버 매터 부여) · 우물의 심장 · 희귀 사파이어(점화 강도·처치 시 생명력 회복).\n\n[장비 업그레이드 순서 — 가이드]\n재 소환사(1엑잘 마법봉, 추가 화염 피해 50%) → 체르노보그의 기둥(약 2디바인, 막기 50%·막기 1%당 추가 화염 피해 1%) → 솔레라이의 광휘 → 화염꽃 → 스발린 → 룬 탐구자의 소명.\n캠페인 동안은 양초 제작자(장갑)가 훨씬 셉니다. 아노인트는 그 전까지 통찰의 차크라(시야 반경 +30%·실명 면역), 여유가 되면 필생의 걸작.\n"
+}

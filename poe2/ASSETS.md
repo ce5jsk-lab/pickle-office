@@ -33,6 +33,7 @@
 
 ## 기준 빌드
 - `poe2/comet-baseline-190.md` — Spark Comet Stormweaver 190판 해킹 기준 (2026-12-22)
+- `poe2/tom-radiant-grief-ritualist.build` — [톰] 리추얼리스트 광휘 오토봄버 SC 18~100렙 `.build` (2026-12-23)
 
 ## 파밍 · 경제
 - `poe2/magic-find-rarity-dcinside-494678.md` — 매찬 곱연산 구조·경로석 옵션별 증폭표 (디시 494678 정리, 수치 미검증)
