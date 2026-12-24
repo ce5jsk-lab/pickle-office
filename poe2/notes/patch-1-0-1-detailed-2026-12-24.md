@@ -1,6 +1,6 @@
 # PoE2 1.0.1 패치 상세 정리 (2026-12-23 패치)
 
-출처: 공식 패치노트 원문 (pathofexile2.com). 대조본 guidesofexile.com/poe2/patch-notes-1-0 의 "1.0.1 Patch (December 23, 2026)" 절 + 핫픽스 2건. 요약본: `poe2/patch-1-0-1-summary-2026-12-24.md`. 버그 수정 나열은 생략.
+출처: 공식 패치노트 원문 (pathofexile2.com). 대조본 guidesofexile.com/poe2/patch-notes-1-0 의 "1.0.1 Patch (December 23, 2026)" 절 + 핫픽스 2건. 요약본: `poe2/notes/patch-1-0-1-summary-2026-12-24.md`. 버그 수정 나열은 생략.
 
 ## 주의/너프 먼저
 - 어쌔신 영혼 수집가(Soul Collector): 처치 연속 진행의 숨은 피해·이동 속도 보너스 삭제. 보상 단계 신설(150: 피해 30% 증가, 450: 이동 속도 10% 증가)·조정(200: 4초간 출몰, 350: 처치 시 위압). 단계는 인스턴스별 저장 (전직-어쌔신 절).

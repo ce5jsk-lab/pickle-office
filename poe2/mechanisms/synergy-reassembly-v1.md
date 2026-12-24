@@ -1,10 +1,10 @@
 # 🧪 PoE2 1.0 '부산물 → 연료 직결' 진짜 시너지 재조립 (엄격 심사) v1
 
 작성: **제리** · 2026-12-22 · 패치 **1.0.0C** · 리그: Conquerors of Wraeclast
-원본 풀: `poe2/tom-mechanism-cases.md` **145건**(2026-12-22 재정렬본) + `poe2/jerry-mechanism-cases.md` **53건** + `poe2/foreign-mechanism-cases-v2.md` **20건** + `poe2/mechanism-cases-dcinside.md` **20건** = **238건 전수 재심사**
-데이터 대조: poe2db.tw/kr(1.0) — 기존 12선은 전 문서(`poe2/jerry-mechanism-combos.md`, 2026-12-22)의 대조값을 재사용하고, **새로 채택한 상호작용(뼈 박살·지면 분쇄·지진 함성·지옥불 함성·전쟁 소집자의 고함·물결 분쇄기·사구의 모래·모래 휩쓸기·검은 근위대의 칼날·방어구 내파·재의 전령)** 만 이번에 poe2db로 추가 확인했다.
+원본 풀: `poe2/mechanisms/tom-mechanism-cases.md` **145건**(2026-12-22 재정렬본) + `poe2/mechanisms/jerry-mechanism-cases.md` **53건** + `poe2/mechanisms/foreign-mechanism-cases-v2.md` **20건** + `poe2/mechanisms/mechanism-cases-dcinside.md` **20건** = **238건 전수 재심사**
+데이터 대조: poe2db.tw/kr(1.0) — 기존 12선은 전 문서(`poe2/mechanisms/jerry-mechanism-combos.md`, 2026-12-22)의 대조값을 재사용하고, **새로 채택한 상호작용(뼈 박살·지면 분쇄·지진 함성·지옥불 함성·전쟁 소집자의 고함·물결 분쇄기·사구의 모래·모래 휩쓸기·검은 근위대의 칼날·방어구 내파·재의 전령)** 만 이번에 poe2db로 추가 확인했다.
 
-> ⚠️ **번호 주의**: 이 문서의 `톰 #N`은 2026-12-22 커밋 `94918b7`(정발 전·확인 필요 11건 제거, 145건 재정렬) 이후 기준이다. 이전 `jerry-mechanism-combos.md`의 톰 번호와 다르다 — 변환표는 맨 아래 각주.
+> ⚠️ **번호 주의**: 이 문서의 `톰 #N`은 2026-12-22 커밋 `94918b7`(정발 전·확인 필요 11건 제거, 145건 재정렬) 이후 기준이다. 이전 `poe2/mechanisms/jerry-mechanism-combos.md`의 톰 번호와 다르다 — 변환표는 맨 아래 각주.
 > **등급 규칙**: **확실** = poe2db 1.0 문장·수치만으로 모든 고리가 확인됨 / **조건부** = 구조는 문장으로 확인되나 인게임 미검증 판정이 1개 이상 / **가설** = 원본 가이드 주장 중심, 공식 문장 밖 판정 다수.
 > **이번 심사에서 '확실' 등급은 0건이다.** 모든 생존 조합이 "⚠️ 인게임 확인 필요" 항목을 최소 하나씩 안고 있다. 확실로 올리려면 실측이 먼저다.
 

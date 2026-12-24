@@ -3,7 +3,7 @@
 - 날짜: 2026-12-22
 - 게임 버전: 1.0
 - 총 개수: 490개 완료 (전직 주목 264개 + 룬 226개)
-- 범위: 전직 주목(notable) 노드 전부 + 룬 전부. 이름 목록 출발점은 `name-dictionary-toodles.md`의 전직 노드·룬 221개 섹션. 룬은 사전 221개에 미수록 5개(Katla's Gloom 카틀라의 순흑, Kolr's Hunt 콜르의 사냥, Medved's Tending 메드베드의 보살핌, Vorana's Carnage 보라나의 학살, Uhtred's Sidereus 우트레드의 성좌)를 대조로 확정해 226개 수록. 전직은 심연의 리치·리치 공유 노드 등 중복 노드를 한 번만 수록하고, 선택지 하위 노드는 해당 항목 안에 메모함.
+- 범위: 전직 주목(notable) 노드 전부 + 룬 전부. 이름 목록 출발점은 `poe2/dicts/name-dictionary-toodles.md`의 전직 노드·룬 221개 섹션. 룬은 사전 221개에 미수록 5개(Katla's Gloom 카틀라의 순흑, Kolr's Hunt 콜르의 사냥, Medved's Tending 메드베드의 보살핌, Vorana's Carnage 보라나의 학살, Uhtred's Sidereus 우트레드의 성좌)를 대조로 확정해 226개 수록. 전직은 심연의 리치·리치 공유 노드 등 중복 노드를 한 번만 수록하고, 선택지 하위 노드는 해당 항목 안에 메모함.
 - 출처: poe2db.tw/kr 전직 클래스 페이지·룬 문구를 옮긴 2차 출처(e-builders.co.kr 전직 해설 2026-12-15 확인 표기, poe2.infinitybuilds.gg 룬 목록)와 metabot.gg, poe.ninja 빌드 페이지 노드 문구를 대조. 노드별 isNotable 개별 확인은 하지 않았고, 수치 불일치는 항목 안에 병기함.
 - 기준: 20렙·퀄 0% (전직 노드·룬에는 레벨·퀄리티가 없어 해당 없음. 룬 요구 레벨은 항목에 표기)
 

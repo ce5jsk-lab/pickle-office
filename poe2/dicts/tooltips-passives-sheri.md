@@ -3,7 +3,7 @@
 - 가져온 날짜: 2026-12-22
 - 게임 버전: 1.0
 - 총 개수: 570개 항목 (주목 앞 절반 532 + 핵심 38 = 570개 중 수집 570개)
-- 범위: name-dictionary-passives.md 알파벳순 주목 노드 앞 532개(Insulated Treads까지) + 핵심 노드 38개. 뒤 절반은 투들스 담당.
+- 범위: poe2/dicts/name-dictionary-passives.md 알파벳순 주목 노드 앞 532개(Insulated Treads까지) + 핵심 노드 38개. 뒤 절반은 투들스 담당.
 - 출처: poe2db.tw/kr 개별 페이지 (영문명 목록은 poe2builds.wiki 1.0 데이터/RePoE 기준, 각 항목 poe2db 대조)
 - 기준: 20렙·퀄 0%. poe2db 팝업에 범위(예: 5—20)로 적힌 수치는 그 범위 그대로 표기했다.
 

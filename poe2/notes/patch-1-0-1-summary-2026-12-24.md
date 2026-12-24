@@ -1,6 +1,6 @@
 # PoE2 1.0.1 패치 쉽게 정리 (2026-12-23 패치, 2026-12-24 정리)
 
-출처: 공식 패치노트 원문 (pathofexile2.com), guidesofexile.com/poe2/patch-notes-1-0 의 1.0.1 절 대조. 상세본: `poe2/patch-1-0-1-detailed-2026-12-24.md`
+출처: 공식 패치노트 원문 (pathofexile2.com), guidesofexile.com/poe2/patch-notes-1-0 의 1.0.1 절 대조. 상세본: `poe2/notes/patch-1-0-1-detailed-2026-12-24.md`
 
 ## 한 줄 결론
 너프 패치가 아니라, 약했던 것들(덫·독·회오리바람·칼날 소용돌이·석궁)을 끌어올리는 버프 패치다.

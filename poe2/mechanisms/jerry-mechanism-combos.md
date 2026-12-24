@@ -2,7 +2,7 @@
 
 작성: **제리** · 2026-12-22 새벽 · 패치 **1.0.0c**(1.0.0~1.0.0C) · 리그: Conquerors of Wraeclast
 데이터 대조: **poe2db.tw (1.0 데이터, 2026-12-22 조회)** · 장비 슬롯 규칙은 poe2wiki 1.0 표 대조
-원본 파일: `poe2/jerry-mechanism-cases.md`(제리 53개) · `poe2/tom-mechanism-cases.md`(톰 92개, 작업 중 #93~#97 추가 → 97개) · `poe2/foreign-mechanism-cases-v2.md`(외국 20개) · `poe2/mechanism-cases-dcinside.md`(디시 20개) = **185개(+추가분 5 = 190개)**
+원본 파일: `poe2/mechanisms/jerry-mechanism-cases.md`(제리 53개) · `poe2/mechanisms/tom-mechanism-cases.md`(톰 92개, 작업 중 #93~#97 추가 → 97개) · `poe2/mechanisms/foreign-mechanism-cases-v2.md`(외국 20개) · `poe2/mechanisms/mechanism-cases-dcinside.md`(디시 20개) = **185개(+추가분 5 = 190개)**
 
 > **개수 메모**: 착수 시점엔 157개(제리 53 + 톰 64 + 외국 20 + 디시 20)였는데, 작업 중 톰이 `#65~#92`(28개)를, 푸시 직후 또 `#93~#97`(5개)을 추가했다(현재 `origin/main` = `1de42cb`). 그래서 이 문서는 **팀 번호 #1~#97 기준**으로 대조했다. 새로 붙은 것 중 이번 조합과 겹치거나 방향을 바꾸는 것(#76·#86·#87·#89·#91·#94·#96·#97)은 각 조합과 맨 끝 '부록'에 따로 적었다.
 
@@ -68,7 +68,7 @@
 
 ## 1. 권능 충전 삼각 — 종을 먹고, 버프에 쓰고, 천둥으로 터뜨린다
 
-**사용 원본**: 톰 #53 (`tom-mechanism-cases.md`, Chrix "Oil Barrage Martial Artist") + 톰 #44 (Milkybk_ "Falling Thunder Martial Artist") + 톰 #43 (같은 가이드의 연계→권능 순환)
+**사용 원본**: 톰 #53 (`poe2/mechanisms/tom-mechanism-cases.md`, Chrix "Oil Barrage Martial Artist") + 톰 #44 (Milkybk_ "Falling Thunder Martial Artist") + 톰 #43 (같은 가이드의 연계→권능 순환)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -101,7 +101,7 @@
 
 ## 2. 이중 일식 — 영광은 철퇴로 돌려받고, 어둠은 잔류물로 리필
 
-**사용 원본**: 제리 #23 (`jerry-mechanism-cases.md`, DevilCat — 일식+룬 아버지의 합금) + 톰 #14 (`tom-mechanism-cases.md`, MisoxShiru — 일식+어둠에 휩싸기+자각몽) + 보강: 톰 #87 (Peuget2 — 한손 철퇴 2자루로 확률 100% 초과; #87 자체는 인필트레이터 빌드라 어센던시는 못 섞고 '철퇴 2자루' 기법만 차용)
+**사용 원본**: 제리 #23 (`poe2/mechanisms/jerry-mechanism-cases.md`, DevilCat — 일식+룬 아버지의 합금) + 톰 #14 (`poe2/mechanisms/tom-mechanism-cases.md`, MisoxShiru — 일식+어둠에 휩싸기+자각몽) + 보강: 톰 #87 (Peuget2 — 한손 철퇴 2자루로 확률 100% 초과; #87 자체는 인필트레이터 빌드라 어센던시는 못 섞고 '철퇴 2자루' 기법만 차용)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -135,7 +135,7 @@
 
 ## 3. 광휘 카오스 점화 — 빛 반경이 점화 크기를, 실명이 점화 속도를, 검은화염이 속성을 바꾼다
 
-**사용 원본**: 톰 #1 (`tom-mechanism-cases.md`, Mathilification — 찬란한 슬픔+솔레라이의 광휘+정제의 불길) + 톰 #23 (KallTorak — 스발린 막기 발동 전염+검은화염) + 선택: 톰 #86 (같은 KallTorak 갱신 — 찬란한 슬픔+화염꽃+맹렬한 섬광 0버튼 고리)
+**사용 원본**: 톰 #1 (`poe2/mechanisms/tom-mechanism-cases.md`, Mathilification — 찬란한 슬픔+솔레라이의 광휘+정제의 불길) + 톰 #23 (KallTorak — 스발린 막기 발동 전염+검은화염) + 선택: 톰 #86 (같은 KallTorak 갱신 — 찬란한 슬픔+화염꽃+맹렬한 섬광 0버튼 고리)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -166,7 +166,7 @@
 
 ## 4. 보스 포획 + 반려수 7종 동물원 — 주무기 60%를 모든 동반자가 복사한다
 
-**사용 원본**: 제리 #11 (`jerry-mechanism-cases.md`, CaptainLance9/Craftman — 야수 길들이기+자연의 질서+모리건의 저울) + 외국 v2 #18 (`foreign-mechanism-cases-v2.md`, Barczi — 숲의 제웅+반려수 종류 상한 삭제+폭정의 손아귀)
+**사용 원본**: 제리 #11 (`poe2/mechanisms/jerry-mechanism-cases.md`, CaptainLance9/Craftman — 야수 길들이기+자연의 질서+모리건의 저울) + 외국 v2 #18 (`poe2/mechanisms/foreign-mechanism-cases-v2.md`, Barczi — 숲의 제웅+반려수 종류 상한 삭제+폭정의 손아귀)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -196,7 +196,7 @@
 
 ## 5. 방패의 벽 역전 — 방어구를 깎아 '받는 피해 증가'로 바꾸고, 방어도로 얼린다
 
-**사용 원본**: 제리 #13 (`jerry-mechanism-cases.md`, ConquestCapped — 워브링어 안빌의 무게+붕괴하는 충격) + 톰 #41 (`tom-mechanism-cases.md`, LexD — 어둠의 자취+방패의 벽+전쟁 소집자의 고함)
+**사용 원본**: 제리 #13 (`poe2/mechanisms/jerry-mechanism-cases.md`, ConquestCapped — 워브링어 안빌의 무게+붕괴하는 충격) + 톰 #41 (`poe2/mechanisms/tom-mechanism-cases.md`, LexD — 어둠의 자취+방패의 벽+전쟁 소집자의 고함)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -226,7 +226,7 @@
 
 ## 6. 1명 포위 스탬피드 — 보스전에서도 포위 보너스를 전부 켠다
 
-**사용 원본**: 제리 #2 (`jerry-mechanism-cases.md`, Ulfhednar/ConquestCapped — 속박 명령 -4롤+도전 II+포위 노터블, 타이탄 선더) + 제리 #52 (PoExile/ConquestCapped — 스탬피드+모멘텀+200% 여진, 타이탄)
+**사용 원본**: 제리 #2 (`poe2/mechanisms/jerry-mechanism-cases.md`, Ulfhednar/ConquestCapped — 속박 명령 -4롤+도전 II+포위 노터블, 타이탄 선더) + 제리 #52 (PoExile/ConquestCapped — 스탬피드+모멘텀+200% 여진, 타이탄)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -258,7 +258,7 @@
 
 ## 7. 빙결 샷건 + 이단 심문 — 빙결 소모가 재장전을, 처치가 폭발을 부른다
 
-**사용 원본**: 제리 #27 (`jerry-mechanism-cases.md`, aer0 — 서릿발탄+분열 탄환+파편 수집가) + 톰 #57 (`tom-mechanism-cases.md`, Craftman — 열띤 이단 심문+서릿발탄/분열 탄환+얼음의 전령)
+**사용 원본**: 제리 #27 (`poe2/mechanisms/jerry-mechanism-cases.md`, aer0 — 서릿발탄+분열 탄환+파편 수집가) + 톰 #57 (`poe2/mechanisms/tom-mechanism-cases.md`, Craftman — 열띤 이단 심문+서릿발탄/분열 탄환+얼음의 전령)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -290,7 +290,7 @@
 
 ## 8. ED/전염 3단 증폭 — ES 5%를 태워 30% more, 권능 충전으로 유령 재시전, 저생명력 고정
 
-**사용 원본**: 톰 #64 (`tom-mechanism-cases.md`, Craftman — 섬뜩한 강화+결정화된 성구함) + 톰 #22 (ConquestCapped — 심연의 유령) + 톰 #60 (DEADRABB1T — 영원한 생+아야의 얼굴+생명력 전환+앗지리의 멸시)
+**사용 원본**: 톰 #64 (`poe2/mechanisms/tom-mechanism-cases.md`, Craftman — 섬뜩한 강화+결정화된 성구함) + 톰 #22 (ConquestCapped — 심연의 유령) + 톰 #60 (DEADRABB1T — 영원한 생+아야의 얼굴+생명력 전환+앗지리의 멸시)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -326,7 +326,7 @@
 
 ## 9. 오로의 희생 상한 3스택 — 1200 자기화염을 가호로 덮고, 그 대가로 초당 격분을 받는다
 
-**사용 원본**: 제리 #26 (`jerry-mechanism-cases.md`, DevilCat — 샤먼 성스러운 흐름+걸작+루비 부적 가호+오로의 희생) + 외국 v2 #9 (`foreign-mechanism-cases-v2.md`, pobarchives — 상한 3스택→초당 격분 1+거인의 피+체르노보그의 기둥+메아리치는 일격)
+**사용 원본**: 제리 #26 (`poe2/mechanisms/jerry-mechanism-cases.md`, DevilCat — 샤먼 성스러운 흐름+걸작+루비 부적 가호+오로의 희생) + 외국 v2 #9 (`poe2/mechanisms/foreign-mechanism-cases-v2.md`, pobarchives — 상한 3스택→초당 격분 1+거인의 피+체르노보그의 기둥+메아리치는 일격)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -361,7 +361,7 @@
 
 ## 10. 화염 폭풍 3개 × 인퓨전→권능 충전 → 권능의 정점
 
-**사용 원본**: 톰 #11 (`tom-mechanism-cases.md`, WesDesu — 화염 폭풍+배가되는 돌풍+주문투척+야생쇄도 진언) + 제리 #15 (`jerry-mechanism-cases.md`, guides-factory/Mekuna — 아도니아의 자아+인퓨전의 힘+권능의 정점)
+**사용 원본**: 톰 #11 (`poe2/mechanisms/tom-mechanism-cases.md`, WesDesu — 화염 폭풍+배가되는 돌풍+주문투척+야생쇄도 진언) + 제리 #15 (`poe2/mechanisms/jerry-mechanism-cases.md`, guides-factory/Mekuna — 아도니아의 자아+인퓨전의 힘+권능의 정점)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -395,7 +395,7 @@
 
 ## 11. 방혈 — 적에는 타락한 피 부채, 나에게는 생명력 저수지
 
-**사용 원본**: 제리 #46 (`jerry-mechanism-cases.md`, Langkatlegenda/Volta — 방혈+타락한 피+핀 영원한 비명) + 제리 #12 (`jerry-mechanism-cases.md`, metabot — 핏빛 물결+생명력 저수지)
+**사용 원본**: 제리 #46 (`poe2/mechanisms/jerry-mechanism-cases.md`, Langkatlegenda/Volta — 방혈+타락한 피+핀 영원한 비명) + 제리 #12 (`poe2/mechanisms/jerry-mechanism-cases.md`, metabot — 핏빛 물결+생명력 저수지)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -430,7 +430,7 @@
 
 ## 12. 피 강화 회오리바람 + 혈액상실 인출 — 돌면서 저축하고, 질주로 꺼낸다
 
-**사용 원본**: 제리 #31 (`jerry-mechanism-cases.md`, Ronarray — 세비라의 헌신+피 강화 회전격+피의 전령) + 톰 #18 (`tom-mechanism-cases.md`, P4wnyhof — 천공+찢는 질주+혈액상실+피의 투기장)
+**사용 원본**: 제리 #31 (`poe2/mechanisms/jerry-mechanism-cases.md`, Ronarray — 세비라의 헌신+피 강화 회전격+피의 전령) + 톰 #18 (`poe2/mechanisms/tom-mechanism-cases.md`, P4wnyhof — 천공+찢는 질주+혈액상실+피의 투기장)
 
 **왜 충돌 없이 같이 돌아가는가**
 
@@ -530,10 +530,10 @@
 
 | 이 문서의 원본 표기 | 파일 |
 |---|---|
-| 제리 #N (1~53) | `poe2/jerry-mechanism-cases.md` |
-| 톰 #N (1~92) | `poe2/tom-mechanism-cases.md` |
-| 외국 v2 #N (1~20) | `poe2/foreign-mechanism-cases-v2.md` |
-| 디시 #N (1~20) | `poe2/mechanism-cases-dcinside.md` (`-detailed.md`) |
+| 제리 #N (1~53) | `poe2/mechanisms/jerry-mechanism-cases.md` |
+| 톰 #N (1~92) | `poe2/mechanisms/tom-mechanism-cases.md` |
+| 외국 v2 #N (1~20) | `poe2/mechanisms/foreign-mechanism-cases-v2.md` |
+| 디시 #N (1~20) | `poe2/mechanisms/mechanism-cases-dcinside.md` (`-detailed.md`) |
 
 - 데이터 대조: poe2db.tw (us/kr) 1.0 페이지 — `일식`, `The_Runefathers_Alloy`, `Engulf_in_Darkness`, `Lucid_Dreaming`, `Radiant_Grief`, `Solerais_Radiance`, `검은화염`, `스발린`, `Tame_Beast`, `The_Natural_Order`, `Sylvans_Effigy`, `Tyrannys_Grip`, `Hollow_Focus`, `포식`, `분리`, `Falling_Thunder`, `Culmination_II`, `Ailiths_Chimes`, `Anvils_Weight`, `Imploding_Impacts`, `Vestige_of_Darkness`, `Shield_Wall`, `Warcallers_Bellow`, `Constricting_Command`, `Defy_II`, `포위`, `Frantic_Fighter`, `Thrill_of_Battle`, `쇄도`, `Zealous_Inquisition`, `Shard_Scavenger`, `Fragmentation_Rounds`, `Herald_of_Ice`, `Eldritch_Empowerment`, `Crystalline_Phylactery`, `Abyssal_Apparition`, `Eternal_Life`, `Visage_of_Ayah`, `Atziris_Disdain`, `Final_Barrage`, `Execute_III`, `Sanguine_Tides`, `Vitality_Siphon`, `Blood_Reservoir`, `방혈`, `Blood_Loss`, `천공`, `모래돌풍`, `Rending_Dash`, `Gladiators_Prowess`, `회오리바람`, `Sacred_Flow`, `Magnum_Opus`, `Oros_Sacrifice`, `Infernal_Step`, `Chernobogs_Pillar`, `Echoing_Strikes`, `Hinekoras_Sight`, `The_Honoured_Dead`, `Prized_Pain`, `Scavenged_Plating`, `화염 폭풍`, `Multiplying_Squalls`, `주문투척`, `Wildsurge_Incantation`, `Adonias_Ego`, `Pinnacle_of_Power`, `Infusion_of_Power`, `Scolds_Bridle`, `Twisted_Empyrean`, `Midnight_Braid`, `천골성소`, `Atziris_Allure`, `Incessant_Cacophony`, `Feathered_Raiment`, `Eldritch_Battery` 등 (2026-12-22 조회)
 - 장비 슬롯 규칙(셉터는 어느 손이든 가능·셉터 2자루 불가·창은 보조에 셉터 허용·거인의 피로 2H 검+방패): poe2wiki 1.0 `Off-hand equipment`/`Weapon` 표
