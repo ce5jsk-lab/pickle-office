@@ -41,6 +41,7 @@
 
 ## 메모 — `poe2/notes/`
 - `poe2/notes/magic-find-rarity-dcinside-494678.md` — 매찬 곱연산 구조·경로석 옵션별 증폭표 (디시 494678 정리, 수치 미검증)
+- `poe2/notes/farming-trending-2026-12-26.md` — 최근 1~2일 유행 돈벌이 5개 정리 (왓슨, 수익은 보고치·미검증)
 - `poe2/notes/patch-1-0-1-detailed-2026-12-24.md` / `poe2/notes/patch-1-0-1-summary-2026-12-24.md` — 1.0.1 패치(2026-12-23) 쉽게 정리·빌드 영향
 
 ## 아이템 필터 — `poe2/filters/`
