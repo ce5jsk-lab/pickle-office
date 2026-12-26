@@ -121,7 +121,7 @@ GGG 시간별 다이제스트 후보 품목(디바인/엑잘/카오스와 쌍을
 | Greater Essence of the Mind | 상위 정신의 에센스 | `CurrencyGreaterEssenceMana` |
 | Greater Exalted Orb | 상위 엑잘티드 오브 | `CurrencyAddModToRare2`, 골드 개당 360 |
 | Greater Jeweller's Orb | 상위 쥬얼러 오브 | `CurrencyAddSkillGemSocket4` |
-| Greater Orb of Augmentation | 상위 확장의 오브 | `CurrencyAddModToMagic2` |
+| Greater Orb of Augmentation | 상위 확장의 오브 | `CurrencyAddModToMagic2`, 골드 개당 60 |
 | Greater Orb of Transmutation | 상위 진화의 오브 | `CurrencyUpgradeToMagic2` |
 | Greater Regal Orb | 상위 제왕의 오브 | `CurrencyUpgradeMagicToRare2`, 골드 개당 360 |
 | Hinekora's Lock | 히네코라의 머리카락 | `CurrencyHinekorasLock` |
@@ -312,7 +312,7 @@ GGG 시간별 다이제스트 후보 품목(디바인/엑잘/카오스와 쌍을
 | Omen of the Liege | 군왕의 징조 | `OmenOnAbyssGuarenteeLichTypeMod2`, 골드 개당 1,000 |
 | Omen of the Sovereign | 군주의 징조 | `OmenOnAbyssGuarenteeLichTypeMod1`, 골드 개당 1,000 |
 | Uhtred's Saga | 우트레드의 영웅담 | `Expedition2LogbookUhtred` |
-| Vorana's Saga | 보라나의 영웅담 | `Expedition2LogbookVorana` |
+| Vorana's Saga | 보라나의 영웅담 | `Expedition2LogbookVorana`, 골드 개당 2,000 |
 
 ## 증강물(룬·영혼 핵·우상) (237개)
 
