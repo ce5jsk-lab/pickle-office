@@ -11,3 +11,4 @@
 | Perfect Essence of Haste | 완벽한 가속의 에센스 | CurrencyPerfectEssenceSpeed |
 | Shattered Triskelion | 산산이 조각난 트리스켈리온 | ExpeditionPinnacleKeyShard |
 | The Triskelion Reforged | 재련된 트리스켈리온 | ExpeditionPinnacleKey |
+| Scroll of Wisdom | 감정 주문서 | CurrencyIdentification, 아이템 감정, 골드 수수료 개당 1 |
