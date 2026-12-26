@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""PoE2 화폐 차익 후보 스캐너.
+
+poe.ninja 교환 데이터에서 아이템 가격(디바인 기준)과
+최대 거래량 통화 쌍의 실제 환율을 대조해, 통화 간 가격 불일치가
+큰 후보를 찾는다. 후보일 뿐이며 실제 체결가는 인게임 교환소에서
+확인해야 한다. 호가 차이와 골드 수수료는 반영되지 않는다.
+"""
+import datetime
+import json
+import sys
+import urllib.parse
+import urllib.request
+
+LEAGUE = "Conquerors of Wraeclast"
+CATEGORIES = ["Currency", "Fragments", "Essences", "Runes", "SoulCores",
+              "Delirium", "Ritual", "Expedition", "Breach", "Abyss"]
+BASE = "https://poe.ninja/poe2/api/economy/exchange/current/overview"
+
+
+def fetch(category):
+    q = urllib.parse.urlencode({"league": LEAGUE, "type": category})
+    req = urllib.request.Request(f"{BASE}?{q}",
+                                 headers={"User-Agent": "poe2-arbitrage-scan/0.1"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def main():
+    min_volume = float(sys.argv[1]) if len(sys.argv) > 1 else 50
+    candidates = []
+    for cat in CATEGORIES:
+        try:
+            data = fetch(cat)
+        except Exception as e:
+            print(f"# {cat}: 가져오기 실패 ({e})", file=sys.stderr)
+            continue
+        if data["core"].get("primary") != "divine":
+            print(f"# {cat}: core.primary가 divine이 아님 ({data['core'].get('primary')}), 중단", file=sys.stderr)
+            continue
+        rates = data["core"]["rates"]  # 1 divine = rates[exalted] ex, rates[chaos] chaos
+        names = {i["id"]: i["name"] for i in data.get("items", [])}
+        for line in data.get("lines", []):
+            div_price = line["primaryValue"]
+            volume = line.get("volumePrimaryValue", 0)
+            pair = line.get("maxVolumeCurrency")
+            pair_rate = line.get("maxVolumeRate")
+            if line["id"] in ("divine", "chaos", "exalted"):
+                continue  # 환전 구간 통화 자체는 후보에서 제외
+            if not pair or not pair_rate or volume < min_volume:
+                continue
+            # maxVolumeRate: pair 통화 1개당 아이템 개수.
+            # 실제 값으로 검증(2026-12-26): exalted 쌍 divine 비율 351
+            # (디바인 1개 = 엑잘 351개), divine 쌍 chaos 비율 0.03976
+            # (카오스 1개 = 디바인 0.03976개). primaryValue와 일치한다.
+            if pair == "divine":
+                actual = 1 / pair_rate
+            elif pair in rates:
+                actual = 1 / (pair_rate * rates[pair])
+            else:
+                continue
+            implied = div_price
+            if implied <= 0 or actual <= 0:
+                continue
+            gap = (actual - implied) / implied * 100
+            spark = (line.get("sparkline") or {}).get("totalChange") or 0
+            # 후보 점수: 차익 예측이 아니라 인게임 호가 확인 가치 순위.
+            # 거래량(로그) + 가격 변동 + 낮은 개당 가격(비율 반올림 상대 오차).
+            import math
+            score = math.log10(volume + 1) + min(abs(spark), 100) / 50 + (1 if div_price < 0.1 else 0)
+            candidates.append({
+                "name": names.get(line["id"], line["id"]),
+                "category": cat,
+                "div_price": div_price,
+                "pair": pair,
+                "pair_rate": pair_rate,
+                "pair_div": actual,
+                "gap_pct": gap,
+                "volume_div": volume,
+                "spark_pct": spark,
+                "score": score,
+            })
+    candidates.sort(key=lambda c: c["score"], reverse=True)
+    fetched = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+    print(f"# 가져온 시각 {fetched:%Y-%m-%d %H:%M} KST, 데이터 나이 미확인")
+    print("# 품목 이름은 영어 원문, 한글명은 보고 단계에서 이름 사전으로 확인")
+    print(f"# 리그 {LEAGUE}, 거래량 {min_volume}디바인 이상, 후보 {len(candidates)}개")
+    print("# 순위는 차익 예측이 아니라 인게임 호가 확인 가치(거래량·변동·낮은 가격) 기준")
+    print("# gap은 참고용이며 구조적으로 작음, 실제 차익은 인게임 호가로만 판정")
+    for c in candidates[:30]:
+        print(f"{c['name']:40s} {c['category']:12s} "
+              f"가격 {c['div_price']:.4f}div  쌍 {c['pair']} {c['pair_rate']} "
+              f"(환산 {c['pair_div']:.4f}div)  차이 {c['gap_pct']:+.1f}%  "
+              f"변동 {c['spark_pct']:+.1f}%  거래량 {c['volume_div']:.0f}div")
+
+
+if __name__ == "__main__":
+    main()
