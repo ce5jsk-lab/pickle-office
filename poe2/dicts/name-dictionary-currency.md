@@ -12,3 +12,5 @@
 | Shattered Triskelion | 산산이 조각난 트리스켈리온 | ExpeditionPinnacleKeyShard |
 | The Triskelion Reforged | 재련된 트리스켈리온 | ExpeditionPinnacleKey |
 | Scroll of Wisdom | 감정 주문서 | CurrencyIdentification, 아이템 감정, 골드 수수료 개당 1 |
+| Core Destabiliser | 핵 불안정화기 | CurrencyIncursionModifySoulCore, 영혼 핵을 무작위로 변경 |
+| Vermilion Gold | 주홍빛 골드 | ConquerorsReforgeJewelleryLow, 목걸이·반지 제련의 징표, 골드 수수료 개당 180 |
