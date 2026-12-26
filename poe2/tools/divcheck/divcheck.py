@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""화폐거래소 호가 1회 캡처 시제품.
+
+단축키(F9)를 누른 순간 화면을 1회 캡처해 가운데 시장 비율 목록에서
+비율과 재고를 읽고 결과 창에 표시한다.
+자동 반복 캡처와 게임 입력은 넣지 않는다.
+
+기준 화면: 1776x999, 요청 아이템 왼쪽, 보유 아이템 오른쪽,
+비율과 재고는 가운데 팝업.
+
+비율 방향(요청:보유 순서)은 화면 라벨로 확정하기 전까지 미확인이다.
+이 시제품은 읽은 비율을 그대로 표시만 하고 방향을 임의로 정하지 않는다.
+"""
+import asyncio
+import re
+import tkinter as tk
+from fractions import Fraction
+
+# 가운데 팝업 영역 (화면 비율 기준, 실제 화면으로 조정 필요)
+REGION = {"left": 0.33, "top": 0.20, "width": 0.34, "height": 0.60}
+HOTKEY = "<f9>"
+
+RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
+STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
+
+
+def capture_region():
+    """mss로 가운데 팝업 영역을 1회 캡처해 PNG 바이트로 반환한다."""
+    import mss
+    import mss.tools
+
+    with mss.mss() as sct:
+        mon = sct.monitors[1]
+        box = {
+            "left": mon["left"] + int(mon["width"] * REGION["left"]),
+            "top": mon["top"] + int(mon["height"] * REGION["top"]),
+            "width": int(mon["width"] * REGION["width"]),
+            "height": int(mon["height"] * REGION["height"]),
+        }
+        shot = sct.grab(box)
+        return mss.tools.to_png(shot.rgb, shot.size)
+
+
+async def ocr_windows(png_bytes):
+    """Windows.Media.Ocr로 한국어 OCR. 언어 팩이 없으면 예외."""
+    from winrt.windows.globalization import Language
+    from winrt.windows.graphics.imaging import BitmapDecoder
+    from winrt.windows.media.ocr import OcrEngine
+    from winrt.windows.storage.streams import DataWriter, InMemoryRandomAccessStream
+
+    stream = InMemoryRandomAccessStream()
+    writer = DataWriter(stream)
+    writer.write_bytes(png_bytes)
+    await writer.store_async()
+    stream.seek(0)
+    decoder = await BitmapDecoder.create_async(stream)
+    bitmap = await decoder.get_software_bitmap_async()
+    engine = OcrEngine.try_create_from_language(Language("ko-KR"))
+    if engine is None:
+        raise RuntimeError("한국어 OCR 언어 팩이 없습니다")
+    result = await engine.recognize_async(bitmap)
+    return [line.text for line in result.lines]
+
+
+def ocr_tesseract(png_bytes):
+    """대체 경로: Tesseract 숫자 화이트리스트."""
+    import io
+
+    import pytesseract
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(png_bytes))
+    text = pytesseract.image_to_string(
+        img, lang="kor+eng", config="--psm 6 -c tessedit_char_whitelist=0123456789.:,재고"
+    )
+    return [ln for ln in text.splitlines() if ln.strip()]
+
+
+def parse_lines(lines):
+    """줄마다 비율과 재고를 뽑는다. 패턴에 안 맞는 줄은 버린다."""
+    rows = []
+    for line in lines:
+        m = RATIO_RE.search(line)
+        if not m:
+            continue
+        left, right = m.group(1), m.group(2)
+        rest = line[m.end():]
+        stock = None
+        sm = re.search(r"([\d,]+)", rest)
+        if sm:
+            stock = int(sm.group(1).replace(",", ""))
+        frac = Fraction(left) / Fraction(right)
+        rows.append(
+            {
+                "raw": line.strip(),
+                "ratio": f"{left}:{right}",
+                "fraction": f"{frac.numerator}:{frac.denominator}",
+                "stock_units": stock,
+            }
+        )
+    return rows
+
+
+def show_result(rows, error=None):
+    root = tk.Tk()
+    root.title("호가 읽기 결과")
+    root.attributes("-topmost", True)
+    if error:
+        text = f"읽기 실패: {error}"
+    elif not rows:
+        text = "비율 줄을 찾지 못했습니다. 영역 좌표 조정이 필요합니다."
+    else:
+        lines = ["비율\t기약분수 단위\t재고(거래 단위)"]
+        for r in rows:
+            stock = r["stock_units"] if r["stock_units"] is not None else "미확인"
+            lines.append(f"{r['ratio']}\t{r['fraction']}\t{stock}")
+        lines.append("")
+        lines.append("비율 방향은 화면 라벨 확정 전까지 미확인입니다.")
+        text = "\n".join(lines)
+    tk.Label(root, text=text, justify="left", font=("Malgun Gothic", 11)).pack(padx=16, pady=12)
+    tk.Button(root, text="닫기", command=root.destroy).pack(pady=8)
+    root.mainloop()
+
+
+def run_once():
+    try:
+        png = capture_region()
+        try:
+            lines = asyncio.run(ocr_windows(png))
+        except Exception:
+            lines = ocr_tesseract(png)
+        show_result(parse_lines(lines))
+    except Exception as e:  # 캡처·OCR 실패를 결과 창에 그대로 표시
+        show_result([], error=str(e))
+
+
+def main():
+    from pynput import keyboard
+
+    print(f"대기 중. 게임에서 시장 비율 목록을 펼치고 {HOTKEY}를 누르세요. 종료는 Ctrl+C.")
+    with keyboard.GlobalHotKeys({HOTKEY: run_once}) as h:
+        h.join()
+
+
+if __name__ == "__main__":
+    main()
