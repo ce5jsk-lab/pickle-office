@@ -143,7 +143,7 @@ def run_once():
         except Exception:
             lines = ocr_tesseract(png)
         open("last_capture.png","wb").write(png)
-        rows=parse_lines(lines)
+        print(lines); rows=parse_lines(lines)
         show_result(rows, error=None if rows else "OCR 원문: " + " | ".join(lines))
     except Exception as e:  # 캡처·OCR 실패를 결과 창에 그대로 표시
         show_result([], error=str(e))
@@ -152,7 +152,7 @@ def run_once():
 def main():
     from pynput import keyboard
 
-    print("버전 5")
+    print("버전 6")
     print(f"대기 중. 게임에서 시장 비율 목록을 펼치고 {HOTKEY}를 누르세요. 종료는 F10.")
     with keyboard.GlobalHotKeys({HOTKEY: run_once, "<f10>": lambda: (_ for _ in ()).throw(SystemExit)}) as h:
         h.join()
