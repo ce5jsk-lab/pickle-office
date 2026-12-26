@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """PoE2 화폐 차익 후보 스캐너.
 
-poe.ninja 교환 데이터로 인게임 호가를 확인할 가치가 있는 품목을 추린다.
-차익 예측이 아니다. 저가·고거래량 목록과 변동성 목록으로 나눠 보여주며,
-실제 차익 여부는 인게임 호가를 calc.py에 넣어야만 판정된다.
-호가 차이와 골드 수수료는 반영되지 않는다.
+poe.ninja 교환 데이터에서 통화 쌍 어긋남(차이)이 20% 이상인 품목만
+후보로 올리고, 없으면 없다고 출력한다. 거래량만 많은 품목이나 변동성
+목록은 추천하지 않는다. 실제 차익 여부는 인게임 호가를 calc.py에
+넣어야만 판정된다. 호가 차이와 골드 수수료는 반영되지 않는다.
 """
 import datetime
 import json
@@ -76,25 +76,19 @@ def main():
                 "spark_pct": spark,
                 "volume_items": volume / div_price if div_price else 0,
             })
-    print(f"# 가져온 시각 {__import__('datetime').datetime.now(__import__('datetime').timezone(__import__('datetime').timedelta(hours=9))):%Y-%m-%d %H:%M} KST, 데이터 나이 미확인")
+    import datetime
+    fetched = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+    print(f"# 가져온 시각 {fetched:%Y-%m-%d %H:%M} KST, 데이터 나이 미확인")
     print("# 품목 이름은 영어 원문, 한글명은 보고 단계에서 이름 사전으로 확인")
-    print(f"# 리그 {LEAGUE}, 거래량 {min_volume}디바인 이상, 후보 {len(candidates)}개")
-    print("# 차익 예측이 아니라 인게임 호가 확인 가치 목록, 실제 차익은 인게임 호가로만 판정")
-    print("# 예상 최소 거래 단위 비용은 poe.ninja로 알 수 없어 미확인, 개당 가격만 표시")
-
-    def show(title, rows):
-        print(f"\n[{title}]")
-        for c in rows[:20]:
-            print(f"{c['name']:40s} {c['category']:12s} 가격 {c['div_price']:.4f}div  "
-                  f"변동 {c['spark_pct']:+.1f}%  거래량 {c['volume_div']:.0f}div/{c['volume_items']:,.0f}개  "
-                  f"쌍 {c['pair']} {c['pair_rate']}  차이 {c['gap_pct']:+.1f}%")
-
-    low = sorted([c for c in candidates if c["div_price"] < 0.1 and c["volume_items"] >= 10000],
-                 key=lambda c: c["volume_items"], reverse=True)
-    volatile = sorted([c for c in candidates if c["volume_div"] >= 1000],
-                      key=lambda c: abs(c["spark_pct"]), reverse=True)
-    show("저가·고거래량 (개당 0.1디바인 미만, 품목 개수 거래량 순)", low)
-    show("변동성 (sparkline 변동 절댓값 순)", volatile)
+    print(f"# 리그 {LEAGUE}, 전체 {len(candidates)}개 중 차이 20% 이상만 후보")
+    hits = [c for c in candidates if abs(c["gap_pct"]) >= 20]
+    if not hits:
+        print("후보 없음: 차이 20% 이상인 품목이 없습니다.")
+        return
+    for c in sorted(hits, key=lambda c: abs(c["gap_pct"]), reverse=True):
+        print(f"{c['name']:40s} {c['category']:12s} 가격 {c['div_price']:.4f}div  "
+              f"변동 {c['spark_pct']:+.1f}%  거래량 {c['volume_div']:.0f}div/{c['volume_items']:,.0f}개  "
+              f"쌍 {c['pair']} {c['pair_rate']}  차이 {c['gap_pct']:+.1f}%")
 
 
 if __name__ == "__main__":
