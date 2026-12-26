@@ -8,3 +8,6 @@
 | Refined Xoph's Catalyst | 제련된 조프의 기폭제 | 주얼 화염 속성 품질 |
 | Reaver Catalyst | 강탈자 기폭제 | 반지·목걸이 공격 속성 품질 |
 | Xoph's Catalyst | 조프의 기폭제 | 반지·목걸이 화염 속성 품질 |
+| Perfect Essence of Haste | 완벽한 가속의 에센스 | CurrencyPerfectEssenceSpeed |
+| Shattered Triskelion | 산산이 조각난 트리스켈리온 | ExpeditionPinnacleKeyShard |
+| The Triskelion Reforged | 재련된 트리스켈리온 | ExpeditionPinnacleKey |
