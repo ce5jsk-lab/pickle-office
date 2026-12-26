@@ -48,8 +48,8 @@
 - `poe2/filters/tom-radiance-early-map.filter` — [톰] 초반 맵핑(T1–T5, 64렙 리추얼리스트 오토봄버) 오버레이. NeverSink 2 – 1.0.3 – 2-SEMI-STRICT 베이스에 TOM 커스텀 Show 블록만 추가 (START..END 삭제 시 원본 복원)
 
 ## 화폐 차익 — `poe2/arbitrage/`
-- `poe2/arbitrage/scan.py` — poe.ninja 기준 인게임 호가 확인 가치 후보 목록 (저가·고거래량 / 변동성 분리)
-- `poe2/arbitrage/calc.py` — 인게임 호가 입력 시 닫힌 순환 차익 계산
+- `poe2/arbitrage/scan.py` — poe.ninja 후보 스캐너 (셰리). 후보 탐지 전용, 체결가 아님
+- `poe2/arbitrage/calc.py` — 인게임 호가 비율 단위 강제 닫힌 순환 계산기 v3 (셰리 원본, 왓슨 검토 반영)
 
 ## 사용 규칙 (한도 절약 · 실수 방지)
 - 사전·대용량 케이스 파일(`tom`, `jerry` 포함)은 **통째로 열지 않는다.** `grep`으로 필요한 줄만 꺼낸다.
