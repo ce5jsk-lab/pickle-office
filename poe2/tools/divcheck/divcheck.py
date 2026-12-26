@@ -17,7 +17,7 @@ import tkinter as tk
 from fractions import Fraction
 
 # 가운데 팝업 영역 (화면 비율 기준, 실제 화면으로 조정 필요)
-REGION = {"left": 0.28, "top": 0.15, "width": 0.14, "height": 0.24}
+REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
@@ -152,7 +152,7 @@ def run_once():
 def main():
     from pynput import keyboard
 
-    print("버전 6")
+    print("버전 7")
     print(f"대기 중. 게임에서 시장 비율 목록을 펼치고 {HOTKEY}를 누르세요. 종료는 F10.")
     with keyboard.GlobalHotKeys({HOTKEY: run_once, "<f10>": lambda: (_ for _ in ()).throw(SystemExit)}) as h:
         h.join()
