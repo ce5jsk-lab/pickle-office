@@ -139,6 +139,7 @@ def run_once():
 def main():
     from pynput import keyboard
 
+    print("버전 3")
     print(f"대기 중. 게임에서 시장 비율 목록을 펼치고 {HOTKEY}를 누르세요. 종료는 Ctrl+C.")
     with keyboard.GlobalHotKeys({HOTKEY: run_once}) as h:
         h.join()
