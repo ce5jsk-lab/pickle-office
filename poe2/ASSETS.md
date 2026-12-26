@@ -52,6 +52,7 @@
 ## 화폐 차익 — `poe2/arbitrage/`
 - `poe2/arbitrage/scan.py` — poe.ninja 통화 쌍 차이 20% 이상만 후보, 없으면 후보 없음 출력 (셰리)
 - `poe2/arbitrage/scan_digest.py` — GGG 시간별 다이제스트 기반 삼각 차익 스캐너 (하한 마진·최대 수량)
+- `poe2/arbitrage/tom_scan_digest.py` — [톰] 독립 사본 v0.4 (이상 신호 분리·3시간 연속 유지·거래량 100/마진 40%·엑잘 환전 추정 골드 115/개 반영)
 - `poe2/arbitrage/scan_pairs.py` — poe2scout 쌍별 데이터 스캐너
 - `poe2/arbitrage/calc.py` — 인게임 호가 비율 단위 강제 닫힌 순환 계산기 (통화 쌍 일반화, 소수 비율·거래 단위 잔량 지원)
 
