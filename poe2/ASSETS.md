@@ -8,6 +8,7 @@
 - `poe2/dicts/name-dictionary-currency.md` — 화폐 이름 사전 702개 (다이제스트 후보 품목, Metadata 조각으로 grep)
 - `poe2/dicts/name-dictionary-passives.md` — 패시브 주목 1,064 + 핵심 38 (셰리)
 - `poe2/dicts/name-dictionary-toodles.md` — 스킬·보조·고유템·룬·전직·키워드 **3,188개** (투들스, 제리 보완)
+- `poe2/dicts/atlas-nodes-ko.md` — 아틀라스·균열 트리 노드 한글 공식 명칭 (왓슨, 2026-12-26, 확인된 것만·전체 목록 아님)
 - 용도: 이름 번역. 없으면 지어내지 말고 `poe2db` 확인.
 
 ## 툴팁 사전 (기준: 20렙·퀄 0%, 출처 poe2db) — `poe2/dicts/`
