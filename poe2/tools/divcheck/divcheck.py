@@ -108,7 +108,7 @@ def parse_lines(lines):
             k=len(ones)
             vals=[n for n in nums if n>20 and not any(str(m).startswith(str(n)) and m!=n for m in nums)]
             if len(vals)>k and vals[0] in vals[1:]: vals=vals[1:]
-            stocks=[n for n in nums[nums.index(vals[-1])+1:]] if vals else []
+            stocks=nums[len(nums)-len(vals):] if vals else []
             for i,v in enumerate(vals[:k]):
                 rows.append({"raw":"OCR 숫자열","ratio":f"1:{v}","fraction":f"1:{v}","stock_units":stocks[i] if i<len(stocks) else None})
     return rows
@@ -152,7 +152,7 @@ def run_once():
 def main():
     from pynput import keyboard
 
-    print("버전 8")
+    print("버전 9")
     print(f"대기 중. 게임에서 시장 비율 목록을 펼치고 {HOTKEY}를 누르세요. 종료는 F10.")
     with keyboard.GlobalHotKeys({HOTKEY: run_once, "<f10>": lambda: (_ for _ in ()).throw(SystemExit)}) as h:
         h.join()
