@@ -98,6 +98,18 @@ def parse_lines(lines):
                 "stock_units": stock,
             }
         )
+    if not rows:
+        nums=[]
+        for line in lines:
+            nums += [int(x) for x in re.findall(r"\d+", line)]
+        # OCR이 콜론을 잃으면 숫자 열이 따로 읽힌다: 1,1,1,1,1,224,225,...
+        ones=[i for i,n in enumerate(nums) if n==1]
+        if len(ones)>=2:
+            k=len(ones)
+            vals=[n for n in nums if n>20]
+            stocks=[n for n in nums[nums.index(vals[-1])+1:]] if vals else []
+            for i,v in enumerate(vals[:k]):
+                rows.append({"raw":"OCR 숫자열","ratio":f"1:{v}","fraction":f"1:{v}","stock_units":stocks[i] if i<len(stocks) else None})
     return rows
 
 
