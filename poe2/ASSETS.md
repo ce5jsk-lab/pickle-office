@@ -5,6 +5,7 @@
 - 폴더: `dicts/`(사전·툴팁) · `builds/`(빌드 가이드·`.build`) · `mechanisms/`(메커니즘·시너지) · `notes/`(패치·매찬) · `filters/`(아이템 필터)
 
 ## 이름 사전 (영문-한글) — `poe2/dicts/`
+- `poe2/dicts/name-dictionary-currency.md` — 화폐 이름 사전
 - `poe2/dicts/name-dictionary-passives.md` — 패시브 주목 1,064 + 핵심 38 (셰리)
 - `poe2/dicts/name-dictionary-toodles.md` — 스킬·보조·고유템·룬·전직·키워드 **3,188개** (투들스, 제리 보완)
 - 용도: 이름 번역. 없으면 지어내지 말고 `poe2db` 확인.
