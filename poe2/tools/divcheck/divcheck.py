@@ -17,7 +17,7 @@ import tkinter as tk
 from fractions import Fraction
 
 # 가운데 팝업 영역 (화면 비율 기준, 실제 화면으로 조정 필요)
-REGION = {"left": 0.26, "top": 0.16, "width": 0.14, "height": 0.17}
+REGION = {"left": 0.28, "top": 0.15, "width": 0.14, "height": 0.24}
 HOTKEY = "<f9>"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
@@ -129,7 +129,9 @@ def run_once():
             lines = asyncio.run(ocr_windows(png))
         except Exception:
             lines = ocr_tesseract(png)
-        show_result(parse_lines(lines))
+        open("last_capture.png","wb").write(png)
+        rows=parse_lines(lines)
+        show_result(rows, error=None if rows else "OCR 원문: " + " | ".join(lines))
     except Exception as e:  # 캡처·OCR 실패를 결과 창에 그대로 표시
         show_result([], error=str(e))
 
