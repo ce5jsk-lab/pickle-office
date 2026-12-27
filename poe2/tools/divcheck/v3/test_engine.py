@@ -318,5 +318,347 @@ class TestShellHelpers(unittest.TestCase):
         self.assertEqual(_fmt_signed(0.0014), "+0.0014")
 
 
+class TestOcrNameBridge(unittest.TestCase):
+    """v3 한글 품목명 OCR 붕괴 수정 검증.
+
+    사전 로딩 · 3x/2단 전처리 · 1줄 우선→2줄 폴백 · 오독 복원/안전 보류 · 동종 아이템 오매칭 방지.
+    """
+
+    @staticmethod
+    def _read_with(one_text, two_text):
+        """1줄/2줄 영역 가짜 캡처로 _read_name을 실행한다."""
+        from unittest import mock
+        import ocr_bridge
+        one_r, two_r = ocr_bridge.REQ_NAME_REGION, ocr_bridge.REQ_NAME_REGION_2LINE
+        calls = []
+
+        def grab(region):
+            calls.append((region["top"], region["height"]))
+            return (one_text if region is one_r else two_text).encode("utf-8")
+
+        def resolve(raw_png):
+            return ocr_bridge.match_name(raw_png.decode("utf-8"))
+
+        with mock.patch.object(ocr_bridge, "_resolve_name_candidate", side_effect=resolve):
+            m, src = ocr_bridge._read_name(grab, one_r, two_r)
+        return m, src, calls
+
+    def test_dictionary_loaded_count_and_entries(self):
+        import ocr_bridge
+        names = ocr_bridge._load_name_dictionary()
+        self.assertEqual(len(names), 701)          # 표 행 702개, 동명 2종('분해의 수호하는 룬')은 1개로
+        self.assertEqual(len(set(names)), 701)
+        rows = [ln for ln in ocr_bridge._NAME_DICT_PATH.read_text(encoding="utf-8").splitlines()
+                if ln.startswith("|") and ln.count("|") >= 3 and "영문" not in ln and "---" not in ln]
+        self.assertEqual(len(rows), 702)
+        for must in ("완벽한 철 룬", "분광 합금", "기초의 룬", "산산이 조각난 트리스켈리온",
+                     "신비한 합금", "재빠른 합금", "상위 풍요의 에센스", "완벽한 풍요의 에센스",
+                     "하위 철 룬", "상위 철 룬"):
+            self.assertIn(must, names)
+
+    def test_dictionary_path_any_cwd_and_missing_file_no_crash(self):
+        import os, tempfile
+        from unittest import mock
+        import ocr_bridge
+        old = os.getcwd()
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                os.chdir(d)
+                ocr_bridge._reset_name_cache()
+                self.assertEqual(len(ocr_bridge._load_name_dictionary()), 701)
+                self.assertTrue(ocr_bridge.match_name("완벽한철룬").matched)
+        finally:
+            os.chdir(old)
+            ocr_bridge._reset_name_cache()
+        # 없는 파일 경로 → 빈 튜플 (크래시 없음)
+        self.assertEqual(ocr_bridge._load_name_dictionary(path="/nonexistent/name-dictionary-currency.md"), ())
+        # 사전이 아예 없어도 원문 그대로 반환 (기본 화폐 정규화는 유지)
+        with mock.patch.object(ocr_bridge, "_load_name_dictionary", return_value=()):
+            ocr_bridge._reset_name_cache()
+            m = ocr_bridge.match_name("완벽한 철 룬")
+            self.assertFalse(m.matched)
+            self.assertEqual(m.canonical, "완벽한 철 룬")
+            self.assertEqual(ocr_bridge.match_name("신성한 오브").canonical, "신성한 오브")
+        ocr_bridge._reset_name_cache()
+
+    def test_preprocess_name_scale3_and_thresholds(self):
+        import io
+        from PIL import Image
+        import ocr_bridge
+        img = Image.new("L", (4, 2), 0)
+        px = img.load()
+        px[0, 0] = 120   # 115 이상 → 115에선 글씨(검정), 135에선 배경(흰색)
+        px[1, 0] = 130   # 135에선 배경
+        px[2, 0] = 200   # 두 임계값 모두 글씨
+        px[3, 0] = 110   # 두 임계값 모두 배경
+        buf = io.BytesIO()
+        img.save(buf, "PNG")
+        raw = buf.getvalue()
+        pre115 = Image.open(io.BytesIO(ocr_bridge._preprocess_name(raw)))
+        pre135 = Image.open(io.BytesIO(ocr_bridge._preprocess_name(raw, threshold=135)))
+        self.assertEqual(ocr_bridge.NAME_SCALE, 3)
+        self.assertEqual(ocr_bridge.NAME_THRESHOLDS, (115, 135))
+        self.assertEqual(pre115.size, (4 * 3 + 40, 2 * 3 + 40))   # 3배 확대(4배 아님) + 여백 40
+        self.assertEqual(pre135.size, (4 * 3 + 40, 2 * 3 + 40))
+        self.assertEqual(pre115.getpixel((21, 21)), 0)    # x=0 (120) → 글씨
+        self.assertEqual(pre135.getpixel((21, 21)), 255)  # 120 < 135 → 배경
+        self.assertEqual(pre115.getpixel((24, 21)), 0)    # x=1 (130) → 글씨
+        self.assertEqual(pre135.getpixel((24, 21)), 255)  # 130 < 135 → 배경
+        self.assertEqual(pre115.getpixel((27, 21)), 0)    # x=2 (200) → 글씨
+        self.assertEqual(pre135.getpixel((27, 21)), 0)
+        self.assertEqual(pre115.getpixel((30, 21)), 255)  # x=3 (110) → 배경
+        self.assertEqual(pre135.getpixel((30, 21)), 255)
+
+    def test_two_threshold_candidates_pick_better(self):
+        from unittest import mock
+        import ocr_bridge
+
+        def fake_pre(raw, threshold=115, scale=3):
+            return bytes([threshold])
+
+        seen = []
+
+        def fake_ocr(pre):
+            seen.append(pre[0])
+            return {115: "완벽하 치 루", 135: "완벽한 철 룬"}[pre[0]]   # 115는 보류, 135는 정확
+
+        with mock.patch.object(ocr_bridge, "_preprocess_name", side_effect=fake_pre), \
+                mock.patch.object(ocr_bridge, "_ocr_name_text", side_effect=fake_ocr):
+            m = ocr_bridge._resolve_name_candidate(b"raw")
+        self.assertEqual(seen, [115, 135])
+        self.assertTrue(m.matched)
+        self.assertEqual((m.kind, m.canonical, m.raw), ("exact", "완벽한 철 룬", "완벽한 철 룬"))
+
+        # 115는 fuzzy(완벽하 철 룬→0.966), 135는 exact(1.0) → 점수 높은 135 채택
+        seen.clear()
+        def fake_ocr_b(pre):
+            seen.append(pre[0])
+            return {115: "완벽하 철 룬", 135: "완벽한 철 룬"}[pre[0]]
+        with mock.patch.object(ocr_bridge, "_preprocess_name", side_effect=fake_pre), \
+                mock.patch.object(ocr_bridge, "_ocr_name_text", side_effect=fake_ocr_b):
+            m2 = ocr_bridge._resolve_name_candidate(b"raw")
+        self.assertEqual(seen, [115, 135])
+        self.assertEqual((m2.kind, m2.canonical, m2.score), ("exact", "완벽한 철 룬", 1.0))
+
+        # 115에서 exact 확정 → 2차(135) 생략
+        seen.clear()
+        def fake_ocr_c(pre):
+            seen.append(pre[0])
+            return {115: "완벽한 철 룬", 135: "7조9훈"}[pre[0]]
+        with mock.patch.object(ocr_bridge, "_preprocess_name", side_effect=fake_pre), \
+                mock.patch.object(ocr_bridge, "_ocr_name_text", side_effect=fake_ocr_c):
+            m3 = ocr_bridge._resolve_name_candidate(b"raw")
+        self.assertEqual(seen, [115])
+        self.assertEqual(m3.canonical, "완벽한 철 룬")
+
+        # 둘 다 OCR 실패(예외) → 크래시 없이 빈 결과
+        with mock.patch.object(ocr_bridge, "_preprocess_name", side_effect=RuntimeError("boom")):
+            m4 = ocr_bridge._resolve_name_candidate(b"raw")
+        self.assertEqual((m4.canonical, m4.matched), ("", False))
+
+    def test_ocr_text_reads_two_lines_top_to_bottom(self):
+        from unittest import mock
+        import ocr_bridge
+        # (y_center, x, height, text): 2줄 이름이 x 정렬로 뒤섞이지 않고 위→아래로 이어져야 한다
+        words = [(10.0, 50, 20.0, "조각난"), (30.0, 10, 20.0, "트리스켈리온"),
+                 (10.0, 10, 20.0, "산산이"), (10.0, 120, 20.0, "###")]
+        with mock.patch.object(ocr_bridge.td, "ocr_windows", new=mock.AsyncMock(return_value=words)):
+            text = ocr_bridge._ocr_name_text(b"pre")
+        self.assertEqual(text, "산산이 조각난 트리스켈리온")
+        m = ocr_bridge.match_name(text)
+        self.assertEqual((m.matched, m.kind, m.canonical),
+                         (True, "exact", "산산이 조각난 트리스켈리온"))
+
+    def test_one_line_first_then_two_line_fallback(self):
+        import ocr_bridge
+        # 1) 1줄에서 확정 → 2줄 영역은 건드리지 않는다 (top 0.218, height 0.036)
+        m, src, calls = self._read_with("완벽한 철 룬", "산산이 조각난 트리스켈리온")
+        self.assertEqual(src, "1line")
+        self.assertEqual(m.canonical, "완벽한 철 룬")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0], (0.218, 0.036))
+
+        # 2) 1줄이 빈 문자열 → 2줄 영역(0.212, 0.052) 폴백
+        m, src, calls = self._read_with("", "산산이 조각난 트리스켈리온")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[1], (0.212, 0.052))
+        self.assertEqual((src, m.kind, m.canonical), ("2line", "exact", "산산이 조각난 트리스켈리온"))
+
+        # 3) 1줄이 한글 없는 노이즈 → 폴백
+        m, src, calls = self._read_with("1234", "분광 합금")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual((src, m.kind, m.canonical), ("2line", "exact", "분광 합금"))
+
+        # 4) 1줄은 사전 매칭 낮은 오독, 2줄은 정확 → 2줄 채택
+        m, src, calls = self._read_with("완벽하 치 루", "완벽한 철 룬")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual((src, m.matched, m.canonical), ("2line", True, "완벽한 철 룬"))
+
+        # 5) 1줄(자모 0.815)이 2줄 쓰레기(7조9훈, 0.0)보다 나음 → 1줄 원문 유지
+        m, src, calls = self._read_with("완벽하 치 루", "7조9훈")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual((src, m.matched, m.canonical), ("1line", False, "완벽하 치 루"))
+
+        # 6) 2줄 이름의 첫 줄 조각은 유일 접두어로 1줄에서 이미 복원
+        m, src, calls = self._read_with("산산이 조각난", "")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual((src, m.kind, m.canonical),
+                         ("1line", "prefix", "산산이 조각난 트리스켈리온"))
+
+    def test_misread_restore_and_safe_hold(self):
+        import ocr_bridge
+        # ① '완벽한철룬' → '완벽한 철 룬' (공백 제거 정확 일치, 1.0)
+        m = ocr_bridge.match_name("완벽한철룬")
+        self.assertEqual((m.matched, m.kind, m.canonical, m.score), (True, "exact", "완벽한 철 룬", 1.0))
+        self.assertTrue(m.corrected)
+
+        # ② 받침 1글자 오독은 자모 퍼지로 복원 (1위 0.966 vs 2위 0.828, 차 0.138 ≥ 0.08)
+        m = ocr_bridge.match_name("완벽하 철 룬")
+        self.assertEqual((m.matched, m.kind, m.canonical), (True, "fuzzy", "완벽한 철 룬"))
+        self.assertAlmostEqual(m.score, 0.966, places=3)
+        self.assertEqual(m.best_candidate, "완벽한 철 룬")
+
+        # ③ '완벽하 치 루': 1위 '완벽한 철 룬' 0.815 vs 2위 '완벽한 투지 룬' 0.786 → 차 0.029 < 0.08 → 보정 보류(원문 유지)
+        m = ocr_bridge.match_name("완벽하 치 루")
+        self.assertFalse(m.matched)
+        self.assertEqual(m.canonical, "완벽하 치 루")
+        self.assertEqual(m.best_candidate, "완벽한 철 룬")
+        self.assertAlmostEqual(m.score, 0.815, places=3)
+        self.assertAlmostEqual(m.runner_up_score, 0.786, places=3)
+        self.assertLess(m.score - m.runner_up_score, ocr_bridge.FUZZY_MIN_MARGIN)
+
+        # ④ '기초의' → 유일 접두어 '기초의 룬' 복원
+        m = ocr_bridge.match_name("기초의")
+        self.assertEqual((m.matched, m.kind, m.canonical, m.score), (True, "prefix", "기초의 룬", 0.75))
+
+        # ⑤ '7조9훈': 가까운 사전명 없음 → 보정 없음
+        m = ocr_bridge.match_name("7조9훈")
+        self.assertFalse(m.matched)
+        self.assertEqual(m.canonical, "7조9훈")
+        self.assertLess(m.score, ocr_bridge.FUZZY_MIN_SCORE)
+
+        # ⑥ '분광 합금', 긴 2줄 이름은 그대로 정확 확정
+        self.assertEqual(ocr_bridge.match_name("분광 합금").canonical, "분광 합금")
+        self.assertEqual(ocr_bridge.match_name("분광합금").canonical, "분광 합금")
+        m = ocr_bridge.match_name("산산이 조각난 트리스켈리온")
+        self.assertEqual((m.matched, m.kind, m.canonical), (True, "exact", "산산이 조각난 트리스켈리온"))
+        m = ocr_bridge.match_name("산산이 조각난")
+        self.assertEqual((m.matched, m.kind, m.canonical), (True, "prefix", "산산이 조각난 트리스켈리온"))
+
+        # ⑦ 사전에 없는 이름은 엉뚱한 아이템으로 덮어쓰지 않는다
+        m = ocr_bridge.match_name("완벽한 영혼 핵")
+        self.assertFalse(m.matched)
+        self.assertEqual(m.canonical, "완벽한 영혼 핵")
+
+        # ⑧ '신성한'은 사전 '신성한 꽃'과 기본 화폐 '신성한 오브' 둘 다의 접두어 → 보류(접두어 복원 안 함)
+        m = ocr_bridge.match_name("신성한")
+        self.assertFalse(m.matched)
+        self.assertEqual(m.canonical, "신성한")
+
+        # ⑨ 기본 화폐 1글자 오독 방어 유지 ('늬성한오브'→'신성한 오브'), 같은 길이만
+        m = ocr_bridge.match_name("늬성한오브")
+        self.assertEqual((m.matched, m.kind, m.canonical), (True, "currency", "신성한 오브"))
+        self.assertAlmostEqual(m.score, 0.8, places=3)
+        # '상위/완벽한 ~ 오브'는 기본 화폐로 뭉개지 않고 자기 이름으로 확정
+        for name in ("상위 엑잘티드 오브", "완벽한 카오스 오브", "상위 카오스 오브"):
+            m = ocr_bridge.match_name(name)
+            self.assertEqual((m.matched, m.kind, m.canonical), (True, "exact", name))
+        for name in ("엑잘티드 오브", "신성한 오브", "카오스 오브"):
+            self.assertEqual(ocr_bridge.match_name(name).canonical, name)
+            self.assertEqual(ocr_bridge.match_name(name.replace(" ", "")).canonical, name)
+
+    def test_family_items_never_cross_matched(self):
+        import ocr_bridge
+        same_family = [
+            ("신비한 합금", "재빠른 합금"),
+            ("상위 풍요의 에센스", "완벽한 풍요의 에센스"),
+            ("상위 풍요의 에센스", "하위 풍요의 에센스"),
+            ("하위 풍요의 에센스", "완벽한 풍요의 에센스"),
+            ("하위 철 룬", "상위 철 룬"),
+            ("상위 철 룬", "완벽한 철 룬"),
+            ("하위 철 룬", "완벽한 철 룬"),
+            ("상위 풍요의 에센스", "풍요의 에센스"),
+        ]
+        for a, b in same_family:
+            ma, mb = ocr_bridge.match_name(a), ocr_bridge.match_name(b)
+            self.assertEqual((ma.matched, ma.kind, ma.canonical), (True, "exact", a), a)
+            self.assertEqual((mb.matched, mb.kind, mb.canonical), (True, "exact", b), b)
+            # 공백 없는 OCR 출력도 각자 자기 정본
+            self.assertEqual(ocr_bridge.match_name(a.replace(" ", "")).canonical, a)
+            self.assertEqual(ocr_bridge.match_name(b.replace(" ", "")).canonical, b)
+        # 한 글자 오독이어도 다른 등급/접두어 아이템으로 넘어가지 않는다
+        self.assertEqual(ocr_bridge.match_name("신비합금").canonical, "신비한 합금")
+        self.assertEqual(ocr_bridge.match_name("신비한 합곰").canonical, "신비한 합금")
+        self.assertEqual(ocr_bridge.match_name("재빠른 합곰").canonical, "재빠른 합금")
+        for q, wrong in (("신비합금", "재빠른 합금"), ("재빠른 합곰", "신비한 합금")):
+            self.assertNotEqual(ocr_bridge.match_name(q).canonical, wrong)
+
+    def test_full_dictionary_corruption_no_cross_item_mismatch(self):
+        """사전 702행(고유 701개) 전체 대상 오매칭 검증."""
+        import ocr_bridge
+        names = ocr_bridge._load_name_dictionary()
+        self.assertEqual(len(names), 701)
+        idx = ocr_bridge._name_index()
+
+        def drop_finals(s):          # 모든 받침 증발 — 제보 증상과 같은 유형
+            out = []
+            for ch in s:
+                code = ord(ch)
+                if 0xAC00 <= code <= 0xD7A3:
+                    out.append(chr(code - ((code - 0xAC00) % 28)))
+                elif not ch.isspace():
+                    out.append(ch)
+            return "".join(out)
+
+        def drop_last_syllable(s):   # 마지막 글자 탈락 — 잘린 이름(접두어) 경로
+            c = "".join(s.split())
+            return c[:-1] if len(c) >= 2 else c
+
+        for label, corruptor in (("받침 증발", drop_finals), ("끝 글자 탈락", drop_last_syllable)):
+            restored = unmatched = 0
+            for name in names:
+                q = corruptor(name)
+                compact_name = "".join(name.split())
+                compact_q = "".join(q.split())
+                if compact_q == compact_name or not compact_q:
+                    continue
+                # 오염 결과가 다른 정본명과 '완전히 같은 문자열'이 된 우연 충돌은 판정 대상 제외
+                if idx.exact.get(compact_q) not in (None, name):
+                    continue
+                m = ocr_bridge.match_name(q)
+                if m.matched:
+                    self.assertEqual(m.canonical, name,
+                                     f"{label}: {name!r} → {q!r} → {m.canonical!r} ({m.kind})")
+                    restored += 1
+                else:
+                    self.assertEqual(m.canonical, q)
+                    self.assertFalse(m.corrected)
+                    unmatched += 1
+            self.assertGreater(restored, 300, label)
+
+    def test_validate_pair_regression_after_correction(self):
+        import ocr_bridge
+        from engine import CaptureMeta, validate_pair
+        # 보정된 이름으로도 매수↔매도 품목 일치 통과
+        buy = CaptureMeta(request_item=ocr_bridge.match_name("완벽한철룬").canonical, hold_item="엑잘티드 오브")
+        sell = CaptureMeta(request_item="신성한 오브", hold_item=ocr_bridge.match_name("완벽한 철룬").canonical)
+        self.assertEqual(validate_pair(buy, sell), [])
+        # 전 화폐 자동 판별(A → X → B) 회귀 없음
+        self.assertEqual(validate_pair(
+            CaptureMeta(request_item="완벽한 철 룬", hold_item="신성한 오브"),
+            CaptureMeta(request_item="카오스 오브", hold_item="완벽한 철 룬")), [])
+        self.assertEqual(validate_pair(
+            CaptureMeta(request_item="완벽한 철 룬", hold_item="카오스 오브"),
+            CaptureMeta(request_item="엑잘티드 오브", hold_item="완벽한 철 룬")), [])
+        # 다른 합금(신비한 vs 재빠른)은 여전히 품목 불일치로 차단
+        errors = validate_pair(
+            CaptureMeta(request_item="신비한 합금", hold_item="신성한 오브"),
+            CaptureMeta(request_item="신성한 오브", hold_item="재빠른 합금"))
+        self.assertTrue(any("품목 불일치" in e for e in errors))
+        # validate_pair 유사도 0.55 기준 유지: 0.55 미만은 차단
+        from difflib import SequenceMatcher
+        self.assertLess(SequenceMatcher(None, "신비한합금", "재빠른합금").ratio(), 0.55)
+
+
 if __name__ == "__main__":
     unittest.main()
