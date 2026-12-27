@@ -163,7 +163,7 @@ def main() -> None:
     dot.pack(side="left")
     title = tk.Label(header, text=f"대기 중 ({settings['hotkey'].upper()})", font=font_b, bg=BG, fg=FG, anchor="w")
     title.pack(side="left", padx=(6, 0))
-    edit_badge = tk.Label(header, text="", font=font, bg="#7c2d12", fg="#fed7aa", padx=6)
+    edit_badge = tk.Label(header, text="", font=font, bg=BG, fg="#fed7aa", padx=6)
     edit_badge.pack(side="left", padx=(8, 0))
     age_lbl = tk.Label(header, text="", font=font, bg=BG, fg=MUTED)
     age_lbl.pack(side="right")
@@ -217,7 +217,7 @@ def main() -> None:
 
     def set_edit_mode(on: bool) -> None:
         state["edit"] = on
-        edit_badge.config(text="편집 모드" if on else "")
+        edit_badge.config(text="편집 모드" if on else "", bg="#7c2d12" if on else BG)
         set_click_through(root, enabled=not on, opacity=float(settings["opacity"]))
 
     def render(result: dict) -> None:
@@ -228,7 +228,7 @@ def main() -> None:
         bm: CaptureMeta | None = state.get("buy_meta")
         sm: CaptureMeta | None = state.get("sell_meta")
         if bm and sm:
-            lines.append(f"매수: {bm.request_item or '?'} ← {bm.offer_item or '?'}  |  매도: {sm.request_item or '?'} ← {sm.offer_item or '?'}")
+            lines.append(f"매수: {bm.request_item or '?'} ← {bm.hold_item or '?'}  |  매도: {sm.request_item or '?'} ← {sm.hold_item or '?'}")
         if result.get("reason"):
             lines.append(result["reason"])
         best = result.get("best")
@@ -300,7 +300,7 @@ def main() -> None:
                     dot.config(fg="#38bdf8")
                     title.config(text=f"1/2 매수 완료 → 매도 {settings['hotkey'].upper()}", fg="#38bdf8")
                     body.config(
-                        text=f"읽힌 품목: {meta.request_item or '?'} ← {meta.offer_item or '?'} ({len(rows)}줄)",
+                        text=f"읽힌 품목: {meta.request_item or '?'} ← {meta.hold_item or '?'} ({len(rows)}줄)",
                         fg=FG,
                     )
                 else:

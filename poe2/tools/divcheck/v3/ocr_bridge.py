@@ -124,7 +124,7 @@ def capture_once(save_png_fn: Callable[[bytes], None] | None = None) -> tuple[li
         pass
 
     rows = _to_engine_rows(parsed, lt_rows)
-    meta = CaptureMeta(request_item=req_name, offer_item=off_name, captured_at=now)
+    meta = CaptureMeta(request_item=req_name, hold_item=off_name, captured_at=now)
     info = {
         "req_name": req_name,
         "off_name": off_name,
