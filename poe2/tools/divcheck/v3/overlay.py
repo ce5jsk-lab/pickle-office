@@ -329,13 +329,13 @@ def main() -> None:
     def toggle_edit() -> None:
         set_edit_mode(not state["edit"])
 
-    # 단축키 등록 (keyboard)
+    # 단축키 등록 (keyboard — suppress=False 필수! True면 Ctrl+클릭 등 게임 입력이 씹힘)
     try:
         import keyboard as kb
-        kb.add_hotkey(settings["hotkey"], lambda: root.after(0, on_capture_hotkey), suppress=True)
-        kb.add_hotkey(settings["edit_hotkey"], lambda: root.after(0, toggle_edit), suppress=True)
-        kb.add_hotkey(settings["reset_hotkey"], lambda: root.after(0, reset_state), suppress=True)
-        kb.add_hotkey(settings["exit_hotkey"], lambda: root.after(0, root.destroy), suppress=True)
+        kb.add_hotkey(settings["hotkey"], lambda: root.after(0, on_capture_hotkey), suppress=False)
+        kb.add_hotkey(settings["edit_hotkey"], lambda: root.after(0, toggle_edit), suppress=False)
+        kb.add_hotkey(settings["reset_hotkey"], lambda: root.after(0, reset_state), suppress=False)
+        kb.add_hotkey(settings["exit_hotkey"], lambda: root.after(0, root.destroy), suppress=False)
     except Exception:
         pass
 
