@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 from fractions import Fraction
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 
 # 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
 REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
@@ -380,6 +380,69 @@ def _crop_column_png(png_bytes, x0_ratio, x1_ratio):
     return buf.getvalue()
 
 
+def _ocr_stock_row_patch(full_bw_png, target_y, row_h=68):
+    """한 자리 숫자('1'~'9')를 Windows OCR이 씹는 문제를 해결.
+
+    1) 우측 재고 열의 해당 행(target_y)만 잘라낸다.
+    2) 숫자 덩어리(bounding box)를 찾아 가로로 2번 나란히 복제(예: '7' -> '77')해
+       두 자리 숫자로 만든 뒤 Windows OCR을 돌린다. (두 글자 이상이면 무조건 읽힘!)
+    3) 앞/뒤 반이 같으면 한 자리로 환원. Tesseract가 있으면 fallback으로 함께 사용.
+    """
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(full_bw_png)).convert("L")
+    x0 = int(img.width * 0.50)
+    y0 = max(0, int(target_y - row_h / 2))
+    y1 = min(img.height, int(target_y + row_h / 2))
+    patch = img.crop((x0, y0, img.width, y1))
+
+    # 검은 픽셀(글씨)이 있는 최소 외곽 박스 찾기
+    inv = patch.point(lambda p: 255 if p < 128 else 0)
+    bbox = inv.getbbox()
+    if not bbox:
+        return None
+    tight = patch.crop(bbox)
+
+    # 1) 먼저 Tesseract 단일 줄 숫자 전용 모드 시도 (설치돼 있으면 최고 정확도)
+    try:
+        import pytesseract
+
+        tp = Image.new("L", (tight.width + 40, tight.height + 40), 255)
+        tp.paste(tight, (20, 20))
+        txt = pytesseract.image_to_string(
+            tp, lang="eng", config="--psm 7 -c tessedit_char_whitelist=0123456789,"
+        ).strip()
+        m = re.search(r"\d[\d,]*", txt)
+        if m:
+            return int(m.group(0).replace(",", ""))
+    except Exception:
+        pass
+
+    # 2) Windows OCR 우회: 숫자 이미지를 2번 복제 (예: '2' -> '22', '7' -> '77')
+    gap = 12
+    doubled = Image.new("L", (tight.width * 2 + gap + 60, tight.height + 40), 255)
+    doubled.paste(tight, (30, 20))
+    doubled.paste(tight, (30 + tight.width + gap, 20))
+    buf = io.BytesIO()
+    doubled.save(buf, format="PNG")
+    try:
+        words = asyncio.run(ocr_windows(buf.getvalue()))
+        txt = "".join(str(w[-1]).strip() for w in words).replace(",", "").replace(" ", "")
+        txt = txt.replace("O", "0").replace("o", "0").replace("l", "1").replace("I", "1")
+        digits = re.sub(r"\D", "", txt)
+        if len(digits) == 2 and digits[0] == digits[1]:
+            return int(digits[0])
+        if len(digits) >= 2 and len(digits) % 2 == 0:
+            half = len(digits) // 2
+            if digits[:half] == digits[half:]:
+                return int(digits[:half])
+        if digits:
+            return int(digits)
+    except Exception:
+        pass
+    return None
+
+
 def _parse_single_col_stocks(words):
     """재고 열 OCR 단어 목록에서 (y_center, int_stock) 리스트를 뽑는다."""
     lines = []
@@ -477,6 +540,12 @@ def run_once():
                 if best_idx is not None:
                     r["stock_units"] = stock_pts[best_idx][1]
                     used.add(best_idx)
+                else:
+                    # 3) 한 자리 숫자('1'~'9') 우회: 행 패치 복제 OCR (1 -> 11)
+                    patched = _ocr_stock_row_patch(png, target_y, row_h=int(tol * 2.5))
+                    if patched is not None:
+                        r["stock_units"] = patched
+                        print(f"[v{VERSION}] PATCHED row '{r['raw']}' y={target_y:.1f} -> {patched}")
 
         print(f"[v{VERSION}] OCR raw:", raw)
         print(f"[v{VERSION}] parsed:", rows, "| excluded '<':", excluded)
