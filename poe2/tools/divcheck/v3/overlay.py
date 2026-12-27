@@ -26,7 +26,7 @@ SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
 CAPTURE_PATH = os.path.join(BASE_DIR, "last_capture.png")
 
 DEFAULT_SETTINGS = {
-    "hotkey": "f9",
+    "hotkey": "alt+1",
     "edit_hotkey": "f8",
     "reset_hotkey": "f7",
     "exit_hotkey": "f10",
@@ -155,12 +155,16 @@ def main() -> None:
     header.pack(fill="x", padx=10, pady=(8, 2))
     dot = tk.Label(header, text="●", font=font_b, bg=BG, fg=LEVEL_COLORS["idle"])
     dot.pack(side="left")
-    title = tk.Label(header, text="대기 중 (매수 F9)", font=font_b, bg=BG, fg=FG, anchor="w")
+    title = tk.Label(header, text=f"대기 중 ({settings['hotkey'].upper()})", font=font_b, bg=BG, fg=FG, anchor="w")
     title.pack(side="left", padx=(6, 0))
     edit_badge = tk.Label(header, text="", font=font, bg="#7c2d12", fg="#fed7aa", padx=6)
     edit_badge.pack(side="left", padx=(8, 0))
     age_lbl = tk.Label(header, text="", font=font, bg=BG, fg=MUTED)
     age_lbl.pack(side="right")
+    gear_btn = tk.Button(header, text="⚙", font=font, bg=BG, fg=MUTED,
+                         activebackground="#1f2937", activeforeground=FG,
+                         relief="flat", bd=0, padx=4, cursor="hand2")
+    gear_btn.pack(side="right", padx=(0, 4))
 
     body = tk.Label(
         root,
@@ -243,7 +247,7 @@ def main() -> None:
         state["sell_meta"] = None
         state["captured_at"] = None
         dot.config(fg=LEVEL_COLORS["idle"])
-        title.config(text="대기 중 (매수 F9)", fg=FG)
+        title.config(text=f"대기 중 ({settings['hotkey'].upper()})", fg=FG)
         age_lbl.config(text="")
         body.config(
             text=f"캡처 {settings['hotkey']} · 편집 {settings['edit_hotkey']} · 초기화 {settings['reset_hotkey']} · 종료 {settings['exit_hotkey']}",
@@ -275,7 +279,7 @@ def main() -> None:
                 state["busy"] = False
                 if not rows:
                     dot.config(fg="#eab308")
-                    title.config(text="비율창 미감지 — 다시 F9", fg="#eab308")
+                    title.config(text=f"비율창 미감지 — 다시 {settings['hotkey'].upper()}", fg="#eab308")
                     body.config(text="시장 비율 팝업을 열고 다시 눌러 주세요.", fg=MUTED)
                     return
 
@@ -287,7 +291,7 @@ def main() -> None:
                     state["sell_meta"] = None
                     state["captured_at"] = meta.captured_at
                     dot.config(fg="#38bdf8")
-                    title.config(text="1/2 매수 완료 → 매도 F9", fg="#38bdf8")
+                    title.config(text=f"1/2 매수 완료 → 매도 {settings['hotkey'].upper()}", fg="#38bdf8")
                     body.config(
                         text=f"읽힌 품목: {meta.request_item or '?'} ← {meta.offer_item or '?'} ({len(rows)}줄)",
                         fg=FG,
@@ -354,16 +358,22 @@ def main() -> None:
                     vk = 0x6F + fn  # VK_F1 = 0x70
         return (mods, vk) if vk is not None else None
 
+    hk_stop = [None]
+
     def _start_win_hotkey_thread(bindings: list[tuple[int, str, object]]) -> bool:
         import ctypes
         from ctypes import wintypes
 
         user32 = ctypes.windll.user32
+        kernel32 = ctypes.windll.kernel32
         WM_HOTKEY = 0x0312
+        WM_QUIT = 0x0012
         ready = threading.Event()
         ok_flag = [False]
+        tid_box = [0]
 
         def loop():
+            tid_box[0] = kernel32.GetCurrentThreadId()
             registered = []
             callbacks = {}
             for hid, hk_str, cb in bindings:
@@ -387,31 +397,109 @@ def main() -> None:
                 for hid in registered:
                     user32.UnregisterHotKey(None, hid)
 
-        threading.Thread(target=loop, daemon=True).start()
+        t = threading.Thread(target=loop, daemon=True)
+        t.start()
         ready.wait(timeout=1.0)
+        hk_stop[0] = lambda: (user32.PostThreadMessageW(tid_box[0], WM_QUIT, 0, 0) if tid_box[0] else None)
         return ok_flag[0]
 
-    hk_ok = False
-    if os.name == "nt":
-        try:
-            hk_ok = _start_win_hotkey_thread([
-                (1, settings["hotkey"], on_capture_hotkey),
-                (2, settings["edit_hotkey"], toggle_edit),
-                (3, settings["reset_hotkey"], reset_state),
-                (4, settings["exit_hotkey"], root.destroy),
-            ])
-        except Exception:
-            hk_ok = False
+    def apply_hotkeys() -> None:
+        if hk_stop[0]:
+            try:
+                hk_stop[0]()
+            except Exception:
+                pass
+            hk_stop[0] = None
+        if os.name == "nt":
+            try:
+                _start_win_hotkey_thread([
+                    (1, settings["hotkey"], on_capture_hotkey),
+                    (2, settings["edit_hotkey"], toggle_edit),
+                    (3, settings["reset_hotkey"], reset_state),
+                    (4, settings["exit_hotkey"], root.destroy),
+                ])
+            except Exception:
+                pass
+        else:
+            try:
+                import keyboard as kb
+                kb.unhook_all_hotkeys()
+                kb.add_hotkey(settings["hotkey"], lambda: root.after(0, on_capture_hotkey), suppress=False)
+                kb.add_hotkey(settings["edit_hotkey"], lambda: root.after(0, toggle_edit), suppress=False)
+                kb.add_hotkey(settings["reset_hotkey"], lambda: root.after(0, reset_state), suppress=False)
+                kb.add_hotkey(settings["exit_hotkey"], lambda: root.after(0, root.destroy), suppress=False)
+            except Exception:
+                pass
 
-    if not hk_ok and os.name != "nt":
-        try:
-            import keyboard as kb
-            kb.add_hotkey(settings["hotkey"], lambda: root.after(0, on_capture_hotkey), suppress=False)
-            kb.add_hotkey(settings["edit_hotkey"], lambda: root.after(0, toggle_edit), suppress=False)
-            kb.add_hotkey(settings["reset_hotkey"], lambda: root.after(0, reset_state), suppress=False)
-            kb.add_hotkey(settings["exit_hotkey"], lambda: root.after(0, root.destroy), suppress=False)
-        except Exception:
-            pass
+    apply_hotkeys()
+
+    def open_settings() -> None:
+        """심플 설정창: 단축키 4개 + 수동 환율(선택) + 저장 즉시 적용."""
+        win = tk.Toplevel(root)
+        win.title("환차익 오버레이 v3 설정")
+        win.configure(bg=BG)
+        win.attributes("-topmost", True)
+        win.geometry("330x255")
+        win.resizable(False, False)
+
+        fields = [
+            ("캡처 단축키", "hotkey"),
+            ("편집 모드 키", "edit_hotkey"),
+            ("초기화 키", "reset_hotkey"),
+            ("종료 키", "exit_hotkey"),
+            ("1디 = (비우면 자동)", "rate_ex_per_div"),
+        ]
+        vars_map: dict[str, tk.StringVar] = {}
+        msg_lbl = tk.Label(win, text="", font=font, bg=BG, fg="#eab308")
+
+        for i, (label, key) in enumerate(fields):
+            tk.Label(win, text=label, font=font, bg=BG, fg=FG, anchor="w").grid(
+                row=i, column=0, padx=(14, 8), pady=(10 if i == 0 else 5, 4), sticky="w"
+            )
+            val = "" if settings.get(key) is None else str(settings.get(key))
+            var = tk.StringVar(value=val)
+            vars_map[key] = var
+            tk.Entry(win, textvariable=var, font=font, bg="#1f2937", fg=FG,
+                     insertbackground=FG, relief="flat", width=16).grid(
+                row=i, column=1, padx=(0, 14), pady=(10 if i == 0 else 5, 4), sticky="e"
+            )
+
+        msg_lbl.grid(row=len(fields), column=0, columnspan=2, padx=14, pady=(4, 2), sticky="w")
+
+        def save_and_apply():
+            for key in ("hotkey", "edit_hotkey", "reset_hotkey", "exit_hotkey"):
+                hv = vars_map[key].get().strip().lower()
+                warn = validate_hotkey(hv)
+                if warn:
+                    msg_lbl.config(text=f"⚠ {key}: {warn}", fg="#eab308")
+                    return
+                settings[key] = hv
+            rv = vars_map["rate_ex_per_div"].get().strip()
+            if not rv:
+                settings["rate_ex_per_div"] = None
+            else:
+                try:
+                    settings["rate_ex_per_div"] = float(rv)
+                    state["rate"] = float(rv)
+                    state["rate_msg"] = "수동 설정값"
+                except ValueError:
+                    msg_lbl.config(text="⚠ 환율은 숫자로 입력해 주세요.", fg="#ef4444")
+                    return
+            save_settings(settings)
+            apply_hotkeys()
+            _update_rate_label()
+            if state["step"] == 0:
+                reset_state()
+            msg_lbl.config(text="✅ 저장 & 즉시 적용 완료!", fg="#22c55e")
+
+        btns = tk.Frame(win, bg=BG)
+        btns.grid(row=len(fields) + 1, column=0, columnspan=2, pady=(8, 12))
+        tk.Button(btns, text="저장 & 적용", command=save_and_apply, font=font,
+                  bg="#22c55e", fg="#052e16", relief="flat", padx=14, pady=4, cursor="hand2").pack(side="left", padx=6)
+        tk.Button(btns, text="닫기", command=win.destroy, font=font,
+                  bg="#374151", fg=FG, relief="flat", padx=14, pady=4, cursor="hand2").pack(side="left", padx=6)
+
+    gear_btn.config(command=open_settings)
 
     # 트레이 아이콘 (pystray 있을 때만)
     try:
@@ -420,6 +508,7 @@ def main() -> None:
         img = Image.new("RGB", (32, 32), "#111827")
         ImageDraw.Draw(img).ellipse((8, 8, 24, 24), fill="#22c55e")
         icon = pystray.Icon("fx-overlay-v3", img, "환차익 오버레이 v3", menu=pystray.Menu(
+            pystray.MenuItem("설정", lambda: root.after(0, open_settings)),
             pystray.MenuItem("편집 모드 전환", lambda: root.after(0, toggle_edit)),
             pystray.MenuItem("환율 새로고침", lambda: threading.Thread(target=_fetch_rate_bg, daemon=True).start()),
             pystray.MenuItem("초기화", lambda: root.after(0, reset_state)),
