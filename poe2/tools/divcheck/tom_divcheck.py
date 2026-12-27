@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 from fractions import Fraction
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 # 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
 REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
@@ -365,16 +365,119 @@ def format_report(buy_rows, sell_rows, buy_lt, sell_lt, rate_ex_per_div):
     return "\n".join(lines)
 
 
+def _crop_column_png(png_bytes, x0_ratio, x1_ratio):
+    """이미 전처리된 흑백 PNG에서 좌/우 열만 잘라 여백을 넉넉히 준다 (고립 숫자 인식률 상승)."""
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(png_bytes)).convert("L")
+    x0 = int(img.width * x0_ratio)
+    x1 = int(img.width * x1_ratio)
+    col = img.crop((x0, 0, x1, img.height))
+    padded = Image.new("L", (col.width + 80, col.height + 40), 255)
+    padded.paste(col, (40, 20))
+    buf = io.BytesIO()
+    padded.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _parse_single_col_stocks(words):
+    """재고 열 OCR 단어 목록에서 (y_center, int_stock) 리스트를 뽑는다."""
+    lines = []
+    if words and isinstance(words[0], tuple):
+        hs = [w[2] for w in words if len(w) == 4]
+        tol = max(12.0, (sorted(hs)[len(hs) // 2] * 0.55) if hs else 28.0)
+        sw = sorted(words, key=lambda w: (w[0], w[1]))
+        groups = []
+        for item in sw:
+            yc, x, t = item[0], item[1], str(item[-1]).strip()
+            if not t:
+                continue
+            if groups and abs(yc - groups[-1]["y"]) <= tol:
+                g = groups[-1]
+                g["items"].append((x, t))
+                g["ys"].append(yc)
+                g["y"] = sum(g["ys"]) / len(g["ys"])
+            else:
+                groups.append({"y": yc, "ys": [yc], "items": [(x, t)]})
+        for g in groups:
+            txt = "".join(t for _, t in sorted(g["items"]))
+            # O/o -> 0, l/I -> 1 미세 보정 (숫자 전용 재고 열)
+            txt = txt.replace("O", "0").replace("o", "0").replace("l", "1").replace("I", "1")
+            m = re.search(r"(\d[\d,]*)", txt)
+            if m:
+                lines.append((g["y"] - 20.0, int(m.group(1).replace(",", ""))))
+    return lines
+
+
 def run_once():
     try:
         png = capture_region()
         with open("last_capture.png", "wb") as f:
             f.write(png)
+
+        # 1) 전체 이미지 OCR (비율 + '<' 완벽 인식)
         try:
             raw = asyncio.run(ocr_windows(png))
         except Exception:
             raw = ocr_tesseract(png)
         rows, excluded = parse_lines(raw)
+
+        # 2) 재고(stock_units)가 하나라도 None이면 우측 재고 열만 잘라 별도 OCR 후 y중심 매칭
+        all_target = rows + excluded
+        if any(r.get("stock_units") is None for r in all_target) and raw and isinstance(raw[0], tuple):
+            right_png = _crop_column_png(png, 0.50, 1.0)
+            with open("last_capture_right.png", "wb") as f:
+                f.write(right_png)
+            try:
+                r_words = asyncio.run(ocr_windows(right_png))
+                print(f"[v{VERSION}] RIGHT raw:", r_words)
+                stock_pts = _parse_single_col_stocks(r_words)
+            except Exception as ex:
+                print(f"[v{VERSION}] RIGHT OCR err:", ex)
+                stock_pts = []
+
+            # 전체 raw에서 각 행의 실제 y_center를 찾아 가장 가까운 재고 숫자 매칭
+            ratio_lines = _group_words_to_lines(raw)
+            hs = [w[2] for w in raw if len(w) == 4]
+            tol = max(12.0, (sorted(hs)[len(hs) // 2] * 0.55) if hs else 28.0)
+            groups = []
+            for item in sorted(raw, key=lambda w: (w[0], w[1])):
+                yc, x, t = item[0], item[1], str(item[-1]).strip()
+                if not t:
+                    continue
+                if groups and abs(yc - groups[-1]["y"]) <= tol:
+                    g = groups[-1]
+                    g["ys"].append(yc)
+                    g["y"] = sum(g["ys"]) / len(g["ys"])
+                    g["items"].append((x, t))
+                else:
+                    groups.append({"y": yc, "ys": [yc], "items": [(x, t)]})
+            # y 기준 매칭: 행의 y와 가장 가까운 stock_pt (허용 오차 tol*1.8)
+            used = set()
+            for r in all_target:
+                if r.get("stock_units") is not None:
+                    continue
+                # r["raw"]와 일치하는 그룹 y 찾기
+                target_y = None
+                for g in groups:
+                    gt = " ".join(t for _, t in sorted(g["items"]))
+                    if gt.strip() == r["raw"].strip():
+                        target_y = g["y"]
+                        break
+                if target_y is None:
+                    continue
+                best_idx, best_d = None, tol * 1.8
+                for idx, (sy, sv) in enumerate(stock_pts):
+                    if idx in used:
+                        continue
+                    d = abs(sy - target_y)
+                    if d <= best_d:
+                        best_d = d
+                        best_idx = idx
+                if best_idx is not None:
+                    r["stock_units"] = stock_pts[best_idx][1]
+                    used.add(best_idx)
+
         print(f"[v{VERSION}] OCR raw:", raw)
         print(f"[v{VERSION}] parsed:", rows, "| excluded '<':", excluded)
         return rows, excluded
