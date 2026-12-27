@@ -76,7 +76,7 @@ def validate_pair(buy: CaptureMeta, sell: CaptureMeta) -> list[str]:
     if buy_req != sell_hold:
         from difflib import SequenceMatcher
         sim = SequenceMatcher(None, buy_req, sell_hold).ratio()
-        if sim < 0.72:
+        if sim < 0.55:
             errors.append(
                 f"품목 불일치: 매수 {buy.request_item} vs 매도 {sell.hold_item}. "
                 "다른 합금이 섞였을 수 있어요."
