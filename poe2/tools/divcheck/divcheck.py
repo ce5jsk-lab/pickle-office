@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -200,9 +200,15 @@ def main():
     import queue, threading
     from pynput import keyboard
     q=queue.Queue(); captures=[]; last=[None]
-    root=tk.Tk(); root.configure(bg="#1a1a2e"); root.title(f"호가 읽기 v{VERSION} | F9 캡처 | F10 종료"); root.attributes("-topmost",True)
+    root=tk.Tk(); root.configure(bg="#1a1a2e"); root.overrideredirect(True); root.attributes("-alpha",0.92); root.title(f"호가 읽기 v{VERSION} | F9 캡처 | F10 종료"); root.attributes("-topmost",True)
     label=tk.Label(root,text="매수 화면에서 F9, 매도 화면에서 F9를 누르세요.",justify="left",font=("Malgun Gothic",12),bg="#1a1a2e",fg="#e8e8f0")
     label.pack(padx=16,pady=12)
+    close_btn=tk.Button(root,text="×",command=root.destroy,bg="#1a1a2e",fg="#e8e8f0",bd=0,font=("Malgun Gothic",14))
+    close_btn.place(relx=1.0,x=-6,y=2,anchor="ne")
+    drag=[0,0]
+    def start_drag(e): drag[0],drag[1]=e.x,e.y
+    def do_drag(e): root.geometry(f"+{root.winfo_x()+e.x-drag[0]}+{root.winfo_y()+e.y-drag[1]}")
+    root.bind("<Button-1>",start_drag); root.bind("<B1-Motion>",do_drag)
     tk.Label(root,text="환율(디바인1=엑잘)",bg="#1a1a2e",fg="#a0a0b8").pack()
     rate_entry=tk.Entry(root,width=14); rate_entry.insert(0,"340"); rate_entry.pack()
     recalc=lambda *_: None
