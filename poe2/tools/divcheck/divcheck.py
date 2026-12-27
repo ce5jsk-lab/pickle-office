@@ -103,12 +103,12 @@ def parse_lines(lines):
     if not rows:
         nums=[]
         for line in lines:
-            nums += [int(x) for x in re.findall(r"\d+", line)]
+            nums += [float(x) if "." in x else int(x) for x in re.findall(r"\d+(?:\.\d+)?", line)]
         # OCR이 콜론을 잃으면 숫자 열이 따로 읽힌다: 1,1,1,1,1,224,225,...
         ones=[i for i,n in enumerate(nums) if n==1]
         if len(ones)>=2:
             k=len(ones)
-            vals=[n for n in nums if n>20 and not any(str(m).startswith(str(n)) and m!=n for m in nums)]
+            vals=[n for n in nums if n>9 and not any(str(m).startswith(str(n)) and m!=n for m in nums)]
             if len(vals)>k and vals[0] in vals[1:]: vals=vals[1:]
             stocks=nums[len(nums)-len(vals):] if vals else []
             for i,v in enumerate(vals[:k]):
