@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<ctrl>+s"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.5.5"
+VERSION = "0.5.6"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -40,7 +40,14 @@ def capture_region():
             "height": int(mon["height"] * REGION["height"]),
         }
         shot = sct.grab(box)
-        return mss.tools.to_png(shot.rgb, shot.size)
+        png = mss.tools.to_png(shot.rgb, shot.size)
+        try:
+            import io
+            from PIL import Image
+            img=Image.open(io.BytesIO(png)); img=img.resize((img.width*3,img.height*3),Image.LANCZOS)
+            buf=io.BytesIO(); img.save(buf,format="PNG"); return buf.getvalue()
+        except Exception:
+            return png
 
 
 async def ocr_windows(png_bytes):
