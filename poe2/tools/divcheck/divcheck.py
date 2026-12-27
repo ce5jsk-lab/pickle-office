@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.3.3"
+VERSION = "0.3.4"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -229,6 +229,9 @@ def main():
             r=calc_arbitrage(buy,1/sell,rate,sell)
             label.config(text=f"매수 1:{buy:g} / 매도 1:{sell:g} / 환율 {rate:g}\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%)")
     rate_entry.bind("<KeyRelease>",recalc)
+    def swap():
+        if last[0]: last[0]=(last[0][1],last[0][0]); recalc()
+    tk.Button(root,text="매수/매도 바꾸기",command=swap).pack(pady=4)
     listener=keyboard.GlobalHotKeys({HOTKEY:on_f9,"<f10>":lambda: root.after(0,root.destroy)})
     listener.start(); poll(); root.mainloop()
 
