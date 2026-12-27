@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 from fractions import Fraction
 
-VERSION = "1.5.1"
+VERSION = "2.0.0"
 
 # 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
 REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
@@ -627,116 +627,126 @@ def fetch_rate():
 
 
 def evaluate_verdict(buy_rows, sell_rows, buy_lt, sell_lt, rate_ex_per_div):
-    """UI 초대형 컬러 배너용 판정 데이터 반환.
-
-    반환 dict: {
-      level: 'go' | 'warn' | 'pass',
-      color: hex,
-      banner: 초대형 한 줄,
-      summary: 수익/수익률/골드효율 굵은 한 줄,
-      cycles_line: 회차별 추가이익 한 줄,
-      detail: 작은 회색 세부 내역,
-    }
-    """
+    """3줄 미니 HUD용 판정 데이터 반환."""
     missing_b = sum(1 for r in buy_rows if r.get("stock_units") is None)
     missing_s = sum(1 for r in sell_rows if r.get("stock_units") is None)
     repaired_cnt = sum(1 for r in buy_rows + sell_rows if r.get("repaired_decimal"))
     res = evaluate_cycles(buy_rows, sell_rows, rate_ex_per_div)
     cycles = res.get("cycles", [])
 
-    # 세부 정보 (작은 회색)
-    d_lines = [
-        f"공개 재고: 매수 {res['total_buy_stock']}개 ('<' {len(buy_lt)}줄 제외)  /  매도 {res['total_sell_div']}디 ('<' {len(sell_lt)}줄 제외)",
-    ]
-    if buy_rows:
-        d_lines.append("매수호가: " + ", ".join(f"{r['ratio']}({r['stock_units']})" for r in buy_rows[:5]))
-    if sell_rows:
-        d_lines.append("매도호가: " + ", ".join(f"{r['ratio']}({r['stock_units']})" for r in sell_rows[:5]))
+    def _compact_rows(rows, limit=2):
+        if not rows:
+            return "-"
+        return " · ".join(f"{r['ratio']}({r['stock_units']})" for r in rows[:limit])
+
+    def _full_rows(rows, limit=5):
+        if not rows:
+            return "-"
+        return " / ".join(f"{r['ratio']} (재고 {r['stock_units']})" for r in rows[:limit])
+
+    read_line = f"읽힘 매수 {_compact_rows(buy_rows)}  |  매도 {_compact_rows(sell_rows)}"
+    detail_buy = f"매수 호가  {_full_rows(buy_rows)}"
+    detail_sell = f"매도 호가  {_full_rows(sell_rows)}"
+    note = f"예외 처리  '<' 미공개 매수 {len(buy_lt)}줄 · 매도 {len(sell_lt)}줄 제외 · 골드 공식: 엑잘 × 120"
     if repaired_cnt:
-        d_lines.append(f"ℹ️ 소수점 자동 복원 {repaired_cnt}건 (비율 확인 권장)")
+        note += f" · 소수점 복원 {repaired_cnt}건"
+    detail = f"{detail_buy}\n{detail_sell}\n{note}"
+
+    # 칩 목록 생성 (최대 5개)
+    chips = []
+    for c in cycles[:5]:
+        sp = c.get("step_profit_ex", rate_ex_per_div - c["step_cost_ex"])
+        chips.append({"text": f"{c['cycle']}회 {sp:+.0f}", "pos": sp > 0})
 
     if missing_b or missing_s:
         return {
             "level": "warn",
-            "color": "#facc15",
-            "banner": "⚠️ 재고 누락 — 재캡처!",
-            "summary": f"매수 {missing_b}줄 / 매도 {missing_s}줄 누락",
-            "cycles_line": "안전상 자동 판정을 멈췄어요.",
-            "detail": "\n".join(d_lines),
+            "color": "#eab308",
+            "icon": "▲",
+            "banner": "재고 누락 · 재캡처!",
+            "main_num": f"매수 {missing_b} / 매도 {missing_s}",
+            "sub_text": "안전상 자동 판정을 멈췄어요",
+            "chips": [],
+            "read_line": read_line,
+            "detail": detail,
+            "report": f"[tom_divcheck v{VERSION}] 재고 누락(매수 {missing_b}/매도 {missing_s})\n{detail}",
         }
 
     if not cycles:
         return {
             "level": "pass",
             "color": "#ef4444",
-            "banner": "🔴 PASS!  계산 불가",
-            "summary": res["verdict"],
-            "cycles_line": "",
-            "detail": "\n".join(d_lines),
+            "icon": "●",
+            "banner": "PASS · 계산 불가",
+            "main_num": res["verdict"],
+            "sub_text": "",
+            "chips": [],
+            "read_line": read_line,
+            "detail": detail,
+            "report": f"[tom_divcheck v{VERSION}] 계산 불가: {res['verdict']}\n{detail}",
         }
 
     best = max(cycles, key=lambda c: c["cum_profit_ex"])
-    # GO 조건용 최적 이익 바퀴: 누적 최대 바퀴 기준
     profit = best["cum_profit_ex"]
     pct = best["cum_margin_pct"]
     gold = round(best["cum_cost_ex"] * 120)
     div_eq = (profit / rate_ex_per_div) if rate_ex_per_div > 0 else 0.0
     gold_per_div = round(gold / div_eq) if div_eq > 0 else 9999999
+    sub_text = f"환전골드 {gold/10000:.1f}만  (1디≈{gold_per_div/10000:.0f}만)"
 
     if profit <= 0:
+        c0 = cycles[0]
         return {
             "level": "pass",
             "color": "#ef4444",
-            "banner": "🔴 PASS!  적자",
-            "summary": f"1바퀴 {profit:+.0f}엑 ({pct:+.1f}%)",
-            "cycles_line": f"원가 {best['cum_cost_ex']:.0f}엑 → {best['cum_rev_ex']:.0f}엑",
-            "detail": "\n".join(d_lines),
+            "icon": "●",
+            "banner": "PASS · 적자",
+            "main_num": f"1바퀴 {c0['cum_profit_ex']:+.0f}엑 ({c0['cum_margin_pct']:+.1f}%)",
+            "sub_text": f"원가 {c0['cum_cost_ex']:.0f}엑 → {c0['cum_rev_ex']:.0f}엑",
+            "chips": [],
+            "read_line": read_line,
+            "detail": detail,
+            "report": f"[tom_divcheck v{VERSION}] PASS 적자: 1바퀴 {c0['cum_profit_ex']:+.0f}엑 ({c0['cum_margin_pct']:+.1f}%)\n{detail}",
         }
 
-    cyc_parts = [
-        f"{c['cycle']}회 {c.get('step_profit_ex', rate_ex_per_div - c['step_cost_ex']):+.0f}엑"
-        for c in cycles[:6]
-    ]
-    cycles_line = "회차별: " + "  |  ".join(cyc_parts) + ("  ..." if len(cycles) > 6 else "")
-    summary = f"{profit:+.0f}엑 ({pct:+.1f}%)  ·  환전골드 {gold:,}원 (1디≈{gold_per_div/10000:.1f}만)"
-
-    # 1) OCR 오독 의심 (+500% 초과)
     if pct > 500:
         return {
             "level": "warn",
-            "color": "#facc15",
-            "banner": "⚠️ OCR 오독 의심!",
-            "summary": summary,
-            "cycles_line": "실제 호가창을 눈으로 확인하세요.",
-            "detail": "\n".join(d_lines),
+            "color": "#eab308",
+            "icon": "▲",
+            "banner": "OCR 오독 의심 · 확인!",
+            "main_num": f"{profit:+.0f}엑 ({pct:+.0f}%)",
+            "sub_text": "소수점 누락 가능 · 호가 확인",
+            "chips": [],
+            "read_line": read_line,
+            "detail": detail,
+            "report": f"[tom_divcheck v{VERSION}] OCR 오독 의심: {profit:+.0f}엑 ({pct:+.0f}%)\n{detail}",
         }
 
-    # 2) 명확한 GO / 애매 / PASS 기준
     if profit >= 100 and gold_per_div <= 150000:
-        return {
-            "level": "go",
-            "color": "#22c55e",
-            "banner": f"🟢 GO!  {best['cycle']}바퀴 시작 ({best['cum_items']}개)",
-            "summary": summary,
-            "cycles_line": cycles_line,
-            "detail": "\n".join(d_lines),
-        }
-    if profit <= 40 or gold_per_div > 220000:
-        return {
-            "level": "pass",
-            "color": "#ef4444",
-            "banner": f"🔴 PASS!  골드·수익 미달",
-            "summary": summary,
-            "cycles_line": cycles_line,
-            "detail": "\n".join(d_lines),
-        }
+        banner = f"GO · {best['cycle']}바퀴 ({best['cum_items']}개 사기)"
+        level, color, icon = "go", "#22c55e", "●"
+    elif profit <= 40 or gold_per_div > 220000:
+        banner = "PASS · 골드·수익 미달"
+        level, color, icon = "pass", "#ef4444", "●"
+    else:
+        banner = f"애매 · {best['cycle']}바퀴 확인"
+        level, color, icon = "warn", "#eab308", "▲"
+
+    # 보고용 텍스트 (리포트 복사 버튼)
+    cyc_str = " | ".join(c["text"] for c in chips)
+    report = f"[tom_divcheck v{VERSION}] {banner}\n{profit:+.0f}엑 ({pct:+.1f}%) · {sub_text}\n{cyc_str}\n{detail}"
     return {
-        "level": "warn",
-        "color": "#facc15",
-        "banner": f"🟡 애매 — {best['cycle']}바퀴 확인",
-        "summary": summary,
-        "cycles_line": cycles_line,
-        "detail": "\n".join(d_lines),
+        "level": level,
+        "color": color,
+        "icon": icon,
+        "banner": banner,
+        "main_num": f"{profit:+.0f}엑 ({pct:+.1f}%)",
+        "sub_text": sub_text,
+        "chips": chips,
+        "read_line": read_line,
+        "detail": detail,
+        "report": report,
     }
 
 
@@ -744,84 +754,169 @@ def main():
     import tkinter as tk
     from pynput import keyboard as pynput_kb
 
+    BG = "#111827"
+    BTN_BG = "#1f2937"
+    BTN_ACTIVE = "#374151"
+    MUTED = "#94a3b8"
+    IDLE_COLOR = "#64748b"
+
     q = queue.Queue()
     captures = []
     last = [None]  # (buy_rows, sell_rows, buy_lt, sell_lt)
+    expanded = [False]
+    mode = ["idle"]  # 'idle' | 'cap1' | 'result'
+    cur_color = [IDLE_COLOR]
+    last_report = [""]
 
     root = tk.Tk()
-    root.configure(bg="#0f172a", highlightthickness=2, highlightbackground="#334155")
+    root.configure(bg=BG)
     root.overrideredirect(True)
     root.attributes("-alpha", 0.94)
-    root.title(f"tom_divcheck v{VERSION} | Ctrl+S 캡처 | F10 종료")
     root.attributes("-topmost", True)
+    root.title(f"tom_divcheck v{VERSION}")
 
-    # 상단 초대형 컬러 판정 배너 (0.1초 판단용!)
-    banner_lbl = tk.Label(
-        root,
-        text=f"tom_divcheck v{VERSION} 대기 중",
-        justify="left",
-        anchor="w",
-        font=("Malgun Gothic", 16, "bold"),
-        bg="#0f172a",
-        fg="#e2e8f0",
-    )
-    banner_lbl.pack(fill="x", padx=16, pady=(12, 2))
+    # 외곽 프레임 (좌측 4px 컬러 액센트 바 + 우측 본문)
+    outer = tk.Frame(root, bg=BG, highlightthickness=1, highlightbackground="#334155")
+    outer.pack(fill="both", expand=True)
 
-    # 핵심 수익 / 수익률 / 골드효율 한 줄
-    summary_lbl = tk.Label(
-        root,
-        text="매수 화면 Ctrl+S → 매도 화면 Ctrl+S (F10 종료)",
-        justify="left",
-        anchor="w",
-        font=("Malgun Gothic", 11, "bold"),
-        bg="#0f172a",
-        fg="#f8fafc",
-    )
-    summary_lbl.pack(fill="x", padx=16, pady=(0, 2))
+    accent = tk.Frame(outer, bg=IDLE_COLOR, width=4)
+    accent.pack(side="left", fill="y")
 
-    # 회차별 추가이익 한 줄 (하늘색)
-    cycles_lbl = tk.Label(
-        root,
-        text="",
-        justify="left",
-        anchor="w",
-        font=("Malgun Gothic", 10, "bold"),
-        bg="#0f172a",
-        fg="#38bdf8",
-    )
-    cycles_lbl.pack(fill="x", padx=16, pady=(0, 4))
+    body = tk.Frame(outer, bg=BG)
+    body.pack(side="left", fill="both", expand=True)
 
-    # 세부 정보 (작은 회색)
-    detail_lbl = tk.Label(
-        root,
-        text="'<' 미공개 줄 자동 제외 · 양방향 소수점 복원 · 한 자리 재고 보정",
-        justify="left",
-        anchor="w",
-        font=("Malgun Gothic", 9),
-        bg="#0f172a",
-        fg="#94a3b8",
+    # ── 1줄: 상단 헤더 (초슬림 44px 바!) ──
+    header = tk.Frame(body, bg=BG, height=40)
+    header.pack(fill="x", padx=(12, 8), pady=(6, 4))
+    header.pack_propagate(False)
+
+    dot_lbl = tk.Label(header, text="●", font=("Malgun Gothic", 12, "bold"), bg=BG, fg=IDLE_COLOR)
+    dot_lbl.pack(side="left", padx=(0, 6))
+
+    title_lbl = tk.Label(
+        header, text="대기 중", font=("Malgun Gothic", 12, "bold"), bg=BG, fg="#e2e8f0", anchor="w"
     )
-    detail_lbl.pack(fill="x", padx=16, pady=(0, 8))
+    title_lbl.pack(side="left")
+
+    inline_lbl = tk.Label(
+        header, text="매수 Ctrl+S · F10 종료", font=("Malgun Gothic", 9), bg=BG, fg=MUTED, anchor="w"
+    )
+    inline_lbl.pack(side="left", padx=(10, 0))
 
     close_btn = tk.Button(
-        root, text="×", command=root.destroy, bg="#0f172a", fg="#94a3b8", bd=0, font=("Malgun Gothic", 14)
+        header, text="×", command=root.destroy, bg=BG, fg=MUTED, activebackground=BG,
+        activeforeground="#f8fafc", bd=0, relief="flat", font=("Malgun Gothic", 13), cursor="hand2",
     )
-    close_btn.place(relx=1.0, x=-6, y=2, anchor="ne")
+    close_btn.pack(side="right", padx=(2, 0))
 
-    drag = [0, 0]
-    for w in (root, banner_lbl, summary_lbl, cycles_lbl, detail_lbl):
-        w.bind("<Button-1>", lambda e: drag.__setitem__(slice(None), [e.x, e.y]))
-        w.bind(
-            "<B1-Motion>",
-            lambda e: root.geometry(f"+{root.winfo_x() + e.x - drag[0]}+{root.winfo_y() + e.y - drag[1]}"),
+    toggle_btn = tk.Button(
+        header, text="▼", bg=BG, fg=MUTED, activebackground=BG, activeforeground="#f8fafc",
+        bd=0, relief="flat", font=("Malgun Gothic", 9), cursor="hand2",
+    )
+    toggle_btn.pack(side="right", padx=(2, 4))
+
+    # ── 2~4줄: 결과 영역 (2회 완료 시에만 표시) ──
+    result_frame = tk.Frame(body, bg=BG)
+
+    row2 = tk.Frame(result_frame, bg=BG)
+    row2.pack(fill="x", padx=12, pady=(0, 4))
+
+    main_num_lbl = tk.Label(
+        row2, text="", font=("Malgun Gothic", 13, "bold"), bg=BG, fg="#f8fafc", anchor="w"
+    )
+    main_num_lbl.pack(side="left")
+
+    sub_lbl = tk.Label(
+        row2, text="", font=("Malgun Gothic", 9), bg=BG, fg="#cbd5e1", anchor="w"
+    )
+    sub_lbl.pack(side="left", padx=(10, 0))
+
+    chips_frame = tk.Frame(result_frame, bg=BG)
+    chips_frame.pack(fill="x", padx=12, pady=(0, 4))
+
+    read_lbl = tk.Label(
+        result_frame, text="", font=("Malgun Gothic", 8), bg=BG, fg="#94a3b8", anchor="w", justify="left"
+    )
+    read_lbl.pack(fill="x", padx=12, pady=(0, 8))
+
+    # ── 서랍 영역 ('▼' 눌렀을 때만 펼침!) ──
+    drawer_frame = tk.Frame(body, bg=BG)
+
+    sep = tk.Frame(drawer_frame, bg="#1f2937", height=1)
+    sep.pack(fill="x", padx=12, pady=(0, 8))
+
+    ctrl = tk.Frame(drawer_frame, bg=BG)
+    ctrl.pack(fill="x", padx=12, pady=(0, 6))
+
+    tk.Label(ctrl, text="1디 =", bg=BG, fg=MUTED, font=("Malgun Gothic", 9)).pack(side="left")
+    rate_entry = tk.Entry(
+        ctrl, width=5, font=("Malgun Gothic", 9, "bold"), bg=BTN_BG, fg="#f8fafc",
+        insertbackground="#f8fafc", bd=0, relief="flat", justify="center",
+    )
+    rate_entry.insert(0, str(fetch_rate()))
+    rate_entry.pack(side="left", padx=(4, 8), ipady=3)
+
+    def _mk_btn(parent, text, cmd):
+        return tk.Button(
+            parent, text=text, command=cmd, bg=BTN_BG, fg="#e2e8f0",
+            activebackground=BTN_ACTIVE, activeforeground="#ffffff",
+            bd=0, relief="flat", font=("Malgun Gothic", 9), padx=8, pady=3, cursor="hand2",
         )
 
-    ctrl = tk.Frame(root, bg="#0f172a")
-    ctrl.pack(fill="x", padx=16, pady=(0, 10))
-    tk.Label(ctrl, text="1디=", bg="#0f172a", fg="#94a3b8", font=("Malgun Gothic", 9)).pack(side="left")
-    rate_entry = tk.Entry(ctrl, width=6, font=("Malgun Gothic", 9))
-    rate_entry.insert(0, str(fetch_rate()))
-    rate_entry.pack(side="left", padx=(2, 10))
+    detail_lbl = tk.Label(
+        drawer_frame, text="", font=("Malgun Gothic", 8), bg=BG, fg=MUTED,
+        anchor="w", justify="left", wraplength=418,
+    )
+    detail_lbl.pack(fill="x", padx=12, pady=(2, 10))
+
+    # 드래그 이동 (헤더/본문 어디를 잡아도 이동!)
+    drag = [0, 0]
+    for w in (root, outer, header, dot_lbl, title_lbl, inline_lbl, result_frame, row2, main_num_lbl, sub_lbl, read_lbl):
+        w.bind("<Button-1>", lambda e: drag.__setitem__(slice(None), [e.x_root - root.winfo_x(), e.y_root - root.winfo_y()]))
+        w.bind("<B1-Motion>", lambda e: root.geometry(f"+{e.x_root - drag[0]}+{e.y_root - drag[1]}"))
+
+    def _apply_geometry():
+        # 고정 폭: 대기 330px / 1차캡처·결과 450px (좌우 출렁임 제로!)
+        w = 330 if (mode[0] == "idle" and not expanded[0]) else 450
+        root.update_idletasks()
+        h = max(44, outer.winfo_reqheight())
+        root.geometry(f"{w}x{h}")
+
+    def _set_color(color):
+        cur_color[0] = color
+        accent.config(bg=color)
+        outer.config(highlightbackground=color)
+        dot_lbl.config(fg=color)
+
+    def _render_chips(chips):
+        for ch in chips_frame.winfo_children():
+            ch.destroy()
+        if not chips:
+            chips_frame.pack_forget()
+            return
+        chips_frame.pack(fill="x", padx=12, pady=(0, 4), before=read_lbl)
+        for item in chips:
+            bg_c = "#14532d" if item["pos"] else "#1f2937"
+            fg_c = "#bbf7d0" if item["pos"] else "#9ca3af"
+            tk.Label(
+                chips_frame, text=item["text"], bg=bg_c, fg=fg_c,
+                font=("Malgun Gothic", 9, "bold"), padx=7, pady=2,
+            ).pack(side="left", padx=(0, 5))
+
+    def _sync_drawer():
+        if expanded[0]:
+            drawer_frame.pack(fill="x")
+            toggle_btn.config(text="▲", fg=cur_color[0])
+        else:
+            drawer_frame.pack_forget()
+            toggle_btn.config(text="▼", fg=MUTED)
+        _apply_geometry()
+
+    def toggle_drawer():
+        expanded[0] = not expanded[0]
+        _sync_drawer()
+
+    toggle_btn.config(command=toggle_drawer)
 
     def _get_rate():
         try:
@@ -830,19 +925,51 @@ def main():
         except Exception:
             return 380.0
 
-    def _apply_view(color, banner, summary, cycles_line, detail):
-        root.configure(highlightbackground=color)
-        banner_lbl.config(text=banner, fg=color)
-        summary_lbl.config(text=summary)
-        cycles_lbl.config(text=cycles_line)
-        detail_lbl.config(text=detail)
+    def _show_idle():
+        mode[0] = "idle"
+        _set_color(IDLE_COLOR)
+        dot_lbl.config(text="●")
+        title_lbl.config(text="대기 중", fg="#e2e8f0", font=("Malgun Gothic", 11, "bold"))
+        inline_lbl.config(text="매수 Ctrl+S · F10 종료")
+        result_frame.pack_forget()
+        detail_lbl.config(text="예외 처리  '<' 미공개 줄 제외 · 양방향 소수점 복원 · 골드 공식: 엑잘 × 120")
+        _sync_drawer()
+
+    def _show_cap1(preview, exc_cnt):
+        mode[0] = "cap1"
+        _set_color("#38bdf8")
+        dot_lbl.config(text="●")
+        title_lbl.config(text="1/2 매수 완료", fg="#38bdf8", font=("Malgun Gothic", 11, "bold"))
+        inline_lbl.config(text=f"{preview} → 매도 Ctrl+S")
+        result_frame.pack_forget()
+        detail_lbl.config(text=f"제외 '<' {exc_cnt}줄 · 반대 화면에서 Ctrl+S를 누르세요.")
+        _sync_drawer()
+
+    def _show_warn_inline(title, sub):
+        _set_color("#eab308")
+        dot_lbl.config(text="▲")
+        title_lbl.config(text=title, fg="#eab308", font=("Malgun Gothic", 11, "bold"))
+        inline_lbl.config(text=sub)
+        _apply_geometry()
 
     def recalc(*_):
         if not last[0]:
             return
         b_rows, s_rows, b_lt, s_lt = last[0]
         v = evaluate_verdict(b_rows, s_rows, b_lt, s_lt, _get_rate())
-        _apply_view(v["color"], v["banner"], v["summary"], v["cycles_line"], v["detail"])
+        mode[0] = "result"
+        _set_color(v["color"])
+        dot_lbl.config(text=v["icon"])
+        title_lbl.config(text=v["banner"], fg=v["color"], font=("Malgun Gothic", 13, "bold"))
+        inline_lbl.config(text="")
+        main_num_lbl.config(text=v["main_num"], fg="#facc15" if v["level"] == "warn" else "#f8fafc")
+        sub_lbl.config(text=v["sub_text"])
+        read_lbl.config(text=v["read_line"])
+        detail_lbl.config(text=v["detail"])
+        last_report[0] = v["report"]
+        result_frame.pack(fill="x", before=drawer_frame if expanded[0] else None)
+        _render_chips(v["chips"])
+        _sync_drawer()
 
     def swap():
         if last[0]:
@@ -853,21 +980,27 @@ def main():
     def reset():
         captures.clear()
         last[0] = None
+        last_report[0] = ""
         while not q.empty():
             try:
                 q.get_nowait()
             except Exception:
                 break
-        _apply_view(
-            "#334155",
-            f"tom_divcheck v{VERSION} 대기 중",
-            "매수 화면 Ctrl+S → 매도 화면 Ctrl+S",
-            "",
-            "초기화됨",
-        )
+        _show_idle()
 
-    tk.Button(ctrl, text="매수/매도 바꾸기", command=swap, font=("Malgun Gothic", 9)).pack(side="left", padx=4)
-    tk.Button(ctrl, text="초기화", command=reset, font=("Malgun Gothic", 9)).pack(side="left", padx=4)
+    def copy_report():
+        txt = last_report[0]
+        if not txt:
+            return
+        root.clipboard_clear()
+        root.clipboard_append(txt)
+        copy_btn.config(text="복사됨 ✓", fg="#22c55e")
+        root.after(1200, lambda: copy_btn.config(text="리포트 복사", fg="#e2e8f0"))
+
+    _mk_btn(ctrl, "매수/매도 스왑", swap).pack(side="left", padx=(0, 5))
+    _mk_btn(ctrl, "초기화", reset).pack(side="left", padx=(0, 5))
+    copy_btn = _mk_btn(ctrl, "리포트 복사", copy_report)
+    copy_btn.pack(side="left")
 
     def poll():
         try:
@@ -878,24 +1011,12 @@ def main():
 
             if rows is not None:
                 if not rows:
-                    _apply_view(
-                        "#facc15",
-                        "⚠️ 비율창 인식 실패 — 다시 Ctrl+S!",
-                        "호가창이 열린 상태에서 눌러 주세요.",
-                        f"현재 저장: {len(captures)}/2회 (빈 캡처 무시됨)",
-                        "",
-                    )
+                    _show_warn_inline("인식 실패 · 다시 Ctrl+S", f"저장 {len(captures)}/2")
                 else:
                     captures.append((rows, excluded))
                     if len(captures) == 1:
-                        preview = ", ".join(f"{r['ratio']}({r['stock_units']})" for r in rows[:5])
-                        _apply_view(
-                            "#38bdf8",
-                            "1/2 캡처 완료 — 반대 화면 Ctrl+S!",
-                            preview,
-                            f"제외 '<' {len(excluded)}줄",
-                            "",
-                        )
+                        preview = rows[0]["ratio"] + f"({rows[0]['stock_units']})"
+                        _show_cap1(preview, len(excluded))
                     else:
                         (b_rows, b_lt), (s_rows, s_lt) = captures[0], captures[1]
                         captures.clear()
@@ -903,7 +1024,7 @@ def main():
                         recalc()
         except Exception as ex:
             print(f"[v{VERSION}] poll err:", ex)
-            _apply_view("#ef4444", "⚠️ 일시 오류 — 다시 Ctrl+S", str(ex)[:60], "", "")
+            _show_warn_inline("일시 오류 · 다시 Ctrl+S", str(ex)[:28])
         finally:
             root.after(150, poll)
 
@@ -911,6 +1032,7 @@ def main():
         threading.Thread(target=lambda: q.put(run_once()), daemon=True).start()
 
     rate_entry.bind("<KeyRelease>", recalc)
+    _show_idle()
 
     try:
         import keyboard as kb
