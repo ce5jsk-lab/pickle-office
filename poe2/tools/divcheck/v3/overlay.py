@@ -329,15 +329,89 @@ def main() -> None:
     def toggle_edit() -> None:
         set_edit_mode(not state["edit"])
 
-    # 단축키 등록 (keyboard — suppress=False 필수! True면 Ctrl+클릭 등 게임 입력이 씹힘)
-    try:
-        import keyboard as kb
-        kb.add_hotkey(settings["hotkey"], lambda: root.after(0, on_capture_hotkey), suppress=False)
-        kb.add_hotkey(settings["edit_hotkey"], lambda: root.after(0, toggle_edit), suppress=False)
-        kb.add_hotkey(settings["reset_hotkey"], lambda: root.after(0, reset_state), suppress=False)
-        kb.add_hotkey(settings["exit_hotkey"], lambda: root.after(0, root.destroy), suppress=False)
-    except Exception:
-        pass
+    # 단축키 등록: Windows 순정 RegisterHotKey (저수준 훅 0개 → 게임 Ctrl+클릭/입력 0% 간섭!)
+    # 다른 OS에서는 fallback으로 keyboard(suppress=False) 사용
+    def _parse_win_hotkey(hk: str) -> tuple[int, int] | None:
+        MOD_ALT, MOD_CONTROL, MOD_SHIFT = 0x0001, 0x0002, 0x0004
+        MOD_NOREPEAT = 0x4000
+        parts = [p.strip().lower() for p in (hk or "").split("+") if p.strip()]
+        mods = MOD_NOREPEAT
+        vk = None
+        for p in parts:
+            if p in ("ctrl", "control"):
+                mods |= MOD_CONTROL
+            elif p == "shift":
+                mods |= MOD_SHIFT
+            elif p == "alt":
+                mods |= MOD_ALT
+            elif len(p) == 1 and p.isalpha():
+                vk = ord(p.upper())
+            elif len(p) == 1 and p.isdigit():
+                vk = ord(p)
+            elif p.startswith("f") and p[1:].isdigit():
+                fn = int(p[1:])
+                if 1 <= fn <= 12:
+                    vk = 0x6F + fn  # VK_F1 = 0x70
+        return (mods, vk) if vk is not None else None
+
+    def _start_win_hotkey_thread(bindings: list[tuple[int, str, object]]) -> bool:
+        import ctypes
+        from ctypes import wintypes
+
+        user32 = ctypes.windll.user32
+        WM_HOTKEY = 0x0312
+        ready = threading.Event()
+        ok_flag = [False]
+
+        def loop():
+            registered = []
+            callbacks = {}
+            for hid, hk_str, cb in bindings:
+                parsed = _parse_win_hotkey(hk_str)
+                if not parsed:
+                    continue
+                mods, vk = parsed
+                if user32.RegisterHotKey(None, hid, mods, vk):
+                    registered.append(hid)
+                    callbacks[hid] = cb
+            ok_flag[0] = bool(registered)
+            ready.set()
+            if not registered:
+                return
+            msg = wintypes.MSG()
+            try:
+                while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
+                    if msg.message == WM_HOTKEY and msg.wParam in callbacks:
+                        root.after(0, callbacks[msg.wParam])
+            finally:
+                for hid in registered:
+                    user32.UnregisterHotKey(None, hid)
+
+        threading.Thread(target=loop, daemon=True).start()
+        ready.wait(timeout=1.0)
+        return ok_flag[0]
+
+    hk_ok = False
+    if os.name == "nt":
+        try:
+            hk_ok = _start_win_hotkey_thread([
+                (1, settings["hotkey"], on_capture_hotkey),
+                (2, settings["edit_hotkey"], toggle_edit),
+                (3, settings["reset_hotkey"], reset_state),
+                (4, settings["exit_hotkey"], root.destroy),
+            ])
+        except Exception:
+            hk_ok = False
+
+    if not hk_ok and os.name != "nt":
+        try:
+            import keyboard as kb
+            kb.add_hotkey(settings["hotkey"], lambda: root.after(0, on_capture_hotkey), suppress=False)
+            kb.add_hotkey(settings["edit_hotkey"], lambda: root.after(0, toggle_edit), suppress=False)
+            kb.add_hotkey(settings["reset_hotkey"], lambda: root.after(0, reset_state), suppress=False)
+            kb.add_hotkey(settings["exit_hotkey"], lambda: root.after(0, root.destroy), suppress=False)
+        except Exception:
+            pass
 
     # 트레이 아이콘 (pystray 있을 때만)
     try:
