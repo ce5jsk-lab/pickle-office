@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<ctrl>+s"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.4.6"
+VERSION = "0.4.7"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -239,7 +239,7 @@ def main():
                 buy_rows=[(float(r['ratio'].split(':')[1]),r['stock_units'] or 0) for r in last[0][4]]
                 sell_rows=[(float(r['ratio'].split(':')[1]),r['stock_units'] or 0) for r in last[0][5]]
                 # 매도 재고 단위만큼 사이클, 매수 비용은 호가 깊이 평균
-                total_sell_units=sum(u for _,u in sell_rows)
+                total_sell_units=sell_rows[0][1] if sell_rows else 0
                 sell_prices=[]
                 for price,units in sell_rows: sell_prices += [price]*units
                 for c in range(1,total_sell_units+1):
