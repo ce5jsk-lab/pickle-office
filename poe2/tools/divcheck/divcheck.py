@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.34}
 HOTKEY = "<ctrl>+s"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.5.3"
+VERSION = "0.5.4"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -204,8 +204,8 @@ def fetch_rate():
         req=urllib.request.Request(f"https://poe.ninja/poe2/api/economy/exchange/current/overview?{q}",headers={"User-Agent":"divcheck"})
         data=json.load(urllib.request.urlopen(req,timeout=5))
         for line in data.get("lines",[]):
-            if "Divine" in str(line.get("currencyTypeName","")):
-                return round(line.get("chaosEquivalent",340))
+            if line.get("id")=="exalted":
+                return round(line.get("maxVolumeRate",340))
     except Exception:
         pass
     return 340
