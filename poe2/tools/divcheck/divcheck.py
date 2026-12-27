@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.3.7"
+VERSION = "0.3.8"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -205,6 +205,7 @@ def main():
     label.pack(padx=16,pady=12)
     tk.Label(root,text="환율(디바인1=엑잘)").pack()
     rate_entry=tk.Entry(root,width=14); rate_entry.insert(0,"340"); rate_entry.pack()
+    recalc=lambda *_: None
     def poll():
         try:
             rows=q.get_nowait()
@@ -217,13 +218,13 @@ def main():
                 txt+=f"\n매수 1:{buy:g} / 매도 1:{sell:g} / 환율 {rate:g}"
                 txt+=f"\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%)"
                 if r['profit']<=0: txt+="\n차익 아님"
-                last[0]=(buy,sell,captures[0][0]['stock_units'],captures[1][0]['stock_units'],captures[0],captures[1]); captures.clear()
+                last[0]=(buy,sell,captures[0][0]['stock_units'],captures[1][0]['stock_units'],captures[0],captures[1]); captures.clear(); root.after(10,recalc)
             label.config(text=txt)
         except queue.Empty: pass
         root.after(200,poll)
     def on_f9():
         threading.Thread(target=lambda: q.put(run_once()),daemon=True).start()
-    def recalc(*_):
+    def _recalc(*_):
         if last[0]:
             buy,sell,bs,ss=last[0][:4] if len(last[0])>2 else (*last[0],None,None); rate=float(rate_entry.get() or 340)
             r=calc_arbitrage(buy,1/sell,rate,sell)
@@ -242,6 +243,7 @@ def main():
                     cycles=c
             warn=f"\n이익 사이클 {cycles}회까지" if cycles else "\n한 사이클 불가"
             label.config(text=f"매수 1:{buy:g} 재고{bs} / 매도 1:{sell:g} 재고{ss} / 환율 {rate:g}\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%){warn}")
+    recalc=_recalc
     rate_entry.bind("<KeyRelease>",recalc)
     def swap():
         if last[0]: last[0]=(last[0][1],last[0][0],last[0][3],last[0][2]) if len(last[0])>2 else (last[0][1],last[0][0]); recalc()
