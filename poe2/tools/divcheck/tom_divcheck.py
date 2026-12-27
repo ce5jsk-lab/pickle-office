@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 from fractions import Fraction
 
-VERSION = "1.4.1"
+VERSION = "1.5.0"
 
 # 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
 REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
@@ -626,6 +626,120 @@ def fetch_rate():
     return 380
 
 
+def evaluate_verdict(buy_rows, sell_rows, buy_lt, sell_lt, rate_ex_per_div):
+    """UI 초대형 컬러 배너용 판정 데이터 반환.
+
+    반환 dict: {
+      level: 'go' | 'warn' | 'pass',
+      color: hex,
+      banner: 초대형 한 줄,
+      summary: 수익/수익률/골드효율 굵은 한 줄,
+      cycles_line: 회차별 추가이익 한 줄,
+      detail: 작은 회색 세부 내역,
+    }
+    """
+    missing_b = sum(1 for r in buy_rows if r.get("stock_units") is None)
+    missing_s = sum(1 for r in sell_rows if r.get("stock_units") is None)
+    repaired_cnt = sum(1 for r in buy_rows + sell_rows if r.get("repaired_decimal"))
+    res = evaluate_cycles(buy_rows, sell_rows, rate_ex_per_div)
+    cycles = res.get("cycles", [])
+
+    # 세부 정보 (작은 회색)
+    d_lines = [
+        f"공개 재고: 매수 {res['total_buy_stock']}개 ('<' {len(buy_lt)}줄 제외)  /  매도 {res['total_sell_div']}디 ('<' {len(sell_lt)}줄 제외)",
+    ]
+    if buy_rows:
+        d_lines.append("매수호가: " + ", ".join(f"{r['ratio']}({r['stock_units']})" for r in buy_rows[:5]))
+    if sell_rows:
+        d_lines.append("매도호가: " + ", ".join(f"{r['ratio']}({r['stock_units']})" for r in sell_rows[:5]))
+    if repaired_cnt:
+        d_lines.append(f"ℹ️ 소수점 자동 복원 {repaired_cnt}건 (비율 확인 권장)")
+
+    if missing_b or missing_s:
+        return {
+            "level": "warn",
+            "color": "#facc15",
+            "banner": "⚠️ 재고 누락 — 재캡처!",
+            "summary": f"매수 {missing_b}줄 / 매도 {missing_s}줄 누락",
+            "cycles_line": "안전상 자동 판정을 멈췄어요.",
+            "detail": "\n".join(d_lines),
+        }
+
+    if not cycles:
+        return {
+            "level": "pass",
+            "color": "#ef4444",
+            "banner": "🔴 PASS!  계산 불가",
+            "summary": res["verdict"],
+            "cycles_line": "",
+            "detail": "\n".join(d_lines),
+        }
+
+    best = max(cycles, key=lambda c: c["cum_profit_ex"])
+    # GO 조건용 최적 이익 바퀴: 누적 최대 바퀴 기준
+    profit = best["cum_profit_ex"]
+    pct = best["cum_margin_pct"]
+    gold = round(best["cum_cost_ex"] * 120)
+    div_eq = (profit / rate_ex_per_div) if rate_ex_per_div > 0 else 0.0
+    gold_per_div = round(gold / div_eq) if div_eq > 0 else 9999999
+
+    if profit <= 0:
+        return {
+            "level": "pass",
+            "color": "#ef4444",
+            "banner": "🔴 PASS!  적자",
+            "summary": f"1바퀴 {profit:+.0f}엑 ({pct:+.1f}%)",
+            "cycles_line": f"원가 {best['cum_cost_ex']:.0f}엑 → {best['cum_rev_ex']:.0f}엑",
+            "detail": "\n".join(d_lines),
+        }
+
+    cyc_parts = [
+        f"{c['cycle']}회 {c.get('step_profit_ex', rate_ex_per_div - c['step_cost_ex']):+.0f}엑"
+        for c in cycles[:6]
+    ]
+    cycles_line = "회차별: " + "  |  ".join(cyc_parts) + ("  ..." if len(cycles) > 6 else "")
+    summary = f"{profit:+.0f}엑 ({pct:+.1f}%)  ·  환전골드 {gold:,}원 (1디≈{gold_per_div/10000:.1f}만)"
+
+    # 1) OCR 오독 의심 (+500% 초과)
+    if pct > 500:
+        return {
+            "level": "warn",
+            "color": "#facc15",
+            "banner": "⚠️ OCR 오독 의심!",
+            "summary": summary,
+            "cycles_line": "실제 호가창을 눈으로 확인하세요.",
+            "detail": "\n".join(d_lines),
+        }
+
+    # 2) 명확한 GO / 애매 / PASS 기준
+    if profit >= 100 and gold_per_div <= 150000:
+        return {
+            "level": "go",
+            "color": "#22c55e",
+            "banner": f"🟢 GO!  {best['cycle']}바퀴 시작 ({best['cum_items']}개)",
+            "summary": summary,
+            "cycles_line": cycles_line,
+            "detail": "\n".join(d_lines),
+        }
+    if profit <= 40 or gold_per_div > 220000:
+        return {
+            "level": "pass",
+            "color": "#ef4444",
+            "banner": f"🔴 PASS!  골드·수익 미달",
+            "summary": summary,
+            "cycles_line": cycles_line,
+            "detail": "\n".join(d_lines),
+        }
+    return {
+        "level": "warn",
+        "color": "#facc15",
+        "banner": f"🟡 애매 — {best['cycle']}바퀴 확인",
+        "summary": summary,
+        "cycles_line": cycles_line,
+        "detail": "\n".join(d_lines),
+    }
+
+
 def main():
     import tkinter as tk
     from pynput import keyboard as pynput_kb
@@ -635,38 +749,79 @@ def main():
     last = [None]  # (buy_rows, sell_rows, buy_lt, sell_lt)
 
     root = tk.Tk()
-    root.configure(bg="#0f172a")
+    root.configure(bg="#0f172a", highlightthickness=2, highlightbackground="#334155")
     root.overrideredirect(True)
-    root.attributes("-alpha", 0.93)
+    root.attributes("-alpha", 0.94)
     root.title(f"tom_divcheck v{VERSION} | Ctrl+S 캡처 | F10 종료")
     root.attributes("-topmost", True)
 
-    label = tk.Label(
+    # 상단 초대형 컬러 판정 배너 (0.1초 판단용!)
+    banner_lbl = tk.Label(
         root,
-        text=f"[tom_divcheck v{VERSION}]\n1) 매수 화면에서 Ctrl+S\n2) 매도 화면에서 Ctrl+S\n(종료: F10 / '<' 줄 자동 제외)",
+        text=f"tom_divcheck v{VERSION} 대기 중",
         justify="left",
-        font=("Malgun Gothic", 11),
+        anchor="w",
+        font=("Malgun Gothic", 16, "bold"),
         bg="#0f172a",
         fg="#e2e8f0",
     )
-    label.pack(padx=16, pady=12)
+    banner_lbl.pack(fill="x", padx=16, pady=(12, 2))
+
+    # 핵심 수익 / 수익률 / 골드효율 한 줄
+    summary_lbl = tk.Label(
+        root,
+        text="매수 화면 Ctrl+S → 매도 화면 Ctrl+S (F10 종료)",
+        justify="left",
+        anchor="w",
+        font=("Malgun Gothic", 11, "bold"),
+        bg="#0f172a",
+        fg="#f8fafc",
+    )
+    summary_lbl.pack(fill="x", padx=16, pady=(0, 2))
+
+    # 회차별 추가이익 한 줄 (하늘색)
+    cycles_lbl = tk.Label(
+        root,
+        text="",
+        justify="left",
+        anchor="w",
+        font=("Malgun Gothic", 10, "bold"),
+        bg="#0f172a",
+        fg="#38bdf8",
+    )
+    cycles_lbl.pack(fill="x", padx=16, pady=(0, 4))
+
+    # 세부 정보 (작은 회색)
+    detail_lbl = tk.Label(
+        root,
+        text="'<' 미공개 줄 자동 제외 · 양방향 소수점 복원 · 한 자리 재고 보정",
+        justify="left",
+        anchor="w",
+        font=("Malgun Gothic", 9),
+        bg="#0f172a",
+        fg="#94a3b8",
+    )
+    detail_lbl.pack(fill="x", padx=16, pady=(0, 8))
 
     close_btn = tk.Button(
-        root, text="×", command=root.destroy, bg="#0f172a", fg="#e2e8f0", bd=0, font=("Malgun Gothic", 14)
+        root, text="×", command=root.destroy, bg="#0f172a", fg="#94a3b8", bd=0, font=("Malgun Gothic", 14)
     )
     close_btn.place(relx=1.0, x=-6, y=2, anchor="ne")
 
     drag = [0, 0]
-    root.bind("<Button-1>", lambda e: drag.__setitem__(slice(None), [e.x, e.y]))
-    root.bind(
-        "<B1-Motion>",
-        lambda e: root.geometry(f"+{root.winfo_x() + e.x - drag[0]}+{root.winfo_y() + e.y - drag[1]}"),
-    )
+    for w in (root, banner_lbl, summary_lbl, cycles_lbl, detail_lbl):
+        w.bind("<Button-1>", lambda e: drag.__setitem__(slice(None), [e.x, e.y]))
+        w.bind(
+            "<B1-Motion>",
+            lambda e: root.geometry(f"+{root.winfo_x() + e.x - drag[0]}+{root.winfo_y() + e.y - drag[1]}"),
+        )
 
-    tk.Label(root, text="환율 (1디바인 = 엑잘)", bg="#0f172a", fg="#94a3b8").pack()
-    rate_entry = tk.Entry(root, width=12)
+    ctrl = tk.Frame(root, bg="#0f172a")
+    ctrl.pack(fill="x", padx=16, pady=(0, 10))
+    tk.Label(ctrl, text="1디=", bg="#0f172a", fg="#94a3b8", font=("Malgun Gothic", 9)).pack(side="left")
+    rate_entry = tk.Entry(ctrl, width=6, font=("Malgun Gothic", 9))
     rate_entry.insert(0, str(fetch_rate()))
-    rate_entry.pack(pady=2)
+    rate_entry.pack(side="left", padx=(2, 10))
 
     def _get_rate():
         try:
@@ -675,14 +830,21 @@ def main():
         except Exception:
             return 380.0
 
+    def _apply_view(color, banner, summary, cycles_line, detail):
+        root.configure(highlightbackground=color)
+        banner_lbl.config(text=banner, fg=color)
+        summary_lbl.config(text=summary)
+        cycles_lbl.config(text=cycles_line)
+        detail_lbl.config(text=detail)
+
     def recalc(*_):
         if not last[0]:
             return
         b_rows, s_rows, b_lt, s_lt = last[0]
-        label.config(text=format_report(b_rows, s_rows, b_lt, s_lt, _get_rate()))
+        v = evaluate_verdict(b_rows, s_rows, b_lt, s_lt, _get_rate())
+        _apply_view(v["color"], v["banner"], v["summary"], v["cycles_line"], v["detail"])
 
     def swap():
-        # 호가 깊이·제외 행까지 통째로 보존하면서 매수/매도 교체
         if last[0]:
             b_rows, s_rows, b_lt, s_lt = last[0]
             last[0] = (s_rows, b_rows, s_lt, b_lt)
@@ -691,21 +853,29 @@ def main():
     def reset():
         captures.clear()
         last[0] = None
-        label.config(text="초기화됨! 매수 화면에서 Ctrl+S -> 매도 화면에서 Ctrl+S")
+        _apply_view(
+            "#334155",
+            f"tom_divcheck v{VERSION} 대기 중",
+            "매수 화면 Ctrl+S → 매도 화면 Ctrl+S",
+            "",
+            "초기화됨",
+        )
 
-    btn_row = tk.Frame(root, bg="#0f172a")
-    btn_row.pack(pady=6)
-    tk.Button(btn_row, text="매수/매도 바꾸기", command=swap).pack(side="left", padx=4)
-    tk.Button(btn_row, text="초기화", command=reset).pack(side="left", padx=4)
+    tk.Button(ctrl, text="매수/매도 바꾸기", command=swap, font=("Malgun Gothic", 9)).pack(side="left", padx=4)
+    tk.Button(ctrl, text="초기화", command=reset, font=("Malgun Gothic", 9)).pack(side="left", padx=4)
 
     def poll():
         try:
             rows, excluded = q.get_nowait()
             captures.append((rows, excluded))
             if len(captures) == 1:
-                preview = ", ".join(f"{r['ratio']}({r['stock_units']})" for r in rows[:4]) or "인식 실패"
-                label.config(
-                    text=f"1회 캡처 완료 (제외 '<' {len(excluded)}줄)\n{preview}\n이제 반대 화면에서 Ctrl+S 누르세요!"
+                preview = ", ".join(f"{r['ratio']}({r['stock_units']})" for r in rows[:5]) or "인식 실패"
+                _apply_view(
+                    "#38bdf8",
+                    "1/2 캡처 완료 — 반대 화면 Ctrl+S!",
+                    preview,
+                    f"제외 '<' {len(excluded)}줄",
+                    "",
                 )
             else:
                 (b_rows, b_lt), (s_rows, s_lt) = captures[0], captures[1]
