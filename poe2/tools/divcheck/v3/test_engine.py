@@ -1094,5 +1094,132 @@ class TestSellDecimalRestore(unittest.TestCase):
         self.assertGreater(r["profit_ex_equiv"], EngineConfig().go_profit_ex)
 
 
+class TestBuyDecimalRestore(unittest.TestCase):
+    """1차 매수 비율 소수점 누락(1:2.44 → 1:244) 복원 — 실게임 -242디(-99.0%) 적자 오독 재발 방지."""
+
+    # 실측 스샷 하단: 1디 = 350엑(수동) · 1디 = 23.22카 · 1카 = 16.6엑
+    RATES = {"div_ex": 350, "div_chaos": 23.22, "chaos_ex": 16.6}
+    BUY_META = meta("완벽한 엑잘티드 오브", "신성한 오브")          # A=디, X=완엑
+    SELL_META = meta("카오스 오브", "완벽한 엑잘티드 오브")         # B=카, X=완엑
+
+    def test_screenshot_buy_244_sell_55_chaos_restored_to_2_44_warn(self):
+        # 실측 스샷: 매수 1:244(실제 1:2.44) + 매도 1개당 55카(1:55 비율의 합성 행)
+        # 복원 전: 원가 244디 → 수취 55/23.22=2.37디 → 1바퀴 -242디 (-99.0%) "PASS · 적자"
+        buy_rows = [Row(1, 244, 1)]
+        sell_rows = [Row(55, 1, 55)]
+        r = evaluate(buy_rows, sell_rows, 350, EngineConfig(),
+                     self.BUY_META, self.SELL_META, now=NOW, rates=self.RATES)
+        # 복원 뒤에도 소폭 적자(-2.9%)지만 GO가 아닌 WARN + ⚠ OCR 보정으로 멈춘다
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("OCR 보정", r["banner"])
+        self.assertNotIn("GO", r["banner"])
+        self.assertEqual(len(r["repaired_rows"]), 1)
+        self.assertEqual(r["repaired_rows"][0].ratio_text, "1:2.44")
+        self.assertEqual(r["repaired_rows"][0].repair_kind, "소수점 복원")
+        self.assertIn("매수 1:244 → 1:2.44 소수점 복원", r["reason"])
+        self.assertIn("-0.071디 (-2.9%)", r["reason"])
+        self.assertNotIn("-242", r["reason"])
+        self.assertNotIn("-99.0%", r["reason"])
+        # 244디(OCR)가 아니라 2.44디(복원) 기준으로 계산
+        c1 = r["cycles"][0]
+        self.assertEqual(len(r["cycles"]), 1)
+        self.assertAlmostEqual(c1["cum_cost_ex"], 2.44, places=2)
+        self.assertAlmostEqual(c1["cum_rev_ex"], 55 / 23.22, places=3)
+        self.assertAlmostEqual(c1["cum_profit_ex"], 55 / 23.22 - 2.44, places=3)
+        self.assertAlmostEqual(c1["cum_margin_pct"], (55 / 23.22 - 2.44) / 2.44 * 100, places=1)
+        self.assertGreater(c1["cum_profit_ex"], -1.0)   # -242디가 아님
+        self.assertIsNone(r["best"])                    # 여전히 적자라 추천 회차 없음
+        self.assertEqual(r["unit"], "디")
+        # 주문 박스: 잘못된 숫자(-242디)를 내놓지 않고 OCR 보정 안내로 보류
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "hold")
+        self.assertEqual(ob["notice"], "주문 보류 — ⚠ OCR 보정 · 비율 눈으로 확인")
+        self.assertEqual((ob["buy_main"], ob["sell_main"]), ("", ""))
+        # 원본 입력 Row는 건드리지 않는다
+        self.assertEqual(buy_rows[0].ratio_text, "1:244")
+        self.assertFalse(buy_rows[0].repaired)
+        self.assertEqual(sell_rows[0].ratio_text, "55:1")
+        self.assertFalse(sell_rows[0].repaired)
+        # 같은 건이 매도 쪽까지 동시 복원되지 않는다
+        self.assertNotIn("매도 ", r["reason"])
+
+    def test_restored_buy_profitable_still_warn_never_go(self):
+        # 매수 1:2400(실제 1:24엑) + 매도 1디당 11개: 복원 전 -98.7% 적자, 복원 후 GO 기준 충족
+        r = evaluate([Row(1, 2400, 100)], [Row(1, 11, 10)], 350, EngineConfig(),
+                     GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("OCR 보정", r["banner"])
+        self.assertNotIn("GO", r["banner"])
+        self.assertEqual(len(r["repaired_rows"]), 1)
+        self.assertEqual(r["repaired_rows"][0].ratio_text, "1:24")
+        self.assertEqual(r["repaired_rows"][0].repair_kind, "소수점 복원")
+        self.assertIn("매수 1:2400 → 1:24 소수점 복원", r["reason"])
+        # 복원 후 수익·골드 기준은 GO 조건을 넘지만 WARN으로 멈춘다
+        self.assertEqual(r["best"]["cycle"], 9)
+        self.assertAlmostEqual(r["profit_ex"], 774.0, places=1)
+        self.assertGreater(r["profit_ex_equiv"], EngineConfig().go_profit_ex)
+        self.assertLessEqual(r["gold_per_div"], EngineConfig().go_gold_per_div)
+        # 주문 박스 수치는 복원된 24엑 기준으로 정상 표시
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "action")
+        self.assertEqual(ob["buy_main"], "99개 × 24엑 = 2,376엑")
+        self.assertEqual(ob["sell_main"], "99개 → 9디")
+        self.assertEqual(ob["sell_sub"], "1디당 11개")
+
+    def test_normal_fractional_buy_2_44_not_touched(self):
+        # 진짜 1:2.44 정상 입력은 보정 대상이 아니다 (repaired_rows 없음, PASS · 적자)
+        r = evaluate([Row(1, 2.44, 5)], [Row(55, 1, 55)], 350, EngineConfig(),
+                     self.BUY_META, self.SELL_META, now=NOW, rates=self.RATES)
+        self.assertEqual(r["repaired_rows"], [])
+        self.assertNotIn("OCR 보정", r["banner"])
+        self.assertEqual(r["level"], "pass")
+        self.assertEqual(r["banner"], "PASS · 적자")
+        self.assertAlmostEqual(r["cycles"][0]["cum_cost_ex"], 2.44, places=2)
+        self.assertAlmostEqual(r["cycles"][0]["cum_margin_pct"], (55 / 23.22 - 2.44) / 2.44 * 100, places=1)
+
+    def test_genuine_moderate_losses_not_restored(self):
+        # 진짜 -30% · -70% 적자는 손대지 않고 PASS · 적자 유지
+        # -30%: 매수 10엑 vs 매도 1디당 50개(1개 7엑)
+        r = evaluate([Row(1, 10, 100)], [Row(1, 50, 100)], 350, EngineConfig(),
+                     GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r["repaired_rows"], [])
+        self.assertEqual((r["level"], r["banner"]), ("pass", "PASS · 적자"))
+        self.assertIn("-30.0%", r["reason"])
+        # -70%: 매수 30엑 vs 매도 1디당 39개(1개 8.97엑)
+        r2 = evaluate([Row(1, 30, 100)], [Row(1, 39, 100)], 350, EngineConfig(),
+                      GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r2["repaired_rows"], [])
+        self.assertEqual((r2["level"], r2["banner"]), ("pass", "PASS · 적자"))
+        self.assertIn("-70.1%", r2["reason"])
+
+    def test_div10_only_candidate_needs_minus_90_or_deeper(self):
+        from engine import restore_buy_decimals
+        ref = 3.0
+        # 1:28 → -89.3%(> -90%): ÷100 후보 0.028은 범위 밖, ÷10 후보 2.8(+7%)은 있어도 채택하지 않는다
+        rows_a, notes_a = restore_buy_decimals([Row(1, 28, 5)], ref)
+        self.assertEqual(notes_a, [])
+        self.assertEqual(rows_a[0].ratio_text, "1:28")
+        self.assertFalse(rows_a[0].repaired)
+        # 1:30 → -90.0%(매도 대비 10배): ÷10 후보 3(+0%) 채택 — 다만 evaluate 는 WARN 까지만
+        rows_b, notes_b = restore_buy_decimals([Row(1, 30, 5)], ref)
+        self.assertEqual(rows_b[0].ratio_text, "1:3")
+        self.assertEqual(rows_b[0].repair_kind, "소수점 복원")
+        self.assertEqual(len(notes_b), 1)
+        self.assertIn("매수 1:30 → 1:3 소수점 복원", notes_b[0])
+
+    def test_exact_10x_genuine_loss_never_go_only_warn(self):
+        # 매수 100엑 vs 매도 10엑(-90.0%): ÷10 후보가 들어와도 GO 없이 WARN + 눈으로 확인뿐
+        r = evaluate([Row(1, 100, 100)], [Row(1, 35, 100)], 350, EngineConfig(),
+                     GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("OCR 보정", r["banner"])
+        self.assertNotIn("GO", r["banner"])
+        self.assertEqual(len(r["repaired_rows"]), 1)
+        self.assertEqual(r["repaired_rows"][0].ratio_text, "1:10")
+        self.assertIn("눈으로 확인", r["reason"])
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "hold")
+
+
 if __name__ == "__main__":
     unittest.main()
