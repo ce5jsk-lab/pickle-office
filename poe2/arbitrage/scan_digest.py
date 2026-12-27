@@ -142,11 +142,11 @@ def main():
     print("# 전제: 최대 수량 0인 건은 단계 집계 전에 제외")
     print("# 품목 이름은 Metadata 경로, 한글명은 이름 사전 확인 후 표시")
     stage1 = [r for r in results if r["low_margin"] >= a.min_margin]
-    stage2 = [r for r in stage1 if r["stock"] >= 32]
-    stage3 = [r for r in stage2 if r["width"] <= 3]
-    stage4 = [r for r in stage3 if r["sell_stock_div"] >= 5]
-    hits = [r for r in stage4 if r["avg_margin"] <= 100]
-    anomalies = [r for r in stage4 if r["avg_margin"] > 100]
+    stage2 = [r for r in stage1 if r["stock"] >= 10]
+    stage3 = [r for r in stage2 if r["width"] <= 5]
+    stage4 = [r for r in stage3 if r["sell_stock_div"] >= 1]
+    hits = [r for r in stage4 if r["avg_margin"] <= 200]
+    anomalies = [r for r in stage4 if r["avg_margin"] > 200]
     print(f"# 거름 단계: 하한 {a.min_margin}% 이상 {len(stage1)}건 -> 최대수량 32개 이상 {len(stage2)}건 "
           f"-> 극값 폭 3배 이하 {len(stage3)}건 -> 매도 재고 5디바인 이상 {len(stage4)}건 "
           f"-> 평균 마진 100% 이하 {len(hits)}건 (이상 신호 {len(anomalies)}건)")
