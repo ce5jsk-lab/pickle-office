@@ -22,8 +22,9 @@ import tom_divcheck as td  # noqa: E402
 from engine import CaptureMeta, Row  # noqa: E402
 
 # 2048x1144 인게임 화폐 교환소 실측 비율 (아이콘·테두리 제외 순수 텍스트만)
-REQ_NAME_REGION = {"left": 0.160, "top": 0.218, "width": 0.100, "height": 0.036}
-OFF_NAME_REGION = {"left": 0.422, "top": 0.218, "width": 0.092, "height": 0.036}
+# 2048x1144 인게임 화폐 교환소 실측 비율 (긴 이름 '산산이 조각난 트리스켈리온'까지 커버!)
+REQ_NAME_REGION = {"left": 0.160, "top": 0.218, "width": 0.130, "height": 0.036}
+OFF_NAME_REGION = {"left": 0.422, "top": 0.218, "width": 0.115, "height": 0.036}
 
 DIVINE_ID = "Metadata/Items/Currency/CurrencyModValues"
 EXALT_ID = "Metadata/Items/Currency/CurrencyAddModToRare"
