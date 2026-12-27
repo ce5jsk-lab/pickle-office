@@ -18,7 +18,7 @@ import os
 import threading
 import time
 
-from engine import CaptureMeta, EngineConfig, Row, evaluate
+from engine import CaptureMeta, EngineConfig, Row, currency_unit, evaluate
 from ocr_bridge import capture_once, fetch_currency_rates
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -126,6 +126,128 @@ def _fmt_signed(v) -> str:
     return ("+" if float(v) >= 0 else "-") + _fmt_amount(abs(float(v)))
 
 
+def _fmt_qty(v) -> str:
+    """수량 표시: 정수면 그대로, 소수면 불필요한 0을 걷어낸다."""
+    x = float(v)
+    if x.is_integer():
+        return f"{int(x):,}"
+    return f"{x:,.4f}".rstrip("0").rstrip(".")
+
+
+def _sell_ratio_text(req: float, items: float, unit_b: str) -> str:
+    """매도 체결 비율을 말로: '1디당 11개' / '1개당 18엑' / '2개당 3카'."""
+    if float(items) == 1:
+        return f"1개당 {_fmt_amount(req)}{unit_b}"
+    if float(req) == 1:
+        return f"1{unit_b}당 {_fmt_qty(items)}개"
+    return f"{_fmt_qty(items)}개당 {_fmt_amount(req)}{unit_b}"
+
+
+def format_order_box(result: dict | None) -> dict:
+    """주문 액션 박스(매수·매도 2줄) 텍스트 생성 — Tkinter 없이 동작하는 순수 함수.
+
+    반환 dict:
+      kind: "action"(GO/WARN 강조 박스) | "hold"(주문 보류 안내 1줄) | "none"
+      buy_main / buy_sub / sell_main / sell_sub: 강조 박스 본문·보조줄
+      notice: hold 일 때의 1줄 안내 ("주문 보류 — 이유")
+      items / cost / receive: action 의 실제 합계 수치 (수량, A 화폐 총원가, B 화폐 총수취)
+    """
+    out = {"kind": "none", "buy_main": "", "buy_sub": "", "sell_main": "", "sell_sub": "",
+           "notice": "", "items": 0, "cost": 0.0, "receive": 0.0}
+    if not isinstance(result, dict):
+        return out
+    level = result.get("level") or ""
+    banner = str(result.get("banner") or "")
+    best = result.get("best")
+    # GO/WARN 이면서 실제 추천 회차(best)가 있을 때만 주문 숫자를 보여준다.
+    # OCR 오독 의심은 수치를 믿을 수 없으므로 보류한다.
+    ocr_risk = "OCR 오독 의심" in banner
+    if level in ("go", "warn") and best and not ocr_risk:
+        pass
+    else:
+        reason = str(result.get("reason") or "")
+        notice = banner or reason or "계산 불가"
+        out["kind"] = "hold"
+        out["notice"] = f"주문 보류 — {notice}"
+        return out
+
+    cycles = result.get("cycles") or []
+    best_cycle = int(best.get("cycle") or 0)
+    used = [c for c in cycles if int(c.get("cycle") or 0) <= best_cycle]
+    if not used:
+        out["kind"] = "hold"
+        out["notice"] = "주문 보류 — 계산 회차 없음"
+        return out
+    unit_a = result.get("unit") or currency_unit(result.get("hold_currency") or "") or ""
+    unit_b = currency_unit(result.get("req_currency") or "")
+
+    items = sum(int(c.get("need_items") or 0) for c in used)
+    cost = float(best.get("cum_cost_ex") or 0.0)
+    receive = sum(float(c.get("sell_req") or 0.0) for c in used)
+
+    # --- 매수: 회차별 호가 분할을 단가 기준으로 합산 ---
+    lots: list[list] = []   # [per_item, qty]
+    for c in used:
+        for lot in c.get("buy_lots") or []:
+            price = float(lot.get("per_item") or 0.0)
+            qty = int(lot.get("qty") or 0)
+            if qty <= 0 or price <= 0:
+                continue
+            for ex in lots:
+                if abs(ex[0] - price) < 1e-6:
+                    ex[1] += qty
+                    break
+            else:
+                lots.append([price, qty])
+    qty_txt = f"{_fmt_qty(items)}개"
+    cost_txt = f"{_fmt_amount(cost)}{unit_a}"
+    if len(lots) == 0:
+        buy_main, buy_sub = f"총 {qty_txt} · {cost_txt}", ""
+    elif len(lots) == 1:
+        p, q = lots[0]
+        if q == items and abs(p * q - cost) < 0.005:
+            buy_main = f"{_fmt_qty(q)}개 × {_fmt_amount(p)}{unit_a} = {cost_txt}"
+            buy_sub = ""
+        else:
+            # 엑잘 정수 올림 등으로 곱셈식이 총액과 딱 맞지 않으면 총액 + 호가 보조줄
+            buy_main = f"총 {qty_txt} · {cost_txt}"
+            buy_sub = f"{_fmt_amount(p)}×{_fmt_qty(q)}"
+    else:
+        buy_main = f"총 {qty_txt} · {cost_txt}"
+        buy_sub = " · ".join(f"{_fmt_amount(p)}×{_fmt_qty(q)}" for p, q in lots)
+
+    # --- 매도: 회차별 체결 비율(받는 B 수량 : 내주는 X 수량)을 묶어서 합산 ---
+    groups: list[dict] = []
+    for c in used:
+        req = float(c.get("sell_req") or 0.0)
+        sitems = float(c.get("sell_items") if c.get("sell_items") is not None else (c.get("need_items") or 0.0))
+        for g in groups:
+            if abs(g["req"] - req) < 1e-6 and abs(g["items"] - sitems) < 1e-6:
+                g["count"] += 1
+                g["total_items"] += sitems
+                g["total_req"] += req
+                break
+        else:
+            groups.append({"req": req, "items": sitems, "count": 1,
+                           "total_items": sitems, "total_req": req})
+    recv_txt = f"{_fmt_amount(receive)}{unit_b}"
+    if len(groups) == 1:
+        g = groups[0]
+        sell_main = f"{_fmt_qty(items)}개 → {recv_txt}"
+        sell_sub = _sell_ratio_text(g["req"], g["items"], unit_b)
+    elif len(groups) == 0:
+        sell_main, sell_sub = f"{_fmt_qty(items)}개 → {recv_txt}", ""
+    else:
+        sell_main = f"총 {_fmt_qty(items)}개 → {recv_txt}"
+        sell_sub = " · ".join(
+            f"{_sell_ratio_text(g['req'], g['items'], unit_b)} 주문 {g['count']}회" for g in groups)
+
+    out.update({"kind": "action", "buy_main": buy_main, "buy_sub": buy_sub,
+                "sell_main": sell_main, "sell_sub": sell_sub,
+                "items": items, "cost": cost, "receive": receive})
+    return out
+
+
 def enable_dpi_awareness() -> None:
     try:
         import ctypes
@@ -170,6 +292,8 @@ def main() -> None:
     BG, MUTED, FG = "#111827", "#94a3b8", "#e2e8f0"
     font = (settings["font_family"], int(settings["font_size"]))
     font_b = (settings["font_family"], int(settings["font_size"]) + 3, "bold")
+    font_act = (settings["font_family"], int(settings["font_size"]) + 2, "bold")
+    font_sm = (settings["font_family"], max(8, int(settings["font_size"]) - 1))
 
     root = tk.Tk()
     root.configure(bg=BG)
@@ -209,6 +333,9 @@ def main() -> None:
                          relief="flat", bd=0, padx=4, cursor="hand2")
     gear_btn.pack(side="right", padx=(0, 4))
 
+    # 주문 액션 박스 (매수·매도 2줄 · GO/WARN 일 때만 표시, 그 외엔 보류 안내 1줄 또는 숨김)
+    box = tk.Frame(root, bg="#1e293b", highlightbackground="#475569", highlightthickness=1)
+
     body = tk.Label(
         root,
         text=f"캡처 {settings['hotkey']} · 편집 {settings['edit_hotkey']} · 초기화 {settings['reset_hotkey']} · 종료 {settings['exit_hotkey']}",
@@ -229,10 +356,70 @@ def main() -> None:
     def on_release(_e):
         settings["window_x"], settings["window_y"] = root.winfo_x(), root.winfo_y()
         save_settings(settings)
-    for w in (root, header, title, body, rate_lbl):
+    def bind_drag(w):
         w.bind("<Button-1>", on_press)
         w.bind("<B1-Motion>", on_drag)
         w.bind("<ButtonRelease-1>", on_release)
+    for w in (root, header, title, body, rate_lbl):
+        bind_drag(w)
+
+    def fit_window() -> None:
+        """액션 박스·보류 안내 추가로 늘어난 내용 높이에 맞춰 창 높이를 맞춘다."""
+        try:
+            root.update_idletasks()
+            w = int(settings["window_w"])
+            h = max(int(root.winfo_reqheight()), 100)
+            root.geometry(f"{w}x{h}+{root.winfo_x()}+{root.winfo_y()}")
+        except Exception:
+            pass
+
+    def render_order_box(res: dict | None) -> str:
+        """action: 강조 2줄 박스 · hold: 흐린 보류 1줄 · none: 숨김. kind 반환."""
+        for ch in box.winfo_children():
+            ch.destroy()
+        info = format_order_box(res) if res is not None else {"kind": "none"}
+        kind = info.get("kind", "none")
+        if kind == "none":
+            box.pack_forget()
+            return kind
+        wrap_all = max(200, int(settings["window_w"]) - 20 - 16 - 4)
+        if kind == "hold":
+            box.config(bg="#0f172a", highlightbackground="#334155", highlightthickness=1)
+            lbl = tk.Label(box, text=info["notice"], font=font, bg="#0f172a", fg=MUTED,
+                           anchor="w", justify="left", wraplength=wrap_all, padx=8, pady=6)
+            lbl.pack(fill="x")
+            bind_drag(lbl)
+        else:
+            lvl_color = LEVEL_COLORS.get((res or {}).get("level", ""), "#475569")
+            box.config(bg="#1e293b", highlightbackground=lvl_color, highlightthickness=1)
+            grid = tk.Frame(box, bg="#1e293b")
+            grid.pack(fill="x", padx=8, pady=5)
+            grid.columnconfigure(1, weight=1)
+            val_wrap = max(160, int(settings["window_w"]) - 20 - 16 - 2 - 46)
+            row = 0
+            pairs = (
+                ("매수", "#4ade80", info["buy_main"], "#fde047", info["buy_sub"]),
+                ("매도", "#fb923c", info["sell_main"], "#f8fafc", info["sell_sub"]),
+            )
+            for idx, (tag_txt, tag_fg, val_txt, val_fg, sub_txt) in enumerate(pairs):
+                top = 5 if idx else 0
+                t = tk.Label(grid, text=tag_txt, font=font_act, bg="#1e293b", fg=tag_fg, anchor="nw")
+                t.grid(row=row, column=0, sticky="nw", padx=(0, 10), pady=(top, 0))
+                v = tk.Label(grid, text=val_txt, font=font_act, bg="#1e293b", fg=val_fg,
+                             anchor="w", justify="left", wraplength=val_wrap)
+                v.grid(row=row, column=1, sticky="w", pady=(top, 0))
+                bind_drag(t)
+                bind_drag(v)
+                row += 1
+                if sub_txt:
+                    s = tk.Label(grid, text=sub_txt, font=font_sm, bg="#1e293b", fg=MUTED,
+                                 anchor="w", justify="left", wraplength=val_wrap)
+                    s.grid(row=row, column=1, sticky="w")
+                    bind_drag(s)
+                    row += 1
+        if not box.winfo_ismapped():
+            box.pack(fill="x", padx=10, pady=(2, 4), before=body)
+        return kind
 
     def _update_rate_label() -> None:
         rates = state.get("rates") or {}
@@ -322,6 +509,10 @@ def main() -> None:
             lines.append(f"⚠ OCR 보정 행 {r.ratio_text} ({r.repair_kind or '보정'}) — 눈으로 확인")
         body.config(text="\n".join(lines) or "결과 없음",
                     fg=MUTED if result["level"] == "stale" else FG)
+        # 액션 박스가 보이면 아래 상세 줄은 흐리게 (액션 박스가 초점)
+        if render_order_box(result) == "action":
+            body.config(fg=MUTED)
+        fit_window()
 
     def reset_state() -> None:
         state["step"] = 0
@@ -337,6 +528,8 @@ def main() -> None:
             text=f"캡처 {settings['hotkey']} · 편집 {settings['edit_hotkey']} · 초기화 {settings['reset_hotkey']} · 종료 {settings['exit_hotkey']}",
             fg=MUTED,
         )
+        render_order_box(None)
+        fit_window()
 
     def on_capture_hotkey() -> None:
         if state["hidden"]:
@@ -346,6 +539,8 @@ def main() -> None:
         state["busy"] = True
         title.config(text="캡처 읽는 중...", fg="#eab308")
         dot.config(fg="#eab308")
+        render_order_box(None)
+        fit_window()
 
         def worker():
             try:
@@ -359,6 +554,8 @@ def main() -> None:
                     dot.config(fg="#ef4444")
                     title.config(text="캡처/OCR 실패", fg="#ef4444")
                     body.config(text=msg, fg="#fca5a5")
+                    render_order_box(None)
+                    fit_window()
                 root.after(0, on_err)
                 return
 
@@ -368,6 +565,8 @@ def main() -> None:
                     dot.config(fg="#eab308")
                     title.config(text=f"비율창 미감지 — 다시 {settings['hotkey'].upper()}", fg="#eab308")
                     body.config(text="시장 비율 팝업을 열고 다시 눌러 주세요.", fg=MUTED)
+                    render_order_box(None)
+                    fit_window()
                     return
 
                 if state["step"] in (0, 2):
@@ -383,6 +582,8 @@ def main() -> None:
                         text=f"읽힌 품목: {meta.request_item or '?'} ← {meta.hold_item or '?'} ({len(rows)}줄)",
                         fg=FG,
                     )
+                    render_order_box(None)
+                    fit_window()
                 else:
                     state["step"] = 2
                     state["sell_rows"] = rows
@@ -628,6 +829,7 @@ def main() -> None:
     threading.Thread(target=_fetch_rate_bg, daemon=True).start()
     root.deiconify()
     root.lift()
+    fit_window()
     root.update()
     # 창이 확실히 표시된 뒤 클릭 통과 적용 (LWA_ALPHA 유지)
     set_click_through(root, enabled=True, opacity=float(settings["opacity"]))

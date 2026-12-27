@@ -269,7 +269,8 @@ def evaluate(
                 "reason": f"재고를 읽지 못한 행 {missing}줄이 있어 판정을 멈췄어요."}
 
     buy_tiers = [
-        {"per_item": r.right / r.left, "remain": _buy_capacity_items(r, cfg.stock_unit_mode)}
+        {"per_item": r.right / r.left, "remain": _buy_capacity_items(r, cfg.stock_unit_mode),
+         "ratio": r.ratio_text}
         for r in usable_buy if (r.stock or 0) > 0 and r.left > 0
     ]
     sell_tiers = []
@@ -281,6 +282,7 @@ def evaluate(
             "unit_req": r.left,                     # 1회 체결로 받는 B 개수 (예: 18:1 → 18)
             "unit_items": r.right,                  # 1회 체결에 내주는 X 개수 (예: 18:1 → 1)
             "remain_exec": int(cap_req // r.left),  # 남은 체결 횟수
+            "ratio": r.ratio_text,
         })
     if not buy_tiers or not sell_tiers:
         return {**base, "level": "pass", "banner": "PASS · 계산 불가",
@@ -309,6 +311,7 @@ def evaluate(
             # 매수 호가 싼 구간부터 정수 아이템 소비
             remain_need = need_items
             cost_exact = 0.0
+            buy_lots: list[dict] = []       # 이번 회차에 실제로 사는 호가 단(들): 단가·수량·원문 비율
             snapshot = [t["remain"] for t in buy_tiers]
             for bt in buy_tiers:
                 if remain_need <= 0:
@@ -316,6 +319,7 @@ def evaluate(
                 take = min(remain_need, bt["remain"])
                 if take > 0:
                     cost_exact += take * bt["per_item"]
+                    buy_lots.append({"per_item": bt["per_item"], "qty": take, "ratio": bt.get("ratio", "")})
                     bt["remain"] -= take
                     remain_need -= take
             if remain_need > 0:
@@ -349,6 +353,10 @@ def evaluate(
                 "cycle": cycle_no,
                 "need_items": need_items,
                 "cum_items": cum_items,
+                "buy_lots": buy_lots,              # 이 회차 매수 호가 분할 (주문 액션 박스용)
+                "sell_req": tier["unit_req"],      # 이 회차 매도로 받는 B 수량
+                "sell_items": need_items,          # 이 회차 매도로 내주는 X 수량
+                "sell_ratio": tier.get("ratio", ""),
                 "step_cost_ex": step_cost,
                 "step_profit_ex": step_profit,
                 "cum_cost_ex": cum_cost,

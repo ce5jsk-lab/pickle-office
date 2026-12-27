@@ -9,6 +9,7 @@ from engine import (
     CaptureMeta, EngineConfig, Row, STOCK_MODE_TRADE_UNITS, evaluate,
     resolve_rate,
 )
+from overlay import format_order_box
 
 NOW = 1_800_000_000.0
 
@@ -658,6 +659,215 @@ class TestOcrNameBridge(unittest.TestCase):
         # validate_pair 유사도 0.55 기준 유지: 0.55 미만은 차단
         from difflib import SequenceMatcher
         self.assertLess(SequenceMatcher(None, "신비한합금", "재빠른합금").ratio(), 0.55)
+
+
+class TestOrderBox(unittest.TestCase):
+    """주문 액션 박스(format_order_box) — 매수·매도 2줄 핵심 주문 표기."""
+
+    RATES = {"div_ex": 350, "div_chaos": 23.6, "chaos_ex": 15.3}
+    ESSENCE_BUY = meta("완벽한 가속의 에센스", "엑잘티드 오브")
+    ESSENCE_SELL = meta("신성한 오브", "완벽한 가속의 에센스")
+
+    def test_screenshot_three_round_multi_price_buy(self):
+        # 승권 님 실게임 스샷 재현: 24×11 · 26×11 · 28×11 엑 매수 → 1디당 11개로 3회 매도
+        r = evaluate([Row(1, 24, 11), Row(1, 26, 11), Row(1, 28, 11)], [Row(1, 11, 3)], 360,
+                     EngineConfig(), self.ESSENCE_BUY, self.ESSENCE_SELL, now=NOW)
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("3바퀴", r["banner"])
+        self.assertEqual(r["best"]["cum_cost_ex"], 858)
+        self.assertAlmostEqual(r["profit_ex"], 222)
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "action")
+        self.assertEqual(ob["buy_main"], "총 33개 · 858엑")
+        self.assertEqual(ob["buy_sub"], "24×11 · 26×11 · 28×11")
+        self.assertEqual(ob["sell_main"], "33개 → 3디")
+        self.assertEqual(ob["sell_sub"], "1디당 11개")
+        self.assertEqual((ob["items"], ob["cost"], ob["receive"]), (33, 858.0, 3.0))
+        self.assertEqual(ob["notice"], "")
+
+    def test_single_price_warn_and_go_single_line(self):
+        # 단일 호가 WARN (1바퀴): 23엑×11개 = 253엑 → 1디
+        r = evaluate([Row(1, 23, 100)], [Row(1, 11, 1)], 350, EngineConfig(),
+                     GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("1바퀴", r["banner"])
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "action")
+        self.assertEqual(ob["buy_main"], "11개 × 23엑 = 253엑")
+        self.assertEqual(ob["buy_sub"], "")
+        self.assertEqual(ob["sell_main"], "11개 → 1디")
+        self.assertEqual(ob["sell_sub"], "1디당 11개")
+
+        # 단일 호가 GO (9바퀴): 18엑×99개 = 1,782엑 → 9디
+        r2 = evaluate([Row(1, 18, 100)], [Row(1, 11, 10)], 350, EngineConfig(),
+                      GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r2["level"], "go")
+        ob2 = format_order_box(r2)
+        self.assertEqual(ob2["kind"], "action")
+        self.assertEqual(ob2["buy_main"], "99개 × 18엑 = 1,782엑")
+        self.assertEqual(ob2["buy_sub"], "")
+        self.assertEqual(ob2["sell_main"], "99개 → 9디")
+        self.assertEqual(ob2["sell_sub"], "1디당 11개")
+
+    def test_pass_blocked_no_order_numbers_only_hold_notice(self):
+        # 적자 PASS
+        r = evaluate([Row(1, 40, 100)], [Row(1, 11, 10)], 350, EngineConfig(),
+                     GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r["level"], "pass")
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "hold")
+        self.assertEqual(ob["notice"], "주문 보류 — PASS · 적자")
+        self.assertEqual((ob["buy_main"], ob["sell_main"], ob["buy_sub"], ob["sell_sub"]), ("", "", "", ""))
+        self.assertEqual((ob["items"], ob["cost"], ob["receive"]), (0, 0.0, 0.0))
+
+        # 골드·수익 미달 PASS (best 는 있지만 판정이 PASS → 숫자 미노출)
+        r2 = evaluate([Row(1, 25, 100)], [Row(1, 11, 1)], 300, EngineConfig(),
+                      GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r2["level"], "pass")
+        self.assertIsNotNone(r2["best"])
+        ob2 = format_order_box(r2)
+        self.assertEqual(ob2["kind"], "hold")
+        self.assertEqual(ob2["notice"], "주문 보류 — PASS · 골드·수익 미달")
+        self.assertEqual(ob2["buy_main"], "")
+
+        # 계산 불가 PASS (행 없음)
+        r3 = evaluate([], [], 350, EngineConfig(), GOOD_BUY, GOOD_SELL, now=NOW)
+        ob3 = format_order_box(r3)
+        self.assertEqual(ob3["kind"], "hold")
+        self.assertEqual(ob3["notice"], "주문 보류 — PASS · 계산 불가")
+
+        # 품목 불일치 차단
+        r4 = evaluate([Row(1, 18, 100)], [Row(1, 11, 10)], 350, EngineConfig(),
+                      GOOD_BUY, meta("신성한 오브", "재빠른 합금"), now=NOW)
+        self.assertEqual(r4["level"], "blocked")
+        ob4 = format_order_box(r4)
+        self.assertEqual(ob4["kind"], "hold")
+        self.assertEqual(ob4["notice"], "주문 보류 — 차단 · 품목/방향 확인")
+        self.assertEqual(ob4["sell_main"], "")
+
+    def test_stale_rate_fail_and_ocr_risk_hold(self):
+        # 오래된 가격(stale) → best 가 있어도 주문 숫자 미노출
+        r = evaluate([Row(1, 18, 100)], [Row(1, 11, 10)], 350, EngineConfig(),
+                     meta("신비한 합금", "엑잘티드 오브", at=NOW - 61), GOOD_SELL, now=NOW)
+        self.assertEqual(r["level"], "stale")
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "hold")
+        self.assertEqual(ob["notice"], "주문 보류 — 오래된 가격 · 재캡처")
+        self.assertEqual(ob["buy_main"], "")
+
+        # 환율 조회 실패(warn, best 없음)
+        r2 = evaluate([Row(1, 18, 100)], [Row(1, 11, 10)], None, EngineConfig(),
+                      GOOD_BUY, GOOD_SELL, now=NOW)
+        ob2 = format_order_box(r2)
+        self.assertEqual(ob2["kind"], "hold")
+        self.assertEqual(ob2["notice"], "주문 보류 — 환율 조회 실패 · 수동 입력 필요")
+
+        # OCR 오독 의심(warn, 마진 500% 초과) → 숫자 미노출
+        r3 = evaluate([Row(1, 1, 100)], [Row(1, 11, 10)], 350, EngineConfig(),
+                      GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r3["level"], "warn")
+        self.assertIn("OCR 오독 의심", r3["banner"])
+        ob3 = format_order_box(r3)
+        self.assertEqual(ob3["kind"], "hold")
+        self.assertEqual(ob3["notice"], "주문 보류 — OCR 오독 의심 · 확인")
+        self.assertEqual(ob3["buy_main"], "")
+
+    def test_full_currency_units_action_text(self):
+        rates = self.RATES
+        # 엑 → 카 (보유 엑잘, 매도 요청 카오스): 10엑×20개 = 200엑 → 30카 (2개당 3카)
+        r = evaluate([Row(1, 10, 100)], [Row(3, 2, 30)], None, EngineConfig(),
+                     meta("신비한 합금", "엑잘티드 오브"), meta("카오스 오브", "신비한 합금"),
+                     now=NOW, rates=rates)
+        self.assertEqual(r["level"], "go")
+        ob = format_order_box(r)
+        self.assertEqual((ob["kind"], ob["buy_main"], ob["sell_main"], ob["sell_sub"]),
+                         ("action", "20개 × 10엑 = 200엑", "20개 → 30카", "2개당 3카"))
+
+        # 디 → 엑 (보유 신성한, 매도 요청 엑잘티드): 0.05디×2개 = 0.1디 → 100엑 (1개당 50엑)
+        r2 = evaluate([Row(20, 1, 100)], [Row(50, 1, 100)], None, EngineConfig(),
+                      meta("신비한 합금", "신성한 오브"), meta("엑잘티드 오브", "신비한 합금"),
+                      now=NOW, rates=rates)
+        self.assertEqual(r2["level"], "warn")
+        self.assertEqual(r2["unit"], "디")
+        ob2 = format_order_box(r2)
+        self.assertEqual(ob2["kind"], "action")
+        self.assertEqual(ob2["buy_main"], "2개 × 0.05디 = 0.1디")
+        self.assertEqual(ob2["sell_main"], "2개 → 100엑")
+        self.assertEqual(ob2["sell_sub"], "1개당 50엑")
+
+        # 디 → 카 (보유 신성한, 매도 요청 카오스): 0.05디×30개 = 1.5디 → 39카 (10개당 13카)
+        r3 = evaluate([Row(20, 1, 100)], [Row(13, 10, 50)], None, EngineConfig(),
+                      meta("신비한 합금", "신성한 오브"), meta("카오스 오브", "신비한 합금"),
+                      now=NOW, rates=rates)
+        self.assertEqual(r3["level"], "warn")
+        ob3 = format_order_box(r3)
+        self.assertEqual(ob3["buy_main"], "30개 × 0.05디 = 1.5디")
+        self.assertEqual(ob3["sell_main"], "30개 → 39카")
+        self.assertEqual(ob3["sell_sub"], "10개당 13카")
+
+        # 카 → 카 같은 화폐 왕복: 1.1카×70개 = 77카 → 91카 (10개당 13카)
+        r4 = evaluate([Row(10, 11, 100)], [Row(13, 10, 100)], None, EngineConfig(),
+                      meta("신비한 합금", "카오스 오브"), meta("카오스 오브", "신비한 합금"),
+                      now=NOW, rates=rates)
+        self.assertEqual(r4["level"], "go")
+        ob4 = format_order_box(r4)
+        self.assertEqual(ob4["buy_main"], "70개 × 1.1카 = 77카")
+        self.assertEqual(ob4["sell_main"], "70개 → 91카")
+        self.assertEqual(ob4["sell_sub"], "10개당 13카")
+
+    def test_fractional_price_ceil_shows_total_plus_lot_sub(self):
+        # 2:35 비율 → 17.5엑×11개 = 192.5엑 → 엑잘 정수 올림 193엑: 곱셈식 대신 총액 + 호가 보조줄
+        cfg = EngineConfig(stock_unit_mode=STOCK_MODE_TRADE_UNITS)
+        r = evaluate([Row(2, 35, 10)], [Row(1, 11, 5)], 350, cfg, GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r["level"], "go")
+        self.assertEqual(r["best"]["cum_cost_ex"], 193)
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "action")
+        self.assertEqual(ob["buy_main"], "총 11개 · 193엑")
+        self.assertEqual(ob["buy_sub"], "17.5×11")
+        self.assertEqual(ob["sell_main"], "11개 → 1디")
+        self.assertEqual(ob["sell_sub"], "1디당 11개")
+
+    def test_multi_sell_ratio_groups(self):
+        # 매도 호가가 두 단: 1디당 11개 ×1회 + 1디당 12개 ×1회 → 23개 → 2디
+        r = evaluate([Row(1, 10, 100)], [Row(1, 11, 1), Row(1, 12, 1)], 350, EngineConfig(),
+                     GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r["level"], "go")
+        ob = format_order_box(r)
+        self.assertEqual(ob["buy_main"], "23개 × 10엑 = 230엑")
+        self.assertEqual(ob["sell_main"], "총 23개 → 2디")
+        self.assertEqual(ob["sell_sub"], "1디당 11개 주문 1회 · 1디당 12개 주문 1회")
+        self.assertEqual((ob["items"], ob["cost"], ob["receive"]), (23, 230.0, 2.0))
+
+    def test_best_cycle_only_excludes_losing_extra_round(self):
+        # 2회차는 적자(350-440) → cycles 에는 남지만 best=1 → 액션 박스는 1바퀴분만
+        r = evaluate([Row(1, 10, 11), Row(1, 40, 100)], [Row(1, 11, 10)], 350, EngineConfig(),
+                     GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r["level"], "go")
+        self.assertEqual(len(r["cycles"]), 2)
+        self.assertEqual(r["best"]["cycle"], 1)
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "action")
+        self.assertEqual(ob["items"], 11)
+        self.assertEqual(ob["cost"], 110.0)
+        self.assertEqual(ob["buy_main"], "11개 × 10엑 = 110엑")
+        self.assertEqual(ob["sell_main"], "11개 → 1디")
+
+    def test_none_and_missing_cycles(self):
+        self.assertEqual(format_order_box(None)["kind"], "none")
+        self.assertEqual(format_order_box({})["kind"], "hold")
+        ob = format_order_box({"level": "go", "banner": "GO", "best": {"cycle": 1}, "cycles": []})
+        self.assertEqual(ob["kind"], "hold")
+        self.assertEqual(ob["notice"], "주문 보류 — 계산 회차 없음")
+
+    def test_cycle_exposes_buy_lots_and_sell_fields(self):
+        # 액션 박스 근거가 되는 회차별 실수치 필드
+        r = evaluate([Row(1, 24, 11), Row(1, 26, 11)], [Row(1, 11, 2)], 360, EngineConfig(),
+                     self.ESSENCE_BUY, self.ESSENCE_SELL, now=NOW)
+        c1, c2 = r["cycles"]
+        self.assertEqual(c1["buy_lots"], [{"per_item": 24.0, "qty": 11, "ratio": "1:24"}])
+        self.assertEqual(c2["buy_lots"], [{"per_item": 26.0, "qty": 11, "ratio": "1:26"}])
+        self.assertEqual((c1["sell_req"], c1["sell_items"], c1["sell_ratio"]), (1, 11, "1:11"))
 
 
 if __name__ == "__main__":
