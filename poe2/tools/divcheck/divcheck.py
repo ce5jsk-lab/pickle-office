@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.3.9"
+VERSION = "0.4.0"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -200,10 +200,10 @@ def main():
     import queue, threading
     from pynput import keyboard
     q=queue.Queue(); captures=[]; last=[None]
-    root=tk.Tk(); root.title(f"호가 읽기 v{VERSION} | F9 캡처 | F10 종료"); root.attributes("-topmost",True)
-    label=tk.Label(root,text="매수 화면에서 F9, 매도 화면에서 F9를 누르세요.",justify="left",font=("Malgun Gothic",11))
+    root=tk.Tk(); root.configure(bg="#1a1a2e"); root.title(f"호가 읽기 v{VERSION} | F9 캡처 | F10 종료"); root.attributes("-topmost",True)
+    label=tk.Label(root,text="매수 화면에서 F9, 매도 화면에서 F9를 누르세요.",justify="left",font=("Malgun Gothic",12),bg="#1a1a2e",fg="#e8e8f0")
     label.pack(padx=16,pady=12)
-    tk.Label(root,text="환율(디바인1=엑잘)").pack()
+    tk.Label(root,text="환율(디바인1=엑잘)",bg="#1a1a2e",fg="#a0a0b8").pack()
     rate_entry=tk.Entry(root,width=14); rate_entry.insert(0,"340"); rate_entry.pack()
     recalc=lambda *_: None
     def poll():
