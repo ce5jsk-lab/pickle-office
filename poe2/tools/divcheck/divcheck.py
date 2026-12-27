@@ -116,6 +116,11 @@ def parse_lines(lines):
             }
         )
     if not rows:
+        for line in lines:
+            ns=[float(x) if "." in x else int(x) for x in re.findall(r"\d+(?:\.\d+)?", line)]
+            if len(ns)>=3 and ns[0]==1:
+                rows.append({"raw":line,"ratio":f"1:{ns[1]}","fraction":f"1:{ns[1]}","stock_units":int(ns[2])})
+    if not rows:
         nums=[]
         for line in lines:
             nums += [float(x) if "." in x else int(x) for x in re.findall(r"\d+(?:\.\d+)?", line)]
