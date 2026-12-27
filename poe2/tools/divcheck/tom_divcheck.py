@@ -27,10 +27,10 @@ import urllib.parse
 import urllib.request
 from fractions import Fraction
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
-# 가운데 시장 비율 팝업 영역 (화면 비율 기준: 16:9 / 1776x999 대응)
-REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
+# 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
+REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
 HOTKEY = "ctrl+s"
 HOTKEY_PYNPUT = "<ctrl>+s"
 EXIT_HOTKEY = "f10"
@@ -344,6 +344,8 @@ def format_report(buy_rows, sell_rows, buy_lt, sell_lt, rate_ex_per_div):
 
     if res["best_cycle"]:
         b = res["best_cycle"]
+        if b["cum_margin_pct"] > 500:
+            lines.append("⚠️ OCR 오독 의심 (마진 +500% 초과)! 위 매수/매도 비율을 눈으로 확인하세요.")
         lines.append(
             f"★ 권장 최대 {b['cycle']}바퀴 (총 {b['cum_items']}개): "
             f"원가 {b['cum_cost_ex']:.0f}엑 → {b['cum_rev_ex']:.0f}엑 = +{b['cum_profit_ex']:.0f}엑 (+{b['cum_margin_pct']:.1f}%)"
