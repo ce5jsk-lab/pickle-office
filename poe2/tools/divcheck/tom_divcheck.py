@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 from fractions import Fraction
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 
 # 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
 REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
@@ -330,11 +330,18 @@ def evaluate_cycles(buy_rows, sell_rows, rate_ex_per_div):
 
 
 def format_report(buy_rows, sell_rows, buy_lt, sell_lt, rate_ex_per_div):
+    missing_b = sum(1 for r in buy_rows if r.get("stock_units") is None)
+    missing_s = sum(1 for r in sell_rows if r.get("stock_units") is None)
+    repaired_cnt = sum(1 for r in buy_rows + sell_rows if r.get("repaired_decimal"))
     res = evaluate_cycles(buy_rows, sell_rows, rate_ex_per_div)
     lines = [
         f"공개 재고: 매수 {res['total_buy_stock']}개 (제외 '<' {len(buy_lt)}줄) / 매도 {res['total_sell_div']}디 (제외 '<' {len(sell_lt)}줄)",
         f"환율: 1디 = {rate_ex_per_div:g}엑",
     ]
+    if missing_b or missing_s:
+        lines.append(f"⚠️ 재고 누락 감지 (매수 {missing_b}줄 / 매도 {missing_s}줄)! 재캡처 또는 눈으로 확인하세요.")
+    if repaired_cnt:
+        lines.append(f"ℹ️ 소수점 누락 자동 복원 {repaired_cnt}건 (비율 확인 권장)")
     if buy_rows:
         lines.append("매수호가: " + ", ".join(f"{r['ratio']}({r['stock_units']})" for r in buy_rows[:5]))
     if sell_rows:
@@ -418,29 +425,62 @@ def _ocr_stock_row_patch(full_bw_png, target_y, row_h=68):
     except Exception:
         pass
 
-    # 2) Windows OCR 우회: 숫자 이미지를 2번 복제 (예: '2' -> '22', '7' -> '77')
-    gap = 12
-    doubled = Image.new("L", (tight.width * 2 + gap + 60, tight.height + 40), 255)
-    doubled.paste(tight, (30, 20))
-    doubled.paste(tight, (30 + tight.width + gap, 20))
-    buf = io.BytesIO()
-    doubled.save(buf, format="PNG")
-    try:
-        words = asyncio.run(ocr_windows(buf.getvalue()))
-        txt = "".join(str(w[-1]).strip() for w in words).replace(",", "").replace(" ", "")
-        txt = txt.replace("O", "0").replace("o", "0").replace("l", "1").replace("I", "1")
-        digits = re.sub(r"\D", "", txt)
-        if len(digits) == 2 and digits[0] == digits[1]:
-            return int(digits[0])
-        if len(digits) >= 2 and len(digits) % 2 == 0:
-            half = len(digits) // 2
-            if digits[:half] == digits[half:]:
-                return int(digits[:half])
-        if digits:
-            return int(digits)
-    except Exception:
-        pass
+    # 2) Windows OCR 우회: 숫자 이미지를 2번/3번 복제 (예: '5' -> '55', '555')
+    # gap을 글자 폭의 45%(최소 24px)로 넉넉히 띄워 서로 붙지 않게 한다.
+    for reps in (2, 3):
+        gap = max(24, int(tight.width * 0.45))
+        w_tot = tight.width * reps + gap * (reps - 1) + 80
+        canvas = Image.new("L", (w_tot, tight.height + 60), 255)
+        for i in range(reps):
+            canvas.paste(tight, (40 + i * (tight.width + gap), 30))
+        buf = io.BytesIO()
+        canvas.save(buf, format="PNG")
+        try:
+            words = asyncio.run(ocr_windows(buf.getvalue()))
+            txt = "".join(str(w[-1]).strip() for w in words).replace(",", "").replace(" ", "")
+            txt = txt.replace("O", "0").replace("o", "0").replace("l", "1").replace("I", "1")
+            digits = re.sub(r"\D", "", txt)
+            if digits and len(digits) % reps == 0:
+                chunk = len(digits) // reps
+                part = digits[:chunk]
+                if part * reps == digits:
+                    return int(part)
+            if reps == 2 and digits:
+                return int(digits[0]) if len(digits) == 2 and digits[0] == digits[1] else int(digits)
+        except Exception:
+            pass
     return None
+
+
+def repair_missing_decimals(rows):
+    """OCR이 소수점을 놓쳐 '42.50'을 '4250'으로 읽은 경우를 이웃 행으로 자동 복원한다.
+
+    조건: right가 100 이상이고 100으로 나눈 값(right/100)이 앞/뒤 행 사이에 들어가며
+    (또는 앞/뒤 행 중 하나와 2배 이내로 맞물리면) 소수점 누락으로 복원하고 표시한다.
+    """
+    n = len(rows)
+    if n < 2:
+        return rows
+    for i, r in enumerate(rows):
+        if r.get("right", 0) >= 100 and r["right"] == int(r["right"]):
+            cand = r["right"] / 100.0
+            prev_v = rows[i - 1]["right"] if i > 0 else None
+            next_v = rows[i + 1]["right"] if i + 1 < n else None
+            ok = False
+            if prev_v is not None and next_v is not None:
+                lo, hi = min(prev_v, next_v), max(prev_v, next_v)
+                if lo <= cand <= hi and r["right"] > hi * 5:
+                    ok = True
+            elif prev_v is not None and prev_v * 0.5 <= cand <= prev_v * 2.0 and r["right"] > prev_v * 10:
+                ok = True
+            elif next_v is not None and next_v * 0.5 <= cand <= next_v * 2.0 and r["right"] > next_v * 10:
+                ok = True
+            if ok:
+                r["right"] = cand
+                r["per_item"] = cand / r["left"]
+                r["ratio"] = f"{r['left']:g}:{cand:.2f}"
+                r["repaired_decimal"] = True
+    return rows
 
 
 def _parse_single_col_stocks(words):
@@ -548,6 +588,7 @@ def run_once():
                         print(f"[v{VERSION}] PATCHED row '{r['raw']}' y={target_y:.1f} -> {patched}")
 
         print(f"[v{VERSION}] OCR raw:", raw)
+        repair_missing_decimals(rows)
         print(f"[v{VERSION}] parsed:", rows, "| excluded '<':", excluded)
         return rows, excluded
     except Exception as e:
