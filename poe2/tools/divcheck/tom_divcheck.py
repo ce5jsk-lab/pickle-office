@@ -27,10 +27,12 @@ import urllib.parse
 import urllib.request
 from fractions import Fraction
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 # 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
 REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
+BINARIZE_THRESHOLD = 135  # 흰 글씨만 검정으로 뽑고 회색 돌무늬 배경 + 검은 헤더 완전 제거
+SPLIT_X_RATIO = 0.50      # 좌(비율) / 우(재고) 열 분할 비율
 HOTKEY = "ctrl+s"
 HOTKEY_PYNPUT = "<ctrl>+s"
 EXIT_HOTKEY = "f10"
@@ -44,21 +46,17 @@ HEADER_WORDS = ("비율", "재고", "시장", "요청", "보유", "화폐", "교
 
 
 def preprocess_for_ocr(png_bytes):
-    """어두운 반투명 UI의 흰 글씨를 OCR이 잘 읽도록 확대 + 그레이스케일 + 대비 강화 + 반전."""
-    from PIL import Image, ImageEnhance, ImageOps
+    """흰 글씨만 남기고(threshold=135) 돌무늬 배경과 검은 헤더를 100% 흰색으로 날린 뒤 3배 확대."""
+    from PIL import Image
 
     img = Image.open(io.BytesIO(png_bytes)).convert("L")
-    img = img.resize((img.width * 3, img.height * 3), Image.LANCZOS)
-    img = ImageOps.autocontrast(img, cutoff=1)
-    img = ImageEnhance.Contrast(img).enhance(2.2)
-    # 배경이 어두우면(평균 밝기 < 128) 반전해서 검은 글씨/흰 배경으로 변환
-    hist = img.histogram()
-    total = sum(hist)
-    mean = sum(i * c for i, c in enumerate(hist)) / total if total else 128
-    if mean < 128:
-        img = ImageOps.invert(img)
+    bw = img.point(lambda p: 0 if p >= BINARIZE_THRESHOLD else 255)
+    bw = bw.resize((img.width * 3, img.height * 3), Image.NEAREST)
+    # OCR 여백 20px 추가 (가장자리 '<' / 끝자리 숫자 인식률 향상)
+    padded = Image.new("L", (bw.width + 40, bw.height + 40), 255)
+    padded.paste(bw, (20, 20))
     buf = io.BytesIO()
-    img.save(buf, format="PNG")
+    padded.save(buf, format="PNG")
     return buf.getvalue()
 
 
