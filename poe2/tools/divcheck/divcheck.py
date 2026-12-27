@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -191,20 +191,34 @@ def run_once():
         except Exception:
             lines = ocr_tesseract(png)
         open("last_capture.png","wb").write(png)
-        print(lines); rows=parse_lines(lines)
-        show_result(rows, error=None if rows else "OCR 원문: " + " | ".join(lines))
-    except Exception as e:  # 캡처·OCR 실패를 결과 창에 그대로 표시
-        show_result([], error=str(e))
+        print(lines); return parse_lines(lines)
+    except Exception as e:
+        print("캡처 실패:", e); return []
 
 
 def main():
+    import queue, threading
     from pynput import keyboard
-
-    print("버전 9")
-    print(f"대기 중. 게임에서 시장 비율 목록을 펼치고 {HOTKEY}를 누르세요. 종료는 F10.")
-    with keyboard.GlobalHotKeys({HOTKEY: run_once, "<f10>": lambda: (_ for _ in ()).throw(SystemExit)}) as h:
-        h.join()
-
+    q=queue.Queue(); captures=[]
+    root=tk.Tk(); root.title(f"호가 읽기 v{VERSION} | F9 캡처 | F10 종료"); root.attributes("-topmost",True)
+    label=tk.Label(root,text="매수 화면에서 F9, 매도 화면에서 F9를 누르세요.",justify="left",font=("Malgun Gothic",11))
+    label.pack(padx=16,pady=12)
+    def poll():
+        try:
+            rows=q.get_nowait()
+            captures.append(rows)
+            txt=f"캡처 {len(captures)}회: " + ", ".join(f"{r['ratio']} 재고{r['stock_units']}" for r in rows[:3])
+            if len(captures)>=2:
+                buy=float(captures[0][0]['ratio'].split(':')[1]); sell=float(captures[1][0]['ratio'].split(':')[1])
+                txt+=f"\n매수 비율 1:{buy} / 매도 비율 1:{sell}"
+                captures.clear()
+            label.config(text=txt)
+        except queue.Empty: pass
+        root.after(200,poll)
+    def on_f9():
+        threading.Thread(target=lambda: q.put(run_once()),daemon=True).start()
+    listener=keyboard.GlobalHotKeys({HOTKEY:on_f9,"<f10>":lambda: root.after(0,root.destroy)})
+    listener.start(); poll(); root.mainloop()
 
 if __name__ == "__main__":
     main()
