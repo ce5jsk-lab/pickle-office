@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.2.3"
+VERSION = "0.3.0"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -136,6 +136,16 @@ def parse_lines(lines):
     return rows
 
 
+
+def calc_arbitrage(buy_price, sell_price, exchange_rate, qty, gold_per=0):
+    """buy_price: 품목 1개 매수 통화량, sell_price: 품목 1개 매도 통화량,
+    exchange_rate: 매도 통화 1개 = 매수 통화 몇 개"""
+    cost = buy_price * qty
+    revenue = sell_price * qty * exchange_rate
+    profit = revenue - cost
+    return {"cost": cost, "revenue": revenue, "profit": profit,
+            "margin": profit / cost * 100 if cost else 0, "gold": gold_per * qty}
+
 def show_result(rows, error=None):
     root = tk.Tk()
     root.title(f"호가 읽기 v{VERSION} | F9 캡처 | F10 종료")
@@ -154,6 +164,22 @@ def show_result(rows, error=None):
         text = "\n".join(lines)
     tk.Label(root, text=text, justify="left", font=("Malgun Gothic", 11)).pack(padx=16, pady=12)
     tk.Button(root, text="종료 (F10)", command=root.destroy).pack(pady=8)
+    # 차익 계산 입력
+    frame=tk.Frame(root); frame.pack(padx=16,pady=8)
+    labels=["매수 단가","매도 단가","환율(매도통화1=매수통화)","수량","골드/개"]
+    entries=[]
+    for i,lab in enumerate(labels):
+        tk.Label(frame,text=lab).grid(row=i,column=0,sticky="e")
+        e=tk.Entry(frame,width=14); e.grid(row=i,column=1); entries.append(e)
+    result=tk.Label(root,text="",justify="left",font=("Malgun Gothic",11)); result.pack(padx=16,pady=8)
+    def do_calc():
+        try:
+            vals=[float(e.get() or 0) for e in entries]
+            r=calc_arbitrage(vals[0],vals[1],vals[2],vals[3],vals[4])
+            result.config(text=f"비용 {r['cost']:.1f} / 매출 {r['revenue']:.1f} / 이익 {r['profit']:.1f} ({r['margin']:.1f}%) / 골드 {r['gold']:.0f}" + ("\n차익 아님" if r['profit']<=0 else ""))
+        except Exception as ex:
+            result.config(text=f"입력 오류: {ex}")
+    tk.Button(root,text="차익 계산",command=do_calc).pack(pady=4)
     root.mainloop()
 
 
