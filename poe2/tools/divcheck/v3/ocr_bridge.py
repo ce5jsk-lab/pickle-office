@@ -22,8 +22,8 @@ import tom_divcheck as td  # noqa: E402
 from engine import CaptureMeta, Row  # noqa: E402
 
 # 2048x1144 인게임 화폐 교환소 실측 비율 (아이콘·테두리 제외 순수 텍스트만)
-REQ_NAME_REGION = {"left": 0.160, "top": 0.218, "width": 0.095, "height": 0.036}
-OFF_NAME_REGION = {"left": 0.412, "top": 0.218, "width": 0.095, "height": 0.036}
+REQ_NAME_REGION = {"left": 0.165, "top": 0.218, "width": 0.095, "height": 0.036}
+OFF_NAME_REGION = {"left": 0.422, "top": 0.218, "width": 0.092, "height": 0.036}
 
 DIVINE_ID = "Metadata/Items/Currency/CurrencyModValues"
 EXALT_ID = "Metadata/Items/Currency/CurrencyAddModToRare"
@@ -63,9 +63,17 @@ def _ocr_name_sync(raw_png: bytes) -> str:
     words = asyncio.run(td.ocr_windows(pre))
     words.sort(key=lambda w: w[1])
     text = " ".join(w[3].strip() for w in words if w[3].strip())
-    # 불필요한 숫자/기호 잔여 제거
-    text = "".join(ch for ch in text if ch.isalnum() or ch == " ").strip()
-    return " ".join(text.split())
+    # 한글·영문·숫자·공백만 남김 (아이콘 테두리에서 튀어나온 한자 노이즈 제거)
+    text = "".join(
+        ch for ch in text
+        if ("\uac00" <= ch <= "\ud7a3") or (ch.isascii() and (ch.isalnum() or ch == " "))
+    ).strip()
+    cleaned = " ".join(text.split())
+    # 핵심 화폐명 정규화 (아이콘 잔여 1글자 노이즈 방어)
+    for canon in ("엑잘티드 오브", "신성한 오브", "카오스 오브"):
+        if canon in cleaned:
+            return canon
+    return cleaned
 
 
 def _to_engine_rows(parsed_rows: list[dict], lt_rows: list[dict]) -> list[Row]:

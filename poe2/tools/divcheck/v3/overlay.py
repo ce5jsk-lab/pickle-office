@@ -141,7 +141,7 @@ def main() -> None:
     root.overrideredirect(True)
     root.attributes("-topmost", True)
     root.attributes("-alpha", float(settings["opacity"]))
-    root.geometry(f"{settings['window_w']}x136+{settings['window_x']}+{settings['window_y']}")
+    root.geometry(f"{settings['window_w']}x172+{settings['window_x']}+{settings['window_y']}")
     root.title("환차익 오버레이 v3")
 
     state: dict = {
