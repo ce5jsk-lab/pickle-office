@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -91,7 +91,7 @@ def parse_lines(lines):
         lines_sorted=sorted(lines)
         groups=[]
         for y,x,t in lines_sorted:
-            if groups and abs(y-groups[-1][0])<15: groups[-1][1].append((x,t))
+            if groups and abs(y-groups[-1][0])<25: groups[-1][1].append((x,t))
             else: groups.append([y,[(x,t)]])
         text_lines=[" ".join(t for x,t in sorted(g[1])) for g in groups]
         # 헤더 줄(재고 글자 포함) 제거
