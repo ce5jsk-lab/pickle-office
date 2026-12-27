@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.3.6"
+VERSION = "0.3.7"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -240,7 +240,7 @@ def main():
                         if rem<=0: break
                     if rem>0 or c*rate-cost<=0: break
                     cycles=c
-            warn=f"\n이익 사이클 {cycles}회까지" if cycles else "\n이익 사이클 없음"
+            warn=f"\n이익 사이클 {cycles}회까지" if cycles else "\n한 사이클 불가"
             label.config(text=f"매수 1:{buy:g} 재고{bs} / 매도 1:{sell:g} 재고{ss} / 환율 {rate:g}\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%){warn}")
     rate_entry.bind("<KeyRelease>",recalc)
     def swap():
