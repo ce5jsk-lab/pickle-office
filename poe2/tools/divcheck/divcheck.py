@@ -19,6 +19,8 @@ from fractions import Fraction
 # 가운데 팝업 영역 (화면 비율 기준, 실제 화면으로 조정 필요)
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
+EXIT_HOTKEY = "<f10>"
+VERSION = "0.2.0"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -116,7 +118,7 @@ def parse_lines(lines):
 
 def show_result(rows, error=None):
     root = tk.Tk()
-    root.title("호가 읽기 결과")
+    root.title(f"호가 읽기 v{VERSION} | F9 캡처 | F10 종료")
     root.attributes("-topmost", True)
     if error:
         text = f"읽기 실패: {error}"
@@ -131,7 +133,7 @@ def show_result(rows, error=None):
         lines.append("비율 방향은 화면 라벨 확정 전까지 미확인입니다.")
         text = "\n".join(lines)
     tk.Label(root, text=text, justify="left", font=("Malgun Gothic", 11)).pack(padx=16, pady=12)
-    tk.Button(root, text="닫기", command=root.destroy).pack(pady=8)
+    tk.Button(root, text="종료 (F10)", command=root.destroy).pack(pady=8)
     root.mainloop()
 
 
