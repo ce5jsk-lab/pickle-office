@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.3.5"
+VERSION = "0.3.6"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -217,7 +217,7 @@ def main():
                 txt+=f"\n매수 1:{buy:g} / 매도 1:{sell:g} / 환율 {rate:g}"
                 txt+=f"\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%)"
                 if r['profit']<=0: txt+="\n차익 아님"
-                last[0]=(buy,sell,captures[0][0]['stock_units'],captures[1][0]['stock_units']); captures.clear()
+                last[0]=(buy,sell,captures[0][0]['stock_units'],captures[1][0]['stock_units'],captures[0],captures[1]); captures.clear()
             label.config(text=txt)
         except queue.Empty: pass
         root.after(200,poll)
@@ -227,7 +227,20 @@ def main():
         if last[0]:
             buy,sell,bs,ss=last[0][:4] if len(last[0])>2 else (*last[0],None,None); rate=float(rate_entry.get() or 340)
             r=calc_arbitrage(buy,1/sell,rate,sell)
-            warn="\n주의: 재고 얇음" if (bs is not None and bs<5) or (ss is not None and ss<5) else ""
+            cycles=0
+            if len(last[0])>4:
+                buy_rows=[(float(r['ratio'].split(':')[1]),r['stock_units'] or 0) for r in last[0][4]]
+                sell_rows=[(float(r['ratio'].split(':')[1]),r['stock_units'] or 0) for r in last[0][5]]
+                # 매도 재고 단위만큼 사이클, 매수 비용은 호가 깊이 평균
+                total_sell_units=sum(u for _,u in sell_rows)
+                for c in range(1,total_sell_units+1):
+                    need=sell*c; cost=0; rem=need
+                    for price,units in buy_rows:
+                        take=min(rem,units); cost+=take*price; rem-=take
+                        if rem<=0: break
+                    if rem>0 or c*rate-cost<=0: break
+                    cycles=c
+            warn=f"\n이익 사이클 {cycles}회까지" if cycles else "\n이익 사이클 없음"
             label.config(text=f"매수 1:{buy:g} 재고{bs} / 매도 1:{sell:g} 재고{ss} / 환율 {rate:g}\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%){warn}")
     rate_entry.bind("<KeyRelease>",recalc)
     def swap():
