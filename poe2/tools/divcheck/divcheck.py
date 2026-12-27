@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.34}
 HOTKEY = "<ctrl>+s"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.5.2"
+VERSION = "0.5.3"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -262,8 +262,8 @@ def main():
                         take=min(rem,units); cost+=take*price; rem-=take
                         if rem<=0: break
                     if rem>0 or c*rate-cost<=0: break
-                    cycles=c; cycle_profits.append(c*rate-cost)
-            warn=f"\n이익 사이클 {cycles}회까지 누적 {cycle_profits[-1]:.0f} / 골드 약 {r['cost']*120:,.0f}" if cycle_profits else "\n한 사이클 불가" if cycles else "\n한 사이클 불가"
+                    cycles=c; cycle_profits.append((c*rate-cost)/cost*100 if cost else 0)
+            warn="\n"+" / ".join(f"{i+1}회 {v:.0f}%" for i,v in enumerate(cycle_profits))+f" / 골드 약 {r['cost']*120:,.0f}" if cycle_profits else "\n한 사이클 불가" if cycles else "\n한 사이클 불가"
             label.config(text=f"매수 1:{buy:g} 재고{bs} / 매도 1:{sell:g} 재고{ss} / 환율 {rate:g}\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%){warn}")
     recalc=_recalc
     rate_entry.bind("<KeyRelease>",recalc)
