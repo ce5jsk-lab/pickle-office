@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 from fractions import Fraction
 
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 
 # 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
 REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
@@ -853,6 +853,11 @@ def main():
     def reset():
         captures.clear()
         last[0] = None
+        while not q.empty():
+            try:
+                q.get_nowait()
+            except Exception:
+                break
         _apply_view(
             "#334155",
             f"tom_divcheck v{VERSION} 대기 중",
@@ -866,25 +871,41 @@ def main():
 
     def poll():
         try:
-            rows, excluded = q.get_nowait()
-            captures.append((rows, excluded))
-            if len(captures) == 1:
-                preview = ", ".join(f"{r['ratio']}({r['stock_units']})" for r in rows[:5]) or "인식 실패"
-                _apply_view(
-                    "#38bdf8",
-                    "1/2 캡처 완료 — 반대 화면 Ctrl+S!",
-                    preview,
-                    f"제외 '<' {len(excluded)}줄",
-                    "",
-                )
-            else:
-                (b_rows, b_lt), (s_rows, s_lt) = captures[0], captures[1]
-                captures.clear()
-                last[0] = (b_rows, s_rows, b_lt, s_lt)
-                recalc()
-        except queue.Empty:
-            pass
-        root.after(150, poll)
+            try:
+                rows, excluded = q.get_nowait()
+            except queue.Empty:
+                rows, excluded = None, None
+
+            if rows is not None:
+                if not rows:
+                    _apply_view(
+                        "#facc15",
+                        "⚠️ 비율창 인식 실패 — 다시 Ctrl+S!",
+                        "호가창이 열린 상태에서 눌러 주세요.",
+                        f"현재 저장: {len(captures)}/2회 (빈 캡처 무시됨)",
+                        "",
+                    )
+                else:
+                    captures.append((rows, excluded))
+                    if len(captures) == 1:
+                        preview = ", ".join(f"{r['ratio']}({r['stock_units']})" for r in rows[:5])
+                        _apply_view(
+                            "#38bdf8",
+                            "1/2 캡처 완료 — 반대 화면 Ctrl+S!",
+                            preview,
+                            f"제외 '<' {len(excluded)}줄",
+                            "",
+                        )
+                    else:
+                        (b_rows, b_lt), (s_rows, s_lt) = captures[0], captures[1]
+                        captures.clear()
+                        last[0] = (b_rows, s_rows, b_lt, s_lt)
+                        recalc()
+        except Exception as ex:
+            print(f"[v{VERSION}] poll err:", ex)
+            _apply_view("#ef4444", "⚠️ 일시 오류 — 다시 Ctrl+S", str(ex)[:60], "", "")
+        finally:
+            root.after(150, poll)
 
     def on_capture():
         threading.Thread(target=lambda: q.put(run_once()), daemon=True).start()
