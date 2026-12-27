@@ -103,19 +103,25 @@ def enable_dpi_awareness() -> None:
             pass
 
 
-def set_click_through(window, enabled: bool) -> bool:
+def set_click_through(window, enabled: bool, opacity: float = 0.94) -> bool:
+    """Windows 클릭 통과 토글. tkinter 창이 투명하게 사라지지 않도록 update + LayeredWindowAttributes를 보장한다."""
     try:
         import ctypes
-        hwnd = ctypes.windll.user32.GetParent(window.winfo_id()) or window.winfo_id()
+        window.update_idletasks()
+        user32 = ctypes.windll.user32
+        hwnd = user32.GetParent(window.winfo_id()) or window.winfo_id()
         GWL_EXSTYLE = -20
         WS_EX_LAYERED = 0x80000
         WS_EX_TRANSPARENT = 0x20
-        style = ctypes.windll.user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+        LWA_ALPHA = 0x2
+        style = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
         if enabled:
             style |= WS_EX_LAYERED | WS_EX_TRANSPARENT
         else:
-            style &= ~WS_EX_TRANSPARENT
-        ctypes.windll.user32.SetWindowLongW(hwnd, GWL_EXSTYLE, style)
+            style = (style | WS_EX_LAYERED) & ~WS_EX_TRANSPARENT
+        user32.SetWindowLongW(hwnd, GWL_EXSTYLE, style)
+        alpha_byte = max(60, min(255, int(float(opacity) * 255)))
+        user32.SetLayeredWindowAttributes(hwnd, 0, alpha_byte, LWA_ALPHA)
         return True
     except Exception:
         return False
@@ -212,7 +218,7 @@ def main() -> None:
     def set_edit_mode(on: bool) -> None:
         state["edit"] = on
         edit_badge.config(text="편집 모드" if on else "")
-        set_click_through(root, enabled=not on)
+        set_click_through(root, enabled=not on, opacity=float(settings["opacity"]))
 
     def render(result: dict) -> None:
         color = LEVEL_COLORS.get(result["level"], MUTED)
@@ -522,7 +528,12 @@ def main() -> None:
     _update_rate_label()
     if not settings.get("rate_ex_per_div"):
         threading.Thread(target=_fetch_rate_bg, daemon=True).start()
-    set_click_through(root, enabled=True)
+    root.deiconify()
+    root.lift()
+    root.update()
+    # 창이 확실히 표시된 뒤 클릭 통과 적용 (LWA_ALPHA 유지)
+    set_click_through(root, enabled=True, opacity=float(settings["opacity"]))
+    print(f"[v3] 창 표시 완료 ({settings['window_x']}, {settings['window_y']}) · 단축키: {settings['hotkey'].upper()} / 편집 {settings['edit_hotkey'].upper()} / 종료 {settings['exit_hotkey'].upper()}", flush=True)
     tick_age()
     root.mainloop()
 
