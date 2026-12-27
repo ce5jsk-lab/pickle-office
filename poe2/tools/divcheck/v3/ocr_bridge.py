@@ -22,9 +22,9 @@ import tom_divcheck as td  # noqa: E402
 from engine import CaptureMeta, Row  # noqa: E402
 
 # 2048x1144 인게임 화폐 교환소 실측 비율 (아이콘·테두리 제외 순수 텍스트만)
-# 2048x1144 인게임 화폐 교환소 실측 비율 (긴 이름 '산산이 조각난 트리스켈리온'까지 커버!)
-REQ_NAME_REGION = {"left": 0.160, "top": 0.218, "width": 0.130, "height": 0.036}
-OFF_NAME_REGION = {"left": 0.422, "top": 0.218, "width": 0.115, "height": 0.036}
+# 2048x1144 인게임 화폐 교환소 실측 비율 (2줄 줄바꿈 긴 이름 '산산이 조각난 트리스켈리온'까지 커버!)
+REQ_NAME_REGION = {"left": 0.160, "top": 0.212, "width": 0.130, "height": 0.052}
+OFF_NAME_REGION = {"left": 0.422, "top": 0.212, "width": 0.115, "height": 0.052}
 
 DIVINE_ID = "Metadata/Items/Currency/CurrencyModValues"
 EXALT_ID = "Metadata/Items/Currency/CurrencyAddModToRare"
@@ -50,7 +50,7 @@ def _preprocess_name(raw_png: bytes) -> bytes:
 
     img = Image.open(io.BytesIO(raw_png)).convert("L")
     bw = img.point(lambda p: 0 if p >= 135 else 255)
-    bw = bw.resize((img.width * 3, img.height * 3), Image.NEAREST)
+    bw = bw.resize((img.width * 4, img.height * 4), Image.NEAREST)
     padded = Image.new("L", (bw.width + 40, bw.height + 40), 255)
     padded.paste(bw, (20, 20))
     buf = io.BytesIO()
