@@ -3,7 +3,8 @@
 톰 tom_divcheck v2.0.1의 운용 규칙을 화면과 분리해 다시 구현한 모듈이다.
 - 퍼센트 수수료 없음. 골드 = 매매 골드(고정, 설정값) + 투입 엑잘 x 120 (매수 보유가 엑잘티드일 때).
 - A → X → B 전 화폐 판별: 매수 보유 화폐 A · 매도 요청 화폐 B가
-  엑잘티드 오브/카오스 오브/신성한 오브면 어떤 조합이든 판정한다 (같은 화폐 왕복 포함).
+  엑잘티드/카오스/신성한 오브와 고액 준기축(상위·완벽한 엑잘티드/카오스 오브)이면
+  어떤 조합이든 판정한다 (같은 화폐 왕복 포함 · 직접 시장 환율이 있을 때만, 교차 추론 없음).
 - '<' 미공개 구간 제외, 계단식 호가 소비, 정수 아이템 체결(올림).
 - 품목명·방향 불일치, 오래된 캡처, 환율 조회 실패는 판정을 막거나 경고한다.
 - 재고 단위 해석은 실측 확정 전까지 설정으로 분리한다.
@@ -18,14 +19,63 @@ from dataclasses import dataclass, field
 EXALTED_NAME = "엑잘티드 오브"
 CHAOS_NAME = "카오스 오브"
 DIVINE_NAME = "신성한 오브"
-SUPPORTED_CURRENCIES = (EXALTED_NAME, CHAOS_NAME, DIVINE_NAME)
-CURRENCY_UNITS = {EXALTED_NAME: "엑", CHAOS_NAME: "카", DIVINE_NAME: "디"}
+GREATER_EXALTED_NAME = "상위 엑잘티드 오브"
+GREATER_CHAOS_NAME = "상위 카오스 오브"
+PERFECT_EXALTED_NAME = "완벽한 엑잘티드 오브"
+PERFECT_CHAOS_NAME = "완벽한 카오스 오브"
+SUPPORTED_CURRENCIES = (
+    EXALTED_NAME, CHAOS_NAME, DIVINE_NAME,
+    GREATER_EXALTED_NAME, GREATER_CHAOS_NAME,
+    PERFECT_EXALTED_NAME, PERFECT_CHAOS_NAME,
+)
+CURRENCY_UNITS = {
+    EXALTED_NAME: "엑", CHAOS_NAME: "카", DIVINE_NAME: "디",
+    GREATER_EXALTED_NAME: "상엑", GREATER_CHAOS_NAME: "상카",
+    PERFECT_EXALTED_NAME: "완엑", PERFECT_CHAOS_NAME: "완카",
+}
+# 고액 준기축(상위/완벽한 등급) — A/B에 끼면 환전 골드(수수료)를 추정하지 않고 —(미추정)으로 둔다
+PREMIUM_CURRENCIES = (
+    GREATER_EXALTED_NAME, GREATER_CHAOS_NAME,
+    PERFECT_EXALTED_NAME, PERFECT_CHAOS_NAME,
+)
 
 # 자동 환율 캐시 키 (ocr_bridge.fetch_currency_rates 반환 dict와 동일)
 # 값의 의미: 왼쪽 화폐 1개 = 오른쪽 화폐 몇 개
 RATE_DIV_EX = "div_ex"          # 1 신성한 오브 = N 엑잘티드 오브
 RATE_DIV_CHAOS = "div_chaos"    # 1 신성한 오브 = N 카오스 오브
 RATE_CHAOS_EX = "chaos_ex"      # 1 카오스 오브 = N 엑잘티드 오브
+RATE_DIV_GEX = "div_gex"        # 1 신성한 오브 = N 상위 엑잘티드 오브
+RATE_DIV_GCH = "div_gch"        # 1 신성한 오브 = N 상위 카오스 오브
+RATE_DIV_PEX = "div_pex"        # 1 신성한 오브 = N 완벽한 엑잘티드 오브
+RATE_DIV_PCH = "div_pch"        # 1 신성한 오브 = N 완벽한 카오스 오브
+RATE_EX_GEX = "ex_gex"          # 1 엑잘티드 오브 = N 상위 엑잘티드 오브
+RATE_EX_GCH = "ex_gch"          # 1 엑잘티드 오브 = N 상위 카오스 오브
+RATE_EX_PEX = "ex_pex"          # 1 엑잘티드 오브 = N 완벽한 엑잘티드 오브
+RATE_EX_PCH = "ex_pch"          # 1 엑잘티드 오브 = N 완벽한 카오스 오브
+RATE_CH_GEX = "ch_gex"          # 1 카오스 오브 = N 상위 엑잘티드 오브
+RATE_CH_GCH = "ch_gch"          # 1 카오스 오브 = N 상위 카오스 오브
+RATE_CH_PEX = "ch_pex"          # 1 카오스 오브 = N 완벽한 엑잘티드 오브
+RATE_CH_PCH = "ch_pch"          # 1 카오스 오브 = N 완벽한 카오스 오브
+
+# 직접 시장 페어 정의: (캐시 키, 기준 화폐, 표시 화폐) — 값 = 1 기준 화폐 = N 표시 화폐.
+# 이 표에 있는 직접 쌍만 환율로 인정한다. 다른 쌍으로 억지 교차 추론하지 않는다.
+RATE_PAIRS = (
+    (RATE_DIV_EX, DIVINE_NAME, EXALTED_NAME),
+    (RATE_DIV_CHAOS, DIVINE_NAME, CHAOS_NAME),
+    (RATE_CHAOS_EX, CHAOS_NAME, EXALTED_NAME),
+    (RATE_DIV_GEX, DIVINE_NAME, GREATER_EXALTED_NAME),
+    (RATE_DIV_GCH, DIVINE_NAME, GREATER_CHAOS_NAME),
+    (RATE_DIV_PEX, DIVINE_NAME, PERFECT_EXALTED_NAME),
+    (RATE_DIV_PCH, DIVINE_NAME, PERFECT_CHAOS_NAME),
+    (RATE_EX_GEX, EXALTED_NAME, GREATER_EXALTED_NAME),
+    (RATE_EX_GCH, EXALTED_NAME, GREATER_CHAOS_NAME),
+    (RATE_EX_PEX, EXALTED_NAME, PERFECT_EXALTED_NAME),
+    (RATE_EX_PCH, EXALTED_NAME, PERFECT_CHAOS_NAME),
+    (RATE_CH_GEX, CHAOS_NAME, GREATER_EXALTED_NAME),
+    (RATE_CH_GCH, CHAOS_NAME, GREATER_CHAOS_NAME),
+    (RATE_CH_PEX, CHAOS_NAME, PERFECT_EXALTED_NAME),
+    (RATE_CH_PCH, CHAOS_NAME, PERFECT_CHAOS_NAME),
+)
 
 # 재고 단위 해석 (주인님·톰 인게임 실측으로 확정 예정)
 STOCK_MODE_TOM_V201 = "tom_v201"      # 재고 = 아이템 개수(매수) / 디바인 개수(매도)
@@ -71,16 +121,25 @@ def _norm_name(name: str) -> str:
     return re.sub(r"\s+", "", (name or "").strip())
 
 
+# 긴 이름 우선 매칭 — '완벽한 엑잘티드 오브'가 '엑잘티드 오브'로 잘리지 않게
+_SUPPORTED_CURRENCIES_BY_LEN = tuple(
+    sorted(SUPPORTED_CURRENCIES, key=lambda c: len(_norm_name(c)), reverse=True)
+)
+_PAIR_KEY_BY_NAMES = {
+    (_norm_name(base), _norm_name(quote)): key for key, base, quote in RATE_PAIRS
+}
+
+
 def strip_currency_quantity_suffix(name: str) -> str | None:
     """지원 화폐명 뒤에 짧은 영숫자 OCR 노이즈(수량 배지·박스 경계 등)가 붙은 이름이면 화폐 정식명, 아니면 None.
 
-    '신성한 오브 2' · '신성한 오브 8c' · '카오스 오브 1' · '엑잘티드 오브 12'처럼 지원 화폐명 전체가
-    앞에 그대로 있고 꼬리가 1~4자리 ASCII 영문·숫자(숫자 최소 1자리 포함)일 때만 인정한다.
-    한글이 붙은 다른 이름('신성한 오브 파편' 등)이나 '상위 카오스 오브' 같은 다른 등급명,
-    숫자가 실제로 이름에 포함된 일반 품목명은 건드리지 않는다.
+    '신성한 오브 2' · '신성한 오브 8c' · '카오스 오브 1' · '엑잘티드 오브 12' · '완벽한 엑잘티드 오브 2'처럼
+    지원 화폐명 전체가 앞에 그대로 있고 꼬리가 1~4자리 ASCII 영문·숫자(숫자 최소 1자리 포함)일 때만 인정한다.
+    긴 이름을 먼저 매칭해 '완벽한 엑잘티드 오브'·'상위 카오스 오브'가 기본 화폐명으로 잘리지 않게 한다.
+    한글이 붙은 다른 이름('신성한 오브 파편' 등)이나 숫자가 실제로 이름에 포함된 일반 품목명은 건드리지 않는다.
     """
     n = _norm_name(name)
-    for canon in SUPPORTED_CURRENCIES:
+    for canon in _SUPPORTED_CURRENCIES_BY_LEN:
         cc = _norm_name(canon)
         if n.startswith(cc):
             tail = n[len(cc):]
@@ -93,12 +152,12 @@ def strip_currency_quantity_suffix(name: str) -> str | None:
 def canonical_currency(name: str) -> str:
     """지원 화폐면 정식 한글명, 아니면 앞뒤 공백만 제거한 원문.
 
-    지원 화폐명 뒤에 수량 배지·박스 경계 영숫자 노이즈가 붙은 OCR('신성한 오브 2', '신성한 오브 8c')도
-    화폐명으로 정규화한다.
+    지원 화폐명 뒤에 수량 배지·박스 경계 영숫자 노이즈가 붙은 OCR('신성한 오브 2', '신성한 오브 8c',
+    '완벽한 엑잘티드 오브 12')도 화폐명으로 정규화한다(긴 이름 우선).
     """
     stripped = (name or "").strip()
     n = _norm_name(stripped)
-    for canon in SUPPORTED_CURRENCIES:
+    for canon in _SUPPORTED_CURRENCIES_BY_LEN:
         if n == _norm_name(canon):
             return canon
     return strip_currency_quantity_suffix(stripped) or stripped
@@ -132,8 +191,8 @@ def resolve_rate(
 
     - A → X → A 동일 화폐 왕복이면 1.0.
     - rate_ex_per_div(사용자가 직접 지정한 1디=엑 수동값)가 있으면 div↔ex 쌍만 우선 override.
-    - 나머지는 rates 캐시(div_ex / div_chaos / chaos_ex)에서 해당 쌍만 꺼내 쓴다.
-      역방향 쌍은 1/환율. 다른 쌍으로 유추하는 교차 계산은 하지 않는다(실패 시 None → 경고).
+    - 나머지는 rates 캐시(RATE_PAIRS의 직접 시장 쌍)에서 해당 쌍만 꺼내 쓴다.
+      역방향 쌍은 1/환율. 직접 쌍이 없으면 교차 계산 없이 None(→ 경고).
     """
     a = canonical_currency(buy_hold)
     b = canonical_currency(sell_req)
@@ -141,23 +200,19 @@ def resolve_rate(
         return None
     if a == b:
         return 1.0
+    manual = _positive_number(rate_ex_per_div)
+    if manual and {a, b} == {DIVINE_NAME, EXALTED_NAME}:
+        return manual if (b == DIVINE_NAME and a == EXALTED_NAME) else (1.0 / manual)
     r = rates if isinstance(rates, dict) else {}
-    div_ex = _positive_number(rate_ex_per_div) or _positive_number(r.get(RATE_DIV_EX))
-    div_ch = _positive_number(r.get(RATE_DIV_CHAOS))
-    ch_ex = _positive_number(r.get(RATE_CHAOS_EX))
-    # 1 매도 요청(B) = N 매수 보유(A)
-    if b == DIVINE_NAME and a == EXALTED_NAME:
-        return div_ex
-    if b == EXALTED_NAME and a == DIVINE_NAME:
-        return (1.0 / div_ex) if div_ex else None
-    if b == DIVINE_NAME and a == CHAOS_NAME:
-        return div_ch
-    if b == CHAOS_NAME and a == DIVINE_NAME:
-        return (1.0 / div_ch) if div_ch else None
-    if b == CHAOS_NAME and a == EXALTED_NAME:
-        return ch_ex
-    if b == EXALTED_NAME and a == CHAOS_NAME:
-        return (1.0 / ch_ex) if ch_ex else None
+    # 1 a(보유) = N b(요청) 쌍이면 → 1 b = 1/N a
+    key_ab = _PAIR_KEY_BY_NAMES.get((_norm_name(a), _norm_name(b)))
+    if key_ab is not None:
+        v = _positive_number(r.get(key_ab))
+        return (1.0 / v) if v else None
+    # 1 b(요청) = N a(보유) 쌍이면 → 그대로 N
+    key_ba = _PAIR_KEY_BY_NAMES.get((_norm_name(b), _norm_name(a)))
+    if key_ba is not None:
+        return _positive_number(r.get(key_ba))
     return None
 
 
@@ -191,8 +246,9 @@ def _fmt_signed(v: float) -> str:
 def validate_pair(buy: CaptureMeta, sell: CaptureMeta) -> list[str]:
     """1차(매수)·2차(매도) 캡처의 품목명·방향을 검사한다. 오류 목록 반환.
 
-    전 화폐 모드: buy.hold(A) · sell.req(B)가 지원 화폐(엑잘티드/카오스/신성한)면
-    A → X → B 어떤 조합이든 허용한다. 중간 품목 X(buy.req == sell.hold)만 일치하면 된다.
+    전 화폐 모드: buy.hold(A) · sell.req(B)가 지원 화폐(엑잘티드/카오스/신성한 +
+    상위·완벽한 엑잘티드/카오스 오브)면 A → X → B 어떤 조합이든 허용한다.
+    중간 품목 X(buy.req == sell.hold)만 일치하면 된다.
     """
     errors: list[str] = []
     buy_req, buy_hold = _currency_key(buy.request_item), _currency_key(buy.hold_item)
@@ -491,11 +547,16 @@ def evaluate(
 
     # 골드 산정 방식
     #  - A == B 왕복: 환전이 없으므로 환전 골드 0 (매매 골드만)
+    #  - 고액 준기축(A 또는 B가 상위/완벽한 엑잘티드/카오스) 관여: 환전 골드를 추정하지 않는다 —(미추정)
+    #    (엑잘×120 공식은 엑잘 보유 교차 거래 전용이라 고액 준기축엔 뻥튀기 위험)
     #  - A == 엑잘티드: 기존 공식 그대로 (매매 골드 + 투입 엑잘 × 120)
     #  - A == 카오스/신성한: 엑잘×120을 그대로 곱하면 15배/350배 뻥튀기 → 미추정(None)
     #    (환전 수수료는 '요청 화폐 종류별 아이템 1개당'이라 투입 화폐 개수와 직결되지 않는다)
+    premium_norms = {_norm_name(c) for c in PREMIUM_CURRENCIES}
     if round_trip:
         gold_mode = "none"
+    elif a_norm in premium_norms or b_norm in premium_norms:
+        gold_mode = "unknown"
     elif a_norm == _norm_name(EXALTED_NAME):
         gold_mode = "exalted"
     else:

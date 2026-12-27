@@ -27,8 +27,9 @@ if _PARENT not in sys.path:
 
 import tom_divcheck as td  # noqa: E402
 from engine import (  # noqa: E402
-    CaptureMeta, DIVINE_NAME, EXALTED_NAME, SUPPORTED_CURRENCIES, Row, canonical_currency, resolve_rate,
-    strip_currency_quantity_suffix,
+    CaptureMeta, CHAOS_NAME, DIVINE_NAME, EXALTED_NAME, GREATER_CHAOS_NAME, GREATER_EXALTED_NAME,
+    PERFECT_CHAOS_NAME, PERFECT_EXALTED_NAME, RATE_PAIRS, SUPPORTED_CURRENCIES, Row,
+    canonical_currency, resolve_rate, strip_currency_quantity_suffix,
 )
 
 # 2048x1144 인게임 화폐 교환소 실측 비율 (아이콘·테두리 제외 순수 텍스트만)
@@ -42,14 +43,27 @@ OFF_NAME_REGION_2LINE = {"left": 0.422, "top": 0.212, "width": 0.115, "height": 
 DIVINE_ID = "Metadata/Items/Currency/CurrencyModValues"
 EXALT_ID = "Metadata/Items/Currency/CurrencyAddModToRare"
 CHAOS_ID = "Metadata/Items/Currency/CurrencyRerollRare"
+# 고액 준기축 — poe2/dicts/name-dictionary-currency.md 정본 Metadata
+GREATER_EXALT_ID = "Metadata/Items/Currency/CurrencyAddModToRare2"
+PERFECT_EXALT_ID = "Metadata/Items/Currency/CurrencyAddModToRare3"
+GREATER_CHAOS_ID = "Metadata/Items/Currency/CurrencyRerollRare2"
+PERFECT_CHAOS_ID = "Metadata/Items/Currency/CurrencyRerollRare3"
 LEAGUE = "Conquerors of Wraeclast"
 
-# 자동 환율 캐시 3쌍: (캐시 키, 기준 화폐 ID(1), 표시 화폐 ID(N))
-# 키는 engine.RATE_DIV_EX / RATE_DIV_CHAOS / RATE_CHAOS_EX 와 동일
-_CURRENCY_PAIR_SPECS = (
-    ("div_ex", DIVINE_ID, EXALT_ID),      # 1 신성한 오브 = N 엑잘티드 오브
-    ("div_chaos", DIVINE_ID, CHAOS_ID),   # 1 신성한 오브 = N 카오스 오브
-    ("chaos_ex", CHAOS_ID, EXALT_ID),     # 1 카오스 오브 = N 엑잘티드 오브
+_CURRENCY_IDS = {
+    DIVINE_NAME: DIVINE_ID,
+    EXALTED_NAME: EXALT_ID,
+    CHAOS_NAME: CHAOS_ID,
+    GREATER_EXALTED_NAME: GREATER_EXALT_ID,
+    GREATER_CHAOS_NAME: GREATER_CHAOS_ID,
+    PERFECT_EXALTED_NAME: PERFECT_EXALT_ID,
+    PERFECT_CHAOS_NAME: PERFECT_CHAOS_ID,
+}
+
+# 자동 환율 캐시 직접 시장 쌍: (캐시 키, 기준 화폐 ID(1), 표시 화폐 ID(N))
+# 키와 방향은 engine.RATE_PAIRS와 동일 (값 = 1 기준 화폐 = N 표시 화폐)
+_CURRENCY_PAIR_SPECS = tuple(
+    (key, _CURRENCY_IDS[base], _CURRENCY_IDS[quote]) for key, base, quote in RATE_PAIRS
 )
 
 
@@ -201,9 +215,11 @@ class _NameIndex:
         self.exact: dict[str, str] = {}
         for c, n in zip(self.compact, self.names):
             self.exact.setdefault(c, n)
-        # 잘린 이름(접두어) 복원 후보: 사전 + 기본 화폐 3종(사전에는 상위/완벽한 변형만 있음)
-        self.prefix_pool_compact = self.compact + tuple(_compact(c) for c in SUPPORTED_CURRENCIES)
-        self.prefix_pool_name = self.names + tuple(SUPPORTED_CURRENCIES)
+        # 잘린 이름(접두어) 복원 후보: 사전 + 사전에 없는 기본 화폐(엑잘티드/카오스/신성한 오브).
+        # 상위/완벽한 등급은 이미 사전에 있어 중복 추가하지 않는다(접두어 후보 유일성 유지).
+        extra = tuple(c for c in SUPPORTED_CURRENCIES if _compact(c) not in self.exact)
+        self.prefix_pool_compact = self.compact + tuple(_compact(c) for c in extra)
+        self.prefix_pool_name = self.names + extra
 
 
 _INDEX_CACHE: _NameIndex | None = None
@@ -224,7 +240,7 @@ def _reset_name_cache() -> None:
 
 
 def _match_base_currency(compact_q: str) -> tuple[str | None, float]:
-    """기본 화폐 3종 정확 일치 또는 '같은 길이'의 1글자 오독만 정본으로 되돌린다("늬성한오브"→"신성한 오브").
+    """지원 화폐 7종 정확 일치 또는 '같은 길이'의 1글자 오독만 정본으로 되돌린다("늬성한오브"→"신성한 오브").
     길이가 다르면 '상위/완벽한 ~ 오브'를 기본 화폐로 잘못 붙일 수 있어 거부한다.
     """
     best_ratio, best_name = 0.0, None
@@ -244,7 +260,7 @@ def _match_base_currency(compact_q: str) -> tuple[str | None, float]:
 def match_name(raw: str, names: Sequence[str] | None = None) -> NameMatch:
     """OCR 원문을 사전 정본명으로 보수적으로 보정한다.
 
-    순서: ① 공백 제거 정확 일치 ② 기본 화폐 3종 정규화(같은 길이의 1글자 오독만)
+    순서: ① 공백 제거 정확 일치 ② 지원 화폐 7종 정규화(같은 길이의 1글자 오독만) + 뒤 수량 꼬리 제거
     ③ 잘린 이름(접두어) 복원 — 사전+기본 화폐 후보가 유일할 때만
     ④ 자모 유사도 퍼지 — 1위 ≥ 0.85, 1·2위 차 ≥ 0.08, 첫 글자 자모 Dice ≥ 0.5를 모두 만족할 때만.
     확신이 없으면 원문 그대로 돌려준다(엉뚱한 아이템으로 덮어쓰지 않음).
@@ -260,8 +276,9 @@ def match_name(raw: str, names: Sequence[str] | None = None) -> NameMatch:
     if exact is not None:
         return NameMatch(raw=text, canonical=exact, matched=True, kind="exact", score=1.0, best_candidate=exact)
 
-    # 지원 화폐명 뒤에 수량 배지·박스 경계 영숫자 노이즈('신성한 오브 2', '신성한 오브 8c')가 붙어 읽힌 경우
-    # → 화폐명만 남긴다. 화폐 3종 외의 이름·한글 접미·일반 품목명은 그대로 둔다.
+    # 지원 화폐명 뒤에 수량 배지·박스 경계 영숫자 노이즈('신성한 오브 2', '신성한 오브 8c',
+    # '완벽한 엑잘티드 오브 12')가 붙어 읽힌 경우 → 화폐명만 남긴다(긴 이름 우선).
+    # 지원 밖 이름·한글 접미·일반 품목명은 그대로 둔다.
     qty_currency = strip_currency_quantity_suffix(text)
     if qty_currency is not None:
         return NameMatch(raw=text, canonical=qty_currency, matched=True, kind="currency",
@@ -472,13 +489,23 @@ def capture_once(save_png_fn: Callable[[bytes], None] | None = None) -> tuple[li
     return rows, meta, info
 
 
+_LEGACY_RATE_DECIMALS = {"div_ex": 1, "div_chaos": 2, "chaos_ex": 2}
+
+
+def _round_market_rate(key: str, value: float) -> float:
+    """시장 환율 반올림: 기존 3쌍은 기존 소수 자리 그대로, 신규 12쌍은 유효숫자 4자리(작은 환율 0.0014 등 보존)."""
+    if key in _LEGACY_RATE_DECIMALS:
+        return round(value, _LEGACY_RATE_DECIMALS[key])
+    return float(f"{value:.4g}")
+
+
 def parse_currency_rates(data: dict, league: str = LEAGUE) -> dict[str, float]:
-    """GGG 직전 정각 다이제스트의 시장 목록에서 3쌍 환율을 꺼낸다.
+    """GGG 직전 정각 다이제스트의 시장 목록에서 직접 시장 쌍 환율을 꺼낸다.
 
     기존 1디↔엑 공식과 동일하게 volume_traded 비율(표시 화폐 거래량 / 기준 화폐 거래량)로 계산한다.
-      - div_ex   : 1 신성한 오브 = N 엑잘티드 오브 (기존식 그대로 소수 1자리)
-      - div_chaos: 1 신성한 오브 = N 카오스 오브 (소수 2자리)
-      - chaos_ex : 1 카오스 오브 = N 엑잘티드 오브 (소수 2자리)
+      - 기존 3쌍: div_ex(1 신성한=N 엑잘, 소수 1자리) · div_chaos(2자리) · chaos_ex(2자리)
+      - 신규 12쌍: 디/엑/카 ↔ 상위·완벽한 엑잘티드/카오스 (유효숫자 4자리)
+    시장에 없는 쌍(거래량 0 포함)은 넣지 않는다 — 교차 추론하지 않고 resolve_rate가 None/경고로 처리.
     """
     markets = data.get("markets", []) if isinstance(data, dict) else []
     by_pair: dict[frozenset, dict] = {}
@@ -498,7 +525,7 @@ def parse_currency_rates(data: dict, league: str = LEAGUE) -> dict[str, float]:
         b = vt.get(base_id, 0)
         q = vt.get(quote_id, 0)
         if b > 0 and q > 0:
-            out[key] = round(q / b, 1 if key == "div_ex" else 2)
+            out[key] = _round_market_rate(key, q / b)
     return out
 
 
@@ -513,7 +540,7 @@ def latest_digest_hour(now: float | None = None) -> int:
 
 
 def fetch_currency_rates(timeout: float = 6.0) -> tuple[dict[str, float], str]:
-    """GGG 공식 직전 정각 다이제스트에서 3쌍(1디↔엑, 1디↔카, 1카↔엑) 환율을 조회.
+    """GGG 공식 직전 정각 다이제스트에서 직접 시장 쌍(디↔엑·디↔카·카↔엑 + 디/엑/카↔상위·완벽한 엑잘티드/카오스) 환율을 조회.
     실패 시 조용한 폴백 없이 ({}, 사유) 반환. 일부 쌍만 있으면 있는 것만 담는다.
     """
     hour = latest_digest_hour()
@@ -547,22 +574,24 @@ def rate_for_pair(
     """읽힌 (buy_hold, sell_req) 쌍에 맞는 환율 반환: 1 sell_req = N buy_hold.
 
     동일 화폐 왕복이면 1.0. 수동값(1디=엑)은 사용자가 직접 지정했을 때만 div↔ex를 override.
-    해당 쌍 환율이 없으면 조용히 추정하지 않고 (None, 사유)를 돌려준다.
+    직접 시장 쌍이 없는 화폐 조합은 조용히 추정하지 않고 (None, 사유)를 돌려준다.
     """
-    a = "".join((buy_hold or "").split())
-    b = "".join((sell_req or "").split())
-    rate = resolve_rate(buy_hold, sell_req, rates, manual_rate_ex_per_div)
-    if not a or not b:
+    a_raw = "".join((buy_hold or "").split())
+    b_raw = "".join((sell_req or "").split())
+    if not a_raw or not b_raw:
         return None, "화폐명 미확인"
+    a = canonical_currency(buy_hold)
+    b = canonical_currency(sell_req)
     if a == b:
         return 1.0, "동일 화폐 왕복(환율 1.0)"
+    rate = resolve_rate(buy_hold, sell_req, rates, manual_rate_ex_per_div)
     if rate is None:
         return None, f"환율 없음: 1 {sell_req} → {buy_hold}"
     try:
         manual = float(manual_rate_ex_per_div) if manual_rate_ex_per_div is not None else 0.0
     except (TypeError, ValueError):
         manual = 0.0
-    if manual > 0 and {canonical_currency(a), canonical_currency(b)} == {DIVINE_NAME, EXALTED_NAME}:
+    if manual > 0 and {a, b} == {DIVINE_NAME, EXALTED_NAME}:
         return rate, "수동 설정값"
     return rate, "자동 환율"
 

@@ -162,12 +162,14 @@ class TestEngine(unittest.TestCase):
         self.assertEqual((r8["level"], r8["req_currency"], r8["unit"]), (r["level"], "신성한 오브", "카"))
         self.assertAlmostEqual(r8["rate_req_in_hold"], 23.46)
         # 3번째 스샷: 매수 신성한 오브 2 ← 완벽한 엑잘티드 오브 | 매도 카오스 오브 21 ← 신성한 오브
-        # '카오스 오브 21'의 수량 꼬리는 정규화하되, '완벽한 엑잘티드 오브'는 별개 화폐이므로 1차 방향 오류는 유지
+        # '카오스 오브 21'의 수량 꼬리는 정규화하고, '완벽한 엑잘티드 오브'도 v3에서 지원 화폐로 개방됮다
+        # (수량 꼬리 "신성한 오브 2" 와 "카오스 오브 21" 도 화폐명으로 읽힌다)
+        self.assertEqual(canonical_currency("신성한 오브 2"), "신성한 오브")
+        self.assertEqual(canonical_currency("카오스 오브 21"), "카오스 오브")
+        self.assertEqual(canonical_currency("완벽한 엑잘티드 오브"), "완벽한 엑잘티드 오브")
         errs3 = validate_pair(meta("신성한 오브 2", "완벽한 엑잘티드 오브"),
                               meta("카오스 오브 21", "신성한 오브"))
-        self.assertTrue(any("1차 캡처 방향 오류" in e and "완벽한 엑잘티드 오브" in e for e in errs3))
-        self.assertFalse(any("2차 캡처 방향 오류" in e for e in errs3))
-        self.assertFalse(any("품목 불일치" in e for e in errs3))
+        self.assertEqual(errs3, [])
         # 같은 화폐 왕복: '신성한 오브' ↔ '신성한 오브 2'도 환율 없이 1.0
         r2 = evaluate([Row(1, 2, 100)], [Row(1, 3, 10)], None, EngineConfig(),
                       meta("왕의 머리", "신성한 오브"), meta("신성한 오브 2", "왕의 머리"),
@@ -176,23 +178,33 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(r2["rate_req_in_hold"], 1.0)
         self.assertEqual(r2["unit"], "디")
         # 비지원 화폐·일반 품목명은 숫자 꼬리를 떼지 않고 그대로 둔다(오차단 방지)
-        for raw in ("미러 오브 2", "왕의 머리 2", "상위 신성한 오브 2", "완벽한 카오스 오브 1",
-                    "완벽한 엑잘티드 오브", "완벽한 엑잘티드 오브 12", "상위 카오스 오브",
+        for raw in ("미러 오브 2", "왕의 머리 2", "상위 신성한 오브 2",
                     "신성한 오브 2세대", "신성한 오브 II", "빛나는 오브 2", "신성한 오브 파편",
-                    "알 수 없는 오브", "알 수 없는 오브 2"):
+                    "완벽한 엑잘티드 오브 파편", "알 수 없는 오브", "알 수 없는 오브 2"):
             self.assertEqual(canonical_currency(raw), raw, raw)
+        # 고액 준기축 4종도 지원 화폐명으로 정규화된다 (긴 이름 우선 — "엑잘티드 오브" 로 잘리지 않는다)
+        for raw, canon in (("완벽한 엑잘티드 오브", "완벽한 엑잘티드 오브"),
+                           ("완벽한 엑잘티드 오브 2", "완벽한 엑잘티드 오브"),
+                           ("완벽한 엑잘티드 오브 12", "완벽한 엑잘티드 오브"),
+                           ("상위 엑잘티드 오브", "상위 엑잘티드 오브"),
+                           ("상위 엑잘티드 오브 5", "상위 엑잘티드 오브"),
+                           ("완벽한 카오스 오브", "완벽한 카오스 오브"),
+                           ("완벽한 카오스 오브 1", "완벽한 카오스 오브"),
+                           ("상위 카오스 오브", "상위 카오스 오브"),
+                           ("상위 카오스 오브 3", "상위 카오스 오브")):
+            self.assertEqual(canonical_currency(raw), canon, raw)
         self.assertEqual(validate_pair(buy, meta("미러 오브 2", "왕의 머리"))[0].split(":")[0],
                          "2차 캡처 방향 오류")
         # 한글 접미 이름·비지원 화폐는 계속 지원 화폐 오류로 차단
         for raw in ("신성한 오브 파편", "알 수 없는 오브"):
             errs = validate_pair(buy, meta(raw, "왕의 머리"))
             self.assertTrue(any("2차 캡처 방향 오류" in e for e in errs), raw)
-        # '완벽한 엑잘티드 오브'·'상위 카오스 오브' 같은 별개 화폐는 보유·요청 어느 쪽이든 차단 유지
-        errs_hold = validate_pair(meta("왕의 머리", "완벽한 엑잘티드 오브"), meta("신성한 오브", "왕의 머리"))
-        self.assertTrue(any("1차 캡처 방향 오류" in e and "완벽한 엑잘티드 오브" in e for e in errs_hold))
-        errs_req = validate_pair(buy, meta("완벽한 엑잘티드 오브", "왕의 머리"))
+        # 지원 밖 다른 이름(있지도 않은 등급·미러 오브)은 보유·요청 어느 쪽이든 차단 유지
+        errs_hold = validate_pair(meta("왕의 머리", "완벽한 신성한 오브"), meta("신성한 오브", "왕의 머리"))
+        self.assertTrue(any("1차 캡처 방향 오류" in e and "완벽한 신성한 오브" in e for e in errs_hold))
+        errs_req = validate_pair(buy, meta("미러 오브", "왕의 머리"))
         self.assertTrue(any("2차 캡처 방향 오류" in e for e in errs_req))
-        errs_top = validate_pair(buy, meta("상위 카오스 오브", "왕의 머리"))
+        errs_top = validate_pair(buy, meta("상위 신성한 오브", "왕의 머리"))
         self.assertTrue(any("2차 캡처 방향 오류" in e for e in errs_top))
 
     def test_div_to_ex_uses_reverse_rate_and_fractional_cost(self):
@@ -696,13 +708,22 @@ class TestOcrNameBridge(unittest.TestCase):
             m = ocr_bridge.match_name(raw)
             self.assertEqual((m.matched, m.kind, m.canonical, m.score), (True, "currency", canon, 1.0), raw)
             self.assertTrue(m.corrected, raw)
-        # 등급이 붙은 다른 이름·일반 품목명·전혀 다른 이름·한글 접미는 망가뜨리지 않는다
+        # 지원 화폐명 뒤 수량 꼬리 → 화폐명 (긴 이름 우선 — '완벽한 엑잘티드 오브 2' 가 '엑잘티드 오브'로 잘리지 않는다)
+        for raw, canon in (("완벽한 엑잘티드 오브 2", "완벽한 엑잘티드 오브"),
+                           ("완벽한 엑잘티드 오브 12", "완벽한 엑잘티드 오브"),
+                           ("상위 엑잘티드 오브 5", "상위 엑잘티드 오브"),
+                           ("완벽한 카오스 오브 1", "완벽한 카오스 오브"),
+                           ("완벽한 카오스 오브8c", "완벽한 카오스 오브"),
+                           ("상위 카오스 오브 3", "상위 카오스 오브")):
+            m = ocr_bridge.match_name(raw)
+            self.assertEqual((m.matched, m.kind, m.canonical, m.score), (True, "currency", canon, 1.0), raw)
+            self.assertTrue(m.corrected, raw)
         self.assertEqual(ocr_bridge.match_name("상위 카오스 오브").canonical, "상위 카오스 오브")
         self.assertEqual(ocr_bridge.match_name("완벽한 엑잘티드 오브").canonical, "완벽한 엑잘티드 오브")
         self.assertEqual(ocr_bridge.match_name("완벽한 엑잘티드 오브 12").canonical, "완벽한 엑잘티드 오브")
         self.assertEqual(ocr_bridge.match_name("상위 카오스 오브 3").canonical, "상위 카오스 오브")
         for raw in ("미러 오브 2", "신성한 오브 2세대", "신성한 오브 II",
-                    "신성한 오브 파편", "알 수 없는 오브", "알 수 없는 오브 2"):
+                    "신성한 오브 파편", "상위 신성한 오브 2", "알 수 없는 오브", "알 수 없는 오브 2"):
             m = ocr_bridge.match_name(raw)
             self.assertFalse(m.matched, raw)
             self.assertEqual(m.canonical, raw, raw)
@@ -1219,6 +1240,218 @@ class TestBuyDecimalRestore(unittest.TestCase):
         self.assertIn("눈으로 확인", r["reason"])
         ob = format_order_box(r)
         self.assertEqual(ob["kind"], "hold")
+class TestPremiumCurrencySupport(unittest.TestCase):
+    """고액 준기축(상위/완벽한 엑잘티드·카오스 오브)을 A/B로 개방 — 직접 API 페어만 사용 + 환전 골드 미추정."""
+
+    # /api/currency-exchange/poe2/1798380000 (Conquerors of Wraeclast) 실측 volume_traded 비율
+    RATES = {
+        "div_ex": 364.6, "div_chaos": 23.22, "chaos_ex": 16.6,
+        "div_gex": 54.1, "div_gch": 7.606, "div_pex": 0.4152, "div_pch": 0.3606,
+        "ex_gex": 0.1461, "ex_gch": 0.02561, "ex_pex": 0.001464, "ex_pch": 0.001313,
+        "ch_gex": 2.664, "ch_gch": 0.3446, "ch_pex": 0.01877, "ch_pch": 0.01618,
+    }
+    # 실사용: 매수 완벽한 카오스 오브 ← 신성한 오브 | 매도 완벽한 엑잘티드 오브 ← 완벽한 카오스 오브
+    BUY_META = meta("완벽한 카오스 오브", "신성한 오브")           # A=디, X=완카
+    SELL_META = meta("완벽한 엑잘티드 오브", "완벽한 카오스 오브")  # B=완엑, X=완카
+
+    def test_user_case_perfect_chaos_to_perfect_exalted_direct_pair(self):
+        from engine import validate_pair
+        self.assertEqual(validate_pair(self.BUY_META, self.SELL_META), [])
+        # 매수 1완카 = 2.5디 (10개) / 매도 1완카 → 1.15완엑 (재고 10)
+        r = evaluate([Row(1, 2.5, 10)], [Row(1.15, 1, 10)], None, EngineConfig(),
+                     self.BUY_META, self.SELL_META, now=NOW, rates=self.RATES)
+        self.assertNotEqual(r["level"], "blocked")
+        self.assertEqual(r["hold_currency"], "신성한 오브")
+        self.assertEqual(r["req_currency"], "완벽한 엑잘티드 오브")
+        self.assertEqual(r["unit"], "디")
+        # A=디, B=완엑: API 직접 페어 div ↔ 완엑(div_pex = 0.4152 디/완엑)의 역방향
+        self.assertAlmostEqual(r["rate_req_in_hold"], 1 / 0.4152)
+        self.assertEqual(len(r["cycles"]), 8)                         # 재고 10 // 1.15
+        c1 = r["cycles"][0]
+        self.assertAlmostEqual(c1["step_cost_ex"], 2.5)
+        self.assertAlmostEqual(c1["step_profit_ex"], 1.15 / 0.4152 - 2.5)
+        self.assertAlmostEqual(r["profit_ex"], 8 * (1.15 / 0.4152 - 2.5))
+        self.assertAlmostEqual(r["profit_ex_equiv"], r["profit_ex"] * 364.6)
+        # 고액 준기축이 B → 환전 골드 미추정(—), GO 대신 기존 non-exalt 교차 규칙과 동일하게 WARN 보류
+        self.assertIsNone(r["gold"])
+        self.assertIsNone(r["gold_per_div"])
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("환전 골드 미추정", r["reason"])
+        self.assertNotIn("GO", r["banner"])
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "action")
+        self.assertEqual(ob["buy_main"], "8개 × 2.5디 = 20디")
+        self.assertEqual(ob["sell_main"], "8개 → 9.2완엑")
+        self.assertEqual(ob["sell_sub"], "1개당 1.15완엑")
+
+    def test_long_name_noise_not_truncated_and_ocr_match(self):
+        import ocr_bridge
+        from engine import canonical_currency, currency_unit, strip_currency_quantity_suffix
+        # '완벽한 엑잘티드 오브 2' → '완벽한 엑잘티드 오브' (기본 '엑잘티드 오브'로 절대 안 잘림)
+        self.assertEqual(canonical_currency("완벽한 엑잘티드 오브 2"), "완벽한 엑잘티드 오브")
+        self.assertEqual(canonical_currency("상위 카오스 오브 3"), "상위 카오스 오브")
+        self.assertEqual(strip_currency_quantity_suffix("완벽한 엑잘티드 오브 2"), "완벽한 엑잘티드 오브")
+        self.assertIsNone(strip_currency_quantity_suffix("완벽한 엑잘티드 오브"))
+        self.assertIsNone(strip_currency_quantity_suffix("완벽한 엑잘티드 오브 파편"))
+        self.assertEqual(currency_unit("완벽한 엑잘티드 오브"), "완엑")
+        self.assertEqual(currency_unit("상위 엑잘티드 오브"), "상엑")
+        self.assertEqual(currency_unit("상위 카오스 오브"), "상카")
+        self.assertEqual(currency_unit("완벽한 카오스 오브"), "완카")
+        for raw, canon in (("완벽한 엑잘티드 오브 2", "완벽한 엑잘티드 오브"),
+                           ("상위 카오스 오브 3", "상위 카오스 오브"),
+                           ("완벽한 카오스 오브 1", "완벽한 카오스 오브"),
+                           ("상위 엑잘티드 오브 5", "상위 엑잘티드 오브")):
+            m = ocr_bridge.match_name(raw)
+            self.assertEqual((m.matched, m.kind, m.canonical), (True, "currency", canon), raw)
+        # 잘린 긴 이름도 유일 접두어면 자기 화폐로 복원(기본 화폐로 뭉개지 않음)
+        self.assertEqual(ocr_bridge.match_name("완벽한 엑잘티드").canonical, "완벽한 엑잘티드 오브")
+        self.assertEqual(ocr_bridge.match_name("상위 엑잘티드").canonical, "상위 엑잘티드 오브")
+
+    def test_direct_pair_missing_no_cross_inference_warn(self):
+        from engine import resolve_rate
+        legacy_only = {"div_ex": 364.6, "div_chaos": 23.22, "chaos_ex": 16.6}
+        # 디↔완엑 직접 쌍이 없으면 디↔엑·디↔카로 억지 추론하지 않고 None
+        self.assertIsNone(resolve_rate("신성한 오브", "완벽한 엑잘티드 오브", legacy_only))
+        self.assertIsNone(resolve_rate("완벽한 엑잘티드 오브", "신성한 오브", legacy_only))
+        rates_no_pex = {k: v for k, v in self.RATES.items() if k != "div_pex"}
+        r = evaluate([Row(1, 2.5, 10)], [Row(1.15, 1, 10)], None, EngineConfig(),
+                     self.BUY_META, self.SELL_META, now=NOW, rates=rates_no_pex)
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("환율 조회 실패", r["banner"])
+        self.assertIsNone(r["rate_req_in_hold"])
+        self.assertEqual(r["cycles"], [])
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "hold")
+        self.assertIn("환율 조회 실패", ob["notice"])
+        # 0·음수 환율도 사용하지 않는다
+        self.assertIsNone(resolve_rate("신성한 오브", "완벽한 엑잘티드 오브", {"div_pex": 0}))
+
+    def test_parse_currency_rates_direct_pairs_and_zero_volume_skipped(self):
+        import ocr_bridge
+        d, e, c = ocr_bridge.DIVINE_ID, ocr_bridge.EXALT_ID, ocr_bridge.CHAOS_ID
+        gex, gch = ocr_bridge.GREATER_EXALT_ID, ocr_bridge.GREATER_CHAOS_ID
+        pex, pch = ocr_bridge.PERFECT_EXALT_ID, ocr_bridge.PERFECT_CHAOS_ID
+        lg = ocr_bridge.LEAGUE
+        data = {"markets": [
+            {"league": lg, "market_pair": [d, e], "volume_traded": {d: 19430, e: 7084220}},
+            {"league": lg, "market_pair": [c, d], "volume_traded": {c: 11001997, d: 473868}},
+            {"league": lg, "market_pair": [c, e], "volume_traded": {c: 122144, e: 2027201}},
+            {"league": lg, "market_pair": [d, pex], "volume_traded": {d: 28978, pex: 12031}},
+            {"league": lg, "market_pair": [d, pch], "volume_traded": {d: 25323, pch: 9131}},
+            {"league": lg, "market_pair": [c, pex], "volume_traded": {c: 625168, pex: 11735}},
+            {"league": lg, "market_pair": [e, pex], "volume_traded": {e: 224695, pex: 329}},
+            {"league": lg, "market_pair": [gex, pex], "volume_traded": {gex: 0, pex: 0}},   # 거래량 0 → 제외
+            {"league": "Standard", "market_pair": [d, pex], "volume_traded": {d: 1, pex: 99999}},
+        ]}
+        parsed = ocr_bridge.parse_currency_rates(data)
+        # 기존 3쌍은 반올림 자리 그대로
+        self.assertEqual(parsed["div_ex"], 364.6)
+        self.assertEqual(parsed["div_chaos"], 23.22)
+        self.assertEqual(parsed["chaos_ex"], 16.6)
+        # 신규 직접 쌍: volume_traded 비율 그대로 (작은 환율도 유효숫자 보존)
+        self.assertAlmostEqual(parsed["div_pex"], 0.4152, places=4)
+        self.assertAlmostEqual(parsed["div_pch"], 0.3606, places=4)
+        self.assertAlmostEqual(parsed["ch_pex"], 0.01877, places=5)
+        self.assertAlmostEqual(parsed["ex_pex"], 0.001464, places=6)
+        self.assertNotIn("div_gex", parsed)          # 시장에 없는 쌍은 교차 추론해서 만들지 않는다
+        self.assertFalse(any(k.endswith("_gex") or k.endswith("_gch") for k in parsed))
+        # rate_for_pair: 직접 쌍 자동 환율 · 수동 1디=엑은 div↔ex만 override
+        rate, src = ocr_bridge.rate_for_pair("신성한 오브", "완벽한 엑잘티드 오브", parsed, 350)
+        self.assertEqual(src, "자동 환율")
+        self.assertAlmostEqual(rate, 1 / 0.4152, places=6)
+        self.assertEqual(ocr_bridge.rate_for_pair("신성한 오브", "완벽한 엑잘티드 오브", {"div_ex": 364.6}),
+                         (None, "환율 없음: 1 완벽한 엑잘티드 오브 → 신성한 오브"))
+
+    def test_exalt_hold_premium_request_gold_unknown_not_exalted_formula(self):
+        # A=엑, B=완엑: 기존 엑잘 공식(투입 엑잘×120)을 쓰지 않고 환전 골드 —(미추정)
+        buy = meta("신비한 합금", "엑잘티드 오브")
+        sell = meta("완벽한 엑잘티드 오브", "신비한 합금")
+        r = evaluate([Row(1, 330, 100)], [Row(1, 2, 50)], None, EngineConfig(),
+                     buy, sell, now=NOW, rates=self.RATES)
+        self.assertAlmostEqual(r["rate_req_in_hold"], 1 / 0.001464)   # 1완엑 = 683엑 (ex↔완엑)
+        self.assertEqual(r["unit"], "엑")
+        self.assertGreater(r["profit_ex_equiv"], EngineConfig().go_profit_ex)
+        self.assertIsNone(r["gold"])
+        self.assertIsNone(r["gold_per_div"])
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("환전 골드 미추정", r["reason"])
+        self.assertNotIn("GO", r["banner"])
+
+    def test_roundtrip_premium_currency_rate_one_gold_zero(self):
+        # A=B=완엑 왕복: 환율 1.0, 환전 골드 0 (매매 골드 0) → GO 가능
+        buy = meta("신비한 합금", "완벽한 엑잘티드 오브")
+        sell = meta("완벽한 엑잘티드 오브", "신비한 합금")
+        rates = {"div_ex": 364.6, "ex_pex": 0.001464}
+        r = evaluate([Row(10, 11, 100)], [Row(13, 10, 100)], None, EngineConfig(),
+                     buy, sell, now=NOW, rates=rates)
+        self.assertEqual(r["rate_req_in_hold"], 1.0)
+        self.assertTrue(r["round_trip"])
+        self.assertEqual(r["unit"], "완엑")
+        self.assertEqual(len(r["cycles"]), 7)                  # 100 // 13
+        self.assertAlmostEqual(r["profit_ex"], 14.0)          # 7바퀴 × 2완엑
+        self.assertAlmostEqual(r["profit_ex_equiv"], 14.0 / 0.001464, places=0)
+        self.assertEqual(r["gold"], 0)
+        self.assertEqual(r["gold_per_div"], 0.0)
+        self.assertEqual(r["level"], "go")
+
+    def test_buy_decimal_restore_still_warns_with_premium_sell_currency(self):
+        # 매수 1:244(실제 1:2.44) + 매도 1개당 1.15완엑(A=디, B=완엑) → 복원 후에도 GO 없이 WARN
+        r = evaluate([Row(1, 244, 5)], [Row(1.15, 1, 5)], None, EngineConfig(),
+                     self.BUY_META, self.SELL_META, now=NOW, rates=self.RATES)
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("OCR 보정", r["banner"])
+        self.assertNotIn("GO", r["banner"])
+        self.assertEqual(len(r["repaired_rows"]), 1)
+        self.assertEqual(r["repaired_rows"][0].ratio_text, "1:2.44")
+        self.assertIn("매수 1:244 → 1:2.44 소수점 복원", r["reason"])
+        # 주문 박스는 복원된 2.44디 기준으로 계산되고, GO 없이 WARN에서 멈춘다
+        self.assertEqual(r["level"], "warn")
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "action")
+        self.assertEqual(ob["buy_main"], "4개 × 2.44디 = 9.76디")
+        self.assertEqual(ob["sell_sub"], "1개당 1.15완엑")
+
+
+class TestBuySellHotkeyDefaults(unittest.TestCase):
+    """F2 매수 고정 / F3 매도 비교 단축키 기본값·VK 코드."""
+
+    def test_default_hotkeys_f2_buy_f3_sell(self):
+        from overlay import DEFAULT_SETTINGS
+        self.assertEqual(DEFAULT_SETTINGS["hotkey"], "f2")
+        self.assertEqual(DEFAULT_SETTINGS["sell_hotkey"], "f3")
+        self.assertEqual(DEFAULT_SETTINGS["toggle_hotkey"], "f6")
+
+    def test_win_hotkey_parse_vk_codes(self):
+        from overlay import parse_win_hotkey
+        MOD_ALT, MOD_NOREPEAT = 0x0001, 0x4000
+        self.assertEqual(parse_win_hotkey("f2"), (MOD_NOREPEAT, 0x71))
+        self.assertEqual(parse_win_hotkey("f3"), (MOD_NOREPEAT, 0x72))   # VK_F3
+        self.assertEqual(parse_win_hotkey("F3"), (MOD_NOREPEAT, 0x72))
+        self.assertEqual(parse_win_hotkey("alt+1"), (MOD_NOREPEAT | MOD_ALT, ord("1")))
+        self.assertIsNone(parse_win_hotkey(""))
+        self.assertIsNone(parse_win_hotkey("f13"))
+
+    def test_old_settings_migrates_alt1_to_f2_and_adds_f3(self):
+        import json, os, tempfile
+        from overlay import load_settings
+        with tempfile.TemporaryDirectory() as d:
+            sp = os.path.join(d, "settings.json")
+            # 구버전: sell_hotkey 없음 + hotkey 옛 기본값 alt+1 → F2 매수 / F3 매도로 이전
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"hotkey": "alt+1", "toggle_hotkey": "f6", "window_x": 77}, f)
+            s = load_settings(sp)
+            self.assertEqual((s["hotkey"], s["sell_hotkey"]), ("f2", "f3"))
+            self.assertEqual(s["window_x"], 77)
+            # 직접 바꾼 매수 키는 보존하고 F3만 추가
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"hotkey": "ctrl+m"}, f)
+            s2 = load_settings(sp)
+            self.assertEqual((s2["hotkey"], s2["sell_hotkey"]), ("ctrl+m", "f3"))
+            # 이미 sell_hotkey가 있으면 그대로
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"hotkey": "f2", "sell_hotkey": "f4"}, f)
+            s3 = load_settings(sp)
+            self.assertEqual((s3["hotkey"], s3["sell_hotkey"]), ("f2", "f4"))
 
 
 if __name__ == "__main__":

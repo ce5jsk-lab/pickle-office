@@ -5,7 +5,9 @@
   python overlay.py
 
 단축키 (settings.json에서 변경 가능 — Ctrl 충돌 0% 펑션키 기본):
-  F9           1회 캡처 (1/2 매수 → 2/2 매도 자동 판정)
+  F2           매수 고정 캡처 (누를 때마다 현재 팝업을 매수로 새로 저장·고정)
+  F3           매도 비교 캡처 (저장된 매수는 유지하고 새 매도만 캡처해 즉시 계산·반복 비교)
+  F6           숨김/보이기
   F8           편집 모드 전환 (기본 클릭 통과)
   F7           초기화
   F10          종료
@@ -26,7 +28,8 @@ SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
 CAPTURE_PATH = os.path.join(BASE_DIR, "last_capture.png")
 
 DEFAULT_SETTINGS = {
-    "hotkey": "alt+1",
+    "hotkey": "f2",          # 매수 고정 — 누를 때마다 새 매수로 저장 (2회 토글 아님)
+    "sell_hotkey": "f3",     # 매도 비교 — 저장된 매수는 그대로, 매도만 새로 캡처해 즉시 계산
     "toggle_hotkey": "f6",
     "edit_hotkey": "f8",
     "reset_hotkey": "f7",
@@ -79,6 +82,12 @@ def load_settings(path: str = SETTINGS_PATH) -> dict:
             with open(path, encoding="utf-8") as f:
                 saved = json.load(f)
             if isinstance(saved, dict):
+                # 구버전 settings.json(매도 비교 키 없음) 마이그레이션:
+                # 매수 키가 옛 기본값 alt+1이면 새 기본 F2로 옮긴다 (직접 바꾼 매수 키는 그대로).
+                # 매도 비교 키(sell_hotkey)는 DEFAULT_SETTINGS의 F3이 자동으로 채워진다.
+                if "sell_hotkey" not in saved and (saved.get("hotkey") or "").strip().lower() == "alt+1":
+                    saved = dict(saved)
+                    saved["hotkey"] = DEFAULT_SETTINGS["hotkey"]
                 s.update(saved)
         except Exception:
             pass
@@ -108,6 +117,34 @@ def validate_hotkey(hotkey: str) -> str | None:
     if len(h) == 1 and h.isalnum():
         return "단독 글자 키는 게임 중 입력을 가로챌 수 있어요. 조합키를 권해요."
     return None
+
+
+def parse_win_hotkey(hk: str) -> tuple[int, int] | None:
+    """'f2' · 'ctrl+s' 같은 단축키 문자열 → (mods, vk) (Windows RegisterHotKey용).
+
+    F1~F12 = VK_F1(0x70) + (n-1) → F2=0x71, F3=0x72. 해석 불가면 None.
+    """
+    MOD_ALT, MOD_CONTROL, MOD_SHIFT = 0x0001, 0x0002, 0x0004
+    MOD_NOREPEAT = 0x4000
+    parts = [p.strip().lower() for p in (hk or "").split("+") if p.strip()]
+    mods = MOD_NOREPEAT
+    vk = None
+    for p in parts:
+        if p in ("ctrl", "control"):
+            mods |= MOD_CONTROL
+        elif p == "shift":
+            mods |= MOD_SHIFT
+        elif p == "alt":
+            mods |= MOD_ALT
+        elif len(p) == 1 and p.isalpha():
+            vk = ord(p.upper())
+        elif len(p) == 1 and p.isdigit():
+            vk = ord(p)
+        elif p.startswith("f") and p[1:].isdigit():
+            fn = int(p[1:])
+            if 1 <= fn <= 12:
+                vk = 0x6F + fn  # VK_F1 = 0x70 (F3 = 0x72)
+    return (mods, vk) if vk is not None else None
 
 
 def _pos_number(v) -> float | None:
@@ -312,6 +349,14 @@ def main() -> None:
     font_act = (settings["font_family"], int(settings["font_size"]) + 2, "bold")
     font_sm = (settings["font_family"], max(8, int(settings["font_size"]) - 1))
 
+    def _idle_title() -> str:
+        return f"대기 중 ({settings['hotkey'].upper()} 매수 · {settings['sell_hotkey'].upper()} 매도)"
+
+    def _idle_body() -> str:
+        return (f"{settings['hotkey'].upper()} 매수 · {settings['sell_hotkey'].upper()} 매도 · "
+                f"숨김 {settings['toggle_hotkey'].upper()} · 편집 {settings['edit_hotkey'].upper()} · "
+                f"초기화 {settings['reset_hotkey'].upper()} · 종료 {settings['exit_hotkey'].upper()}")
+
     root = tk.Tk()
     root.configure(bg=BG)
     root.overrideredirect(True)
@@ -329,7 +374,7 @@ def main() -> None:
         "sell_rows": None,
         "sell_meta": None,
         "captured_at": None,
-        "rates": {},         # API 자동 환율 3쌍 (div_ex / div_chaos / chaos_ex)
+        "rates": {},         # API 자동 환율 직접 시장 쌍 (engine.RATE_PAIRS 키)
         "manual_rate": settings.get("rate_ex_per_div"),  # 사용자가 직접 지정했을 때만 div↔ex override
         "rate_msg": "조회 중...",
         "rate_hour": None,        # 마지막으로 성공한 다이제스트 정각 타임스탬프
@@ -343,7 +388,7 @@ def main() -> None:
     header.pack(fill="x", padx=10, pady=(8, 2))
     dot = tk.Label(header, text="●", font=font_b, bg=BG, fg=LEVEL_COLORS["idle"])
     dot.pack(side="left")
-    title = tk.Label(header, text=f"대기 중 ({settings['hotkey'].upper()})", font=font_b, bg=BG, fg=FG, anchor="w")
+    title = tk.Label(header, text=_idle_title(), font=font_b, bg=BG, fg=FG, anchor="w")
     title.pack(side="left", padx=(6, 0))
     edit_badge = tk.Label(header, text="", font=font, bg=BG, fg="#fed7aa", padx=6)
     edit_badge.pack(side="left", padx=(8, 0))
@@ -359,7 +404,7 @@ def main() -> None:
 
     body = tk.Label(
         root,
-        text=f"캡처 {settings['hotkey']} · 편집 {settings['edit_hotkey']} · 초기화 {settings['reset_hotkey']} · 종료 {settings['exit_hotkey']}",
+        text=_idle_body(),
         font=font, bg=BG, fg=MUTED, anchor="w", justify="left", wraplength=430,
     )
     body.pack(fill="x", padx=10, pady=(2, 4))
@@ -565,22 +610,37 @@ def main() -> None:
         state["sell_meta"] = None
         state["captured_at"] = None
         dot.config(fg=LEVEL_COLORS["idle"])
-        title.config(text=f"대기 중 ({settings['hotkey'].upper()})", fg=FG)
+        title.config(text=_idle_title(), fg=FG)
         age_lbl.config(text="")
-        body.config(
-            text=f"캡처 {settings['hotkey']} · 편집 {settings['edit_hotkey']} · 초기화 {settings['reset_hotkey']} · 종료 {settings['exit_hotkey']}",
-            fg=MUTED,
-        )
+        body.config(text=_idle_body(), fg=MUTED)
         render_order_box(None)
         fit_window()
 
-    def on_capture_hotkey() -> None:
+    def on_sell_hotkey() -> None:
+        """F3: 매도 비교. 저장된 매수가 없으면 안내, 있으면 buy를 절대 덮어쓰지 않고 매도만 캡처해 즉시 비교."""
+        sell_key = settings["sell_hotkey"].upper()
+        if state["buy_rows"] is None or state["buy_meta"] is None:
+            if state["hidden"]:
+                set_hidden(False)
+            dot.config(fg="#eab308")
+            title.config(text=f"먼저 {settings['hotkey'].upper()}로 매수를 찍으세요", fg="#eab308")
+            body.config(text=f"매수 고정({settings['hotkey'].upper()}) 없이 {sell_key} 매도 비교를 할 수 없어요.", fg=MUTED)
+            render_order_box(None)
+            fit_window()
+            return
+        _start_capture("sell")
+
+    def on_buy_hotkey() -> None:
+        """F2: 언제 눌러도 매수(buy)로 새로 저장·고정 (이전 매수는 교체, 매도 결과는 비움)."""
+        _start_capture("buy")
+
+    def _start_capture(mode: str) -> None:
         if state["hidden"]:
             set_hidden(False)
         if state["busy"]:
             return
         state["busy"] = True
-        title.config(text="캡처 읽는 중...", fg="#eab308")
+        title.config(text=("매수 캡처 읽는 중..." if mode == "buy" else "매도 캡처 읽는 중..."), fg="#eab308")
         dot.config(fg="#eab308")
         render_order_box(None)
         fit_window()
@@ -604,15 +664,19 @@ def main() -> None:
 
             def on_ok():
                 state["busy"] = False
+                buy_key = settings["hotkey"].upper()
+                sell_key = settings["sell_hotkey"].upper()
                 if not rows:
+                    now_key = buy_key if mode == "buy" else sell_key
                     dot.config(fg="#eab308")
-                    title.config(text=f"비율창 미감지 — 다시 {settings['hotkey'].upper()}", fg="#eab308")
+                    title.config(text=f"비율창 미감지 — 다시 {now_key}", fg="#eab308")
                     body.config(text="시장 비율 팝업을 열고 다시 눌러 주세요.", fg=MUTED)
                     render_order_box(None)
                     fit_window()
                     return
 
-                if state["step"] in (0, 2):
+                if mode == "buy":
+                    # F2: 언제 눌러도 매수로 새로 저장·고정 (이전 매수/매도 결과는 교체·초기화)
                     state["step"] = 1
                     state["buy_rows"] = rows
                     state["buy_meta"] = meta
@@ -620,14 +684,15 @@ def main() -> None:
                     state["sell_meta"] = None
                     state["captured_at"] = meta.captured_at
                     dot.config(fg="#38bdf8")
-                    title.config(text=f"1/2 매수 완료 → 매도 {settings['hotkey'].upper()}", fg="#38bdf8")
+                    title.config(text=f"매수 고정됨 · {sell_key} 매도 비교", fg="#38bdf8")
                     body.config(
-                        text=f"읽힌 품목: {meta.request_item or '?'} ← {meta.hold_item or '?'} ({len(rows)}줄)",
+                        text=f"매수 고정됨: {meta.request_item or '?'} ← {meta.hold_item or '?'} · {sell_key}으로 매도 비교",
                         fg=FG,
                     )
                     render_order_box(None)
                     fit_window()
                 else:
+                    # F3: 저장된 buy는 절대 덮어쓰지 않는다 — 새 sell만으로 즉시 evaluate (반복 누르면 또 새 sell)
                     state["step"] = 2
                     state["sell_rows"] = rows
                     state["sell_meta"] = meta
@@ -652,6 +717,10 @@ def main() -> None:
 
         threading.Thread(target=worker, daemon=True).start()
 
+    def on_capture_hotkey() -> None:
+        # (하위 호환) 이전 이름 — 매수 고정과 동일
+        on_buy_hotkey()
+
     def tick_age() -> None:
         if state["captured_at"]:
             age = time.time() - state["captured_at"]
@@ -671,32 +740,9 @@ def main() -> None:
 
     # 단축키 등록: Windows 순정 RegisterHotKey (저수준 훅 0개 → 게임 Ctrl+클릭/입력 0% 간섭!)
     # 다른 OS에서는 fallback으로 keyboard(suppress=False) 사용
-    def _parse_win_hotkey(hk: str) -> tuple[int, int] | None:
-        MOD_ALT, MOD_CONTROL, MOD_SHIFT = 0x0001, 0x0002, 0x0004
-        MOD_NOREPEAT = 0x4000
-        parts = [p.strip().lower() for p in (hk or "").split("+") if p.strip()]
-        mods = MOD_NOREPEAT
-        vk = None
-        for p in parts:
-            if p in ("ctrl", "control"):
-                mods |= MOD_CONTROL
-            elif p == "shift":
-                mods |= MOD_SHIFT
-            elif p == "alt":
-                mods |= MOD_ALT
-            elif len(p) == 1 and p.isalpha():
-                vk = ord(p.upper())
-            elif len(p) == 1 and p.isdigit():
-                vk = ord(p)
-            elif p.startswith("f") and p[1:].isdigit():
-                fn = int(p[1:])
-                if 1 <= fn <= 12:
-                    vk = 0x6F + fn  # VK_F1 = 0x70
-        return (mods, vk) if vk is not None else None
-
     hk_stop = [None]
 
-    def _start_win_hotkey_thread(bindings: list[tuple[int, str, object]]) -> bool:
+    def _start_win_hotkey_thread(bindings: list[tuple[int, str, object]]) -> tuple[bool, list[str]]:
         import ctypes
         from ctypes import wintypes
 
@@ -706,20 +752,26 @@ def main() -> None:
         WM_QUIT = 0x0012
         ready = threading.Event()
         ok_flag = [False]
+        failed_box: list[str] = []
         tid_box = [0]
 
         def loop():
             tid_box[0] = kernel32.GetCurrentThreadId()
             registered = []
             callbacks = {}
+            failed: list[str] = []
             for hid, hk_str, cb in bindings:
-                parsed = _parse_win_hotkey(hk_str)
+                parsed = parse_win_hotkey(hk_str)
                 if not parsed:
+                    failed.append(f"{hk_str}(형식 오류)")
                     continue
                 mods, vk = parsed
                 if user32.RegisterHotKey(None, hid, mods, vk):
                     registered.append(hid)
                     callbacks[hid] = cb
+                else:
+                    failed.append(hk_str.upper())
+            failed_box.extend(failed)
             ok_flag[0] = bool(registered)
             ready.set()
             if not registered:
@@ -737,7 +789,7 @@ def main() -> None:
         t.start()
         ready.wait(timeout=1.0)
         hk_stop[0] = lambda: (user32.PostThreadMessageW(tid_box[0], WM_QUIT, 0, 0) if tid_box[0] else None)
-        return ok_flag[0]
+        return ok_flag[0], list(failed_box)
 
     def apply_hotkeys() -> None:
         if hk_stop[0]:
@@ -748,20 +800,27 @@ def main() -> None:
             hk_stop[0] = None
         if os.name == "nt":
             try:
-                _start_win_hotkey_thread([
-                    (1, settings["hotkey"], on_capture_hotkey),
+                ok, failed = _start_win_hotkey_thread([
+                    (1, settings["hotkey"], on_buy_hotkey),        # F2(VK 0x71) 매수 고정
                     (2, settings["edit_hotkey"], toggle_edit),
                     (3, settings["reset_hotkey"], reset_state),
                     (4, settings["exit_hotkey"], root.destroy),
                     (5, settings["toggle_hotkey"], toggle_visible),
+                    (6, settings["sell_hotkey"], on_sell_hotkey),  # F3(VK 0x72) 매도 비교
                 ])
-            except Exception:
-                pass
+                if failed:
+                    # 등록 실패해도 크래시 없이 계속 — 기존 [v3] 로그 패턴으로 안내
+                    print(f"[v3] 단축키 등록 실패: {', '.join(failed)} — 다른 프로그램이 쓰고 있으면 settings.json에서 키를 바꿔 주세요.", flush=True)
+                if not ok:
+                    print("[v3] 단축키를 하나도 등록하지 못했어요 — settings.json의 단축키를 확인해 주세요.", flush=True)
+            except Exception as err:
+                print(f"[v3] 단축키 등록 오류: {type(err).__name__}: {err}", flush=True)
         else:
             try:
                 import keyboard as kb
                 kb.unhook_all_hotkeys()
-                kb.add_hotkey(settings["hotkey"], lambda: root.after(0, on_capture_hotkey), suppress=False)
+                kb.add_hotkey(settings["hotkey"], lambda: root.after(0, on_buy_hotkey), suppress=False)
+                kb.add_hotkey(settings["sell_hotkey"], lambda: root.after(0, on_sell_hotkey), suppress=False)
                 kb.add_hotkey(settings["edit_hotkey"], lambda: root.after(0, toggle_edit), suppress=False)
                 kb.add_hotkey(settings["reset_hotkey"], lambda: root.after(0, reset_state), suppress=False)
                 kb.add_hotkey(settings["exit_hotkey"], lambda: root.after(0, root.destroy), suppress=False)
@@ -771,16 +830,17 @@ def main() -> None:
     apply_hotkeys()
 
     def open_settings() -> None:
-        """심플 설정창: 단축키 4개 + 수동 환율(선택) + 저장 즉시 적용."""
+        """심플 설정창: 단축키 6개 + 수동 환율(선택) + 저장 즉시 적용."""
         win = tk.Toplevel(root)
         win.title("환차익 오버레이 v3 설정")
         win.configure(bg=BG)
         win.attributes("-topmost", True)
-        win.geometry("390x315")
+        win.geometry("390x375")
         win.resizable(False, False)
 
         fields = [
-            ("캡처 단축키", "hotkey"),
+            ("매수 고정 키 (F2)", "hotkey"),
+            ("매도 비교 키 (F3)", "sell_hotkey"),
             ("숨김/보이기 키", "toggle_hotkey"),
             ("편집 모드 키", "edit_hotkey"),
             ("초기화 키", "reset_hotkey"),
@@ -806,13 +866,16 @@ def main() -> None:
         msg_lbl.grid(row=len(fields), column=0, columnspan=2, padx=14, pady=(4, 2), sticky="w")
 
         def save_and_apply():
-            for key in ("hotkey", "toggle_hotkey", "edit_hotkey", "reset_hotkey", "exit_hotkey"):
+            for key in ("hotkey", "sell_hotkey", "toggle_hotkey", "edit_hotkey", "reset_hotkey", "exit_hotkey"):
                 hv = vars_map[key].get().strip().lower()
                 warn = validate_hotkey(hv)
                 if warn:
                     msg_lbl.config(text=f"⚠ {key}: {warn}", fg="#eab308")
                     return
                 settings[key] = hv
+            if settings["sell_hotkey"] == settings["hotkey"]:
+                msg_lbl.config(text="⚠ 매수 고정 키와 매도 비교 키는 달라야 해요.", fg="#eab308")
+                return
             ah_raw = vars_map["auto_hide_sec"].get().strip()
             try:
                 settings["auto_hide_sec"] = max(0, int(float(ah_raw or "0")))
@@ -876,7 +939,7 @@ def main() -> None:
     root.update()
     # 창이 확실히 표시된 뒤 클릭 통과 적용 (LWA_ALPHA 유지)
     set_click_through(root, enabled=True, opacity=float(settings["opacity"]))
-    print(f"[v3] 창 표시 완료 ({settings['window_x']}, {settings['window_y']}) · 단축키: {settings['hotkey'].upper()} / 편집 {settings['edit_hotkey'].upper()} / 종료 {settings['exit_hotkey'].upper()}", flush=True)
+    print(f"[v3] 창 표시 완료 ({settings['window_x']}, {settings['window_y']}) · 단축키: {settings['hotkey'].upper()} 매수 / {settings['sell_hotkey'].upper()} 매도 / 편집 {settings['edit_hotkey'].upper()} / 종료 {settings['exit_hotkey'].upper()}", flush=True)
     tick_age()
     _rate_refresh_tick()
     root.mainloop()
