@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.3.2"
+VERSION = "0.3.3"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -199,7 +199,7 @@ def run_once():
 def main():
     import queue, threading
     from pynput import keyboard
-    q=queue.Queue(); captures=[]
+    q=queue.Queue(); captures=[]; last=[None]
     root=tk.Tk(); root.title(f"호가 읽기 v{VERSION} | F9 캡처 | F10 종료"); root.attributes("-topmost",True)
     label=tk.Label(root,text="매수 화면에서 F9, 매도 화면에서 F9를 누르세요.",justify="left",font=("Malgun Gothic",11))
     label.pack(padx=16,pady=12)
@@ -217,12 +217,18 @@ def main():
                 txt+=f"\n매수 1:{buy:g} / 매도 1:{sell:g} / 환율 {rate:g}"
                 txt+=f"\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%)"
                 if r['profit']<=0: txt+="\n차익 아님"
-                captures.clear()
+                last[0]=(buy,sell); captures.clear()
             label.config(text=txt)
         except queue.Empty: pass
         root.after(200,poll)
     def on_f9():
         threading.Thread(target=lambda: q.put(run_once()),daemon=True).start()
+    def recalc(*_):
+        if last[0]:
+            buy,sell=last[0]; rate=float(rate_entry.get() or 340)
+            r=calc_arbitrage(buy,1/sell,rate,sell)
+            label.config(text=f"매수 1:{buy:g} / 매도 1:{sell:g} / 환율 {rate:g}\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%)")
+    rate_entry.bind("<KeyRelease>",recalc)
     listener=keyboard.GlobalHotKeys({HOTKEY:on_f9,"<f10>":lambda: root.after(0,root.destroy)})
     listener.start(); poll(); root.mainloop()
 
