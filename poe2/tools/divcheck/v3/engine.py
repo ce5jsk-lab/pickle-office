@@ -14,6 +14,7 @@ import time
 from dataclasses import dataclass, field
 
 EXALTED_NAME = "엑잘티드 오브"
+CHAOS_NAME = "카오스 오브"
 DIVINE_NAME = "신성한 오브"
 
 # 재고 단위 해석 (주인님·톰 인게임 실측으로 확정 예정)
@@ -69,8 +70,8 @@ def validate_pair(buy: CaptureMeta, sell: CaptureMeta) -> list[str]:
     if not buy_req or not buy_hold or not sell_req or not sell_hold:
         errors.append("품목 라벨을 읽지 못했어요. 요청·보유 아이템명을 확인하세요.")
         return errors
-    if buy_hold != _norm_name(EXALTED_NAME):
-        errors.append(f"1차 캡처 방향 오류: 보유가 {EXALTED_NAME}가 아니에요 ({buy.hold_item}).")
+    if buy_hold not in (_norm_name(EXALTED_NAME), _norm_name(CHAOS_NAME)):
+        errors.append(f"1차 캡처 방향 오류: 보유가 {EXALTED_NAME}/{CHAOS_NAME}가 아니에요 ({buy.hold_item}).")
     if sell_req != _norm_name(DIVINE_NAME):
         errors.append(f"2차 캡처 방향 오류: 요청이 {DIVINE_NAME}가 아니에요 ({sell.request_item}).")
     if buy_req != sell_hold:
