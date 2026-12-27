@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.34}
 HOTKEY = "<ctrl>+s"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -196,6 +196,20 @@ def run_once():
         print("캡처 실패:", e); return []
 
 
+
+def fetch_rate():
+    try:
+        import json, urllib.request, urllib.parse
+        q=urllib.parse.urlencode({"league":"Conquerors of Wraeclast","type":"Currency"})
+        req=urllib.request.Request(f"https://poe.ninja/poe2/api/economy/exchange/current/overview?{q}",headers={"User-Agent":"divcheck"})
+        data=json.load(urllib.request.urlopen(req,timeout=5))
+        for line in data.get("lines",[]):
+            if "Divine" in str(line.get("currencyTypeName","")):
+                return round(line.get("chaosEquivalent",340))
+    except Exception:
+        pass
+    return 340
+
 def main():
     import queue, threading
     from pynput import keyboard
@@ -210,7 +224,7 @@ def main():
     def do_drag(e): root.geometry(f"+{root.winfo_x()+e.x-drag[0]}+{root.winfo_y()+e.y-drag[1]}")
     root.bind("<Button-1>",start_drag); root.bind("<B1-Motion>",do_drag)
     tk.Label(root,text="환율(디바인1=엑잘)",bg="#0f172a",fg="#94a3b8").pack()
-    rate_entry=tk.Entry(root,width=14); rate_entry.insert(0,"340"); rate_entry.pack()
+    rate_entry=tk.Entry(root,width=14); rate_entry.insert(0,str(fetch_rate())); rate_entry.pack()
     recalc=lambda *_: None
     def poll():
         try:
