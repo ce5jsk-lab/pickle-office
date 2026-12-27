@@ -74,10 +74,13 @@ def validate_pair(buy: CaptureMeta, sell: CaptureMeta) -> list[str]:
     if sell_req != _norm_name(DIVINE_NAME):
         errors.append(f"2차 캡처 방향 오류: 요청이 {DIVINE_NAME}가 아니에요 ({sell.request_item}).")
     if buy_req != sell_hold:
-        errors.append(
-            f"품목 불일치: 매수 {buy.request_item} vs 매도 {sell.hold_item}. "
-            "다른 합금이 섞였을 수 있어요."
-        )
+        from difflib import SequenceMatcher
+        sim = SequenceMatcher(None, buy_req, sell_hold).ratio()
+        if sim < 0.72:
+            errors.append(
+                f"품목 불일치: 매수 {buy.request_item} vs 매도 {sell.hold_item}. "
+                "다른 합금이 섞였을 수 있어요."
+            )
     return errors
 
 

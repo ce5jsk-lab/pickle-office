@@ -22,7 +22,7 @@ import tom_divcheck as td  # noqa: E402
 from engine import CaptureMeta, Row  # noqa: E402
 
 # 2048x1144 인게임 화폐 교환소 실측 비율 (아이콘·테두리 제외 순수 텍스트만)
-REQ_NAME_REGION = {"left": 0.165, "top": 0.218, "width": 0.095, "height": 0.036}
+REQ_NAME_REGION = {"left": 0.160, "top": 0.218, "width": 0.100, "height": 0.036}
 OFF_NAME_REGION = {"left": 0.422, "top": 0.218, "width": 0.092, "height": 0.036}
 
 DIVINE_ID = "Metadata/Items/Currency/CurrencyModValues"
@@ -69,9 +69,12 @@ def _ocr_name_sync(raw_png: bytes) -> str:
         if ("\uac00" <= ch <= "\ud7a3") or (ch.isascii() and (ch.isalnum() or ch == " "))
     ).strip()
     cleaned = " ".join(text.split())
-    # 핵심 화폐명 정규화 (아이콘 잔여 1글자 노이즈 방어)
+    # 핵심 화폐명 정규화 (OCR 1글자 오독 방어: '늬성한오브' -> '신성한 오브')
+    from difflib import SequenceMatcher
+    compact = cleaned.replace(" ", "")
     for canon in ("엑잘티드 오브", "신성한 오브", "카오스 오브"):
-        if canon in cleaned:
+        c_compact = canon.replace(" ", "")
+        if canon in cleaned or c_compact in compact or SequenceMatcher(None, compact, c_compact).ratio() >= 0.65:
             return canon
     return cleaned
 
