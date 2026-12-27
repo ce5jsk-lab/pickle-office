@@ -74,3 +74,8 @@
 - 균열 파편·균열석 가격: https://rankedboost.com/path-of-exile-2/farming/breach/
 - 생명의 결실 호가: http://exile.codex-wiki.com/learn/breach-farming/ (2026-12-24 기준)
 - 신성 환율: https://zap-hosting.com/en/tools/path-of-exile-2/currency-exchange (2026-12-26 23:00 UTC, 1신성=377엑잘)
+
+## 생명의 결실 연 결과물 (셰리 대조, 2026-12-27)
+
+총 76개: 육체 11, 갑각 10, 쇳소리 8, 툴의 12, 조프의 6, 제련된 육체 5, 적응형 2, 차율라의 4, 에쉬의 4, 괴사의 6, 제련된 차율라의 2, 강탈자 6.
+poe2db 시세 기준 엑잘 쌍 총 1,482엑잘 약 4.11신성, 신성 쌍 5.61신성. 실제 호가·골드 미확인이라 확정 매각액 아님. 결실 추정 가치와 이중으로 세지 않는다.
