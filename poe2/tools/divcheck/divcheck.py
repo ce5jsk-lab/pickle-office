@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.2.0"
+VERSION = "0.2.2"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -61,7 +61,12 @@ async def ocr_windows(png_bytes):
     if engine is None:
         raise RuntimeError("한국어 OCR 언어 팩이 없습니다")
     result = await engine.recognize_async(bitmap)
-    return [line.text for line in result.lines]
+    words=[]
+    for line in result.lines:
+        for w in line.words:
+            r=w.bounding_rect
+            words.append((r.y, r.x, w.text))
+    return words
 
 
 def ocr_tesseract(png_bytes):
@@ -81,6 +86,16 @@ def ocr_tesseract(png_bytes):
 def parse_lines(lines):
     """줄마다 비율과 재고를 뽑는다. 패턴에 안 맞는 줄은 버린다."""
     rows = []
+    if lines and isinstance(lines[0], tuple):
+        # y좌표로 줄 묶기, x좌표로 비율/재고 열 구분
+        lines_sorted=sorted(lines)
+        groups=[]
+        for y,x,t in lines_sorted:
+            if groups and abs(y-groups[-1][0])<15: groups[-1][1].append((x,t))
+            else: groups.append([y,[(x,t)]])
+        text_lines=[" ".join(t for x,t in sorted(g[1])) for g in groups]
+        # 헤더 줄(재고 글자 포함) 제거
+        lines=[l for l in text_lines if "재고" not in l]
     for line in lines:
         m = RATIO_RE.search(line)
         if not m:
