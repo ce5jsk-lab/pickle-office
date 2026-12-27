@@ -1,0 +1,367 @@
+"""환차익 오버레이 v3 — 셰리 껍데기/엔진 + 톰 v2.0.1 검증 OCR + 품목명/방향 자동 차단.
+
+실행 (Windows):
+  pip install mss pillow winrt-Windows.Media.Ocr winrt-Windows.Graphics.Imaging winrt-Windows.Storage.Streams winrt-Windows.Globalization keyboard pystray
+  python overlay.py
+
+단축키 (settings.json에서 변경 가능):
+  Ctrl+S       1회 캡처 (1/2 매수 → 2/2 매도 자동 판정)
+  Ctrl+Shift+E 편집 모드 전환 (기본 클릭 통과)
+  Ctrl+Shift+R 초기화
+  F10          종료
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import threading
+import time
+
+from engine import CaptureMeta, EngineConfig, Row, evaluate
+from ocr_bridge import capture_once, fetch_ex_per_div
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
+CAPTURE_PATH = os.path.join(BASE_DIR, "last_capture.png")
+
+DEFAULT_SETTINGS = {
+    "hotkey": "ctrl+s",
+    "edit_hotkey": "ctrl+shift+e",
+    "reset_hotkey": "ctrl+shift+r",
+    "exit_hotkey": "f10",
+    "opacity": 0.94,
+    "font_family": "Malgun Gothic",
+    "font_size": 10,
+    "window_x": 20,
+    "window_y": 20,
+    "window_w": 450,
+    "save_last_capture": False,
+    "stock_unit_mode": "tom_v201",
+    "trade_gold_per_cycle": 0,
+    "stale_after_sec": 60.0,
+    "rate_ex_per_div": None,   # None이면 자동 조회, 실패 시 경고 표시
+}
+
+LEVEL_COLORS = {
+    "go": "#22c55e",
+    "warn": "#eab308",
+    "pass": "#ef4444",
+    "blocked": "#ef4444",
+    "stale": "#64748b",
+    "idle": "#64748b",
+}
+
+
+def load_settings(path: str = SETTINGS_PATH) -> dict:
+    s = dict(DEFAULT_SETTINGS)
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                saved = json.load(f)
+            if isinstance(saved, dict):
+                s.update(saved)
+        except Exception:
+            pass
+    return s
+
+
+def save_settings(settings: dict, path: str = SETTINGS_PATH) -> None:
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(settings, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, path)
+
+
+def maybe_save_capture(png_bytes: bytes, settings: dict, path: str = CAPTURE_PATH) -> bool:
+    if not settings.get("save_last_capture"):
+        return False
+    with open(path, "wb") as f:
+        f.write(png_bytes)
+    return True
+
+
+def validate_hotkey(hotkey: str) -> str | None:
+    """단독 영문·숫자 키는 게임 입력을 가로챌 수 있어 경고한다."""
+    h = (hotkey or "").strip().lower()
+    if not h:
+        return "단축키가 비어 있어요."
+    if len(h) == 1 and h.isalnum():
+        return "단독 글자 키는 게임 중 입력을 가로챌 수 있어요. 조합키를 권해요."
+    return None
+
+
+def enable_dpi_awareness() -> None:
+    try:
+        import ctypes
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except Exception:
+        try:
+            import ctypes
+            ctypes.windll.user32.SetProcessDPIAware()
+        except Exception:
+            pass
+
+
+def set_click_through(window, enabled: bool) -> bool:
+    try:
+        import ctypes
+        hwnd = ctypes.windll.user32.GetParent(window.winfo_id()) or window.winfo_id()
+        GWL_EXSTYLE = -20
+        WS_EX_LAYERED = 0x80000
+        WS_EX_TRANSPARENT = 0x20
+        style = ctypes.windll.user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+        if enabled:
+            style |= WS_EX_LAYERED | WS_EX_TRANSPARENT
+        else:
+            style &= ~WS_EX_TRANSPARENT
+        ctypes.windll.user32.SetWindowLongW(hwnd, GWL_EXSTYLE, style)
+        return True
+    except Exception:
+        return False
+
+
+def main() -> None:
+    enable_dpi_awareness()
+    import tkinter as tk
+
+    settings = load_settings()
+    BG, MUTED, FG = "#111827", "#94a3b8", "#e2e8f0"
+    font = (settings["font_family"], int(settings["font_size"]))
+    font_b = (settings["font_family"], int(settings["font_size"]) + 3, "bold")
+
+    root = tk.Tk()
+    root.configure(bg=BG)
+    root.overrideredirect(True)
+    root.attributes("-topmost", True)
+    root.attributes("-alpha", float(settings["opacity"]))
+    root.geometry(f"{settings['window_w']}x136+{settings['window_x']}+{settings['window_y']}")
+    root.title("환차익 오버레이 v3")
+
+    state: dict = {
+        "edit": False,
+        "step": 0,           # 0=대기(매수 대기), 1=매수 완료(매도 대기), 2=결과 표시
+        "buy_rows": None,
+        "buy_meta": None,
+        "sell_rows": None,
+        "sell_meta": None,
+        "captured_at": None,
+        "rate": settings.get("rate_ex_per_div"),
+        "rate_msg": "수동 설정값" if settings.get("rate_ex_per_div") else "조회 중...",
+        "busy": False,
+    }
+
+    header = tk.Frame(root, bg=BG)
+    header.pack(fill="x", padx=10, pady=(8, 2))
+    dot = tk.Label(header, text="●", font=font_b, bg=BG, fg=LEVEL_COLORS["idle"])
+    dot.pack(side="left")
+    title = tk.Label(header, text="대기 중 (매수 Ctrl+S)", font=font_b, bg=BG, fg=FG, anchor="w")
+    title.pack(side="left", padx=(6, 0))
+    edit_badge = tk.Label(header, text="", font=font, bg="#7c2d12", fg="#fed7aa", padx=6)
+    edit_badge.pack(side="left", padx=(8, 0))
+    age_lbl = tk.Label(header, text="", font=font, bg=BG, fg=MUTED)
+    age_lbl.pack(side="right")
+
+    body = tk.Label(
+        root,
+        text=f"캡처 {settings['hotkey']} · 편집 {settings['edit_hotkey']} · 초기화 {settings['reset_hotkey']} · 종료 {settings['exit_hotkey']}",
+        font=font, bg=BG, fg=MUTED, anchor="w", justify="left", wraplength=430,
+    )
+    body.pack(fill="x", padx=10, pady=(2, 4))
+
+    rate_lbl = tk.Label(root, text="", font=(settings["font_family"], max(8, int(settings["font_size"]) - 1)),
+                        bg=BG, fg=MUTED, anchor="w")
+    rate_lbl.pack(fill="x", padx=10, pady=(0, 8))
+
+    # 드래그 이동 + 위치 기억
+    drag = [0, 0]
+    def on_press(e):
+        drag[0], drag[1] = e.x_root - root.winfo_x(), e.y_root - root.winfo_y()
+    def on_drag(e):
+        root.geometry(f"+{e.x_root - drag[0]}+{e.y_root - drag[1]}")
+    def on_release(_e):
+        settings["window_x"], settings["window_y"] = root.winfo_x(), root.winfo_y()
+        save_settings(settings)
+    for w in (root, header, title, body, rate_lbl):
+        w.bind("<Button-1>", on_press)
+        w.bind("<B1-Motion>", on_drag)
+        w.bind("<ButtonRelease-1>", on_release)
+
+    def _update_rate_label() -> None:
+        if state["rate"]:
+            rate_lbl.config(text=f"1디 = {state['rate']}엑 ({state['rate_msg']})", fg=MUTED)
+        else:
+            rate_lbl.config(text=f"⚠ 환율 미확정 ({state['rate_msg']}) — settings.json 또는 재조회 필요", fg="#eab308")
+
+    def _fetch_rate_bg() -> None:
+        rate, msg = fetch_ex_per_div()
+        def apply():
+            if rate is not None:
+                state["rate"] = rate
+                state["rate_msg"] = msg
+            elif not settings.get("rate_ex_per_div"):
+                state["rate"] = None
+                state["rate_msg"] = msg
+            _update_rate_label()
+        root.after(0, apply)
+
+    def set_edit_mode(on: bool) -> None:
+        state["edit"] = on
+        edit_badge.config(text="편집 모드" if on else "")
+        set_click_through(root, enabled=not on)
+
+    def render(result: dict) -> None:
+        color = LEVEL_COLORS.get(result["level"], MUTED)
+        dot.config(fg=color)
+        title.config(text=result["banner"], fg=color)
+        lines = []
+        bm: CaptureMeta | None = state.get("buy_meta")
+        sm: CaptureMeta | None = state.get("sell_meta")
+        if bm and sm:
+            lines.append(f"매수: {bm.request_item or '?'} ← {bm.offer_item or '?'}  |  매도: {sm.request_item or '?'} ← {sm.offer_item or '?'}")
+        if result.get("reason"):
+            lines.append(result["reason"])
+        best = result.get("best")
+        if best:
+            lines.append(
+                f"{best['cycle']}바퀴 · 원가 {best['cum_cost_ex']}엑 → {best['cum_rev_ex']:.0f}엑 "
+                f"= {result['profit_ex']:+.0f}엑 ({result['margin_pct']:+.1f}%) · "
+                f"골드 {result['gold']:,} (1디≈{result['gold_per_div']/10000:.1f}만)"
+            )
+            lines.append("회차별: " + " | ".join(
+                f"{c['cycle']}회 {c['step_profit_ex']:+.0f}" for c in result["cycles"][:5]))
+        for r in result.get("repaired_rows", []):
+            lines.append(f"⚠ OCR 보정 행 {r.ratio_text} ({r.repair_kind or '보정'}) — 눈으로 확인")
+        body.config(text="\n".join(lines) or "결과 없음",
+                    fg=MUTED if result["level"] == "stale" else FG)
+
+    def reset_state() -> None:
+        state["step"] = 0
+        state["buy_rows"] = None
+        state["buy_meta"] = None
+        state["sell_rows"] = None
+        state["sell_meta"] = None
+        state["captured_at"] = None
+        dot.config(fg=LEVEL_COLORS["idle"])
+        title.config(text="대기 중 (매수 Ctrl+S)", fg=FG)
+        age_lbl.config(text="")
+        body.config(
+            text=f"캡처 {settings['hotkey']} · 편집 {settings['edit_hotkey']} · 초기화 {settings['reset_hotkey']} · 종료 {settings['exit_hotkey']}",
+            fg=MUTED,
+        )
+
+    def on_capture_hotkey() -> None:
+        if state["busy"]:
+            return
+        state["busy"] = True
+        title.config(text="캡처 읽는 중...", fg="#eab308")
+        dot.config(fg="#eab308")
+
+        def worker():
+            try:
+                rows, meta, _info = capture_once(
+                    save_png_fn=lambda b: maybe_save_capture(b, settings)
+                )
+            except Exception as err:
+                def on_err():
+                    state["busy"] = False
+                    dot.config(fg="#ef4444")
+                    title.config(text="캡처/OCR 실패", fg="#ef4444")
+                    body.config(text=f"{type(err).__name__}: {err}", fg="#fca5a5")
+                root.after(0, on_err)
+                return
+
+            def on_ok():
+                state["busy"] = False
+                if not rows:
+                    dot.config(fg="#eab308")
+                    title.config(text="비율창 미감지 — 다시 Ctrl+S", fg="#eab308")
+                    body.config(text="시장 비율 팝업을 열고 다시 눌러 주세요.", fg=MUTED)
+                    return
+
+                if state["step"] in (0, 2):
+                    state["step"] = 1
+                    state["buy_rows"] = rows
+                    state["buy_meta"] = meta
+                    state["sell_rows"] = None
+                    state["sell_meta"] = None
+                    state["captured_at"] = meta.captured_at
+                    dot.config(fg="#38bdf8")
+                    title.config(text="1/2 매수 완료 → 매도 Ctrl+S", fg="#38bdf8")
+                    body.config(
+                        text=f"읽힌 품목: {meta.request_item or '?'} ← {meta.offer_item or '?'} ({len(rows)}줄)",
+                        fg=FG,
+                    )
+                else:
+                    state["step"] = 2
+                    state["sell_rows"] = rows
+                    state["sell_meta"] = meta
+                    state["captured_at"] = meta.captured_at
+                    cfg = EngineConfig(
+                        stock_unit_mode=settings["stock_unit_mode"],
+                        trade_gold_per_cycle=int(settings["trade_gold_per_cycle"]),
+                        stale_after_sec=float(settings["stale_after_sec"]),
+                    )
+                    res = evaluate(
+                        state["buy_rows"],
+                        state["sell_rows"],
+                        state["rate"],
+                        cfg,
+                        state["buy_meta"],
+                        state["sell_meta"],
+                        now=time.time(),
+                    )
+                    render(res)
+            root.after(0, on_ok)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def tick_age() -> None:
+        if state["captured_at"]:
+            age = time.time() - state["captured_at"]
+            stale = age > float(settings["stale_after_sec"])
+            age_lbl.config(
+                text=f"가격 {age:.0f}초 전" + (" · 오래됨" if stale else ""),
+                fg="#64748b" if stale else MUTED,
+            )
+        root.after(1000, tick_age)
+
+    def toggle_edit() -> None:
+        set_edit_mode(not state["edit"])
+
+    # 단축키 등록 (keyboard)
+    try:
+        import keyboard as kb
+        kb.add_hotkey(settings["hotkey"], lambda: root.after(0, on_capture_hotkey), suppress=True)
+        kb.add_hotkey(settings["edit_hotkey"], lambda: root.after(0, toggle_edit), suppress=True)
+        kb.add_hotkey(settings["reset_hotkey"], lambda: root.after(0, reset_state), suppress=True)
+        kb.add_hotkey(settings["exit_hotkey"], lambda: root.after(0, root.destroy), suppress=True)
+    except Exception:
+        pass
+
+    # 트레이 아이콘 (pystray 있을 때만)
+    try:
+        import pystray
+        from PIL import Image, ImageDraw
+        img = Image.new("RGB", (32, 32), "#111827")
+        ImageDraw.Draw(img).ellipse((8, 8, 24, 24), fill="#22c55e")
+        icon = pystray.Icon("fx-overlay-v3", img, "환차익 오버레이 v3", menu=pystray.Menu(
+            pystray.MenuItem("편집 모드 전환", lambda: root.after(0, toggle_edit)),
+            pystray.MenuItem("환율 새로고침", lambda: threading.Thread(target=_fetch_rate_bg, daemon=True).start()),
+            pystray.MenuItem("초기화", lambda: root.after(0, reset_state)),
+            pystray.MenuItem("종료", lambda: root.after(0, root.destroy)),
+        ))
+        threading.Thread(target=icon.run, daemon=True).start()
+    except Exception:
+        pass
+
+    _update_rate_label()
+    if not settings.get("rate_ex_per_div"):
+        threading.Thread(target=_fetch_rate_bg, daemon=True).start()
+    set_click_through(root, enabled=True)
+    tick_age()
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
