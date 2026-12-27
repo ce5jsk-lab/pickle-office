@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 from fractions import Fraction
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 
 # 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
 REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
@@ -673,17 +673,18 @@ def evaluate_verdict(buy_rows, sell_rows, buy_lt, sell_lt, rate_ex_per_div):
         }
 
     if not cycles:
+        reason = res.get("reason") or "공개 재고 부족"
         return {
             "level": "pass",
             "color": "#ef4444",
             "icon": "●",
-            "banner": "PASS · 계산 불가",
-            "main_num": res["verdict"],
+            "banner": "PASS · 재고 부족",
+            "main_num": reason,
             "sub_text": "",
             "chips": [],
             "read_line": read_line,
             "detail": detail,
-            "report": f"[tom_divcheck v{VERSION}] 계산 불가: {res['verdict']}\n{detail}",
+            "report": f"[tom_divcheck v{VERSION}] 계산 불가: {reason}\n{detail}",
         }
 
     best = max(cycles, key=lambda c: c["cum_profit_ex"])
