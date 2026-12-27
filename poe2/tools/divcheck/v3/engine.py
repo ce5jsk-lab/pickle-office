@@ -232,6 +232,75 @@ def _sell_capacity_div(row: Row, mode: str) -> int:
     return stock
 
 
+# ---- 매도 비율 소수점 누락 복원 (v3) ------------------------------------------
+# OCR이 '2.33:1'의 소수점을 놓쳐 '233:1'로 읽으면 매도 수익이 100배로 부풀려진다.
+# tom_divcheck의 1차 복원은 매도 행이 1줄이면(이웃 없음) 건너뛰므로, 매수 단가·환율 문맥이 있는
+# 엔진에서 한 번 더 검사한다. 무조건 줄이지 않는다:
+#   - 매수 단가 대비 현재 마진이 500% 이하이면 손대지 않는다 (진짜 1디→150개 같은 저가 아이템 1:150 등).
+#   - 큰 쪽(정수 10 이상)을 ÷100(우선)·÷10 한 후보의 마진이 -50% ~ +300%에 드는 첫 후보만 채택한다.
+#   - 복원한 행은 repaired=True / repair_kind='소수점 복원'으로 남기고 evaluate는 GO 대신 WARN으로 멈춘다.
+DECIMAL_RESTORE_TRIGGER_MARGIN_PCT = 500.0
+DECIMAL_RESTORE_CAND_MIN_PCT = -50.0
+DECIMAL_RESTORE_CAND_MAX_PCT = 300.0
+DECIMAL_RESTORE_MIN_VALUE = 10.0
+DECIMAL_RESTORE_DIVISORS = (100.0, 10.0)
+
+
+def _margin_pct(unit_rev: float, unit_cost: float) -> float:
+    return ((unit_rev - unit_cost) / unit_cost * 100.0) if unit_cost else 0.0
+
+
+def restore_sell_decimals(
+    sell_rows: list[Row],
+    buy_cost_ref: float | None,
+    rate: float | None,
+) -> tuple[list[Row], list[str]]:
+    """매도 호가 비율의 소수점 누락(예: 2.33:1 → 233:1)을 매수 단가·환율 문맥으로 복원한다.
+
+    방향: 매도 행 left:right = (받는 B 화폐 left) : (내주는 X 개수 right).
+    품목 1개당 수취(B) = left / right, 매수 원가(A) = buy_cost_ref.
+    반환: (복원 반영한 매도 행 목록, 복원 안내 문구 목록). 원본 Row는 바꾸지 않는다.
+    """
+    if not sell_rows or not buy_cost_ref or buy_cost_ref <= 0 or not rate or rate <= 0:
+        return list(sell_rows), []
+    out: list[Row] = []
+    notes: list[str] = []
+    for r in sell_rows:
+        if r.is_lt or r.left <= 0 or r.right <= 0:
+            out.append(r)
+            continue
+        if _margin_pct((r.left / r.right) * rate, buy_cost_ref) <= DECIMAL_RESTORE_TRIGGER_MARGIN_PCT:
+            out.append(r)
+            continue
+        restored: tuple[float, float, float] | None = None
+        for div in DECIMAL_RESTORE_DIVISORS:
+            cands: list[tuple[float, float]] = []
+            if r.left >= DECIMAL_RESTORE_MIN_VALUE and float(r.left).is_integer():
+                cands.append((r.left / div, r.right))
+            if r.right >= DECIMAL_RESTORE_MIN_VALUE and float(r.right).is_integer():
+                cands.append((r.left, r.right / div))
+            for c_left, c_right in cands:
+                if c_left <= 0 or c_right <= 0:
+                    continue
+                cand_margin = _margin_pct((c_left / c_right) * rate, buy_cost_ref)
+                if DECIMAL_RESTORE_CAND_MIN_PCT <= cand_margin <= DECIMAL_RESTORE_CAND_MAX_PCT:
+                    restored = (c_left, c_right, cand_margin)
+                    break
+            if restored is not None:
+                break
+        if restored is None:
+            out.append(r)
+            continue
+        c_left, c_right, cand_margin = restored
+        nr = Row(left=c_left, right=c_right, stock=r.stock, is_lt=r.is_lt,
+                 repaired=True, repair_kind="소수점 복원")
+        out.append(nr)
+        notes.append(
+            f"매도 {r.ratio_text} → {nr.ratio_text} 소수점 복원(가정 마진 {cand_margin:+.0f}%)"
+        )
+    return out, notes
+
+
 def evaluate(
     buy_rows: list[Row],
     sell_rows: list[Row],
@@ -302,6 +371,11 @@ def evaluate(
          "ratio": r.ratio_text}
         for r in usable_buy if (r.stock or 0) > 0 and r.left > 0
     ]
+    # 매도 비율 소수점 누락(233:1 ← 2.33:1) 복원: 매수 최저 단가 대비 500% 초과 마진일 때만 후보 검사
+    buy_cost_ref = min((t["per_item"] for t in buy_tiers if t["remain"] > 0), default=None)
+    usable_sell, restore_notes = restore_sell_decimals(usable_sell, buy_cost_ref, rate)
+    if restore_notes:
+        base["repaired_rows"] = [r for r in list(buy_rows) + usable_sell if r.repaired]
     sell_tiers = []
     for r in usable_sell:
         if (r.stock or 0) <= 0 or r.left <= 0:
@@ -434,6 +508,10 @@ def evaluate(
     if pct > 500:
         return {**base, "level": "warn", "banner": "OCR 오독 의심 · 확인",
                 "reason": f"마진 {pct:+.0f}%는 소수점 누락 가능성이 커요."}
+    if restore_notes:
+        # 소수점 복원은 추정이다 — GO로 확정하지 않고 반드시 WARN + ⚠ OCR 보정 행 표시로 멈춘다
+        return {**base, "level": "warn", "banner": "⚠ OCR 보정 · 비율 눈으로 확인",
+                "reason": " · ".join(restore_notes) + " — 소수점 복원 가정이니 매도 비율을 눈으로 확인하세요."}
     if base["stale"]:
         return {**base, "level": "stale", "banner": "오래된 가격 · 재캡처",
                 "reason": f"가격 나이 {base['age_sec']:.0f}초, 캡처 간격 {base['gap_sec']:.0f}초."}

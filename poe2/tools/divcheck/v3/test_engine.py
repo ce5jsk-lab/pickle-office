@@ -1012,5 +1012,87 @@ class TestOrderBox(unittest.TestCase):
         self.assertEqual((c1["sell_req"], c1["sell_items"], c1["sell_ratio"]), (1, 11, "1:11"))
 
 
+class TestSellDecimalRestore(unittest.TestCase):
+    """2차 매도 비율 소수점 누락(2.33:1 → 233:1) 복원 — 실게임 +10899.5% 오독 재발 방지."""
+
+    RATE = 350.0
+    BUY_META = meta("완벽한 엑잘티드 오브", "엑잘티드 오브")
+    SELL_META = meta("신성한 오브", "완벽한 엑잘티드 오브")
+
+    def test_screenshot_buy_741_sell_233_restored_to_2_33_warn(self):
+        # 실측 스샷: 매수 1:739/740/744 (5개 3,707엑) + 매도 OCR '233:1' (실제 2.33:1, 재고 1,165)
+        buy_rows = [Row(1, 739, 1), Row(1, 740, 2), Row(1, 744, 2)]
+        sell_rows = [Row(233, 1, 1165)]
+        r = evaluate(buy_rows, sell_rows, self.RATE, EngineConfig(),
+                     self.BUY_META, self.SELL_META, now=NOW)
+        # GO로 확정하지 않고 WARN + ⚠ OCR 보정 행을 남긴다
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("OCR 보정", r["banner"])
+        self.assertNotIn("GO", r["banner"])
+        self.assertEqual(len(r["repaired_rows"]), 1)
+        self.assertEqual(r["repaired_rows"][0].ratio_text, "2.33:1")
+        self.assertEqual(r["repaired_rows"][0].repair_kind, "소수점 복원")
+        # 233디(×350 = 81,550엑) 오독이 아니라 2.33디(×350 = 815.5엑) 기준으로 계산
+        self.assertEqual(len(r["cycles"]), 5)
+        self.assertEqual(r["best"]["cycle"], 5)
+        self.assertEqual(r["best"]["cum_cost_ex"], 3707)
+        self.assertAlmostEqual(r["profit_ex"], 5 * (2.33 * 350 - 741.4), places=1)
+        self.assertLess(r["margin_pct"], 20.0)
+        self.assertGreater(r["margin_pct"], 0.0)
+        self.assertIn("소수점 복원", r["reason"])
+        # 원본 입력 Row는 건드리지 않는다
+        self.assertEqual(sell_rows[0].left, 233)
+        self.assertFalse(sell_rows[0].repaired)
+        # 표시: 1개당 2.33디
+        ob = format_order_box(r)
+        self.assertEqual(ob["kind"], "action")
+        self.assertEqual(ob["sell_main"], "5개 → 11.65디")
+        self.assertEqual(ob["sell_sub"], "1개당 2.33디")
+
+    def test_normal_fractional_sell_2_33_not_touched(self):
+        # 진짜 2.33:1 정상 입력은 보정 대상이 아니다 (repaired_rows 없음)
+        r = evaluate([Row(1, 741, 5)], [Row(2.33, 1, 5)], self.RATE, EngineConfig(),
+                     self.BUY_META, self.SELL_META, now=NOW)
+        self.assertEqual(r["repaired_rows"], [])
+        self.assertNotIn("OCR 보정", r["banner"])
+        self.assertEqual(r["level"], "pass")          # 골드·수익 미달 (기존 판정 로직 그대로)
+        self.assertIn("골드", r["banner"])
+        self.assertAlmostEqual(r["margin_pct"], (2.33 * 350 - 741) / 741 * 100, places=1)
+
+    def test_genuine_1_to_150_low_price_item_not_restored(self):
+        # 진짜 '1디 → 150개' 매도(1:150): 매수 10엑 대비 적자 → 복원하지 않고 적자 PASS
+        buy_rows = [Row(1, 10, 1000)]
+        sell_rows = [Row(1, 150, 100)]
+        r = evaluate(buy_rows, sell_rows, self.RATE, EngineConfig(),
+                     GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r["repaired_rows"], [])
+        self.assertNotEqual(r["level"], "go")
+        self.assertEqual(r["level"], "pass")
+        self.assertLess(r["cycles"][0]["step_profit_ex"], 0)
+        self.assertEqual(sell_rows[0].ratio_text, "1:150")
+
+    def test_genuine_150_to_1_not_restored_when_candidate_out_of_range(self):
+        # 큰 쪽 150:1(150디/개) — ÷100 후보 1.5:1도 매수 10엑 대비 +5,150%로 범위 밖 → 복원하지 않음
+        buy_rows = [Row(1, 10, 100)]
+        sell_rows = [Row(150, 1, 1500)]
+        r = evaluate(buy_rows, sell_rows, self.RATE, EngineConfig(),
+                     GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertEqual(r["repaired_rows"], [])
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("OCR 오독 의심", r["banner"])
+        self.assertEqual(sell_rows[0].left, 150)
+        self.assertFalse(sell_rows[0].repaired)
+
+    def test_restored_case_never_go_even_when_thresholds_pass(self):
+        # 복원 후 수익·골드 기준을 충족해도 GO로 확정하지 않고 WARN으로 멈춘다
+        r = evaluate([Row(1, 500, 10)], [Row(233, 1, 10)], self.RATE, EngineConfig(),
+                     self.BUY_META, self.SELL_META, now=NOW)
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("OCR 보정", r["banner"])
+        self.assertEqual(len(r["repaired_rows"]), 1)
+        self.assertEqual(r["repaired_rows"][0].ratio_text, "2.33:1")
+        self.assertGreater(r["profit_ex_equiv"], EngineConfig().go_profit_ex)
+
+
 if __name__ == "__main__":
     unittest.main()
