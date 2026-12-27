@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<ctrl>+s"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.4.5"
+VERSION = "0.4.6"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -263,8 +263,15 @@ def main():
             w.pack() if expanded[0] else w.pack_forget()
     menu_btn=tk.Button(root,text="메뉴",command=toggle,bg="#38bdf8",fg="#0f172a",bd=0,font=("Malgun Gothic",11,"bold"),padx=14,pady=4)
     menu_btn.pack(pady=6)
-    listener=keyboard.GlobalHotKeys({HOTKEY:on_f9,"<f10>":lambda: root.after(0,root.destroy)},suppress=True)
-    listener.start(); poll(); root.mainloop()
+    try:
+        import keyboard as kb
+        kb.add_hotkey("ctrl+s",on_f9,suppress=True)
+        kb.add_hotkey("f10",lambda: root.after(0,root.destroy),suppress=True)
+        listener=None
+    except Exception:
+        listener=keyboard.GlobalHotKeys({HOTKEY:on_f9,"<f10>":lambda: root.after(0,root.destroy)})
+        listener.start()
+    poll(); root.mainloop()
 
 if __name__ == "__main__":
     main()
