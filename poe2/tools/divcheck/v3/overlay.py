@@ -267,11 +267,12 @@ def main() -> None:
                     save_png_fn=lambda b: maybe_save_capture(b, settings)
                 )
             except Exception as err:
-                def on_err():
+                err_msg = f"{type(err).__name__}: {err}"
+                def on_err(msg=err_msg):
                     state["busy"] = False
                     dot.config(fg="#ef4444")
                     title.config(text="캡처/OCR 실패", fg="#ef4444")
-                    body.config(text=f"{type(err).__name__}: {err}", fg="#fca5a5")
+                    body.config(text=msg, fg="#fca5a5")
                 root.after(0, on_err)
                 return
 

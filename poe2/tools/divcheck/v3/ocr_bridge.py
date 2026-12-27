@@ -108,11 +108,9 @@ def capture_once(save_png_fn: Callable[[bytes], None] | None = None) -> tuple[li
     if save_png_fn is not None:
         save_png_fn(raw_popup)
 
-    # 검증된 tom_divcheck.py v2.0.1의 run_once() 그대로 재사용
+    # 검증된 tom_divcheck.py v2.0.1의 run_once() 그대로 재사용 (2-tuple 반환)
     # (threshold=135 이진화, 3배 확대, 1자리 복제 OCR, 좌우 소수점 복원, '<' 제외)
-    parsed, lt_rows, _err = td.run_once()
-    if _err:
-        raise RuntimeError(_err)
+    parsed, lt_rows = td.run_once()
 
     req_name = ""
     off_name = ""
