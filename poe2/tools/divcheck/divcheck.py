@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<ctrl>+s"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.6.1"
+VERSION = "0.6.2"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -113,6 +113,9 @@ def parse_lines(lines):
         sm = re.search(r"([\d,]+)", rest)
         if sm:
             stock = int(sm.group(1).replace(",", ""))
+        else:
+            nums=re.findall(r"[\d,]+", line)
+            if len(nums)>=3: stock=int(nums[-1].replace(",",""))
         frac = Fraction(left) / Fraction(right)
         rows.append(
             {
