@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 from fractions import Fraction
 
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 
 # 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
 REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
@@ -452,34 +452,48 @@ def _ocr_stock_row_patch(full_bw_png, target_y, row_h=68):
     return None
 
 
-def repair_missing_decimals(rows):
-    """OCR이 소수점을 놓쳐 '42.50'을 '4250'으로 읽은 경우를 이웃 행으로 자동 복원한다.
-
-    조건: right가 100 이상이고 100으로 나눈 값(right/100)이 앞/뒤 행 사이에 들어가며
-    (또는 앞/뒤 행 중 하나와 2배 이내로 맞물리면) 소수점 누락으로 복원하고 표시한다.
-    """
+def _repair_side(rows, side):
+    """left 또는 right 쪽에서 OCR이 소수점을 놓쳐 100배 커진 값(예: 294 -> 2.94, 4250 -> 42.50)을 복원."""
     n = len(rows)
     if n < 2:
-        return rows
+        return
     for i, r in enumerate(rows):
-        if r.get("right", 0) >= 100 and r["right"] == int(r["right"]):
-            cand = r["right"] / 100.0
-            prev_v = rows[i - 1]["right"] if i > 0 else None
-            next_v = rows[i + 1]["right"] if i + 1 < n else None
+        val = r.get(side, 0)
+        if val >= 100 and val == int(val):
+            cand = val / 100.0
+            prev_v = rows[i - 1][side] if i > 0 else None
+            next_v = rows[i + 1][side] if i + 1 < n else None
             ok = False
             if prev_v is not None and next_v is not None:
                 lo, hi = min(prev_v, next_v), max(prev_v, next_v)
-                if lo <= cand <= hi and r["right"] > hi * 5:
+                if lo <= cand <= hi and val > hi * 5:
                     ok = True
-            elif prev_v is not None and prev_v * 0.5 <= cand <= prev_v * 2.0 and r["right"] > prev_v * 10:
+                elif next_v >= 100 and next_v / 100.0 <= cand <= prev_v * 1.05 and prev_v < 20:
+                    ok = True
+                elif prev_v >= 100 and prev_v / 100.0 <= cand <= next_v * 1.05 and next_v < 20:
+                    ok = True
+            elif prev_v is not None and prev_v * 0.2 <= cand <= prev_v * 2.0 and val > prev_v * 10:
                 ok = True
-            elif next_v is not None and next_v * 0.5 <= cand <= next_v * 2.0 and r["right"] > next_v * 10:
+            elif next_v is not None and next_v * 0.2 <= cand <= next_v * 2.0 and val > next_v * 10:
                 ok = True
+            # 1차 패스에서 이미 이웃이 2.94로 바뀌었거나 둘 다 100배일 때 (294, 280, 275, 271)
+            if not ok and side == "left" and rows[i].get("right") == 1.0:
+                other_small = any(rr["left"] < 20 for rr in rows if rr is not r)
+                if other_small and cand < 20:
+                    ok = True
             if ok:
-                r["right"] = cand
-                r["per_item"] = cand / r["left"]
-                r["ratio"] = f"{r['left']:g}:{cand:.2f}"
+                r[side] = cand
+                r["per_item"] = r["right"] / r["left"]
+                ls = f"{r['left']:.2f}" if (side == "left" or r["left"] != int(r["left"])) else f"{r['left']:g}"
+                rs = f"{r['right']:.2f}" if (side == "right" or r["right"] != int(r["right"])) else f"{r['right']:g}"
+                r["ratio"] = f"{ls}:{rs}"
                 r["repaired_decimal"] = True
+
+
+def repair_missing_decimals(rows):
+    """OCR이 소수점을 놓쳐 '42.50'->'4250', '2.94'->'294'로 읽은 경우를 양쪽 모두 복원한다."""
+    for side in ("left", "right"):
+        _repair_side(rows, side)
     return rows
 
 
