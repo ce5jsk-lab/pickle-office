@@ -1,7 +1,9 @@
 """PoE2 화폐거래소 환차익 엔진.
 
 톰 tom_divcheck v2.0.1의 운용 규칙을 화면과 분리해 다시 구현한 모듈이다.
-- 퍼센트 수수료 없음. 골드 = 매매 골드(고정, 설정값) + 투입 엑잘 x 120.
+- 퍼센트 수수료 없음. 골드 = 매매 골드(고정, 설정값) + 투입 엑잘 x 120 (매수 보유가 엑잘티드일 때).
+- A → X → B 전 화폐 판별: 매수 보유 화폐 A · 매도 요청 화폐 B가
+  엑잘티드 오브/카오스 오브/신성한 오브면 어떤 조합이든 판정한다 (같은 화폐 왕복 포함).
 - '<' 미공개 구간 제외, 계단식 호가 소비, 정수 아이템 체결(올림).
 - 품목명·방향 불일치, 오래된 캡처, 환율 조회 실패는 판정을 막거나 경고한다.
 - 재고 단위 해석은 실측 확정 전까지 설정으로 분리한다.
@@ -16,6 +18,14 @@ from dataclasses import dataclass, field
 EXALTED_NAME = "엑잘티드 오브"
 CHAOS_NAME = "카오스 오브"
 DIVINE_NAME = "신성한 오브"
+SUPPORTED_CURRENCIES = (EXALTED_NAME, CHAOS_NAME, DIVINE_NAME)
+CURRENCY_UNITS = {EXALTED_NAME: "엑", CHAOS_NAME: "카", DIVINE_NAME: "디"}
+
+# 자동 환율 캐시 키 (ocr_bridge.fetch_currency_rates 반환 dict와 동일)
+# 값의 의미: 왼쪽 화폐 1개 = 오른쪽 화폐 몇 개
+RATE_DIV_EX = "div_ex"          # 1 신성한 오브 = N 엑잘티드 오브
+RATE_DIV_CHAOS = "div_chaos"    # 1 신성한 오브 = N 카오스 오브
+RATE_CHAOS_EX = "chaos_ex"      # 1 카오스 오브 = N 엑잘티드 오브
 
 # 재고 단위 해석 (주인님·톰 인게임 실측으로 확정 예정)
 STOCK_MODE_TOM_V201 = "tom_v201"      # 재고 = 아이템 개수(매수) / 디바인 개수(매도)
@@ -61,8 +71,100 @@ def _norm_name(name: str) -> str:
     return re.sub(r"\s+", "", (name or "").strip())
 
 
+def canonical_currency(name: str) -> str:
+    """지원 화폐면 정식 한글명, 아니면 앞뒤 공백만 제거한 원문."""
+    n = _norm_name(name)
+    for canon in SUPPORTED_CURRENCIES:
+        if n == _norm_name(canon):
+            return canon
+    return (name or "").strip()
+
+
+def currency_unit(name: str) -> str:
+    """화폐 짧은 단위 표기 (엑/카/디). 지원 밖이면 빈 문자열."""
+    return CURRENCY_UNITS.get(canonical_currency(name), "")
+
+
+def _positive_number(v) -> float | None:
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if f > 0 else None
+
+
+def resolve_rate(
+    buy_hold: str,
+    sell_req: str,
+    rates: dict | None = None,
+    rate_ex_per_div: float | None = None,
+) -> float | None:
+    """1 sell_req(매도 요청 화폐)가 몇 buy_hold(매수 보유 화폐)인지 환율 반환.
+
+    - A → X → A 동일 화폐 왕복이면 1.0.
+    - rate_ex_per_div(사용자가 직접 지정한 1디=엑 수동값)가 있으면 div↔ex 쌍만 우선 override.
+    - 나머지는 rates 캐시(div_ex / div_chaos / chaos_ex)에서 해당 쌍만 꺼내 쓴다.
+      역방향 쌍은 1/환율. 다른 쌍으로 유추하는 교차 계산은 하지 않는다(실패 시 None → 경고).
+    """
+    a = canonical_currency(buy_hold)
+    b = canonical_currency(sell_req)
+    if a not in SUPPORTED_CURRENCIES or b not in SUPPORTED_CURRENCIES:
+        return None
+    if a == b:
+        return 1.0
+    r = rates if isinstance(rates, dict) else {}
+    div_ex = _positive_number(rate_ex_per_div) or _positive_number(r.get(RATE_DIV_EX))
+    div_ch = _positive_number(r.get(RATE_DIV_CHAOS))
+    ch_ex = _positive_number(r.get(RATE_CHAOS_EX))
+    # 1 매도 요청(B) = N 매수 보유(A)
+    if b == DIVINE_NAME and a == EXALTED_NAME:
+        return div_ex
+    if b == EXALTED_NAME and a == DIVINE_NAME:
+        return (1.0 / div_ex) if div_ex else None
+    if b == DIVINE_NAME and a == CHAOS_NAME:
+        return div_ch
+    if b == CHAOS_NAME and a == DIVINE_NAME:
+        return (1.0 / div_ch) if div_ch else None
+    if b == CHAOS_NAME and a == EXALTED_NAME:
+        return ch_ex
+    if b == EXALTED_NAME and a == CHAOS_NAME:
+        return (1.0 / ch_ex) if ch_ex else None
+    return None
+
+
+def _convert_currency(
+    amount: float,
+    from_cur: str,
+    to_cur: str,
+    rates: dict | None = None,
+    rate_ex_per_div: float | None = None,
+) -> float | None:
+    """amount(from_cur)를 to_cur로 환산. 같은 화폐면 그대로, 환율이 없으면 None."""
+    if _norm_name(from_cur) == _norm_name(to_cur):
+        return float(amount)
+    n = resolve_rate(from_cur, to_cur, rates, rate_ex_per_div)  # 1 to_cur = N from_cur
+    if n is None or n <= 0:
+        return None
+    return amount / n
+
+
+def _fmt_signed(v: float) -> str:
+    a = abs(float(v))
+    if a >= 100:
+        s = f"{a:,.0f}"
+    elif a >= 1:
+        s = f"{a:,.2f}".rstrip("0").rstrip(".")
+    else:
+        s = f"{a:.3f}".rstrip("0").rstrip(".") if a else "0"
+    return ("+" if v >= 0 else "-") + s
+
+
 def validate_pair(buy: CaptureMeta, sell: CaptureMeta) -> list[str]:
-    """1차(매수)·2차(매도) 캡처의 품목명·방향을 검사한다. 오류 목록 반환."""
+    """1차(매수)·2차(매도) 캡처의 품목명·방향을 검사한다. 오류 목록 반환.
+
+    전 화폐 모드: buy.hold(A) · sell.req(B)가 지원 화폐(엑잘티드/카오스/신성한)면
+    A → X → B 어떤 조합이든 허용한다. 중간 품목 X(buy.req == sell.hold)만 일치하면 된다.
+    """
     errors: list[str] = []
     buy_req, buy_hold = _norm_name(buy.request_item), _norm_name(buy.hold_item)
     sell_req, sell_hold = _norm_name(sell.request_item), _norm_name(sell.hold_item)
@@ -70,10 +172,12 @@ def validate_pair(buy: CaptureMeta, sell: CaptureMeta) -> list[str]:
     if not buy_req or not buy_hold or not sell_req or not sell_hold:
         errors.append("품목 라벨을 읽지 못했어요. 요청·보유 아이템명을 확인하세요.")
         return errors
-    if buy_hold not in (_norm_name(EXALTED_NAME), _norm_name(CHAOS_NAME)):
-        errors.append(f"1차 캡처 방향 오류: 보유가 {EXALTED_NAME}/{CHAOS_NAME}가 아니에요 ({buy.hold_item}).")
-    if sell_req != _norm_name(DIVINE_NAME):
-        errors.append(f"2차 캡처 방향 오류: 요청이 {DIVINE_NAME}가 아니에요 ({sell.request_item}).")
+    supported = {_norm_name(c) for c in SUPPORTED_CURRENCIES}
+    supported_txt = "/".join(SUPPORTED_CURRENCIES)
+    if buy_hold not in supported:
+        errors.append(f"1차 캡처 방향 오류: 보유 화폐가 지원 화폐({supported_txt})가 아니에요 ({buy.hold_item}).")
+    if sell_req not in supported:
+        errors.append(f"2차 캡처 방향 오류: 요청 화폐가 지원 화폐({supported_txt})가 아니에요 ({sell.request_item}).")
     if buy_req != sell_hold:
         from difflib import SequenceMatcher
         sim = SequenceMatcher(None, buy_req, sell_hold).ratio()
@@ -107,11 +211,24 @@ def evaluate(
     buy_meta: CaptureMeta | None = None,
     sell_meta: CaptureMeta | None = None,
     now: float | None = None,
+    rates: dict | None = None,
 ) -> dict:
-    """환차익 판정. 어떤 입력에서도 예외를 던지지 않고 level로 상태를 알린다."""
+    """환차익 판정. 어떤 입력에서도 예외를 던지지 않고 level로 상태를 알린다.
+
+    A → X → B 전 화폐 판별:
+      - A = buy.hold(매수 보유 화폐), B = sell.req(매도 요청 화폐): 엑잘티드/카오스/신성한 오브
+      - 기존 필드(*_ex, profit_ex, gold 등) 이름은 호환성을 위해 유지하되 단위는 A다.
+        짧은 단위 표기는 result["unit"] (엑/카/디).
+      - 환율은 1 B = N A 로 환산(resolve_rate). A == B 왕복이면 1.0.
+    """
     cfg = config or EngineConfig()
     now = time.time() if now is None else now
     repaired = [r for r in buy_rows + sell_rows if r.repaired]
+    a_norm = _norm_name(buy_meta.hold_item) if buy_meta is not None else _norm_name(EXALTED_NAME)
+    b_norm = _norm_name(sell_meta.request_item) if sell_meta is not None else _norm_name(DIVINE_NAME)
+    a_norm = a_norm or _norm_name(EXALTED_NAME)
+    b_norm = b_norm or _norm_name(DIVINE_NAME)
+    round_trip = a_norm == b_norm
     base = {
         "cycles": [],
         "best": None,
@@ -119,6 +236,11 @@ def evaluate(
         "stale": False,
         "age_sec": None,
         "gap_sec": None,
+        "unit": currency_unit(a_norm),
+        "hold_currency": canonical_currency(a_norm),
+        "req_currency": canonical_currency(b_norm),
+        "round_trip": round_trip,
+        "rate_req_in_hold": None,
     }
 
     if buy_meta is not None and sell_meta is not None:
@@ -132,9 +254,12 @@ def evaluate(
             base["gap_sec"] = abs(buy_meta.captured_at - sell_meta.captured_at)
             base["stale"] = base["age_sec"] > cfg.stale_after_sec or base["gap_sec"] > cfg.stale_after_sec
 
-    if rate_ex_per_div is None or rate_ex_per_div <= 0:
+    # 1 B(매도 요청 화폐) = N A(매수 보유 화폐). 동일 화폐 왕복은 1.0
+    rate = resolve_rate(a_norm, b_norm, rates, rate_ex_per_div)
+    base["rate_req_in_hold"] = rate
+    if rate is None or rate <= 0:
         return {**base, "level": "warn", "banner": "환율 조회 실패 · 수동 입력 필요",
-                "reason": "자동 조회에 실패했어요. 옛 환율로 조용히 계산하지 않습니다."}
+                "reason": "이 화폐쌍의 환율이 없어요. 옛 환율로 조용히 계산하지 않습니다."}
 
     usable_buy = [r for r in buy_rows if not r.is_lt]
     usable_sell = [r for r in sell_rows if not r.is_lt]
@@ -147,20 +272,40 @@ def evaluate(
         {"per_item": r.right / r.left, "remain": _buy_capacity_items(r, cfg.stock_unit_mode)}
         for r in usable_buy if (r.stock or 0) > 0 and r.left > 0
     ]
-    sell_tiers = [
-        {"need_exact": r.right / r.left, "remain_div": _sell_capacity_div(r, cfg.stock_unit_mode)}
-        for r in usable_sell if (r.stock or 0) > 0 and r.left > 0
-    ]
+    sell_tiers = []
+    for r in usable_sell:
+        if (r.stock or 0) <= 0 or r.left <= 0:
+            continue
+        cap_req = _sell_capacity_div(r, cfg.stock_unit_mode)  # 요청 화폐(B) 기준 재고
+        sell_tiers.append({
+            "unit_req": r.left,                     # 1회 체결로 받는 B 개수 (예: 18:1 → 18)
+            "unit_items": r.right,                  # 1회 체결에 내주는 X 개수 (예: 18:1 → 1)
+            "remain_exec": int(cap_req // r.left),  # 남은 체결 횟수
+        })
     if not buy_tiers or not sell_tiers:
         return {**base, "level": "pass", "banner": "PASS · 계산 불가",
                 "reason": "공개 재고 부족 (비율/재고 확인 필요)"}
 
+    # 골드 산정 방식
+    #  - A == B 왕복: 환전이 없으므로 환전 골드 0 (매매 골드만)
+    #  - A == 엑잘티드: 기존 공식 그대로 (매매 골드 + 투입 엑잘 × 120)
+    #  - A == 카오스/신성한: 엑잘×120을 그대로 곱하면 15배/350배 뻥튀기 → 미추정(None)
+    #    (환전 수수료는 '요청 화폐 종류별 아이템 1개당'이라 투입 화폐 개수와 직결되지 않는다)
+    if round_trip:
+        gold_mode = "none"
+    elif a_norm == _norm_name(EXALTED_NAME):
+        gold_mode = "exalted"
+    else:
+        gold_mode = "unknown"
+
     cycles: list[dict] = []
-    cum_items = cum_cost = 0
+    cum_items = 0
+    cum_cost: float = 0
+    cum_rev: float = 0.0
     cycle_no = 0
     for tier in sell_tiers:
-        while tier["remain_div"] > 0:
-            need_items = int(math.ceil(tier["need_exact"]))
+        while tier["remain_exec"] > 0:
+            need_items = int(math.ceil(tier["unit_items"]))
             # 매수 호가 싼 구간부터 정수 아이템 소비
             remain_need = need_items
             cost_exact = 0.0
@@ -176,30 +321,45 @@ def evaluate(
             if remain_need > 0:
                 for bt, rem in zip(buy_tiers, snapshot):
                     bt["remain"] = rem
-                tier["remain_div"] = 0
+                tier["remain_exec"] = 0
                 break
-            tier["remain_div"] -= 1
+            tier["remain_exec"] -= 1
             cycle_no += 1
-            step_cost = int(math.ceil(cost_exact))
+            if gold_mode == "exalted":
+                # 기존 엑잘 단위 계산: 정수 엑잘 체결(올림) 그대로 유지
+                step_cost = int(math.ceil(cost_exact))
+                cum_cost = cum_cost + step_cost
+            else:
+                # 카오스/디바인 단위는 비율 자체가 소수 단위 거래를 포함 → 정확값 유지
+                step_cost = round(cost_exact, 2)
+                cum_cost = round(cum_cost + step_cost, 2)
+            unit_rev = tier["unit_req"] * rate
+            cum_rev += unit_rev
             cum_items += need_items
-            cum_cost += step_cost
-            cum_rev = cycle_no * rate_ex_per_div
             cum_profit = cum_rev - cum_cost
-            gold = cfg.trade_gold_per_cycle * cycle_no + cum_cost * cfg.exalt_gold_rate
+            step_profit = unit_rev - step_cost
+            trade_gold = cfg.trade_gold_per_cycle * cycle_no
+            if gold_mode == "exalted":
+                gold = trade_gold + int(cum_cost) * cfg.exalt_gold_rate
+            elif gold_mode == "none":
+                gold = trade_gold
+            else:
+                gold = None
             cycles.append({
                 "cycle": cycle_no,
                 "need_items": need_items,
                 "cum_items": cum_items,
                 "step_cost_ex": step_cost,
-                "step_profit_ex": rate_ex_per_div - step_cost,
+                "step_profit_ex": step_profit,
                 "cum_cost_ex": cum_cost,
                 "cum_rev_ex": cum_rev,
                 "cum_profit_ex": cum_profit,
                 "cum_margin_pct": (cum_profit / cum_cost * 100.0) if cum_cost else 0.0,
                 "gold": gold,
+                "unit": base["unit"],
             })
             if cycles[-1]["step_profit_ex"] <= 0:
-                tier["remain_div"] = 0
+                tier["remain_exec"] = 0
                 break
         if cycles and cycles[-1]["step_profit_ex"] <= 0:
             break
@@ -213,17 +373,26 @@ def evaluate(
     base["cycles"] = cycles
     base["best"] = best
 
+    unit = base["unit"] or ""
     if best is None:
         c1 = cycles[0]
         return {**base, "level": "pass", "banner": "PASS · 적자",
-                "reason": f"1바퀴 {c1['cum_profit_ex']:+.0f}엑 ({c1['cum_margin_pct']:+.1f}%)"}
+                "reason": f"1바퀴 {_fmt_signed(c1['cum_profit_ex'])}{unit} ({c1['cum_margin_pct']:+.1f}%)"}
 
     profit = best["cum_profit_ex"]
     pct = best["cum_margin_pct"]
-    div_eq = profit / rate_ex_per_div if rate_ex_per_div > 0 else 0.0
-    gold_per_div = (best["gold"] / div_eq) if div_eq > 0 else float("inf")
-    base.update({"profit_ex": profit, "margin_pct": pct, "gold": best["gold"],
-                 "gold_per_div": gold_per_div})
+    # 기준(수익 100엑·1디당 골드)은 기존과 같이 엑잘 환산 기준으로 비교
+    profit_ex_equiv = _convert_currency(profit, a_norm, _norm_name(EXALTED_NAME), rates, rate_ex_per_div)
+    div_eq = _convert_currency(profit, a_norm, _norm_name(DIVINE_NAME), rates, rate_ex_per_div)
+    gold = best["gold"]
+    if gold is not None and gold == 0:
+        gold_per_div = 0.0
+    elif gold is None or div_eq is None or div_eq <= 0:
+        gold_per_div = None
+    else:
+        gold_per_div = gold / div_eq
+    base.update({"profit_ex": profit, "margin_pct": pct, "gold": gold,
+                 "gold_per_div": gold_per_div, "profit_ex_equiv": profit_ex_equiv})
 
     if pct > 500:
         return {**base, "level": "warn", "banner": "OCR 오독 의심 · 확인",
@@ -231,10 +400,16 @@ def evaluate(
     if base["stale"]:
         return {**base, "level": "stale", "banner": "오래된 가격 · 재캡처",
                 "reason": f"가격 나이 {base['age_sec']:.0f}초, 캡처 간격 {base['gap_sec']:.0f}초."}
-    if profit >= cfg.go_profit_ex and gold_per_div <= cfg.go_gold_per_div:
-        level, banner = "go", f"GO · {best['cycle']}바퀴 ({best['cum_items']}개 사기)"
-    elif profit <= cfg.pass_profit_ex or gold_per_div > cfg.pass_gold_per_div:
-        level, banner = "pass", "PASS · 골드·수익 미달"
+    if profit_ex_equiv is None:
+        return {**base, "level": "warn", "banner": "환율 일부 누락 · 확인",
+                "reason": "엑잘 환산 환율이 없어 수익·골드 기준 판정을 못 해요."}
+
+    profit_ok_go = profit_ex_equiv >= cfg.go_profit_ex
+    if profit_ok_go and gold_per_div is not None and gold_per_div <= cfg.go_gold_per_div:
+        level, banner, reason = "go", f"GO · {best['cycle']}바퀴 ({best['cum_items']}개 사기)", None
+    elif profit_ex_equiv <= cfg.pass_profit_ex or (gold_per_div is not None and gold_per_div > cfg.pass_gold_per_div):
+        level, banner, reason = "pass", "PASS · 골드·수익 미달", None
     else:
         level, banner = "warn", f"애매 · {best['cycle']}바퀴 확인"
-    return {**base, "level": level, "banner": banner, "reason": None}
+        reason = "환전 골드 미추정(—) — GO 판정 보류" if gold_per_div is None else None
+    return {**base, "level": level, "banner": banner, "reason": reason}

@@ -19,7 +19,7 @@ if _PARENT not in sys.path:
     sys.path.insert(0, _PARENT)
 
 import tom_divcheck as td  # noqa: E402
-from engine import CaptureMeta, Row  # noqa: E402
+from engine import CaptureMeta, DIVINE_NAME, EXALTED_NAME, Row, canonical_currency, resolve_rate  # noqa: E402
 
 # 2048x1144 인게임 화폐 교환소 실측 비율 (아이콘·테두리 제외 순수 텍스트만)
 # 2048x1144 인게임 화폐 교환소 실측 비율 (2줄 줄바꿈 긴 이름 '산산이 조각난 트리스켈리온'까지 커버!)
@@ -28,7 +28,16 @@ OFF_NAME_REGION = {"left": 0.422, "top": 0.212, "width": 0.115, "height": 0.052}
 
 DIVINE_ID = "Metadata/Items/Currency/CurrencyModValues"
 EXALT_ID = "Metadata/Items/Currency/CurrencyAddModToRare"
+CHAOS_ID = "Metadata/Items/Currency/CurrencyRerollRare"
 LEAGUE = "Conquerors of Wraeclast"
+
+# 자동 환율 캐시 3쌍: (캐시 키, 기준 화폐 ID(1), 표시 화폐 ID(N))
+# 키는 engine.RATE_DIV_EX / RATE_DIV_CHAOS / RATE_CHAOS_EX 와 동일
+_CURRENCY_PAIR_SPECS = (
+    ("div_ex", DIVINE_ID, EXALT_ID),      # 1 신성한 오브 = N 엑잘티드 오브
+    ("div_chaos", DIVINE_ID, CHAOS_ID),   # 1 신성한 오브 = N 카오스 오브
+    ("chaos_ex", CHAOS_ID, EXALT_ID),     # 1 카오스 오브 = N 엑잘티드 오브
+)
 
 
 def _grab_box_png(sct, mon: dict, region: dict) -> bytes:
@@ -146,9 +155,39 @@ def capture_once(save_png_fn: Callable[[bytes], None] | None = None) -> tuple[li
     return rows, meta, info
 
 
-def fetch_ex_per_div(timeout: float = 6.0) -> tuple[float | None, str]:
-    """GGG 공식 직전 정각 다이제스트에서 1신성한 오브 = 몇 엑잘티드 오브인지 조회.
-    실패 시 조용한 폴백 없이 (None, 사유) 반환!
+def parse_currency_rates(data: dict, league: str = LEAGUE) -> dict[str, float]:
+    """GGG 직전 정각 다이제스트의 시장 목록에서 3쌍 환율을 꺼낸다.
+
+    기존 1디↔엑 공식과 동일하게 volume_traded 비율(표시 화폐 거래량 / 기준 화폐 거래량)로 계산한다.
+      - div_ex   : 1 신성한 오브 = N 엑잘티드 오브 (기존식 그대로 소수 1자리)
+      - div_chaos: 1 신성한 오브 = N 카오스 오브 (소수 2자리)
+      - chaos_ex : 1 카오스 오브 = N 엑잘티드 오브 (소수 2자리)
+    """
+    markets = data.get("markets", []) if isinstance(data, dict) else []
+    by_pair: dict[frozenset, dict] = {}
+    for m in markets:
+        if not isinstance(m, dict) or m.get("league") != league:
+            continue
+        mp = m.get("market_pair")
+        if not isinstance(mp, list) or len(mp) != 2:
+            continue
+        by_pair.setdefault(frozenset(mp), m)
+    out: dict[str, float] = {}
+    for key, base_id, quote_id in _CURRENCY_PAIR_SPECS:
+        m = by_pair.get(frozenset((base_id, quote_id)))
+        if not m:
+            continue
+        vt = m.get("volume_traded") or {}
+        b = vt.get(base_id, 0)
+        q = vt.get(quote_id, 0)
+        if b > 0 and q > 0:
+            out[key] = round(q / b, 1 if key == "div_ex" else 2)
+    return out
+
+
+def fetch_currency_rates(timeout: float = 6.0) -> tuple[dict[str, float], str]:
+    """GGG 공식 직전 정각 다이제스트에서 3쌍(1디↔엑, 1디↔카, 1카↔엑) 환율을 조회.
+    실패 시 조용한 폴백 없이 ({}, 사유) 반환. 일부 쌍만 있으면 있는 것만 담는다.
     """
     hour = (int(time.time()) // 3600 - 1) * 3600
     url = f"https://web.poecdn.com/api/currency-exchange/poe2/{hour}"
@@ -162,14 +201,51 @@ def fetch_ex_per_div(timeout: float = 6.0) -> tuple[float | None, str]:
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read(15_000_000))
-        for m in data.get("markets", []):
-            mp = m.get("market_pair")
-            if m.get("league") == LEAGUE and isinstance(mp, list) and set(mp) == {DIVINE_ID, EXALT_ID}:
-                vt = m.get("volume_traded") or {}
-                d = vt.get(DIVINE_ID, 0)
-                e = vt.get(EXALT_ID, 0)
-                if d > 0 and e > 0:
-                    return round(e / d, 1), f"{hour} API 기준"
-        return None, "리그 환율 항목 없음"
     except Exception as err:
-        return None, f"환율 조회 실패: {type(err).__name__}"
+        return {}, f"환율 조회 실패: {type(err).__name__}"
+    rates = parse_currency_rates(data)
+    if not rates:
+        return {}, "리그 환율 항목 없음"
+    missing = [k for k, _, _ in _CURRENCY_PAIR_SPECS if k not in rates]
+    msg = f"{hour} API 기준" + (f" · 누락 {','.join(missing)}" if missing else "")
+    return rates, msg
+
+
+def rate_for_pair(
+    buy_hold: str,
+    sell_req: str,
+    rates: dict | None,
+    manual_rate_ex_per_div: float | None = None,
+) -> tuple[float | None, str]:
+    """읽힌 (buy_hold, sell_req) 쌍에 맞는 환율 반환: 1 sell_req = N buy_hold.
+
+    동일 화폐 왕복이면 1.0. 수동값(1디=엑)은 사용자가 직접 지정했을 때만 div↔ex를 override.
+    해당 쌍 환율이 없으면 조용히 추정하지 않고 (None, 사유)를 돌려준다.
+    """
+    a = "".join((buy_hold or "").split())
+    b = "".join((sell_req or "").split())
+    rate = resolve_rate(buy_hold, sell_req, rates, manual_rate_ex_per_div)
+    if not a or not b:
+        return None, "화폐명 미확인"
+    if a == b:
+        return 1.0, "동일 화폐 왕복(환율 1.0)"
+    if rate is None:
+        return None, f"환율 없음: 1 {sell_req} → {buy_hold}"
+    try:
+        manual = float(manual_rate_ex_per_div) if manual_rate_ex_per_div is not None else 0.0
+    except (TypeError, ValueError):
+        manual = 0.0
+    if manual > 0 and {canonical_currency(a), canonical_currency(b)} == {DIVINE_NAME, EXALTED_NAME}:
+        return rate, "수동 설정값"
+    return rate, "자동 환율"
+
+
+def fetch_ex_per_div(timeout: float = 6.0) -> tuple[float | None, str]:
+    """(하위 호환) 1신성한 오브 = 몇 엑잘티드 오브인지 조회.
+    실패 시 조용한 폴백 없이 (None, 사유) 반환!
+    """
+    rates, msg = fetch_currency_rates(timeout)
+    rate = rates.get("div_ex")
+    if rate is None:
+        return None, msg
+    return rate, msg

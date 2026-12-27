@@ -19,7 +19,7 @@ import threading
 import time
 
 from engine import CaptureMeta, EngineConfig, Row, evaluate
-from ocr_bridge import capture_once, fetch_ex_per_div
+from ocr_bridge import capture_once, fetch_currency_rates
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
@@ -42,7 +42,7 @@ DEFAULT_SETTINGS = {
     "stock_unit_mode": "tom_v201",
     "trade_gold_per_cycle": 0,
     "stale_after_sec": 60.0,
-    "rate_ex_per_div": None,   # None이면 자동 조회, 실패 시 경고 표시
+    "rate_ex_per_div": None,   # 1디=엑 수동값(직접 지정할 때만 override). None이면 자동 환율(3쌍) 사용, 실패 시 경고 표시
 }
 
 LEVEL_COLORS = {
@@ -91,6 +91,39 @@ def validate_hotkey(hotkey: str) -> str | None:
     if len(h) == 1 and h.isalnum():
         return "단독 글자 키는 게임 중 입력을 가로챌 수 있어요. 조합키를 권해요."
     return None
+
+
+def _pos_number(v) -> float | None:
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if f > 0 else None
+
+
+def _fmt_amount(v) -> str:
+    """화폐 금액 표시: 큰 값은 정수, 1 미만(디바인 단위 등)은 소수 자리까지 보존."""
+    if v is None:
+        return "—"
+    x = float(v)
+    a = abs(x)
+    if a >= 100:
+        s = f"{x:,.0f}"
+    elif a >= 1:
+        s = f"{x:.2f}"
+    elif a >= 0.01:
+        s = f"{x:.3f}"
+    else:
+        s = f"{x:.4f}"
+    if "." in s:
+        s = s.rstrip("0").rstrip(".")
+    return s or "0"
+
+
+def _fmt_signed(v) -> str:
+    if v is None:
+        return "—"
+    return ("+" if float(v) >= 0 else "-") + _fmt_amount(abs(float(v)))
 
 
 def enable_dpi_awareness() -> None:
@@ -155,8 +188,9 @@ def main() -> None:
         "sell_rows": None,
         "sell_meta": None,
         "captured_at": None,
-        "rate": settings.get("rate_ex_per_div"),
-        "rate_msg": "수동 설정값" if settings.get("rate_ex_per_div") else "조회 중...",
+        "rates": {},         # API 자동 환율 3쌍 (div_ex / div_chaos / chaos_ex)
+        "manual_rate": settings.get("rate_ex_per_div"),  # 사용자가 직접 지정했을 때만 div↔ex override
+        "rate_msg": "조회 중...",
         "busy": False,
     }
 
@@ -201,20 +235,33 @@ def main() -> None:
         w.bind("<ButtonRelease-1>", on_release)
 
     def _update_rate_label() -> None:
-        if state["rate"]:
-            rate_lbl.config(text=f"1디 = {state['rate']}엑 ({state['rate_msg']})", fg=MUTED)
+        rates = state.get("rates") or {}
+        manual = state.get("manual_rate")
+        div_ex_eff = manual if _pos_number(manual) else rates.get("div_ex")
+        parts = []
+        if _pos_number(div_ex_eff):
+            txt = f"1디 = {float(div_ex_eff):g}엑"
+            if _pos_number(manual):
+                txt += "(수동)"
+            parts.append(txt)
+        if _pos_number(rates.get("div_chaos")):
+            parts.append(f"1디 = {float(rates['div_chaos']):g}카")
+        if _pos_number(rates.get("chaos_ex")):
+            parts.append(f"1카 = {float(rates['chaos_ex']):g}엑")
+        msg = state.get("rate_msg") or ""
+        if parts and rates:
+            rate_lbl.config(text=f"{' · '.join(parts)} ({msg})", fg=MUTED)
+        elif parts:
+            rate_lbl.config(text=f"{' · '.join(parts)} · ⚠ 자동 환율 미확정 ({msg})", fg="#eab308")
         else:
-            rate_lbl.config(text=f"⚠ 환율 미확정 ({state['rate_msg']}) — settings.json 또는 재조회 필요", fg="#eab308")
+            rate_lbl.config(text=f"⚠ 환율 미확정 ({msg}) — settings.json 또는 재조회 필요", fg="#eab308")
 
     def _fetch_rate_bg() -> None:
-        rate, msg = fetch_ex_per_div()
+        rates, msg = fetch_currency_rates()
         def apply():
-            if rate is not None:
-                state["rate"] = rate
-                state["rate_msg"] = msg
-            elif not settings.get("rate_ex_per_div"):
-                state["rate"] = None
-                state["rate_msg"] = msg
+            # 실패 시 옛 자동 환율을 남기지 않는다(조용한 폴백 금지)
+            state["rates"] = rates if rates else {}
+            state["rate_msg"] = msg
             _update_rate_label()
         root.after(0, apply)
 
@@ -251,13 +298,26 @@ def main() -> None:
             lines.append(result["reason"])
         best = result.get("best")
         if best:
+            unit = result.get("unit") or "엑"
+            gold = result.get("gold")
+            gpd = result.get("gold_per_div")
+            if gold is None:
+                gold_txt = "환전 골드 — (미추정)"
+            else:
+                gold_txt = f"골드 {gold:,.0f}"
+                notes = []
+                if result.get("round_trip"):
+                    notes.append("환전 0")
+                elif gpd is not None:
+                    notes.append(f"1디≈{gpd / 10000:.1f}만")
+                if notes:
+                    gold_txt += f" ({', '.join(notes)})"
             lines.append(
-                f"{best['cycle']}바퀴 · 원가 {best['cum_cost_ex']}엑 → {best['cum_rev_ex']:.0f}엑 "
-                f"= {result['profit_ex']:+.0f}엑 ({result['margin_pct']:+.1f}%) · "
-                f"골드 {result['gold']:,} (1디≈{result['gold_per_div']/10000:.1f}만)"
+                f"{best['cycle']}바퀴 · 원가 {_fmt_amount(best['cum_cost_ex'])}{unit} → {_fmt_amount(best['cum_rev_ex'])}{unit} "
+                f"= {_fmt_signed(result['profit_ex'])}{unit} ({result['margin_pct']:+.1f}%) · {gold_txt}"
             )
             lines.append("회차별: " + " | ".join(
-                f"{c['cycle']}회 {c['step_profit_ex']:+.0f}" for c in result["cycles"][:5]))
+                f"{c['cycle']}회 {_fmt_signed(c['step_profit_ex'])}" for c in result["cycles"][:5]) + f" {unit}")
         for r in result.get("repaired_rows", []):
             lines.append(f"⚠ OCR 보정 행 {r.ratio_text} ({r.repair_kind or '보정'}) — 눈으로 확인")
         body.config(text="\n".join(lines) or "결과 없음",
@@ -336,11 +396,12 @@ def main() -> None:
                     res = evaluate(
                         state["buy_rows"],
                         state["sell_rows"],
-                        state["rate"],
+                        state["manual_rate"],   # 수동 1디=엑 (직접 지정했을 때만 override)
                         cfg,
                         state["buy_meta"],
                         state["sell_meta"],
                         now=time.time(),
+                        rates=state["rates"],
                     )
                     render(res)
             root.after(0, on_ok)
@@ -471,7 +532,7 @@ def main() -> None:
         win.title("환차익 오버레이 v3 설정")
         win.configure(bg=BG)
         win.attributes("-topmost", True)
-        win.geometry("330x315")
+        win.geometry("390x315")
         win.resizable(False, False)
 
         fields = [
@@ -481,7 +542,7 @@ def main() -> None:
             ("초기화 키", "reset_hotkey"),
             ("종료 키", "exit_hotkey"),
             ("자동 숨김(초, 0=끔)", "auto_hide_sec"),
-            ("1디 = (비우면 자동)", "rate_ex_per_div"),
+            ("1디=엑 수동(비우면 자동)", "rate_ex_per_div"),
         ]
         vars_map: dict[str, tk.StringVar] = {}
         msg_lbl = tk.Label(win, text="", font=font, bg=BG, fg="#eab308")
@@ -517,13 +578,16 @@ def main() -> None:
             rv = vars_map["rate_ex_per_div"].get().strip()
             if not rv:
                 settings["rate_ex_per_div"] = None
+                state["manual_rate"] = None
             else:
                 try:
-                    settings["rate_ex_per_div"] = float(rv)
-                    state["rate"] = float(rv)
-                    state["rate_msg"] = "수동 설정값"
+                    rv_f = float(rv)
+                    if rv_f <= 0:
+                        raise ValueError
+                    settings["rate_ex_per_div"] = rv_f
+                    state["manual_rate"] = rv_f
                 except ValueError:
-                    msg_lbl.config(text="⚠ 환율은 숫자로 입력해 주세요.", fg="#ef4444")
+                    msg_lbl.config(text="⚠ 환율은 0보다 큰 숫자로 입력해 주세요.", fg="#ef4444")
                     return
             save_settings(settings)
             apply_hotkeys()
@@ -560,8 +624,8 @@ def main() -> None:
         pass
 
     _update_rate_label()
-    if not settings.get("rate_ex_per_div"):
-        threading.Thread(target=_fetch_rate_bg, daemon=True).start()
+    # 수동 1디=엑이 설정돼 있어도 나머지 쌍(1디=카, 1카=엑) 자동 환율을 위해 항상 조회한다
+    threading.Thread(target=_fetch_rate_bg, daemon=True).start()
     root.deiconify()
     root.lift()
     root.update()
