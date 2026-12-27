@@ -19,7 +19,7 @@ import threading
 import time
 
 from engine import CaptureMeta, EngineConfig, Row, currency_unit, evaluate
-from ocr_bridge import capture_once, fetch_currency_rates
+from ocr_bridge import capture_once, fetch_currency_rates, latest_digest_hour
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
@@ -53,6 +53,23 @@ LEVEL_COLORS = {
     "stale": "#64748b",
     "idle": "#64748b",
 }
+
+# 환율 다이제스트: 매시 정각에 새 시간대가 열리므로 30초마다 시간대 변경을 확인해 자동 재조회한다.
+RATE_REFRESH_POLL_MS = 30_000
+RATE_RETRY_SEC = 120.0      # 조회 실패 시 같은 시간대 재시도 간격
+
+
+def rate_refresh_due(rate_hour, tried_hour, tried_at, now: float, target: int) -> bool:
+    """환율 재조회가 필요한지: 새 시간대면 즉시, 실패분은 RATE_RETRY_SEC 뒤 재시도."""
+    if rate_hour == target:
+        return False
+    if tried_hour != target:
+        return True
+    try:
+        last = float(tried_at or 0.0)
+    except (TypeError, ValueError):
+        last = 0.0
+    return (now - last) >= RATE_RETRY_SEC
 
 
 def load_settings(path: str = SETTINGS_PATH) -> dict:
@@ -315,6 +332,10 @@ def main() -> None:
         "rates": {},         # API 자동 환율 3쌍 (div_ex / div_chaos / chaos_ex)
         "manual_rate": settings.get("rate_ex_per_div"),  # 사용자가 직접 지정했을 때만 div↔ex override
         "rate_msg": "조회 중...",
+        "rate_hour": None,        # 마지막으로 성공한 다이제스트 정각 타임스탬프
+        "rate_tried_hour": None,  # 마지막 조회 시도 대상 정각 타임스탬프
+        "rate_tried_at": 0.0,     # 마지막 조회 시도 시각(실패 재시도 판정용)
+        "rate_busy": False,
         "busy": False,
     }
 
@@ -444,13 +465,35 @@ def main() -> None:
             rate_lbl.config(text=f"⚠ 환율 미확정 ({msg}) — settings.json 또는 재조회 필요", fg="#eab308")
 
     def _fetch_rate_bg() -> None:
+        target = latest_digest_hour()
         rates, msg = fetch_currency_rates()
         def apply():
             # 실패 시 옛 자동 환율을 남기지 않는다(조용한 폴백 금지)
             state["rates"] = rates if rates else {}
             state["rate_msg"] = msg
+            state["rate_hour"] = target if rates else None
+            state["rate_busy"] = False
             _update_rate_label()
         root.after(0, apply)
+
+    def _request_rate_refresh() -> bool:
+        """백그라운드 환율 조회 시작 (이미 진행 중이면 False). 반드시 메인 스레드에서 호출."""
+        if state.get("rate_busy"):
+            return False
+        state["rate_busy"] = True
+        state["rate_tried_hour"] = latest_digest_hour()
+        state["rate_tried_at"] = time.time()
+        threading.Thread(target=_fetch_rate_bg, daemon=True).start()
+        return True
+
+    def _rate_refresh_tick() -> None:
+        # 오래 켜 둬도 매시 새 다이제스트·실패분을 자동 재조회 (수동 새로고침 없이 고착 방지)
+        now_t = time.time()
+        if not state.get("rate_busy") and rate_refresh_due(
+                state.get("rate_hour"), state.get("rate_tried_hour"),
+                state.get("rate_tried_at"), now_t, latest_digest_hour(now_t)):
+            _request_rate_refresh()
+        root.after(RATE_REFRESH_POLL_MS, _rate_refresh_tick)
 
     def set_hidden(hide: bool) -> None:
         state["hidden"] = hide
@@ -816,7 +859,7 @@ def main() -> None:
             pystray.MenuItem("숨김/보이기", lambda: root.after(0, toggle_visible)),
             pystray.MenuItem("설정", lambda: root.after(0, open_settings)),
             pystray.MenuItem("편집 모드 전환", lambda: root.after(0, toggle_edit)),
-            pystray.MenuItem("환율 새로고침", lambda: threading.Thread(target=_fetch_rate_bg, daemon=True).start()),
+            pystray.MenuItem("환율 새로고침", lambda: root.after(0, _request_rate_refresh)),
             pystray.MenuItem("초기화", lambda: root.after(0, reset_state)),
             pystray.MenuItem("종료", lambda: root.after(0, root.destroy)),
         ))
@@ -826,7 +869,7 @@ def main() -> None:
 
     _update_rate_label()
     # 수동 1디=엑이 설정돼 있어도 나머지 쌍(1디=카, 1카=엑) 자동 환율을 위해 항상 조회한다
-    threading.Thread(target=_fetch_rate_bg, daemon=True).start()
+    _request_rate_refresh()
     root.deiconify()
     root.lift()
     fit_window()
@@ -835,6 +878,7 @@ def main() -> None:
     set_click_through(root, enabled=True, opacity=float(settings["opacity"]))
     print(f"[v3] 창 표시 완료 ({settings['window_x']}, {settings['window_y']}) · 단축키: {settings['hotkey'].upper()} / 편집 {settings['edit_hotkey'].upper()} / 종료 {settings['exit_hotkey'].upper()}", flush=True)
     tick_age()
+    _rate_refresh_tick()
     root.mainloop()
 
 

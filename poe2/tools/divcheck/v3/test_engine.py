@@ -129,6 +129,72 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(r["level"], "blocked")
         self.assertIn("지원 화폐", r["reason"])
 
+    def test_currency_quantity_suffix_normalized(self):
+        # 실게임 스샷: '매도: 신성한 오브 2 ← 왕의 머리' — 수량 배지 숫자 꼬리가 붙어도 차단하지 않는다
+        from engine import canonical_currency, validate_pair
+        buy = meta("왕의 머리", "카오스 오브")
+        sell = meta("신성한 오브 2", "왕의 머리")
+        self.assertEqual(validate_pair(buy, sell), [])
+        rates = {"div_ex": 350, "div_chaos": 23.46, "chaos_ex": 15.25}
+        r = evaluate([Row(5, 1, 100)], [Row(1, 1, 100)], None, EngineConfig(),
+                     buy, sell, now=NOW, rates=rates)
+        self.assertNotEqual(r["level"], "blocked")
+        self.assertEqual(r["hold_currency"], "카오스 오브")
+        self.assertEqual(r["req_currency"], "신성한 오브")
+        self.assertEqual(r["unit"], "카")
+        self.assertAlmostEqual(r["rate_req_in_hold"], 23.46)
+        # 나머지 수량 꼬리 변형도 지원 화폐로 정규화
+        for raw, canon in (("신성한 오브 2", "신성한 오브"), ("신성한 오브 1", "신성한 오브"),
+                           ("신성한 오브2", "신성한 오브"), ("신성한 오브  3", "신성한 오브"),
+                           ("신성한 오브 8c", "신성한 오브"), ("신성한 오브 80", "신성한 오브"),
+                           ("신성한 오브 1x", "신성한 오브"), ("신성한 오브8c", "신성한 오브"),
+                           ("카오스 오브 1", "카오스 오브"), ("카오스 오브 21", "카오스 오브"),
+                           ("엑잘티드 오브 12", "엑잘티드 오브"), ("신성한오브 2", "신성한 오브"),
+                           ("카오스오브1", "카오스 오브"), ("엑잘티드 오브 10", "엑잘티드 오브")):
+            self.assertEqual(canonical_currency(raw), canon, raw)
+        self.assertEqual(validate_pair(meta("왕의 머리", "엑잘티드 오브 10"), sell), [])
+        self.assertEqual(validate_pair(buy, meta("카오스 오브 1", "왕의 머리")), [])
+        # 추가 스샷: 매수 빛의 징조 ← 카오스 오브 | 매도 신성한 오브 8c ← 빛의 징조
+        buy2 = meta("빛의 징조", "카오스 오브")
+        self.assertEqual(validate_pair(buy2, meta("신성한 오브 8c", "빛의 징조")), [])
+        r8 = evaluate([Row(5, 1, 100)], [Row(1, 1, 100)], None, EngineConfig(),
+                      buy2, meta("신성한 오브 8c", "빛의 징조"), now=NOW, rates=rates)
+        self.assertEqual((r8["level"], r8["req_currency"], r8["unit"]), (r["level"], "신성한 오브", "카"))
+        self.assertAlmostEqual(r8["rate_req_in_hold"], 23.46)
+        # 3번째 스샷: 매수 신성한 오브 2 ← 완벽한 엑잘티드 오브 | 매도 카오스 오브 21 ← 신성한 오브
+        # '카오스 오브 21'의 수량 꼬리는 정규화하되, '완벽한 엑잘티드 오브'는 별개 화폐이므로 1차 방향 오류는 유지
+        errs3 = validate_pair(meta("신성한 오브 2", "완벽한 엑잘티드 오브"),
+                              meta("카오스 오브 21", "신성한 오브"))
+        self.assertTrue(any("1차 캡처 방향 오류" in e and "완벽한 엑잘티드 오브" in e for e in errs3))
+        self.assertFalse(any("2차 캡처 방향 오류" in e for e in errs3))
+        self.assertFalse(any("품목 불일치" in e for e in errs3))
+        # 같은 화폐 왕복: '신성한 오브' ↔ '신성한 오브 2'도 환율 없이 1.0
+        r2 = evaluate([Row(1, 2, 100)], [Row(1, 3, 10)], None, EngineConfig(),
+                      meta("왕의 머리", "신성한 오브"), meta("신성한 오브 2", "왕의 머리"),
+                      now=NOW, rates=None)
+        self.assertTrue(r2["round_trip"])
+        self.assertEqual(r2["rate_req_in_hold"], 1.0)
+        self.assertEqual(r2["unit"], "디")
+        # 비지원 화폐·일반 품목명은 숫자 꼬리를 떼지 않고 그대로 둔다(오차단 방지)
+        for raw in ("미러 오브 2", "왕의 머리 2", "상위 신성한 오브 2", "완벽한 카오스 오브 1",
+                    "완벽한 엑잘티드 오브", "완벽한 엑잘티드 오브 12", "상위 카오스 오브",
+                    "신성한 오브 2세대", "신성한 오브 II", "빛나는 오브 2", "신성한 오브 파편",
+                    "알 수 없는 오브", "알 수 없는 오브 2"):
+            self.assertEqual(canonical_currency(raw), raw, raw)
+        self.assertEqual(validate_pair(buy, meta("미러 오브 2", "왕의 머리"))[0].split(":")[0],
+                         "2차 캡처 방향 오류")
+        # 한글 접미 이름·비지원 화폐는 계속 지원 화폐 오류로 차단
+        for raw in ("신성한 오브 파편", "알 수 없는 오브"):
+            errs = validate_pair(buy, meta(raw, "왕의 머리"))
+            self.assertTrue(any("2차 캡처 방향 오류" in e for e in errs), raw)
+        # '완벽한 엑잘티드 오브'·'상위 카오스 오브' 같은 별개 화폐는 보유·요청 어느 쪽이든 차단 유지
+        errs_hold = validate_pair(meta("왕의 머리", "완벽한 엑잘티드 오브"), meta("신성한 오브", "왕의 머리"))
+        self.assertTrue(any("1차 캡처 방향 오류" in e and "완벽한 엑잘티드 오브" in e for e in errs_hold))
+        errs_req = validate_pair(buy, meta("완벽한 엑잘티드 오브", "왕의 머리"))
+        self.assertTrue(any("2차 캡처 방향 오류" in e for e in errs_req))
+        errs_top = validate_pair(buy, meta("상위 카오스 오브", "왕의 머리"))
+        self.assertTrue(any("2차 캡처 방향 오류" in e for e in errs_top))
+
     def test_div_to_ex_uses_reverse_rate_and_fractional_cost(self):
         # A=신성한 오브(디), B=엑잘티드 오브(엑): 1엑 = 1/350 디
         # 매수: 20:1 => 아이템 1개당 0.05디 / 매도: 18:1 => 아이템 1개당 18엑
@@ -286,6 +352,55 @@ class TestEngine(unittest.TestCase):
             old_rate, old_msg = ocr_bridge.fetch_ex_per_div(timeout=0.1)
             self.assertIsNone(old_rate)
             self.assertIn("환율 조회 실패", old_msg)
+
+    def test_digest_hour_and_rate_auto_refresh(self):
+        from unittest import mock
+        import ocr_bridge
+        from overlay import RATE_RETRY_SEC, rate_refresh_due
+        # 직전 정각 계산: 23:10 KST(1798382580) → 22:00 KST(1798376400), 정각 직후도 한 시간 전
+        self.assertEqual(ocr_bridge.latest_digest_hour(1798382580), 1798376400)
+        self.assertEqual(ocr_bridge.latest_digest_hour(1798380000), 1798376400)
+        self.assertEqual(ocr_bridge.latest_digest_hour(1798379999), 1798372800)   # 22:59:59 → 21:00 KST
+
+        # fetch가 현재 시각 기준 직전 정각 URL을 요청하고 메시지에 그 시각을 적는다
+        div, ex, ch = ocr_bridge.DIVINE_ID, ocr_bridge.EXALT_ID, ocr_bridge.CHAOS_ID
+        body = ('{"markets": ['
+                '{"league": "%s", "market_pair": ["%s", "%s"], "volume_traded": {"%s": 236, "%s": 10}},'
+                '{"league": "%s", "market_pair": ["%s", "%s"], "volume_traded": {"%s": 10, "%s": 3551}},'
+                '{"league": "%s", "market_pair": ["%s", "%s"], "volume_traded": {"%s": 100, "%s": 1530}}]}'
+                % (ocr_bridge.LEAGUE, ch, div, ch, div,
+                   ocr_bridge.LEAGUE, div, ex, div, ex,
+                   ocr_bridge.LEAGUE, ch, ex, ch, ex)).encode("utf-8")
+        captured = {}
+
+        class FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, n=-1):
+                return body
+
+        def fake_urlopen(req, timeout=None):
+            captured["url"] = getattr(req, "full_url", req)
+            return FakeResp()
+
+        # 오래 켜 둔 뒤(23:10) 조회하면 19:00(1798365600)이 아니라 22:00(1798376400)을 받는다
+        with mock.patch.object(ocr_bridge.time, "time", return_value=1798382580), \
+                mock.patch.object(ocr_bridge.urllib.request, "urlopen", side_effect=fake_urlopen):
+            rates, msg = ocr_bridge.fetch_currency_rates(timeout=0.1)
+        self.assertEqual(captured["url"], "https://web.poecdn.com/api/currency-exchange/poe2/1798376400")
+        self.assertEqual(rates, {"div_ex": 355.1, "div_chaos": 23.6, "chaos_ex": 15.3})
+        self.assertIn("1798376400 API 기준", msg)
+
+        # 자동 재조회 판정: 같은 시간대 성공 → 불필요 · 시간대 변경 → 즉시 · 실패 → 재시도 간격 후
+        h22, h23 = 1798376400, 1798380000
+        self.assertFalse(rate_refresh_due(h22, h22, 1000.0, 1001.0, h22))
+        self.assertTrue(rate_refresh_due(h22, h22, 1000.0, 1001.0, h23))
+        self.assertFalse(rate_refresh_due(None, h22, 1000.0, 1000.0 + RATE_RETRY_SEC - 1, h22))
+        self.assertTrue(rate_refresh_due(None, h22, 1000.0, 1000.0 + RATE_RETRY_SEC, h22))
 
 
 class TestShellHelpers(unittest.TestCase):
@@ -567,6 +682,33 @@ class TestOcrNameBridge(unittest.TestCase):
         for name in ("엑잘티드 오브", "신성한 오브", "카오스 오브"):
             self.assertEqual(ocr_bridge.match_name(name).canonical, name)
             self.assertEqual(ocr_bridge.match_name(name.replace(" ", "")).canonical, name)
+
+    def test_currency_quantity_suffix_in_match_name(self):
+        import ocr_bridge
+        # 실게임 스샷: 매도 요청 화폐가 '신성한 오브 2'로 읽혀 차단됐던 건
+        for raw, canon in (("신성한 오브 2", "신성한 오브"), ("신성한 오브 1", "신성한 오브"),
+                           ("신성한 오브2", "신성한 오브"), ("신성한 오브  3", "신성한 오브"),
+                           ("신성한 오브 8c", "신성한 오브"), ("신성한 오브 80", "신성한 오브"),
+                           ("신성한 오브 1x", "신성한 오브"), ("신성한 오브8c", "신성한 오브"),
+                           ("카오스 오브 1", "카오스 오브"), ("카오스 오브 21", "카오스 오브"),
+                           ("엑잘티드 오브 12", "엑잘티드 오브"), ("신성한오브 2", "신성한 오브"),
+                           ("카오스오브1", "카오스 오브"), ("엑잘티드 오브 10", "엑잘티드 오브")):
+            m = ocr_bridge.match_name(raw)
+            self.assertEqual((m.matched, m.kind, m.canonical, m.score), (True, "currency", canon, 1.0), raw)
+            self.assertTrue(m.corrected, raw)
+        # 등급이 붙은 다른 이름·일반 품목명·전혀 다른 이름·한글 접미는 망가뜨리지 않는다
+        self.assertEqual(ocr_bridge.match_name("상위 카오스 오브").canonical, "상위 카오스 오브")
+        self.assertEqual(ocr_bridge.match_name("완벽한 엑잘티드 오브").canonical, "완벽한 엑잘티드 오브")
+        self.assertEqual(ocr_bridge.match_name("완벽한 엑잘티드 오브 12").canonical, "완벽한 엑잘티드 오브")
+        self.assertEqual(ocr_bridge.match_name("상위 카오스 오브 3").canonical, "상위 카오스 오브")
+        for raw in ("미러 오브 2", "신성한 오브 2세대", "신성한 오브 II",
+                    "신성한 오브 파편", "알 수 없는 오브", "알 수 없는 오브 2"):
+            m = ocr_bridge.match_name(raw)
+            self.assertFalse(m.matched, raw)
+            self.assertEqual(m.canonical, raw, raw)
+        for raw in ("왕의 머리 2", "신성한 꽃 2"):
+            m = ocr_bridge.match_name(raw)
+            self.assertNotIn(m.canonical, ("신성한 오브", "카오스 오브", "엑잘티드 오브"), raw)
 
     def test_family_items_never_cross_matched(self):
         import ocr_bridge

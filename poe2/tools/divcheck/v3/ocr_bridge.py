@@ -28,6 +28,7 @@ if _PARENT not in sys.path:
 import tom_divcheck as td  # noqa: E402
 from engine import (  # noqa: E402
     CaptureMeta, DIVINE_NAME, EXALTED_NAME, SUPPORTED_CURRENCIES, Row, canonical_currency, resolve_rate,
+    strip_currency_quantity_suffix,
 )
 
 # 2048x1144 인게임 화폐 교환소 실측 비율 (아이콘·테두리 제외 순수 텍스트만)
@@ -258,6 +259,13 @@ def match_name(raw: str, names: Sequence[str] | None = None) -> NameMatch:
     exact = idx.exact.get(compact_q)
     if exact is not None:
         return NameMatch(raw=text, canonical=exact, matched=True, kind="exact", score=1.0, best_candidate=exact)
+
+    # 지원 화폐명 뒤에 수량 배지·박스 경계 영숫자 노이즈('신성한 오브 2', '신성한 오브 8c')가 붙어 읽힌 경우
+    # → 화폐명만 남긴다. 화폐 3종 외의 이름·한글 접미·일반 품목명은 그대로 둔다.
+    qty_currency = strip_currency_quantity_suffix(text)
+    if qty_currency is not None:
+        return NameMatch(raw=text, canonical=qty_currency, matched=True, kind="currency",
+                         score=1.0, best_candidate=qty_currency)
 
     cur_name, cur_ratio = _match_base_currency(compact_q)
     if cur_name is not None and cur_ratio >= 1.0:
@@ -494,11 +502,21 @@ def parse_currency_rates(data: dict, league: str = LEAGUE) -> dict[str, float]:
     return out
 
 
+def latest_digest_hour(now: float | None = None) -> int:
+    """직전에 발행 완료된 정각 다이제스트 타임스탬프(epoch 초).
+
+    진행 중인 이번 시간대 다이제스트는 아직 404라서 한 시간 전 정각을 쓴다.
+    (예: 23:10 KST 조회 → 22:00 KST 정각 = 1798376400)
+    """
+    t = time.time() if now is None else now
+    return (int(t) // 3600 - 1) * 3600
+
+
 def fetch_currency_rates(timeout: float = 6.0) -> tuple[dict[str, float], str]:
     """GGG 공식 직전 정각 다이제스트에서 3쌍(1디↔엑, 1디↔카, 1카↔엑) 환율을 조회.
     실패 시 조용한 폴백 없이 ({}, 사유) 반환. 일부 쌍만 있으면 있는 것만 담는다.
     """
-    hour = (int(time.time()) // 3600 - 1) * 3600
+    hour = latest_digest_hour()
     url = f"https://web.poecdn.com/api/currency-exchange/poe2/{hour}"
     req = urllib.request.Request(
         url,

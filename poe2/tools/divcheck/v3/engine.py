@@ -71,13 +71,42 @@ def _norm_name(name: str) -> str:
     return re.sub(r"\s+", "", (name or "").strip())
 
 
-def canonical_currency(name: str) -> str:
-    """지원 화폐면 정식 한글명, 아니면 앞뒤 공백만 제거한 원문."""
+def strip_currency_quantity_suffix(name: str) -> str | None:
+    """지원 화폐명 뒤에 짧은 영숫자 OCR 노이즈(수량 배지·박스 경계 등)가 붙은 이름이면 화폐 정식명, 아니면 None.
+
+    '신성한 오브 2' · '신성한 오브 8c' · '카오스 오브 1' · '엑잘티드 오브 12'처럼 지원 화폐명 전체가
+    앞에 그대로 있고 꼬리가 1~4자리 ASCII 영문·숫자(숫자 최소 1자리 포함)일 때만 인정한다.
+    한글이 붙은 다른 이름('신성한 오브 파편' 등)이나 '상위 카오스 오브' 같은 다른 등급명,
+    숫자가 실제로 이름에 포함된 일반 품목명은 건드리지 않는다.
+    """
     n = _norm_name(name)
+    for canon in SUPPORTED_CURRENCIES:
+        cc = _norm_name(canon)
+        if n.startswith(cc):
+            tail = n[len(cc):]
+            if (tail and len(tail) <= 4 and tail.isascii() and tail.isalnum()
+                    and any(ch.isdigit() for ch in tail)):
+                return canon
+    return None
+
+
+def canonical_currency(name: str) -> str:
+    """지원 화폐면 정식 한글명, 아니면 앞뒤 공백만 제거한 원문.
+
+    지원 화폐명 뒤에 수량 배지·박스 경계 영숫자 노이즈가 붙은 OCR('신성한 오브 2', '신성한 오브 8c')도
+    화폐명으로 정규화한다.
+    """
+    stripped = (name or "").strip()
+    n = _norm_name(stripped)
     for canon in SUPPORTED_CURRENCIES:
         if n == _norm_name(canon):
             return canon
-    return (name or "").strip()
+    return strip_currency_quantity_suffix(stripped) or stripped
+
+
+def _currency_key(name: str) -> str:
+    """지원 화폐(수량 배지 영숫자 꼬리 포함)면 정식명 compact, 아니면 입력 compact."""
+    return _norm_name(canonical_currency(name))
 
 
 def currency_unit(name: str) -> str:
@@ -166,8 +195,8 @@ def validate_pair(buy: CaptureMeta, sell: CaptureMeta) -> list[str]:
     A → X → B 어떤 조합이든 허용한다. 중간 품목 X(buy.req == sell.hold)만 일치하면 된다.
     """
     errors: list[str] = []
-    buy_req, buy_hold = _norm_name(buy.request_item), _norm_name(buy.hold_item)
-    sell_req, sell_hold = _norm_name(sell.request_item), _norm_name(sell.hold_item)
+    buy_req, buy_hold = _currency_key(buy.request_item), _currency_key(buy.hold_item)
+    sell_req, sell_hold = _currency_key(sell.request_item), _currency_key(sell.hold_item)
 
     if not buy_req or not buy_hold or not sell_req or not sell_hold:
         errors.append("품목 라벨을 읽지 못했어요. 요청·보유 아이템명을 확인하세요.")
@@ -224,8 +253,8 @@ def evaluate(
     cfg = config or EngineConfig()
     now = time.time() if now is None else now
     repaired = [r for r in buy_rows + sell_rows if r.repaired]
-    a_norm = _norm_name(buy_meta.hold_item) if buy_meta is not None else _norm_name(EXALTED_NAME)
-    b_norm = _norm_name(sell_meta.request_item) if sell_meta is not None else _norm_name(DIVINE_NAME)
+    a_norm = _currency_key(buy_meta.hold_item) if buy_meta is not None else _norm_name(EXALTED_NAME)
+    b_norm = _currency_key(sell_meta.request_item) if sell_meta is not None else _norm_name(DIVINE_NAME)
     a_norm = a_norm or _norm_name(EXALTED_NAME)
     b_norm = b_norm or _norm_name(DIVINE_NAME)
     round_trip = a_norm == b_norm
