@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.3.1"
+VERSION = "0.3.2"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -203,6 +203,8 @@ def main():
     root=tk.Tk(); root.title(f"호가 읽기 v{VERSION} | F9 캡처 | F10 종료"); root.attributes("-topmost",True)
     label=tk.Label(root,text="매수 화면에서 F9, 매도 화면에서 F9를 누르세요.",justify="left",font=("Malgun Gothic",11))
     label.pack(padx=16,pady=12)
+    tk.Label(root,text="환율(디바인1=엑잘)").pack()
+    rate_entry=tk.Entry(root,width=14); rate_entry.insert(0,"340"); rate_entry.pack()
     def poll():
         try:
             rows=q.get_nowait()
@@ -210,7 +212,11 @@ def main():
             txt=f"캡처 {len(captures)}회: " + ", ".join(f"{r['ratio']} 재고{r['stock_units']}" for r in rows[:3])
             if len(captures)>=2:
                 buy=float(captures[0][0]['ratio'].split(':')[1]); sell=float(captures[1][0]['ratio'].split(':')[1])
-                txt+=f"\n매수 비율 1:{buy} / 매도 비율 1:{sell}"
+                rate=float(rate_entry.get() or 340)
+                r=calc_arbitrage(buy,1/sell,rate,sell)
+                txt+=f"\n매수 1:{buy:g} / 매도 1:{sell:g} / 환율 {rate:g}"
+                txt+=f"\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%)"
+                if r['profit']<=0: txt+="\n차익 아님"
                 captures.clear()
             label.config(text=txt)
         except queue.Empty: pass
