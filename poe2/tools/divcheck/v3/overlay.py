@@ -4,10 +4,10 @@
   pip install mss pillow winrt-Windows.Media.Ocr winrt-Windows.Graphics.Imaging winrt-Windows.Storage.Streams winrt-Windows.Globalization keyboard pystray
   python overlay.py
 
-단축키 (settings.json에서 변경 가능):
-  Ctrl+S       1회 캡처 (1/2 매수 → 2/2 매도 자동 판정)
-  Ctrl+Shift+E 편집 모드 전환 (기본 클릭 통과)
-  Ctrl+Shift+R 초기화
+단축키 (settings.json에서 변경 가능 — Ctrl 충돌 0% 펑션키 기본):
+  F9           1회 캡처 (1/2 매수 → 2/2 매도 자동 판정)
+  F8           편집 모드 전환 (기본 클릭 통과)
+  F7           초기화
   F10          종료
 """
 
@@ -26,9 +26,9 @@ SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
 CAPTURE_PATH = os.path.join(BASE_DIR, "last_capture.png")
 
 DEFAULT_SETTINGS = {
-    "hotkey": "ctrl+s",
-    "edit_hotkey": "ctrl+shift+e",
-    "reset_hotkey": "ctrl+shift+r",
+    "hotkey": "f9",
+    "edit_hotkey": "f8",
+    "reset_hotkey": "f7",
     "exit_hotkey": "f10",
     "opacity": 0.94,
     "font_family": "Malgun Gothic",
@@ -155,7 +155,7 @@ def main() -> None:
     header.pack(fill="x", padx=10, pady=(8, 2))
     dot = tk.Label(header, text="●", font=font_b, bg=BG, fg=LEVEL_COLORS["idle"])
     dot.pack(side="left")
-    title = tk.Label(header, text="대기 중 (매수 Ctrl+S)", font=font_b, bg=BG, fg=FG, anchor="w")
+    title = tk.Label(header, text="대기 중 (매수 F9)", font=font_b, bg=BG, fg=FG, anchor="w")
     title.pack(side="left", padx=(6, 0))
     edit_badge = tk.Label(header, text="", font=font, bg="#7c2d12", fg="#fed7aa", padx=6)
     edit_badge.pack(side="left", padx=(8, 0))
@@ -243,7 +243,7 @@ def main() -> None:
         state["sell_meta"] = None
         state["captured_at"] = None
         dot.config(fg=LEVEL_COLORS["idle"])
-        title.config(text="대기 중 (매수 Ctrl+S)", fg=FG)
+        title.config(text="대기 중 (매수 F9)", fg=FG)
         age_lbl.config(text="")
         body.config(
             text=f"캡처 {settings['hotkey']} · 편집 {settings['edit_hotkey']} · 초기화 {settings['reset_hotkey']} · 종료 {settings['exit_hotkey']}",
@@ -275,7 +275,7 @@ def main() -> None:
                 state["busy"] = False
                 if not rows:
                     dot.config(fg="#eab308")
-                    title.config(text="비율창 미감지 — 다시 Ctrl+S", fg="#eab308")
+                    title.config(text="비율창 미감지 — 다시 F9", fg="#eab308")
                     body.config(text="시장 비율 팝업을 열고 다시 눌러 주세요.", fg=MUTED)
                     return
 
@@ -287,7 +287,7 @@ def main() -> None:
                     state["sell_meta"] = None
                     state["captured_at"] = meta.captured_at
                     dot.config(fg="#38bdf8")
-                    title.config(text="1/2 매수 완료 → 매도 Ctrl+S", fg="#38bdf8")
+                    title.config(text="1/2 매수 완료 → 매도 F9", fg="#38bdf8")
                     body.config(
                         text=f"읽힌 품목: {meta.request_item or '?'} ← {meta.offer_item or '?'} ({len(rows)}줄)",
                         fg=FG,
