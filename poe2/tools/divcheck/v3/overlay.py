@@ -27,9 +27,11 @@ CAPTURE_PATH = os.path.join(BASE_DIR, "last_capture.png")
 
 DEFAULT_SETTINGS = {
     "hotkey": "alt+1",
+    "toggle_hotkey": "f6",
     "edit_hotkey": "f8",
     "reset_hotkey": "f7",
     "exit_hotkey": "f10",
+    "auto_hide_sec": 60,
     "opacity": 0.94,
     "font_family": "Malgun Gothic",
     "font_size": 10,
@@ -146,6 +148,7 @@ def main() -> None:
 
     state: dict = {
         "edit": False,
+        "hidden": False,
         "step": 0,           # 0=대기(매수 대기), 1=매수 완료(매도 대기), 2=결과 표시
         "buy_rows": None,
         "buy_meta": None,
@@ -215,7 +218,22 @@ def main() -> None:
             _update_rate_label()
         root.after(0, apply)
 
+    def set_hidden(hide: bool) -> None:
+        state["hidden"] = hide
+        if hide:
+            root.withdraw()
+        else:
+            root.deiconify()
+            root.lift()
+            root.update()
+            set_click_through(root, enabled=not state["edit"], opacity=float(settings["opacity"]))
+
+    def toggle_visible() -> None:
+        set_hidden(not state["hidden"])
+
     def set_edit_mode(on: bool) -> None:
+        if on and state["hidden"]:
+            set_hidden(False)
         state["edit"] = on
         edit_badge.config(text="편집 모드" if on else "", bg="#7c2d12" if on else BG)
         set_click_through(root, enabled=not on, opacity=float(settings["opacity"]))
@@ -261,6 +279,8 @@ def main() -> None:
         )
 
     def on_capture_hotkey() -> None:
+        if state["hidden"]:
+            set_hidden(False)
         if state["busy"]:
             return
         state["busy"] = True
@@ -335,6 +355,10 @@ def main() -> None:
                 text=f"가격 {age:.0f}초 전" + (" · 오래됨" if stale else ""),
                 fg="#64748b" if stale else MUTED,
             )
+            # 사냥 방해 방지: 편집 모드가 아니고 auto_hide_sec 초과 시 자동 숨김 (Alt+1 / F6으로 즉시 복귀)
+            ah = float(settings.get("auto_hide_sec") or 0)
+            if ah > 0 and not state["edit"] and not state["hidden"] and age >= ah:
+                set_hidden(True)
         root.after(1000, tick_age)
 
     def toggle_edit() -> None:
@@ -424,6 +448,7 @@ def main() -> None:
                     (2, settings["edit_hotkey"], toggle_edit),
                     (3, settings["reset_hotkey"], reset_state),
                     (4, settings["exit_hotkey"], root.destroy),
+                    (5, settings["toggle_hotkey"], toggle_visible),
                 ])
             except Exception:
                 pass
@@ -446,14 +471,16 @@ def main() -> None:
         win.title("환차익 오버레이 v3 설정")
         win.configure(bg=BG)
         win.attributes("-topmost", True)
-        win.geometry("330x255")
+        win.geometry("330x315")
         win.resizable(False, False)
 
         fields = [
             ("캡처 단축키", "hotkey"),
+            ("숨김/보이기 키", "toggle_hotkey"),
             ("편집 모드 키", "edit_hotkey"),
             ("초기화 키", "reset_hotkey"),
             ("종료 키", "exit_hotkey"),
+            ("자동 숨김(초, 0=끔)", "auto_hide_sec"),
             ("1디 = (비우면 자동)", "rate_ex_per_div"),
         ]
         vars_map: dict[str, tk.StringVar] = {}
@@ -474,13 +501,19 @@ def main() -> None:
         msg_lbl.grid(row=len(fields), column=0, columnspan=2, padx=14, pady=(4, 2), sticky="w")
 
         def save_and_apply():
-            for key in ("hotkey", "edit_hotkey", "reset_hotkey", "exit_hotkey"):
+            for key in ("hotkey", "toggle_hotkey", "edit_hotkey", "reset_hotkey", "exit_hotkey"):
                 hv = vars_map[key].get().strip().lower()
                 warn = validate_hotkey(hv)
                 if warn:
                     msg_lbl.config(text=f"⚠ {key}: {warn}", fg="#eab308")
                     return
                 settings[key] = hv
+            ah_raw = vars_map["auto_hide_sec"].get().strip()
+            try:
+                settings["auto_hide_sec"] = max(0, int(float(ah_raw or "0")))
+            except ValueError:
+                msg_lbl.config(text="⚠ 자동 숨김은 숫자(초)로 입력해 주세요.", fg="#ef4444")
+                return
             rv = vars_map["rate_ex_per_div"].get().strip()
             if not rv:
                 settings["rate_ex_per_div"] = None
@@ -515,6 +548,7 @@ def main() -> None:
         img = Image.new("RGB", (32, 32), "#111827")
         ImageDraw.Draw(img).ellipse((8, 8, 24, 24), fill="#22c55e")
         icon = pystray.Icon("fx-overlay-v3", img, "환차익 오버레이 v3", menu=pystray.Menu(
+            pystray.MenuItem("숨김/보이기", lambda: root.after(0, toggle_visible)),
             pystray.MenuItem("설정", lambda: root.after(0, open_settings)),
             pystray.MenuItem("편집 모드 전환", lambda: root.after(0, toggle_edit)),
             pystray.MenuItem("환율 새로고침", lambda: threading.Thread(target=_fetch_rate_bg, daemon=True).start()),
