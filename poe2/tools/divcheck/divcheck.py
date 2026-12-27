@@ -20,7 +20,7 @@ from fractions import Fraction
 REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
 HOTKEY = "<f9>"
 EXIT_HOTKEY = "<f10>"
-VERSION = "0.3.4"
+VERSION = "0.3.5"
 
 RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)")
 STOCK_RE = re.compile(r"재고\D*([\d,]+)|([\d,]{1,7})\s*$")
@@ -217,7 +217,7 @@ def main():
                 txt+=f"\n매수 1:{buy:g} / 매도 1:{sell:g} / 환율 {rate:g}"
                 txt+=f"\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%)"
                 if r['profit']<=0: txt+="\n차익 아님"
-                last[0]=(buy,sell); captures.clear()
+                last[0]=(buy,sell,captures[0][0]['stock_units'],captures[1][0]['stock_units']); captures.clear()
             label.config(text=txt)
         except queue.Empty: pass
         root.after(200,poll)
@@ -225,12 +225,13 @@ def main():
         threading.Thread(target=lambda: q.put(run_once()),daemon=True).start()
     def recalc(*_):
         if last[0]:
-            buy,sell=last[0]; rate=float(rate_entry.get() or 340)
+            buy,sell,bs,ss=last[0][:4] if len(last[0])>2 else (*last[0],None,None); rate=float(rate_entry.get() or 340)
             r=calc_arbitrage(buy,1/sell,rate,sell)
-            label.config(text=f"매수 1:{buy:g} / 매도 1:{sell:g} / 환율 {rate:g}\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%)")
+            warn="\n주의: 재고 얇음" if (bs is not None and bs<5) or (ss is not None and ss<5) else ""
+            label.config(text=f"매수 1:{buy:g} 재고{bs} / 매도 1:{sell:g} 재고{ss} / 환율 {rate:g}\n{sell:g}개 비용 {r['cost']:.0f} / 매출 {r['revenue']:.0f} / 이익 {r['profit']:.0f} ({r['margin']:.1f}%){warn}")
     rate_entry.bind("<KeyRelease>",recalc)
     def swap():
-        if last[0]: last[0]=(last[0][1],last[0][0]); recalc()
+        if last[0]: last[0]=(last[0][1],last[0][0],last[0][3],last[0][2]) if len(last[0])>2 else (last[0][1],last[0][0]); recalc()
     tk.Button(root,text="매수/매도 바꾸기",command=swap).pack(pady=4)
     listener=keyboard.GlobalHotKeys({HOTKEY:on_f9,"<f10>":lambda: root.after(0,root.destroy)})
     listener.start(); poll(); root.mainloop()
