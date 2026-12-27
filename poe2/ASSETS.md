@@ -57,6 +57,9 @@
 - `poe2/arbitrage/scan_pairs.py` — poe2scout 쌍별 데이터 스캐너
 - `poe2/arbitrage/calc.py` — 인게임 호가 비율 단위 강제 닫힌 순환 계산기 (통화 쌍 일반화, 소수 비율·거래 단위 잔량 지원)
 
+## 도구 — `poe2/tools/divcheck/`
+- `poe2/tools/divcheck/tom_divcheck.py` — [톰] v1.0 화폐거래소 호가 OCR & 계단식 차익 계산기 (`<` 줄 제외·전처리·좌표 매칭·swap 보존·`엑잘×120` 골드 추정)
+
 ## 사용 규칙 (한도 절약 · 실수 방지)
 - 사전·대용량 케이스 파일(`tom`, `jerry` 포함)은 **통째로 열지 않는다.** `grep`으로 필요한 줄만 꺼낸다.
 - 이름은 이름 사전 먼저, 없으면 `poe2db`. 지어내지 않는다.

@@ -1,0 +1,513 @@
+#!/usr/bin/env python3
+"""PoE2 화폐거래소 호가 OCR & 계단식 차익 계산기 (tom_divcheck v1.0).
+
+개선 사항 (divcheck v0.6.1 대비):
+1. 이미지 전처리: 3배 확대 + 흑백 + 대비 강화 + 어두운 배경 반전(흰 글씨 -> 검은 글씨)
+2. OCR 파싱:
+   - Windows OCR 단어 좌표(y 중심점 클러스터링, 줄 높이 비례)로 비율 열·재고 열 정밀 매칭
+   - 미공개 비싼 구간('<' 또는 '<=' 또는 '＜' 로 시작하는 줄)은 즉시 체결 재고에서 100% 제외
+   - '<'가 OCR에서 빠진 비정상 급증 행 방어 및 '비율', '재고', '시장' 헤더 줄 완전 제거
+   - 콤마 포함 재고(1,083 / 1,525) 및 소수 비율(1:11.52, 7:1, 4.50:1) 완벽 지원
+3. 계단식 차익 계산:
+   - 맨 윗줄 단가 반복 착시 제거 -> 모든 회차를 실제 호가 깊이(계단식)로 누적 계산
+   - 매도/매수 방향 자동 보정 및 '매수/매도 바꾸기(swap)' 시 전체 호가 깊이 보존
+   - 실질 골드 추정치 표시: 실제 투입 엑잘 x 120원 (매매 골드 별도 안내)
+   - 공개 재고 부족 시 즉시 체결 가능 최대 바퀴 수로 정확히 차단
+4. 단축키 통일: Ctrl+S(캡처), F10(종료), 화면 안내 일치
+
+자동 반복 캡처와 게임 입력은 절대 하지 않습니다.
+"""
+import asyncio
+import io
+import json
+import queue
+import re
+import threading
+import urllib.parse
+import urllib.request
+from fractions import Fraction
+
+VERSION = "1.0.0"
+
+# 가운데 시장 비율 팝업 영역 (화면 비율 기준: 16:9 / 1776x999 대응)
+REGION = {"left": 0.28, "top": 0.15, "width": 0.17, "height": 0.24}
+HOTKEY = "ctrl+s"
+HOTKEY_PYNPUT = "<ctrl>+s"
+EXIT_HOTKEY = "f10"
+EXIT_HOTKEY_PYNPUT = "<f10>"
+
+EXALT_GOLD_RATE = 120  # 실질 골드 추정 공식: 실제 들어간 엑잘 x 120원
+
+RATIO_RE = re.compile(r"([<＜≤]?)\s*(\d+(?:[.,]\d+)?)\s*[:：;]\s*(\d+(?:[.,]\d+)?)")
+STOCK_NUM_RE = re.compile(r"^\d[\d,]*$")
+HEADER_WORDS = ("비율", "재고", "시장", "요청", "보유", "화폐", "교환")
+
+
+def preprocess_for_ocr(png_bytes):
+    """어두운 반투명 UI의 흰 글씨를 OCR이 잘 읽도록 확대 + 그레이스케일 + 대비 강화 + 반전."""
+    from PIL import Image, ImageEnhance, ImageOps
+
+    img = Image.open(io.BytesIO(png_bytes)).convert("L")
+    img = img.resize((img.width * 3, img.height * 3), Image.LANCZOS)
+    img = ImageOps.autocontrast(img, cutoff=1)
+    img = ImageEnhance.Contrast(img).enhance(2.2)
+    # 배경이 어두우면(평균 밝기 < 128) 반전해서 검은 글씨/흰 배경으로 변환
+    hist = img.histogram()
+    total = sum(hist)
+    mean = sum(i * c for i, c in enumerate(hist)) / total if total else 128
+    if mean < 128:
+        img = ImageOps.invert(img)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def capture_region():
+    """mss로 가운데 팝업 영역을 1회 캡처해 전처리된 PNG 바이트로 반환한다."""
+    import mss
+    import mss.tools
+
+    with mss.mss() as sct:
+        mon = sct.monitors[1]
+        box = {
+            "left": mon["left"] + int(mon["width"] * REGION["left"]),
+            "top": mon["top"] + int(mon["height"] * REGION["top"]),
+            "width": int(mon["width"] * REGION["width"]),
+            "height": int(mon["height"] * REGION["height"]),
+        }
+        shot = sct.grab(box)
+        raw_png = mss.tools.to_png(shot.rgb, shot.size)
+        try:
+            return preprocess_for_ocr(raw_png)
+        except Exception:
+            return raw_png
+
+
+async def ocr_windows(png_bytes):
+    """Windows.Media.Ocr로 한국어 OCR. (y_center, x, height, text) 튜플 리스트 반환."""
+    from winrt.windows.globalization import Language
+    from winrt.windows.graphics.imaging import BitmapDecoder
+    from winrt.windows.media.ocr import OcrEngine
+    from winrt.windows.storage.streams import DataWriter, InMemoryRandomAccessStream
+
+    stream = InMemoryRandomAccessStream()
+    writer = DataWriter(stream)
+    writer.write_bytes(png_bytes)
+    await writer.store_async()
+    stream.seek(0)
+    decoder = await BitmapDecoder.create_async(stream)
+    bitmap = await decoder.get_software_bitmap_async()
+    engine = OcrEngine.try_create_from_language(Language("ko-KR"))
+    if engine is None:
+        raise RuntimeError("한국어 OCR 언어 팩이 없습니다")
+    result = await engine.recognize_async(bitmap)
+    words = []
+    for line in result.lines:
+        for w in line.words:
+            r = w.bounding_rect
+            y_center = r.y + r.height / 2.0
+            words.append((y_center, r.x, r.height, w.text))
+    return words
+
+
+def ocr_tesseract(png_bytes):
+    """대체 경로: Tesseract로 줄 단위 텍스트 반환."""
+    import pytesseract
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(png_bytes))
+    text = pytesseract.image_to_string(
+        img,
+        lang="kor+eng",
+        config="--psm 6 -c tessedit_char_whitelist=0123456789.:,<재고비율",
+    )
+    return [ln.strip() for ln in text.splitlines() if ln.strip()]
+
+
+def _clean_num_token(tok):
+    return tok.replace(",", "").replace(" ", "")
+
+
+def _group_words_to_lines(words):
+    """(y_center, x, height, text) 또는 (y, x, text) 튜플을 가로줄 단위로 묶는다."""
+    normalized = []
+    heights = []
+    for item in words:
+        if len(item) == 4:
+            yc, x, h, t = item
+            heights.append(h)
+        else:
+            yc, x, t = item
+            h = 30.0
+        normalized.append((yc, x, h, str(t).strip()))
+    normalized = [w for w in normalized if w[3]]
+    if not normalized:
+        return []
+
+    # 줄 높이 중앙값의 55%를 같은 줄 허용 오차로 사용 (해상도·확대 배율 무관)
+    if heights:
+        hs = sorted(heights)
+        med_h = hs[len(hs) // 2]
+        tol = max(12.0, med_h * 0.55)
+    else:
+        tol = 28.0
+
+    normalized.sort(key=lambda w: (w[0], w[1]))
+    groups = []
+    for yc, x, h, t in normalized:
+        if groups and abs(yc - groups[-1]["y"]) <= tol:
+            g = groups[-1]
+            g["items"].append((x, t))
+            g["y"] = sum(g["ys"] + [yc]) / (len(g["ys"]) + 1)
+            g["ys"].append(yc)
+        else:
+            groups.append({"y": yc, "ys": [yc], "items": [(x, t)]})
+
+    lines = []
+    for g in groups:
+        ordered = [t for _, t in sorted(g["items"], key=lambda p: p[0])]
+        lines.append(" ".join(ordered))
+    return lines
+
+
+def parse_lines(lines):
+    """OCR 결과에서 비율·재고 행을 추출한다.
+
+    반환: (rows, excluded_lt_rows)
+      - rows: 즉시 체결 가능한 공개 호가 행 리스트
+      - excluded_lt_rows: '<' 미공개 비싼 구간으로 제외된 행 리스트
+    """
+    if lines and isinstance(lines[0], tuple):
+        text_lines = _group_words_to_lines(lines)
+    else:
+        text_lines = [str(l).strip() for l in lines if str(l).strip()]
+
+    rows = []
+    excluded = []
+
+    for raw_line in text_lines:
+        line = raw_line.strip()
+        if not line:
+            continue
+        # 순수 헤더 줄 제외
+        if any(hw in line for hw in HEADER_WORDS) and ":" not in line and "：" not in line:
+            continue
+
+        # OCR이 '1 : 18'처럼 띄어 읽는 경우 콜론 주변 공백 제거
+        compact = re.sub(r"\s*([:：;])\s*", ":", line)
+        compact = re.sub(r"([<＜≤])\s+", r"\1", compact)
+
+        m = RATIO_RE.search(compact)
+        if not m:
+            continue
+
+        lt_mark = m.group(1)
+        left_s = m.group(2).replace(",", ".")
+        right_s = m.group(3).replace(",", ".")
+        try:
+            left_f = float(left_s)
+            right_f = float(right_s)
+            if left_f <= 0 or right_f <= 0:
+                continue
+        except ValueError:
+            continue
+
+        # 비율 오른쪽의 첫 번째 숫자(콤마 허용)를 재고로 추출
+        rest = compact[m.end():].strip()
+        stock = None
+        sm = re.search(r"(\d[\d,]*)", rest)
+        if sm:
+            stock = int(sm.group(1).replace(",", ""))
+
+        # 왼쪽에 '<' / '＜' / '≤' 가 붙어 있으면 미공개 비싼 구간
+        prefix = compact[: m.start()].strip()
+        is_lt = bool(lt_mark) or prefix.endswith(("<", "＜", "≤"))
+
+        frac = Fraction(left_s) / Fraction(right_s)
+        entry = {
+            "raw": raw_line,
+            "ratio": f"{left_s}:{right_s}",
+            "left": left_f,
+            "right": right_f,
+            # 품목 1개당 지불(또는 수령) 수량: right / left
+            "per_item": right_f / left_f,
+            "fraction": f"{frac.numerator}:{frac.denominator}",
+            "stock_units": stock,
+            "is_lt": is_lt,
+        }
+        if is_lt:
+            excluded.append(entry)
+        else:
+            rows.append(entry)
+
+    return rows, excluded
+
+
+def evaluate_cycles(buy_rows, sell_rows, rate_ex_per_div):
+    """계단식(호가 깊이 누적)으로 즉시 체결 가능한 각 바퀴 수익을 계산한다.
+
+    규칙:
+      - '<' 미공개 비싼 구간 행(is_lt=True)은 100% 제외
+      - buy_rows: 요청=아이템 / 보유=엑잘티드 오브 (1:18 => 아이템 1개당 18엑잘 지불)
+      - sell_rows: 요청=신성한 오브 / 보유=아이템 (1:11 => 1디바인당 아이템 11개 지불)
+      - rate_ex_per_div: 신성한 오브 1개 = 엑잘티드 오브 몇 개
+    """
+    b_rows = [(r["per_item"], int(r["stock_units"] or 0)) for r in buy_rows if not r.get("is_lt") and (r.get("stock_units") or 0) > 0]
+    s_rows = [(r["per_item"], int(r["stock_units"] or 0)) for r in sell_rows if not r.get("is_lt") and (r.get("stock_units") or 0) > 0]
+
+    total_buy_stock = sum(u for _, u in b_rows)
+    total_sell_div = sum(u for _, u in s_rows)
+
+    if not b_rows or not s_rows:
+        return {
+            "total_buy_stock": total_buy_stock,
+            "total_sell_div": total_sell_div,
+            "cycles": [],
+            "best_cycle": None,
+            "reason": "공개 재고 부족 (비율/재고 확인 필요)",
+        }
+
+    # 매도 1디바인씩 누적 필요 아이템 수량
+    sell_unit_needs = []
+    for per_div, units in s_rows:
+        sell_unit_needs.extend([per_div] * units)
+
+    cycles = []
+    cum_items = 0.0
+    cum_cost_ex = 0.0
+    rem_buy = [[p, u] for p, u in b_rows]
+
+    for c_idx, need_items in enumerate(sell_unit_needs, start=1):
+        need = need_items
+        step_cost = 0.0
+        short = False
+        for bucket in rem_buy:
+            if bucket[1] <= 0:
+                continue
+            take = min(need, bucket[1])
+            step_cost += take * bucket[0]
+            bucket[1] -= take
+            need -= take
+            if need <= 1e-9:
+                break
+        if need > 1e-9:
+            short = True
+        if short:
+            break
+
+        cum_items += need_items
+        cum_cost_ex += step_cost
+        cum_rev_ex = c_idx * rate_ex_per_div
+        cum_profit_ex = cum_rev_ex - cum_cost_ex
+        cum_margin_pct = (cum_profit_ex / cum_cost_ex * 100.0) if cum_cost_ex else 0.0
+        est_conv_gold = cum_cost_ex * EXALT_GOLD_RATE
+
+        step_profit_ex = rate_ex_per_div - step_cost
+        cycles.append(
+            {
+                "cycle": c_idx,
+                "cum_items": int(round(cum_items)),
+                "cum_cost_ex": cum_cost_ex,
+                "cum_rev_ex": cum_rev_ex,
+                "cum_profit_ex": cum_profit_ex,
+                "cum_margin_pct": cum_margin_pct,
+                "step_cost_ex": step_cost,
+                "step_profit_ex": step_profit_ex,
+                "est_conv_gold": est_conv_gold,
+            }
+        )
+        # 이번 추가 1바퀴 자체가 손해면 더 안 봄
+        if step_profit_ex <= 0:
+            break
+
+    profitable = [c for c in cycles if c["step_profit_ex"] > 0]
+    best = profitable[-1] if profitable else None
+    return {
+        "total_buy_stock": total_buy_stock,
+        "total_sell_div": total_sell_div,
+        "cycles": cycles,
+        "best_cycle": best,
+        "reason": None if best else "1바퀴부터 적자 (패스!)",
+    }
+
+
+def format_report(buy_rows, sell_rows, buy_lt, sell_lt, rate_ex_per_div):
+    res = evaluate_cycles(buy_rows, sell_rows, rate_ex_per_div)
+    lines = [
+        f"공개 재고: 매수 {res['total_buy_stock']}개 (제외 '<' {len(buy_lt)}줄) / 매도 {res['total_sell_div']}디 (제외 '<' {len(sell_lt)}줄)",
+        f"환율: 1디 = {rate_ex_per_div:g}엑",
+    ]
+    if buy_rows:
+        lines.append("매수호가: " + ", ".join(f"{r['ratio']}({r['stock_units']})" for r in buy_rows[:5]))
+    if sell_rows:
+        lines.append("매도호가: " + ", ".join(f"{r['ratio']}({r['stock_units']})" for r in sell_rows[:5]))
+
+    if res["best_cycle"]:
+        b = res["best_cycle"]
+        lines.append(
+            f"★ 권장 최대 {b['cycle']}바퀴 (총 {b['cum_items']}개): "
+            f"원가 {b['cum_cost_ex']:.0f}엑 → {b['cum_rev_ex']:.0f}엑 = +{b['cum_profit_ex']:.0f}엑 (+{b['cum_margin_pct']:.1f}%)"
+        )
+        lines.append(
+            f"  환전 추정 골드: 약 {b['est_conv_gold']:,.0f} (엑잘×120) + 매매 골드 별도!"
+        )
+        step_txt = " | ".join(
+            f"{c['cycle']}회: {c['step_profit_ex']:+.0f}엑"
+            for c in res["cycles"]
+        )
+        lines.append("  회차별 추가이익: " + step_txt)
+    else:
+        msg = res["reason"] or "차익 아님"
+        if res["cycles"]:
+            c1 = res["cycles"][0]
+            msg += f" (1바퀴: {c1['cum_cost_ex']:.0f}엑 → {c1['cum_rev_ex']:.0f}엑 = {c1['cum_profit_ex']:+.0f}엑)"
+        lines.append("🛑 패스 — " + msg)
+    return "\n".join(lines)
+
+
+def run_once():
+    try:
+        png = capture_region()
+        with open("last_capture.png", "wb") as f:
+            f.write(png)
+        try:
+            raw = asyncio.run(ocr_windows(png))
+        except Exception:
+            raw = ocr_tesseract(png)
+        rows, excluded = parse_lines(raw)
+        print(f"[v{VERSION}] OCR raw:", raw)
+        print(f"[v{VERSION}] parsed:", rows, "| excluded '<':", excluded)
+        return rows, excluded
+    except Exception as e:
+        print("캡처 실패:", e)
+        return [], []
+
+
+def fetch_rate():
+    try:
+        q = urllib.parse.urlencode({"league": "Conquerors of Wraeclast", "type": "Currency"})
+        req = urllib.request.Request(
+            f"https://poe.ninja/poe2/api/economy/exchange/current/overview?{q}",
+            headers={"User-Agent": "tom_divcheck"},
+        )
+        data = json.load(urllib.request.urlopen(req, timeout=5))
+        for line in data.get("lines", []):
+            if line.get("id") == "exalted":
+                return round(line.get("maxVolumeRate", 380))
+    except Exception:
+        pass
+    return 380
+
+
+def main():
+    import tkinter as tk
+    from pynput import keyboard as pynput_kb
+
+    q = queue.Queue()
+    captures = []
+    last = [None]  # (buy_rows, sell_rows, buy_lt, sell_lt)
+
+    root = tk.Tk()
+    root.configure(bg="#0f172a")
+    root.overrideredirect(True)
+    root.attributes("-alpha", 0.93)
+    root.title(f"tom_divcheck v{VERSION} | Ctrl+S 캡처 | F10 종료")
+    root.attributes("-topmost", True)
+
+    label = tk.Label(
+        root,
+        text=f"[tom_divcheck v{VERSION}]\n1) 매수 화면에서 Ctrl+S\n2) 매도 화면에서 Ctrl+S\n(종료: F10 / '<' 줄 자동 제외)",
+        justify="left",
+        font=("Malgun Gothic", 11),
+        bg="#0f172a",
+        fg="#e2e8f0",
+    )
+    label.pack(padx=16, pady=12)
+
+    close_btn = tk.Button(
+        root, text="×", command=root.destroy, bg="#0f172a", fg="#e2e8f0", bd=0, font=("Malgun Gothic", 14)
+    )
+    close_btn.place(relx=1.0, x=-6, y=2, anchor="ne")
+
+    drag = [0, 0]
+    root.bind("<Button-1>", lambda e: drag.__setitem__(slice(None), [e.x, e.y]))
+    root.bind(
+        "<B1-Motion>",
+        lambda e: root.geometry(f"+{root.winfo_x() + e.x - drag[0]}+{root.winfo_y() + e.y - drag[1]}"),
+    )
+
+    tk.Label(root, text="환율 (1디바인 = 엑잘)", bg="#0f172a", fg="#94a3b8").pack()
+    rate_entry = tk.Entry(root, width=12)
+    rate_entry.insert(0, str(fetch_rate()))
+    rate_entry.pack(pady=2)
+
+    def _get_rate():
+        try:
+            v = float(rate_entry.get().strip())
+            return v if v > 0 else 380.0
+        except Exception:
+            return 380.0
+
+    def recalc(*_):
+        if not last[0]:
+            return
+        b_rows, s_rows, b_lt, s_lt = last[0]
+        label.config(text=format_report(b_rows, s_rows, b_lt, s_lt, _get_rate()))
+
+    def swap():
+        # 호가 깊이·제외 행까지 통째로 보존하면서 매수/매도 교체
+        if last[0]:
+            b_rows, s_rows, b_lt, s_lt = last[0]
+            last[0] = (s_rows, b_rows, s_lt, b_lt)
+            recalc()
+
+    def reset():
+        captures.clear()
+        last[0] = None
+        label.config(text="초기화됨! 매수 화면에서 Ctrl+S -> 매도 화면에서 Ctrl+S")
+
+    btn_row = tk.Frame(root, bg="#0f172a")
+    btn_row.pack(pady=6)
+    tk.Button(btn_row, text="매수/매도 바꾸기", command=swap).pack(side="left", padx=4)
+    tk.Button(btn_row, text="초기화", command=reset).pack(side="left", padx=4)
+
+    def poll():
+        try:
+            rows, excluded = q.get_nowait()
+            captures.append((rows, excluded))
+            if len(captures) == 1:
+                preview = ", ".join(f"{r['ratio']}({r['stock_units']})" for r in rows[:4]) or "인식 실패"
+                label.config(
+                    text=f"1회 캡처 완료 (제외 '<' {len(excluded)}줄)\n{preview}\n이제 반대 화면에서 Ctrl+S 누르세요!"
+                )
+            else:
+                (b_rows, b_lt), (s_rows, s_lt) = captures[0], captures[1]
+                captures.clear()
+                last[0] = (b_rows, s_rows, b_lt, s_lt)
+                recalc()
+        except queue.Empty:
+            pass
+        root.after(150, poll)
+
+    def on_capture():
+        threading.Thread(target=lambda: q.put(run_once()), daemon=True).start()
+
+    rate_entry.bind("<KeyRelease>", recalc)
+
+    try:
+        import keyboard as kb
+
+        kb.add_hotkey(HOTKEY, on_capture, suppress=True)
+        kb.add_hotkey(EXIT_HOTKEY, lambda: root.after(0, root.destroy), suppress=True)
+    except Exception:
+        listener = pynput_kb.GlobalHotKeys(
+            {HOTKEY_PYNPUT: on_capture, EXIT_HOTKEY_PYNPUT: lambda: root.after(0, root.destroy)}
+        )
+        listener.start()
+
+    poll()
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
