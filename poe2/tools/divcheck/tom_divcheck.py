@@ -45,12 +45,13 @@ STOCK_NUM_RE = re.compile(r"^\d[\d,]*$")
 HEADER_WORDS = ("비율", "재고", "시장", "요청", "보유", "화폐", "교환")
 
 
-def preprocess_for_ocr(png_bytes):
-    """흰 글씨만 남기고(threshold=135) 돌무늬 배경과 검은 헤더를 100% 흰색으로 날린 뒤 3배 확대."""
+def preprocess_for_ocr(png_bytes, threshold=None):
+    """흰 글씨만 남기고 돌무늬 배경과 검은 헤더를 흰색으로 날린 뒤 3배 확대."""
     from PIL import Image
 
+    thr = BINARIZE_THRESHOLD if threshold is None else int(threshold)
     img = Image.open(io.BytesIO(png_bytes)).convert("L")
-    bw = img.point(lambda p: 0 if p >= BINARIZE_THRESHOLD else 255)
+    bw = img.point(lambda p: 0 if p >= thr else 255)
     bw = bw.resize((img.width * 3, img.height * 3), Image.NEAREST)
     # OCR 여백 20px 추가 (가장자리 '<' / 끝자리 숫자 인식률 향상)
     padded = Image.new("L", (bw.width + 40, bw.height + 40), 255)
@@ -60,7 +61,7 @@ def preprocess_for_ocr(png_bytes):
     return buf.getvalue()
 
 
-def capture_region():
+def capture_region(threshold=None):
     """mss로 가운데 팝업 영역을 1회 캡처해 전처리된 PNG 바이트로 반환한다."""
     import mss
     import mss.tools
@@ -76,7 +77,7 @@ def capture_region():
         shot = sct.grab(box)
         raw_png = mss.tools.to_png(shot.rgb, shot.size)
         try:
-            return preprocess_for_ocr(raw_png)
+            return preprocess_for_ocr(raw_png, threshold=threshold)
         except Exception:
             return raw_png
 
@@ -191,8 +192,8 @@ def parse_lines(lines):
         if any(hw in line for hw in HEADER_WORDS) and ":" not in line and "：" not in line:
             continue
 
-        # OCR이 '1 : 18'처럼 띄어 읽는 경우 콜론 주변 공백 제거
-        compact = re.sub(r"\s*([:：;])\s*", ":", line)
+        # OCR이 '1 : 18'처럼 띄어 읽거나 ':'를 '•'/'·'/'∙'로 오독하는 경우 정규화
+        compact = re.sub(r"\s*([:：;•·∙])\s*", ":", line)
         compact = re.sub(r"([<＜≤〈⟨])\s+", r"\1", compact)
 
         m = RATIO_RE.search(compact)
@@ -538,6 +539,18 @@ def run_once():
         except Exception:
             raw = ocr_tesseract(png)
         rows, excluded = parse_lines(raw)
+
+        # 1-b) 기본 threshold(135)에서 0행이면 더 낮은 threshold(110)로 1회 자동 재시도 (3줄 짧은 매물 구제)
+        if not rows:
+            png_low = capture_region(threshold=110)
+            try:
+                raw_low = asyncio.run(ocr_windows(png_low))
+            except Exception:
+                raw_low = ocr_tesseract(png_low)
+            rows_low, excluded_low = parse_lines(raw_low)
+            if rows_low:
+                print(f"[v{VERSION}] LOW-THR(110) recovered {len(rows_low)} rows")
+                png, raw, rows, excluded = png_low, raw_low, rows_low, excluded_low
 
         # 2) 재고(stock_units)가 하나라도 None이면 우측 재고 열만 잘라 별도 OCR 후 y중심 매칭
         all_target = rows + excluded
