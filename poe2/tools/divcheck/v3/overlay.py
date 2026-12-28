@@ -388,7 +388,7 @@ def main() -> None:
     header.pack(fill="x", padx=10, pady=(8, 2))
     dot = tk.Label(header, text="●", font=font_b, bg=BG, fg=LEVEL_COLORS["idle"])
     dot.pack(side="left")
-    title = tk.Label(header, text=_idle_title(), font=font_b, bg=BG, fg=FG, anchor="w")
+    title = tk.Label(header, text=_idle_title(), font=font_b, bg=BG, fg=FG, anchor="w", justify="left")
     title.pack(side="left", padx=(6, 0))
     edit_badge = tk.Label(header, text="", font=font, bg=BG, fg="#fed7aa", padx=6)
     edit_badge.pack(side="left", padx=(8, 0))
@@ -579,17 +579,17 @@ def main() -> None:
                 cost0 = c0.get("step_cost_ex") or 0
                 if p0 is not None and cost0 > 0:
                     m0 = p0 / cost0 * 100.0
-                    banner_txt = f"{banner_txt}  ·  1회 {_fmt_signed(p0)}{u} ({m0:+.1f}%) | {tot_txt}"
+                    banner_txt = f"{banner_txt}\n1회 {_fmt_signed(p0)}{u} ({m0:+.1f}%)  |  {tot_txt}"
                 else:
-                    banner_txt = f"{banner_txt}  ·  {tot_txt}"
+                    banner_txt = f"{banner_txt}\n{tot_txt}"
             else:
-                banner_txt = f"{banner_txt}  ·  {_fmt_signed(result['profit_ex'])}{u} ({result['margin_pct']:+.1f}%)"
+                banner_txt = f"{banner_txt}\n{_fmt_signed(result['profit_ex'])}{u} ({result['margin_pct']:+.1f}%)"
         elif cycles:
             c0 = cycles[0]
             p0 = c0.get("step_profit_ex")
             m0 = c0.get("cum_margin_pct")
             if p0 is not None and m0 is not None:
-                banner_txt = f"{banner_txt}  ·  {_fmt_signed(p0)}{u} ({m0:+.1f}%)"
+                banner_txt = f"{banner_txt}\n{_fmt_signed(p0)}{u} ({m0:+.1f}%)"
         title.config(text=banner_txt, fg=color)
         lines = []
         bm: CaptureMeta | None = state.get("buy_meta")
