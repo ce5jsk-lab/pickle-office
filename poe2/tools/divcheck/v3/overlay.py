@@ -345,7 +345,7 @@ def main() -> None:
     settings = load_settings()
     BG, MUTED, FG = "#111827", "#94a3b8", "#e2e8f0"
     font = (settings["font_family"], int(settings["font_size"]))
-    font_b = (settings["font_family"], int(settings["font_size"]) + 4, "bold")
+    font_b = (settings["font_family"], int(settings["font_size"]) + 3, "bold")
     font_act = (settings["font_family"], int(settings["font_size"]) + 2, "bold")
     font_sm = (settings["font_family"], max(8, int(settings["font_size"]) - 1))
 
@@ -617,8 +617,14 @@ def main() -> None:
                 f"{best['cycle']}바퀴 · 원가 {_fmt_amount(best['cum_cost_ex'])}{unit} → {_fmt_amount(best['cum_rev_ex'])}{unit} "
                 f"= {_fmt_signed(result['profit_ex'])}{unit} ({result['margin_pct']:+.1f}%) · {gold_txt}"
             )
-            lines.append("회차별: " + " | ".join(
-                f"{c['cycle']}회 {_fmt_signed(c['step_profit_ex'])}" for c in result["cycles"][:5]) + f" {unit}")
+            def _fmt_cycle_pct(c: dict) -> str:
+                p = c.get("step_profit_ex")
+                cost = c.get("step_cost_ex") or 0
+                if p is not None and cost > 0:
+                    return f"{c['cycle']}회 {_fmt_signed(p)}({p / cost * 100.0:+.0f}%)"
+                return f"{c['cycle']}회 {_fmt_signed(p)}"
+
+            lines.append("회차별: " + " | ".join(_fmt_cycle_pct(c) for c in result["cycles"][:5]) + f" {unit}")
         for r in result.get("repaired_rows", []):
             lines.append(f"⚠ OCR 보정 행 {r.ratio_text} ({r.repair_kind or '보정'}) — 눈으로 확인")
         body.config(text="\n".join(lines) or "결과 없음",
