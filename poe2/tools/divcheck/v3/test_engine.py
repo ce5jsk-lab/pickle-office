@@ -833,19 +833,20 @@ class TestOrderBox(unittest.TestCase):
 
     def test_screenshot_three_round_multi_price_buy(self):
         # 승권 님 실게임 스샷 재현: 24×11 · 26×11 · 28×11 엑 매수 → 1디당 11개로 3회 매도
+        # 3회째까지 가면 1디당 골드가 기준 초과(WARN)라, 최적 회차 컷오프로 알짜 2바퀴 GO를 고른다.
         r = evaluate([Row(1, 24, 11), Row(1, 26, 11), Row(1, 28, 11)], [Row(1, 11, 3)], 360,
                      EngineConfig(), self.ESSENCE_BUY, self.ESSENCE_SELL, now=NOW)
-        self.assertEqual(r["level"], "warn")
-        self.assertIn("3바퀴", r["banner"])
-        self.assertEqual(r["best"]["cum_cost_ex"], 858)
-        self.assertAlmostEqual(r["profit_ex"], 222)
+        self.assertEqual(r["level"], "go")
+        self.assertIn("2바퀴", r["banner"])
+        self.assertEqual(r["best"]["cum_cost_ex"], 550)
+        self.assertAlmostEqual(r["profit_ex"], 170)
         ob = format_order_box(r)
         self.assertEqual(ob["kind"], "action")
-        self.assertEqual(ob["buy_main"], "총 33개 · 858엑")
-        self.assertEqual(ob["buy_sub"], "24×11 · 26×11 · 28×11")
-        self.assertEqual(ob["sell_main"], "33개 → 3디")
+        self.assertEqual(ob["buy_main"], "총 22개 · 550엑")
+        self.assertEqual(ob["buy_sub"], "24×11 · 26×11")
+        self.assertEqual(ob["sell_main"], "22개 → 2디")
         self.assertEqual(ob["sell_sub"], "1디당 11개")
-        self.assertEqual((ob["items"], ob["cost"], ob["receive"]), (33, 858.0, 3.0))
+        self.assertEqual((ob["items"], ob["cost"], ob["receive"]), (22, 550.0, 2.0))
         self.assertEqual(ob["notice"], "")
 
     def test_single_price_warn_and_go_single_line(self):

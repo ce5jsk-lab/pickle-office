@@ -398,6 +398,10 @@ def main() -> None:
                          activebackground="#1f2937", activeforeground=FG,
                          relief="flat", bd=0, padx=4, cursor="hand2")
     gear_btn.pack(side="right", padx=(0, 4))
+    refresh_btn = tk.Button(header, text="↻", font=font, bg=BG, fg=MUTED,
+                            activebackground="#1f2937", activeforeground=FG,
+                            relief="flat", bd=0, padx=4, cursor="hand2")
+    refresh_btn.pack(side="right", padx=(0, 2))
 
     # 주문 액션 박스 (매수·매도 2줄 · GO/WARN 일 때만 표시, 그 외엔 보류 안내 1줄 또는 숨김)
     box = tk.Frame(root, bg="#1e293b", highlightbackground="#475569", highlightthickness=1)
@@ -933,6 +937,12 @@ def main() -> None:
                   bg="#374151", fg=FG, relief="flat", padx=14, pady=4, cursor="hand2").pack(side="left", padx=6)
 
     gear_btn.config(command=open_settings)
+
+    def manual_refresh_rates() -> None:
+        if _request_rate_refresh():
+            rate_lbl.config(text="환율 새로고침 중...", fg=MUTED)
+
+    refresh_btn.config(command=manual_refresh_rates)
 
     # 트레이 아이콘 (pystray 있을 때만)
     try:

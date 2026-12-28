@@ -660,12 +660,10 @@ def evaluate(
                 "reason": "공개 재고로 1바퀴를 채울 수 없어요."}
 
     profitable = [c for c in cycles if c["step_profit_ex"] > 0]
-    best = max(profitable, key=lambda c: c["cum_profit_ex"]) if profitable else None
     base["cycles"] = cycles
-    base["best"] = best
-
     unit = base["unit"] or ""
-    if best is None:
+    if not profitable:
+        base["best"] = None
         c1 = cycles[0]
         loss_txt = f"1바퀴 {_fmt_signed(c1['cum_profit_ex'])}{unit} ({c1['cum_margin_pct']:+.1f}%)"
         if restore_notes:
@@ -675,18 +673,47 @@ def evaluate(
                               + _restore_eye_hint(buy_restore_notes, sell_restore_notes)}
         return {**base, "level": "pass", "banner": "PASS · 적자", "reason": loss_txt}
 
-    profit = best["cum_profit_ex"]
-    pct = best["cum_margin_pct"]
-    # 기준(수익 100엑·1디당 골드)은 기존과 같이 엑잘 환산 기준으로 비교
-    profit_ex_equiv = _convert_currency(profit, a_norm, _norm_name(EXALTED_NAME), rates, rate_ex_per_div)
-    div_eq = _convert_currency(profit, a_norm, _norm_name(DIVINE_NAME), rates, rate_ex_per_div)
-    gold = best["gold"]
-    if gold is not None and gold == 0:
-        gold_per_div = 0.0
-    elif gold is None or div_eq is None or div_eq <= 0:
-        gold_per_div = None
-    else:
-        gold_per_div = gold / div_eq
+    def _score_cycle(cand: dict) -> dict:
+        c_profit = cand["cum_profit_ex"]
+        c_pct = cand["cum_margin_pct"]
+        c_profit_ex_eq = _convert_currency(c_profit, a_norm, _norm_name(EXALTED_NAME), rates, rate_ex_per_div)
+        c_div_eq = _convert_currency(c_profit, a_norm, _norm_name(DIVINE_NAME), rates, rate_ex_per_div)
+        c_gold = cand["gold"]
+        if c_gold is not None and c_gold == 0:
+            c_gpd = 0.0
+        elif c_gold is None or c_div_eq is None or c_div_eq <= 0:
+            c_gpd = None
+        else:
+            c_gpd = c_gold / c_div_eq
+        if c_profit_ex_eq is None:
+            rank = 0
+        elif c_profit_ex_eq >= cfg.go_profit_ex and c_gpd is not None and c_gpd <= cfg.go_gold_per_div:
+            rank = 3  # GO
+        elif c_profit_ex_eq <= cfg.pass_profit_ex or (c_gpd is not None and c_gpd > cfg.pass_gold_per_div):
+            rank = 1  # PASS
+        else:
+            rank = 2  # WARN(애매)
+        return {
+            "cycle": cand,
+            "profit": c_profit,
+            "pct": c_pct,
+            "profit_ex_equiv": c_profit_ex_eq,
+            "gold": c_gold,
+            "gold_per_div": c_gpd,
+            "rank": rank,
+        }
+
+    scored = [_score_cycle(c) for c in profitable]
+    # 찌꺼기 회차(+5엑 등)가 붙어 PASS로 떨어지지 않도록: GO > 애매 > PASS 우선, 같은 등급 안에서 누적 이익 최대.
+    best_scored = max(scored, key=lambda s: (s["rank"], s["profit"]))
+    best = best_scored["cycle"]
+    base["best"] = best
+
+    profit = best_scored["profit"]
+    pct = best_scored["pct"]
+    profit_ex_equiv = best_scored["profit_ex_equiv"]
+    gold = best_scored["gold"]
+    gold_per_div = best_scored["gold_per_div"]
     base.update({"profit_ex": profit, "margin_pct": pct, "gold": gold,
                  "gold_per_div": gold_per_div, "profit_ex_equiv": profit_ex_equiv})
 
