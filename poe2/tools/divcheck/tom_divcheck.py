@@ -29,8 +29,8 @@ from fractions import Fraction
 
 VERSION = "2.0.1"
 
-# 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치)
-REGION = {"left": 0.271, "top": 0.196, "width": 0.110, "height": 0.162}
+# 가운데 시장 비율 팝업 영역 (실제 2048x1152 / 16:9 화면 픽셀 실측 일치, 상단 첫 줄 여백 확보)
+REGION = {"left": 0.271, "top": 0.190, "width": 0.110, "height": 0.168}
 BINARIZE_THRESHOLD = 135  # 흰 글씨만 검정으로 뽑고 회색 돌무늬 배경 + 검은 헤더 완전 제거
 SPLIT_X_RATIO = 0.50      # 좌(비율) / 우(재고) 열 분할 비율
 HOTKEY = "ctrl+s"
@@ -192,9 +192,12 @@ def parse_lines(lines):
         if any(hw in line for hw in HEADER_WORDS) and ":" not in line and "：" not in line:
             continue
 
-        # OCR이 '1 : 18'처럼 띄어 읽거나 ':'를 '•'/'·'/'∙'로 오독하는 경우 정규화
-        compact = re.sub(r"\s*([:：;•·∙])\s*", ":", line)
-        compact = re.sub(r"([<＜≤〈⟨])\s+", r"\1", compact)
+        # OCR이 '1 : 18'처럼 띄어 읽거나 ':'를 '•'/'·'/'∙'로, 'l'/'I'를 '1'로, 'O'/'o'를 '0'으로 오독하는 경우 정규화
+        norm_line = re.sub(r"\s*([:：;•·∙])\s*", ":", line)
+        norm_line = norm_line.replace("O", "0").replace("o", "0")
+        norm_line = re.sub(r"(?<![A-Za-z])[lI](?=\s*:|[:\d])", "1", norm_line)
+        norm_line = re.sub(r"(?<=:)[lI](?![A-Za-z])", "1", norm_line)
+        compact = re.sub(r"([<＜≤〈⟨])\s+", r"\1", norm_line)
 
         m = RATIO_RE.search(compact)
         if not m:
@@ -540,17 +543,22 @@ def run_once():
             raw = ocr_tesseract(png)
         rows, excluded = parse_lines(raw)
 
-        # 1-b) 기본 threshold(135)에서 1행 이하면 더 낮은 threshold(110)로 1회 자동 재시도 (앞쪽 1:6/1:7 누락 구제)
-        if len(rows) <= 1:
-            png_low = capture_region(threshold=110)
-            try:
-                raw_low = asyncio.run(ocr_windows(png_low))
-            except Exception:
-                raw_low = ocr_tesseract(png_low)
-            rows_low, excluded_low = parse_lines(raw_low)
-            if len(rows_low) > len(rows):
-                print(f"[v{VERSION}] LOW-THR(110) recovered {len(rows_low)} rows (was {len(rows)})")
-                png, raw, rows, excluded = png_low, raw_low, rows_low, excluded_low
+        # 1-b) 매물이 얇아 보이거나(<=3행) 0행이면 threshold 110 / 155를 추가 시도해 최다 행 채택
+        #      (첫 줄 '1:6'·'1:7' 등이 기본 threshold=135에서 증발하는 현상 방지)
+        if len(rows) <= 3:
+            best_score = (len(rows), sum(1 for r in rows if r.get("stock_units") is not None))
+            for alt_thr in (110, 155):
+                png_alt = capture_region(threshold=alt_thr)
+                try:
+                    raw_alt = asyncio.run(ocr_windows(png_alt))
+                except Exception:
+                    raw_alt = ocr_tesseract(png_alt)
+                rows_alt, excluded_alt = parse_lines(raw_alt)
+                alt_score = (len(rows_alt), sum(1 for r in rows_alt if r.get("stock_units") is not None))
+                if alt_score > best_score:
+                    print(f"[v{VERSION}] ALT-THR({alt_thr}) recovered {len(rows_alt)} rows (was {len(rows)})")
+                    png, raw, rows, excluded = png_alt, raw_alt, rows_alt, excluded_alt
+                    best_score = alt_score
 
         # 2) 재고(stock_units)가 하나라도 None이면 우측 재고 열만 잘라 별도 OCR 후 y중심 매칭
         all_target = rows + excluded
