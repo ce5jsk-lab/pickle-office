@@ -563,7 +563,12 @@ def main() -> None:
     def render(result: dict) -> None:
         color = LEVEL_COLORS.get(result["level"], MUTED)
         dot.config(fg=color)
-        title.config(text=result["banner"], fg=color)
+        best = result.get("best")
+        banner_txt = result["banner"]
+        if best and result.get("profit_ex") is not None and result.get("margin_pct") is not None:
+            u = result.get("unit") or "엑"
+            banner_txt = f"{banner_txt}  ·  {_fmt_signed(result['profit_ex'])}{u} ({result['margin_pct']:+.1f}%)"
+        title.config(text=banner_txt, fg=color)
         lines = []
         bm: CaptureMeta | None = state.get("buy_meta")
         sm: CaptureMeta | None = state.get("sell_meta")
@@ -571,7 +576,6 @@ def main() -> None:
             lines.append(f"매수: {bm.request_item or '?'} ← {bm.hold_item or '?'}  |  매도: {sm.request_item or '?'} ← {sm.hold_item or '?'}")
         if result.get("reason"):
             lines.append(result["reason"])
-        best = result.get("best")
         if best:
             unit = result.get("unit") or "엑"
             gold = result.get("gold")
