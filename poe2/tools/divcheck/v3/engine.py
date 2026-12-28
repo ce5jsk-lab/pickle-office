@@ -517,20 +517,35 @@ def evaluate(
         return {**base, "level": "warn", "banner": "재고 누락 · 재캡처",
                 "reason": f"재고를 읽지 못한 행 {missing}줄이 있어 판정을 멈췄어요."}
 
-    # 1차 매수 비율 소수점 누락(1:2.44 ← 1:244) 복원:
-    # 매도 품목 1개당 최고 수취(A 환산) 대비 원가 마진이 -85% 이하(원가 약 6.7배 이상)일 때만 후보 검사
-    sell_payout_ref = sell_payout_reference(usable_sell, rate)
-    usable_buy, buy_restore_notes = restore_buy_decimals(usable_buy, sell_payout_ref)
+    # 0차: 매도 행 중 우측이 3~4자리 정수(예: 1:2281)인 소수점 누락 의심 행이 있으면
+    #      sell_payout_ref가 1/100로 쪼그라들어 매수 복원이 1:20 → 1:0.2로 오복원된다.
+    #      이 경우 매도 소수점 복원을 먼저 수행한다.
+    buy_cost_raw = min((r.right / r.left for r in usable_buy if (r.stock or 0) > 0 and r.left > 0), default=None)
+    has_sell_right_drop = any(
+        (not r.is_lt) and r.left > 0 and r.right >= 100 and float(r.right).is_integer()
+        and (buy_cost_raw is not None)
+        and _margin_pct((r.left / r.right) * rate, buy_cost_raw) <= BUY_RESTORE_TRIGGER_MARGIN_PCT
+        for r in usable_sell
+    )
+    buy_restore_notes: list[str] = []
+    sell_restore_notes: list[str] = []
+    if has_sell_right_drop:
+        usable_sell, sell_restore_notes = restore_sell_decimals(usable_sell, buy_cost_raw, rate)
+        if not sell_restore_notes:
+            sell_payout_ref = sell_payout_reference(usable_sell, rate)
+            usable_buy, buy_restore_notes = restore_buy_decimals(usable_buy, sell_payout_ref)
+    else:
+        # 1차 매수 비율 소수점 누락(1:2.44 ← 1:244) 복원
+        sell_payout_ref = sell_payout_reference(usable_sell, rate)
+        usable_buy, buy_restore_notes = restore_buy_decimals(usable_buy, sell_payout_ref)
     buy_tiers = [
         {"per_item": r.right / r.left, "remain": _buy_capacity_items(r, cfg.stock_unit_mode),
          "ratio": r.ratio_text}
         for r in usable_buy if (r.stock or 0) > 0 and r.left > 0
     ]
     # 2차 매도 비율 소수점 누락(233:1 ← 2.33:1) 복원: 매수 최저 단가 대비 500% 초과 마진일 때만 후보 검사.
-    # 매수 쪽이 먼저 복원됐으면 매도 복원은 건너뛴다 (같은 건이 양쪽 다 동시 복원되지 않게).
     buy_cost_ref = min((t["per_item"] for t in buy_tiers if t["remain"] > 0), default=None)
-    sell_restore_notes: list[str] = []
-    if not buy_restore_notes:
+    if not buy_restore_notes and not sell_restore_notes:
         usable_sell, sell_restore_notes = restore_sell_decimals(usable_sell, buy_cost_ref, rate)
     restore_notes = buy_restore_notes + sell_restore_notes
     if restore_notes:
