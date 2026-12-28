@@ -540,16 +540,16 @@ def run_once():
             raw = ocr_tesseract(png)
         rows, excluded = parse_lines(raw)
 
-        # 1-b) 기본 threshold(135)에서 0행이면 더 낮은 threshold(110)로 1회 자동 재시도 (3줄 짧은 매물 구제)
-        if not rows:
+        # 1-b) 기본 threshold(135)에서 1행 이하면 더 낮은 threshold(110)로 1회 자동 재시도 (앞쪽 1:6/1:7 누락 구제)
+        if len(rows) <= 1:
             png_low = capture_region(threshold=110)
             try:
                 raw_low = asyncio.run(ocr_windows(png_low))
             except Exception:
                 raw_low = ocr_tesseract(png_low)
             rows_low, excluded_low = parse_lines(raw_low)
-            if rows_low:
-                print(f"[v{VERSION}] LOW-THR(110) recovered {len(rows_low)} rows")
+            if len(rows_low) > len(rows):
+                print(f"[v{VERSION}] LOW-THR(110) recovered {len(rows_low)} rows (was {len(rows)})")
                 png, raw, rows, excluded = png_low, raw_low, rows_low, excluded_low
 
         # 2) 재고(stock_units)가 하나라도 None이면 우측 재고 열만 잘라 별도 OCR 후 y중심 매칭
