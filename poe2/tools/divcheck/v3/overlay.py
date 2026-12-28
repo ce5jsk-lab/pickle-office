@@ -197,6 +197,55 @@ def _sell_ratio_text(req: float, items: float, unit_b: str) -> str:
     return f"{_fmt_qty(items)}개당 {_fmt_amount(req)}{unit_b}"
 
 
+def _format_rate_compare(result: dict | None) -> str | None:
+    """교차 환전(A→X→B)일 때 시장 환율 vs 이번 실질 환율 한 줄 요약."""
+    if not result or result.get("round_trip"):
+        return None
+    rate = result.get("rate_req_in_hold")
+    best = result.get("best")
+    if not rate or rate <= 0 or not best:
+        return None
+    bu = result.get("unit") or ""
+    su = result.get("sell_unit") or ""
+    if not bu or not su or bu == su:
+        return None
+    cycles = result.get("cycles") or []
+
+    def _eff_vals(cost_a: float, rev_a: float) -> tuple[float, str, float, str] | None:
+        if cost_a <= 0 or rev_a <= 0:
+            return None
+        rev_b = rev_a / rate
+        if rev_b <= 0:
+            return None
+        if bu == "디":
+            mkt = 1.0 / rate
+            eff = rev_b / cost_a
+            fmt = (lambda v: f"{v:,.0f}") if su == "엑" else (lambda v: f"{v:.2f}")
+            return mkt, fmt(mkt), eff, fmt(eff)
+        mkt = rate
+        eff = cost_a / rev_b
+        fmt = (lambda v: f"{v:,.0f}") if bu == "엑" else (lambda v: f"{v:.2f}")
+        return mkt, fmt(mkt), eff, fmt(eff)
+
+    tot = _eff_vals(best.get("cum_cost_ex") or 0, best.get("cum_rev_ex") or 0)
+    if tot is None:
+        return None
+    mkt_v, mkt_s, tot_v, tot_s = tot
+    unit_disp = su if bu == "디" else bu
+    prefix = f"환율: 시장 {mkt_s}{unit_disp}" if bu == "디" or su == "디" else f"환율(1{su}): 시장 {mkt_s}{unit_disp}"
+    diff = tot_v - mkt_v
+    diff_s = f"{diff:+,.0f}{unit_disp}" if unit_disp == "엑" else f"{diff:+.2f}{unit_disp}"
+    if best.get("cycle", 1) > 1 and cycles:
+        c0 = cycles[0]
+        c0_cost = c0.get("step_cost_ex") or 0
+        c0_rev = c0_cost + (c0.get("step_profit_ex") or 0)
+        one = _eff_vals(c0_cost, c0_rev)
+        if one is not None:
+            _, _, _one_v, one_s = one
+            return f"{prefix} → 1회 {one_s}{unit_disp} | 총{best['cycle']}회 {tot_s}{unit_disp} ({diff_s})"
+    return f"{prefix} → 이번 {tot_s}{unit_disp} ({diff_s})"
+
+
 def format_order_box(result: dict | None) -> dict:
     """주문 액션 박스(매수·매도 2줄) 텍스트 생성 — Tkinter 없이 동작하는 순수 함수.
 
@@ -487,6 +536,13 @@ def main() -> None:
                     s.grid(row=row, column=1, sticky="w")
                     bind_drag(s)
                     row += 1
+            rc_txt = _format_rate_compare(res)
+            if rc_txt:
+                rc_lbl = tk.Label(grid, text=rc_txt, font=font_act, bg="#1e293b", fg="#38bdf8",
+                                  anchor="w", justify="left", wraplength=wrap_all)
+                rc_lbl.grid(row=row, column=0, columnspan=2, sticky="w", pady=(6, 1))
+                bind_drag(rc_lbl)
+                row += 1
         if not box.winfo_ismapped():
             box.pack(fill="x", padx=10, pady=(2, 4), before=body)
         return kind

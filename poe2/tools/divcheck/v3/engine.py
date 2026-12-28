@@ -486,6 +486,7 @@ def evaluate(
         "age_sec": None,
         "gap_sec": None,
         "unit": currency_unit(a_norm),
+        "sell_unit": currency_unit(b_norm),
         "hold_currency": canonical_currency(a_norm),
         "req_currency": canonical_currency(b_norm),
         "round_trip": round_trip,
