@@ -336,16 +336,22 @@ def restore_sell_decimals(
         if r.is_lt or r.left <= 0 or r.right <= 0:
             out.append(r)
             continue
-        if _margin_pct((r.left / r.right) * rate, buy_cost_ref) <= DECIMAL_RESTORE_TRIGGER_MARGIN_PCT:
+        cur_margin = _margin_pct((r.left / r.right) * rate, buy_cost_ref)
+        if (
+            cur_margin <= DECIMAL_RESTORE_TRIGGER_MARGIN_PCT
+            and cur_margin > BUY_RESTORE_TRIGGER_MARGIN_PCT
+        ):
             out.append(r)
             continue
         restored: tuple[float, float, float] | None = None
         for div in DECIMAL_RESTORE_DIVISORS:
             cands: list[tuple[float, float]] = []
-            if r.left >= DECIMAL_RESTORE_MIN_VALUE and float(r.left).is_integer():
-                cands.append((r.left / div, r.right))
-            if r.right >= DECIMAL_RESTORE_MIN_VALUE and float(r.right).is_integer():
-                cands.append((r.left, r.right / div))
+            if cur_margin > DECIMAL_RESTORE_TRIGGER_MARGIN_PCT:
+                if r.left >= DECIMAL_RESTORE_MIN_VALUE and float(r.left).is_integer():
+                    cands.append((r.left / div, r.right))
+            else:
+                if r.right >= DECIMAL_RESTORE_MIN_VALUE and float(r.right).is_integer():
+                    cands.append((r.left, r.right / div))
             for c_left, c_right in cands:
                 if c_left <= 0 or c_right <= 0:
                     continue

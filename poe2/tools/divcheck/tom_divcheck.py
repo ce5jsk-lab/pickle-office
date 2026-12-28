@@ -40,7 +40,7 @@ EXIT_HOTKEY_PYNPUT = "<f10>"
 
 EXALT_GOLD_RATE = 120  # 실질 골드 추정 공식: 실제 들어간 엑잘 x 120원
 
-RATIO_RE = re.compile(r"([<＜≤]?)\s*(\d+(?:[.,]\d+)?)\s*[:：;]\s*(\d+(?:[.,]\d+)?)")
+RATIO_RE = re.compile(r"([<＜≤〈⟨]?)\s*(\d+(?:[.,]\d+)?)\s*[:：;]\s*(\d+(?:[.,]\d+)?)")
 STOCK_NUM_RE = re.compile(r"^\d[\d,]*$")
 HEADER_WORDS = ("비율", "재고", "시장", "요청", "보유", "화폐", "교환")
 
@@ -193,7 +193,7 @@ def parse_lines(lines):
 
         # OCR이 '1 : 18'처럼 띄어 읽는 경우 콜론 주변 공백 제거
         compact = re.sub(r"\s*([:：;])\s*", ":", line)
-        compact = re.sub(r"([<＜≤])\s+", r"\1", compact)
+        compact = re.sub(r"([<＜≤〈⟨])\s+", r"\1", compact)
 
         m = RATIO_RE.search(compact)
         if not m:
@@ -219,7 +219,7 @@ def parse_lines(lines):
 
         # 왼쪽에 '<' / '＜' / '≤' 가 붙어 있으면 미공개 비싼 구간
         prefix = compact[: m.start()].strip()
-        is_lt = bool(lt_mark) or prefix.endswith(("<", "＜", "≤"))
+        is_lt = bool(lt_mark) or prefix.endswith(("<", "＜", "≤", "〈", "⟨"))
 
         frac = Fraction(left_s) / Fraction(right_s)
         entry = {
