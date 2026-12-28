@@ -91,6 +91,11 @@ class TestEngine(unittest.TestCase):
         r = evaluate([Row(1, 18, None)], [Row(1, 11, 10)], 350, EngineConfig(),
                      GOOD_BUY, GOOD_SELL, now=NOW)
         self.assertEqual(r["level"], "warn")
+        # 부분 재고 누락 시 누락 행만 제외하고 나머지 행으로 계산 계속 + 경고 표시
+        r_part = evaluate([Row(1, 18, 100)], [Row(1, 11, None), Row(1, 12, 10)], 350, EngineConfig(),
+                          GOOD_BUY, GOOD_SELL, now=NOW)
+        self.assertNotEqual(r_part["banner"], "재고 누락 · 재캡처")
+        self.assertIn("재고 누락 1줄 제외", r_part["reason"] or "")
         r2 = evaluate([], [], 350, EngineConfig(), GOOD_BUY, GOOD_SELL, now=NOW)
         self.assertEqual(r2["level"], "pass")
         self.assertTrue(r2["reason"])

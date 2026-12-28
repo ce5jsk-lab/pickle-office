@@ -510,12 +510,17 @@ def evaluate(
         return {**base, "level": "warn", "banner": "환율 조회 실패 · 수동 입력 필요",
                 "reason": "이 화폐쌍의 환율이 없어요. 옛 환율로 조용히 계산하지 않습니다."}
 
-    usable_buy = [r for r in buy_rows if not r.is_lt]
-    usable_sell = [r for r in sell_rows if not r.is_lt]
-    missing = sum(1 for r in usable_buy + usable_sell if r.stock is None)
-    if missing:
+    usable_buy_all = [r for r in buy_rows if not r.is_lt]
+    usable_sell_all = [r for r in sell_rows if not r.is_lt]
+    usable_buy = [r for r in usable_buy_all if r.stock is not None]
+    usable_sell = [r for r in usable_sell_all if r.stock is not None]
+    missing_buy = len(usable_buy_all) - len(usable_buy)
+    missing_sell = len(usable_sell_all) - len(usable_sell)
+    missing = missing_buy + missing_sell
+    if (usable_buy_all and not usable_buy) or (usable_sell_all and not usable_sell):
         return {**base, "level": "warn", "banner": "재고 누락 · 재캡처",
                 "reason": f"재고를 읽지 못한 행 {missing}줄이 있어 판정을 멈췄어요."}
+    missing_note = f"⚠ 재고 누락 {missing}줄 제외 — 눈으로 확인" if missing else None
 
     # 0차: 매도 행 중 우측이 3~4자리 정수(예: 1:2281)인 소수점 누락 의심 행이 있으면
     #      sell_payout_ref가 1/100로 쪼그라들어 매수 복원이 1:20 → 1:0.2로 오복원된다.
@@ -662,6 +667,11 @@ def evaluate(
     profitable = [c for c in cycles if c["step_profit_ex"] > 0]
     base["cycles"] = cycles
     unit = base["unit"] or ""
+    def _with_missing_note(msg: str | None) -> str | None:
+        if not missing_note:
+            return msg
+        return f"{msg} · {missing_note}" if msg else missing_note
+
     if not profitable:
         base["best"] = None
         c1 = cycles[0]
@@ -669,9 +679,9 @@ def evaluate(
         if restore_notes:
             # 복원 뒤에도 적자 — 원래 수치(-99% 등) 대신 복원 후 수치를 보여주되 GO가 아닌 WARN으로 멈춘다
             return {**base, "level": "warn", "banner": OCR_REPAIR_BANNER,
-                    "reason": " · ".join(restore_notes) + " · " + loss_txt + " — "
-                              + _restore_eye_hint(buy_restore_notes, sell_restore_notes)}
-        return {**base, "level": "pass", "banner": "PASS · 적자", "reason": loss_txt}
+                    "reason": _with_missing_note(" · ".join(restore_notes) + " · " + loss_txt + " — "
+                              + _restore_eye_hint(buy_restore_notes, sell_restore_notes))}
+        return {**base, "level": "pass", "banner": "PASS · 적자", "reason": _with_missing_note(loss_txt)}
 
     def _score_cycle(cand: dict) -> dict:
         c_profit = cand["cum_profit_ex"]
@@ -740,4 +750,4 @@ def evaluate(
     else:
         level, banner = "warn", f"애매 · {best['cycle']}바퀴 확인"
         reason = "환전 골드 미추정(—) — GO 판정 보류" if gold_per_div is None else None
-    return {**base, "level": level, "banner": banner, "reason": reason}
+    return {**base, "level": level, "banner": banner, "reason": _with_missing_note(reason)}
