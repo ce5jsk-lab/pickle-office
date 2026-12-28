@@ -345,7 +345,7 @@ def main() -> None:
     settings = load_settings()
     BG, MUTED, FG = "#111827", "#94a3b8", "#e2e8f0"
     font = (settings["font_family"], int(settings["font_size"]))
-    font_b = (settings["font_family"], int(settings["font_size"]) + 5, "bold")
+    font_b = (settings["font_family"], int(settings["font_size"]) + 4, "bold")
     font_act = (settings["font_family"], int(settings["font_size"]) + 2, "bold")
     font_sm = (settings["font_family"], max(8, int(settings["font_size"]) - 1))
 
@@ -572,24 +572,24 @@ def main() -> None:
         banner_txt = result["banner"]
         u = result.get("unit") or "엑"
         if best and result.get("profit_ex") is not None and result.get("margin_pct") is not None:
-            tot_txt = f"총{best['cycle']}회 {_fmt_signed(result['profit_ex'])}{u} ({result['margin_pct']:+.1f}%)"
+            tot_txt = f"총{best['cycle']}회 {_fmt_signed(result['profit_ex'])}{u}({result['margin_pct']:+.1f}%)"
             if best["cycle"] > 1 and cycles:
                 c0 = cycles[0]
                 p0 = c0.get("step_profit_ex")
                 cost0 = c0.get("step_cost_ex") or 0
                 if p0 is not None and cost0 > 0:
                     m0 = p0 / cost0 * 100.0
-                    banner_txt = f"{banner_txt}\n1회 {_fmt_signed(p0)}{u} ({m0:+.1f}%)  |  {tot_txt}"
+                    banner_txt = f"{banner_txt}\n1회 {_fmt_signed(p0)}{u}({m0:+.1f}%) | {tot_txt}"
                 else:
                     banner_txt = f"{banner_txt}\n{tot_txt}"
             else:
-                banner_txt = f"{banner_txt}\n{_fmt_signed(result['profit_ex'])}{u} ({result['margin_pct']:+.1f}%)"
+                banner_txt = f"{banner_txt}\n{_fmt_signed(result['profit_ex'])}{u}({result['margin_pct']:+.1f}%)"
         elif cycles:
             c0 = cycles[0]
             p0 = c0.get("step_profit_ex")
             m0 = c0.get("cum_margin_pct")
             if p0 is not None and m0 is not None:
-                banner_txt = f"{banner_txt}\n{_fmt_signed(p0)}{u} ({m0:+.1f}%)"
+                banner_txt = f"{banner_txt}\n{_fmt_signed(p0)}{u}({m0:+.1f}%)"
         title.config(text=banner_txt, fg=color)
         lines = []
         bm: CaptureMeta | None = state.get("buy_meta")
