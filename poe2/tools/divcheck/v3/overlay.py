@@ -46,6 +46,7 @@ DEFAULT_SETTINGS = {
     "trade_gold_per_cycle": 0,
     "stale_after_sec": 60.0,
     "rate_ex_per_div": None,   # 1디=엑 수동값(직접 지정할 때만 override). None이면 자동 환율(3쌍) 사용, 실패 시 경고 표시
+    "rate_chaos_per_div": None,  # 1디=카 수동값(직접 지정할 때만 override). None이면 자동 환율 사용
 }
 
 LEVEL_COLORS = {
@@ -425,6 +426,7 @@ def main() -> None:
         "captured_at": None,
         "rates": {},         # API 자동 환율 직접 시장 쌍 (engine.RATE_PAIRS 키)
         "manual_rate": settings.get("rate_ex_per_div"),  # 사용자가 직접 지정했을 때만 div↔ex override
+        "manual_chaos_rate": settings.get("rate_chaos_per_div"),  # 사용자가 직접 지정했을 때만 div↔chaos override
         "rate_msg": "조회 중...",
         "rate_hour": None,        # 마지막으로 성공한 다이제스트 정각 타임스탬프
         "rate_tried_hour": None,  # 마지막 조회 시도 대상 정각 타임스탬프
@@ -557,8 +559,13 @@ def main() -> None:
             if _pos_number(manual):
                 txt += "(수동)"
             parts.append(txt)
-        if _pos_number(rates.get("div_chaos")):
-            parts.append(f"1디 = {float(rates['div_chaos']):g}카")
+        manual_ch = state.get("manual_chaos_rate")
+        div_ch_eff = manual_ch if _pos_number(manual_ch) else rates.get("div_chaos")
+        if _pos_number(div_ch_eff):
+            txt_ch = f"1디 = {float(div_ch_eff):g}카"
+            if _pos_number(manual_ch):
+                txt_ch += "(수동)"
+            parts.append(txt_ch)
         if _pos_number(rates.get("chaos_ex")):
             parts.append(f"1카 = {float(rates['chaos_ex']):g}엑")
         msg = state.get("rate_msg") or ""
@@ -790,6 +797,9 @@ def main() -> None:
                         trade_gold_per_cycle=int(settings["trade_gold_per_cycle"]),
                         stale_after_sec=float(settings["stale_after_sec"]),
                     )
+                    eff_rates = dict(state["rates"] or {})
+                    if _pos_number(state.get("manual_chaos_rate")):
+                        eff_rates["div_chaos"] = float(state["manual_chaos_rate"])
                     res = evaluate(
                         state["buy_rows"],
                         state["sell_rows"],
@@ -798,7 +808,7 @@ def main() -> None:
                         state["buy_meta"],
                         state["sell_meta"],
                         now=time.time(),
-                        rates=state["rates"],
+                        rates=eff_rates,
                     )
                     render(res)
             root.after(0, on_ok)
@@ -935,6 +945,7 @@ def main() -> None:
             ("종료 키", "exit_hotkey"),
             ("자동 숨김(초, 0=끔)", "auto_hide_sec"),
             ("1디=엑 수동(비우면 자동)", "rate_ex_per_div"),
+            ("1디=카 수동(비우면 자동)", "rate_chaos_per_div"),
         ]
         vars_map: dict[str, tk.StringVar] = {}
         msg_lbl = tk.Label(win, text="", font=font, bg=BG, fg="#eab308")
@@ -983,6 +994,20 @@ def main() -> None:
                     state["manual_rate"] = rv_f
                 except ValueError:
                     msg_lbl.config(text="⚠ 환율은 0보다 큰 숫자로 입력해 주세요.", fg="#ef4444")
+                    return
+            rcv = vars_map["rate_chaos_per_div"].get().strip()
+            if not rcv:
+                settings["rate_chaos_per_div"] = None
+                state["manual_chaos_rate"] = None
+            else:
+                try:
+                    rcv_f = float(rcv)
+                    if rcv_f <= 0:
+                        raise ValueError
+                    settings["rate_chaos_per_div"] = rcv_f
+                    state["manual_chaos_rate"] = rcv_f
+                except ValueError:
+                    msg_lbl.config(text="⚠ 카오스 환율은 0보다 큰 숫자로 입력해 주세요.", fg="#ef4444")
                     return
             save_settings(settings)
             apply_hotkeys()
