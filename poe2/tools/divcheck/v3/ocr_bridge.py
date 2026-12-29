@@ -455,9 +455,22 @@ def capture_once(save_png_fn: Callable[[bytes], None] | None = None) -> tuple[li
     if save_png_fn is not None:
         save_png_fn(raw_popup)
 
-    # 검증된 tom_divcheck.py v2.0.1의 run_once() 그대로 재사용 (2-tuple 반환)
-    # (threshold=135 이진화, 3배 확대, 1자리 복제 OCR, 좌우 소수점 복원, '<' 제외)
-    parsed, lt_rows = td.run_once()
+    # 1순위: 픽셀 템플릿 매칭 (glyph_ocr.py) — 무손실 raw_popup에서 오독 원천 차단
+    # 0행이거나 예외 시에만 기존 tom_divcheck OCR(td.run_once)로 폴백
+    parsed, lt_rows = [], []
+    reader_used = "glyph"
+    try:
+        import glyph_ocr
+        parsed, lt_rows, _g_dbg = glyph_ocr.parse_popup_image(raw_popup)
+        if parsed or lt_rows:
+            print(f"[v3/glyph] {len(parsed)}행 인식 (제외 '<': {len(lt_rows)}행): "
+                  + ", ".join(f"{r['ratio']}/{r['stock_units']}" for r in parsed), flush=True)
+    except Exception as e:
+        print(f"[v3/glyph] 예외 → OCR 폴백: {e}", flush=True)
+        parsed, lt_rows = [], []
+    if not parsed and not lt_rows:
+        reader_used = "ocr_fallback"
+        parsed, lt_rows = td.run_once()
 
     req_name = req_match.canonical
     off_name = off_match.canonical
@@ -485,6 +498,7 @@ def capture_once(save_png_fn: Callable[[bytes], None] | None = None) -> tuple[li
         "off_corrected": off_match.corrected,
         "parsed_count": len(parsed),
         "lt_count": len(lt_rows),
+        "reader": reader_used,
     }
     return rows, meta, info
 
