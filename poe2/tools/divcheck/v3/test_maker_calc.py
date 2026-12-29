@@ -750,5 +750,33 @@ class TestMakerGoldFees(unittest.TestCase):
         self.assertNotIn("\n", line)
 
 
+class TestMakerGoldBox(unittest.TestCase):
+    """[낚시] 모드 골드 강조 박스 텍스트 (overlay.format_maker_gold_box — 순수 함수)."""
+
+    def test_maker_gold_box_budgets(self):
+        from overlay import format_maker_gold_box
+        a = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE, item_note="치명적인 운명")
+        box = format_maker_gold_box(a)
+        self.assertEqual(box["kind"], "fees")
+        self.assertEqual(box["head"], "골드  5D 27,600 (+0.72D)")
+        self.assertEqual(box["subs"], ["10D 56,350 (+0.76D)", "20D 113,850 (+0.78D)",
+                                        "괄호 = 1만골드당 수익"])
+
+    def test_maker_gold_box_hidden_without_fee_table(self):
+        from overlay import format_maker_gold_box
+        a = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE,
+                             item_note="치명적인 운명", gold_fees={})
+        self.assertIsNone(format_maker_gold_box(a))   # 안전 폴백 — 골드 줄 없음
+        self.assertIsNone(format_maker_gold_box(None))
+
+    def test_maker_gold_box_unknown_item(self):
+        from overlay import format_maker_gold_box
+        note = "환전 골드 미확인 — gold_fees.json에 수록되지 않은 품목/화폐 (사전에 없는 품목)"
+        box = format_maker_gold_box({"gold_note": note})
+        self.assertEqual(box["kind"], "unknown")
+        self.assertEqual(box["head"], "골드  — (미추정)")
+        self.assertEqual(box["subs"], ["gold_fees.json에 수록되지 않은 품목/화폐 (사전에 없는 품목)"])
+
+
 if __name__ == "__main__":
     unittest.main()

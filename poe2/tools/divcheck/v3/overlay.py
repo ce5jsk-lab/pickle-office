@@ -47,6 +47,17 @@ CAPTURES_REL_PATH = "poe2/tools/divcheck/v3/captures.jsonl"
 REPO_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "..", "..", ".."))
 SHARE_COMMIT_MSG = "captures: divcheck maker snapshot"
 
+# ---- 왼쪽 세로형 · 큰 글씨 UI 레이아웃 상수 ----
+# 화폐 교환 창 왼쪽 테두리는 화면 폭의 ~14.16% → 그보다 좁은 13.8%를 왼쪽 세로 기본 폭으로 잡아
+# 1920×1080 ≈ 265px · 2560×1440 ≈ 353px — 창을 1픽셀도 가리지 않는다.
+UI_LAYOUT = "sidebar-big-v2"
+LEGACY_DEFAULT_WINDOW_W = 450     # 옛 기본 폭 — 이 값 그대로인 설정은 새 비율 기본 폭으로 1회 이전
+DEFAULT_WIDTH_RATIO = 0.138
+MIN_WINDOW_W, MAX_WINDOW_W = 250, 400
+DEFAULT_WIDTH_FALLBACK = 340      # 화면 폭을 모를 때
+MAX_HEIGHT_RATIO = 0.72           # 생명력 구슬(화면 높이 ~75% 아래) 위까지만 — 넘치면 마우스 휠 스크롤
+MIN_MAX_HEIGHT = 320
+
 DEFAULT_SETTINGS = {
     "hotkey": "f2",          # 매수 고정 — 누를 때마다 새 매수로 저장 (2회 토글 아님)
     "sell_hotkey": "f3",     # 매도 비교 — 저장된 매수는 그대로, 매도만 새로 캡처해 즉시 계산
@@ -58,9 +69,10 @@ DEFAULT_SETTINGS = {
     "opacity": 0.94,
     "font_family": "Malgun Gothic",
     "font_size": 10,
-    "window_x": 20,
-    "window_y": 20,
-    "window_w": 450,
+    "window_x": 0,          # 왼쪽 세로 도킹(화면 왼쪽 가장자리)
+    "window_y": 0,
+    "window_w": 0,          # 0 = 화면 폭 비율(13.8%) 자동 — main()에서 해석
+    "ui_layout": UI_LAYOUT,  # 레이아웃 세대 표시 (구버전 settings.json 1회 이전 판정용)
     "save_last_capture": False,
     "stock_unit_mode": "tom_v201",
     "trade_gold_per_cycle": 0,
@@ -69,6 +81,42 @@ DEFAULT_SETTINGS = {
     "rate_chaos_per_div": None,  # 1디=카 수동값(직접 지정할 때만 override). None이면 자동 환율 사용
     "maker_budgets": [5, 10, 20],  # [낚시] 벽 앞 정수 추천 예산(디바인, 쉼표 목록)
 }
+
+
+def default_window_width(screen_w) -> int:
+    """화면 폭 비율(13.8%) 기본 창 폭 — 1080p≈265px · 1440p≈353px (250~400 클램프)."""
+    try:
+        w = int(round(float(screen_w) * DEFAULT_WIDTH_RATIO))
+    except (TypeError, ValueError):
+        return DEFAULT_WIDTH_FALLBACK
+    return max(MIN_WINDOW_W, min(MAX_WINDOW_W, w))
+
+
+def max_panel_height(screen_h) -> int:
+    """오버레이 최대 높이 — 생명력 구슬·화면 밖 침범 방지(화면 높이의 72%)."""
+    try:
+        h = int(round(float(screen_h) * MAX_HEIGHT_RATIO))
+    except (TypeError, ValueError):
+        h = 777
+    return max(MIN_MAX_HEIGHT, h)
+
+
+def font_sizes(base=10) -> dict:
+    """기본 글자 크기(base pt)에서 읽기 편한 단계별 pt 크기 — 눈 피로 최소화용 큰 글씨."""
+    try:
+        b = max(8, int(base))
+    except (TypeError, ValueError):
+        b = 10
+    return {
+        "title": b + 5,      # 판정 헤더 (GO · 6바퀴) — 가장 크고 굵게
+        "profit": b + 2,     # 핵심 수익 요약
+        "action": b + 3,     # 매수·매도·환율 액션 박스
+        "gold": b + 2,       # 골드 강조 박스 첫 줄
+        "gold_sub": b + 1,   # 골드 강조 박스 보조 줄
+        "body": b + 1,       # 상세 줄 (품목명·회차별)
+        "small": b,          # 보조 정보 (버튼·시세·경과)
+        "button": b + 1,     # 하단 버튼
+    }
 
 LEVEL_COLORS = {
     "ok": "#22c55e",
@@ -100,20 +148,37 @@ def rate_refresh_due(rate_hour, tried_hour, tried_at, now: float, target: int) -
 
 def load_settings(path: str = SETTINGS_PATH) -> dict:
     s = dict(DEFAULT_SETTINGS)
+    saved: dict = {}
     if os.path.exists(path):
         try:
             with open(path, encoding="utf-8") as f:
-                saved = json.load(f)
-            if isinstance(saved, dict):
-                # 구버전 settings.json(매도 비교 키 없음) 마이그레이션:
-                # 매수 키가 옛 기본값 alt+1이면 새 기본 F2로 옮긴다 (직접 바꾼 매수 키는 그대로).
-                # 매도 비교 키(sell_hotkey)는 DEFAULT_SETTINGS의 F3이 자동으로 채워진다.
-                if "sell_hotkey" not in saved and (saved.get("hotkey") or "").strip().lower() == "alt+1":
-                    saved = dict(saved)
-                    saved["hotkey"] = DEFAULT_SETTINGS["hotkey"]
-                s.update(saved)
+                loaded = json.load(f)
+            if isinstance(loaded, dict):
+                saved = loaded
         except Exception:
-            pass
+            saved = {}
+    if saved:
+        # 구버전 settings.json(매도 비교 키 없음) 마이그레이션:
+        # 매수 키가 옛 기본값 alt+1이면 새 기본 F2로 옮긴다 (직접 바꾼 매수 키는 그대로).
+        # 매도 비교 키(sell_hotkey)는 DEFAULT_SETTINGS의 F3이 자동으로 채워진다.
+        if "sell_hotkey" not in saved and (saved.get("hotkey") or "").strip().lower() == "alt+1":
+            saved = dict(saved)
+            saved["hotkey"] = DEFAULT_SETTINGS["hotkey"]
+        s.update(saved)
+    if saved.get("ui_layout") != UI_LAYOUT:
+        # 구버전 설정 → 왼쪽 세로형 · 큰 글씨 UI 기본값으로 1회 이전:
+        #  · 옛 기본 폭(450) 그대로면 화면 폭 비율 기본 폭(0 = 자동)으로 옮긴다.
+        #  · 사용자가 직접 바꿔 저장한 다른 폭은 그대로 존중한다.
+        #  · 옛 기본 위치(20,20)에 그대로 있으면 왼쪽 가장자리(x=0)로 붙인다.
+        try:
+            old_w = int(saved.get("window_w", LEGACY_DEFAULT_WINDOW_W))
+        except (TypeError, ValueError):
+            old_w = LEGACY_DEFAULT_WINDOW_W
+        if old_w <= 0 or old_w == LEGACY_DEFAULT_WINDOW_W:
+            s["window_w"] = 0
+        if saved.get("window_x") in (None, 20):
+            s["window_x"] = 0
+        s["ui_layout"] = UI_LAYOUT
     return s
 
 
@@ -354,7 +419,12 @@ def _format_rate_compare(result: dict | None) -> str | None:
         return None
     mkt_v, mkt_s, tot_v, tot_s = tot
     unit_disp = su if bu == "디" else bu
-    prefix = f"환율: 시장 {mkt_s}{unit_disp}" if bu == "디" or su == "디" else f"환율(1{su}): 시장 {mkt_s}{unit_disp}"
+    # 좌우 폭이 좁은 세로형(1080p에서 265px · 줄바꿈 폭 225px)에서도 12pt 굵은 글씨가
+    # 한 줄에 들어가게 짧게 나눈다:
+    #   환율 시장 16.66 → 1회 17.60카
+    #   총 6회 17.45카 (+0.79카)
+    prefix = (f"환율 시장 {mkt_s}" if bu == "디" or su == "디"
+              else f"환율(1{su}) 시장 {mkt_s}{unit_disp}")
     diff = tot_v - mkt_v
     diff_s = f"{diff:+,.0f}{unit_disp}" if unit_disp == "엑" else f"{diff:+.2f}{unit_disp}"
     if best.get("cycle", 1) > 1 and cycles:
@@ -364,8 +434,9 @@ def _format_rate_compare(result: dict | None) -> str | None:
         one = _eff_vals(c0_cost, c0_rev)
         if one is not None:
             _, _, _one_v, one_s = one
-            return f"{prefix} → 1회 {one_s}{unit_disp} | 총{best['cycle']}회 {tot_s}{unit_disp} ({diff_s})"
-    return f"{prefix} → 이번 {tot_s}{unit_disp} ({diff_s})"
+            return (f"{prefix} → 1회 {one_s}{unit_disp}\n"
+                    f"총 {best['cycle']}회 {tot_s}{unit_disp} ({diff_s})")
+    return f"{prefix} → {tot_s}{unit_disp}\n({diff_s})"
 
 
 def format_gold_text(result: dict | None) -> str:
@@ -400,6 +471,75 @@ def format_gold_text(result: dict | None) -> str:
     if notes:
         txt += f" ({', '.join(notes)})"
     return txt
+
+
+def format_gold_box(result: dict | None) -> dict | None:
+    """골드 강조 박스(큰 금색 글씨) 텍스트 — Tkinter 없이 동작하는 순수 함수.
+
+    예전 맨 아래 회색 상세줄에 묻혀 있던 '환전 골드 · 1만골드당 수익'을 액션 박스 바로 아래
+    전용 박스로 승격하기 위한 문구다.
+      반환: None(숨김) 또는 {"kind", "head": 첫 줄(큰 글씨), "subs": [보조 줄...]}
+      · gold_fees 연동: head="골드  176,520", subs=["1만골드당  +0.16D (+2.7카)"]
+      · 미추정:        head="골드  — (미추정)"
+      · 엑잘 근사 폴백: head="골드  24,760", subs=["1디≈5.7만"] / 환전 0: subs=["환전 0"]
+    """
+    if not isinstance(result, dict):
+        return None
+    gold = result.get("gold")
+    if gold is None:
+        return {"kind": "unknown", "head": "골드  — (미추정)", "subs": []}
+    try:
+        head = f"골드  {float(gold):,.0f}"
+    except (TypeError, ValueError):
+        return {"kind": "unknown", "head": "골드  — (미추정)", "subs": []}
+    subs: list[str] = []
+    if result.get("gold_mode") == "fees":
+        p10k = result.get("profit_per_10k_gold")
+        if p10k is not None:
+            sub = f"1만골드당  {p10k:+.2f}D"
+            p10k_ch = result.get("profit_per_10k_gold_chaos")
+            if p10k_ch is not None:
+                sub += f" ({p10k_ch:+.1f}카)"
+            subs.append(sub)
+        return {"kind": "fees", "head": head, "subs": subs}
+    gpd = result.get("gold_per_div")
+    if result.get("round_trip"):
+        subs.append("환전 0")
+    elif gpd is not None:
+        subs.append(f"1디≈{gpd / 10000:.1f}만")
+    return {"kind": "legacy", "head": head, "subs": subs}
+
+
+def format_maker_gold_box(analysis: dict | None) -> dict | None:
+    """[낚시] 모드 골드 강조 박스 텍스트 — 순수 함수.
+
+    gold_note 가 없으면 None(표 파일 없음 등 — 기존처럼 골드 박스 숨김, 안전 폴백).
+      · 예산별: head="골드  5D 27,600 (+0.72D)", subs=["10D 56,350 (+0.76D)", ..., "괄호 = 1만골드당 수익"]
+      · 표에 없는 품목/화폐: head="골드  — (미추정)", subs=[사유]
+    """
+    if not isinstance(analysis, dict):
+        return None
+    note = analysis.get("gold_note")
+    if not note:
+        return None
+    if str(note).startswith("환전 골드 미확인"):
+        reason = str(note).replace("환전 골드 미확인 — ", "").strip()
+        return {"kind": "unknown", "head": "골드  — (미추정)",
+                "subs": [reason] if reason else []}
+    primary = analysis.get("primary_by_budget") or {}
+    rows: list[str] = []
+    for b in analysis.get("budgets") or []:
+        ob = primary.get(b)
+        if ob is None:
+            ob = primary.get(str(b))
+        if not isinstance(ob, dict) or ob.get("gold_est") is None:
+            continue
+        p10k = ob.get("profit_per_10k_gold")
+        rows.append(f"{b}D {ob['gold_est']:,}" + (f" ({p10k:+.2f}D)" if p10k is not None else ""))
+    if not rows:
+        return None
+    return {"kind": "fees", "head": f"골드  {rows[0]}",
+            "subs": rows[1:] + ["괄호 = 1만골드당 수익"]}
 
 
 def format_order_box(result: dict | None) -> dict:
@@ -549,10 +689,21 @@ def main() -> None:
 
     settings = load_settings()
     BG, MUTED, FG = "#111827", "#94a3b8", "#e2e8f0"
-    font = (settings["font_family"], int(settings["font_size"]))
-    font_b = (settings["font_family"], int(settings["font_size"]) + 3, "bold")
-    font_act = (settings["font_family"], int(settings["font_size"]) + 2, "bold")
-    font_sm = (settings["font_family"], max(8, int(settings["font_size"]) - 1))
+    DETAIL_FG = "#cbd5e1"          # 상세 줄 — 예전 #94a3b8 보다 밝게 (눈 피로 ↓)
+    GOLD_BG, GOLD_BORDER = "#241a08", "#d97706"
+    GOLD_FG, GOLD_SUB_FG = "#fcd34d", "#fde68a"
+    fam = settings["font_family"]
+    _base = int(settings["font_size"])
+    _fs = font_sizes(_base)
+    font = (fam, _base)                      # 설정창 · 입력칸 기본
+    font_title = (fam, _fs["title"], "bold")        # 판정 헤더 (15pt 굵게)
+    font_profit = (fam, _fs["profit"], "bold")      # 수익 요약 (12pt 굵게)
+    font_act = (fam, _fs["action"], "bold")         # 액션 박스 (13pt 굵게)
+    font_gold = (fam, _fs["gold"], "bold")          # 골드 박스 첫 줄 (12pt 굵게)
+    font_gold_sub = (fam, _fs["gold_sub"], "bold")  # 골드 박스 보조 줄 (11pt 굵게)
+    font_body = (fam, _fs["body"])                  # 상세줄 (11pt)
+    font_sm = (fam, _fs["small"])                   # 보조 정보 (10pt)
+    font_btn = (fam, _fs["button"])                 # 하단 버튼 (11pt)
 
     def _idle_title() -> str:
         if state.get("mode") == "maker":
@@ -560,22 +711,43 @@ def main() -> None:
         return f"대기 중 ({settings['hotkey'].upper()} 매수 · {settings['sell_hotkey'].upper()} 매도)"
 
     def _idle_body() -> str:
+        hk = settings["hotkey"].upper()
+        sk = settings["sell_hotkey"].upper()
+        ek = settings["edit_hotkey"].upper()
+        rk = settings["reset_hotkey"].upper()
+        xk = settings["exit_hotkey"].upper()
         if state.get("mode") == "maker":
-            return (f"[낚시] {settings['hotkey'].upper()} 신성한 오브 ↔ 템 (DIV 대기) · "
-                    f"{settings['sell_hotkey'].upper()} 카오스 오브 ↔ 템 (CH 매도) · "
-                    f"공유 [공유] · 편집 {settings['edit_hotkey'].upper()} · "
-                    f"초기화 {settings['reset_hotkey'].upper()} · 종료 {settings['exit_hotkey'].upper()}")
-        return (f"{settings['hotkey'].upper()} 매수 · {settings['sell_hotkey'].upper()} 매도 · "
-                f"숨김 {settings['toggle_hotkey'].upper()} · 편집 {settings['edit_hotkey'].upper()} · "
-                f"초기화 {settings['reset_hotkey'].upper()} · 종료 {settings['exit_hotkey'].upper()}")
+            return "\n".join([
+                f"[낚시] {hk} 신성한 오브 ↔ 템 (DIV 대기)",
+                f"{sk} 카오스 오브 ↔ 템 (CH 매도)",
+                f"공유 [공유] · 편집 {ek} · 초기화 {rk} · 종료 {xk}",
+            ])
+        return "\n".join([
+            f"{hk} 매수 · {sk} 매도",
+            f"숨김 {settings['toggle_hotkey'].upper()} · 편집 {ek} · 초기화 {rk} · 종료 {xk}",
+        ])
 
     root = tk.Tk()
     root.configure(bg=BG)
     root.overrideredirect(True)
     root.attributes("-topmost", True)
     root.attributes("-alpha", float(settings["opacity"]))
-    root.geometry(f"{settings['window_w']}x172+{settings['window_x']}+{settings['window_y']}")
+    screen_w = int(root.winfo_screenwidth() or 1920)
+    screen_h = int(root.winfo_screenheight() or 1080)
+    try:
+        win_w = int(settings.get("window_w") or 0)
+    except (TypeError, ValueError):
+        win_w = 0
+    if win_w <= 0:
+        win_w = default_window_width(screen_w)
+    settings["window_w"] = win_w
+    max_panel_h = max_panel_height(screen_h)
+    root.geometry(f"{win_w}x240+{int(settings['window_x'])}+{int(settings['window_y'])}")
     root.title("환차익 오버레이 v3")
+    try:
+        save_settings(settings)   # 구버전 설정을 새 레이아웃(ui_layout·비율 폭)으로 정리해 저장
+    except Exception:
+        pass
 
     state: dict = {
         "edit": False,
@@ -607,62 +779,79 @@ def main() -> None:
         "busy": False,
     }
 
-    # 헤더: [●] [제목 — 남는 폭 안에서만 줄바꿈]
-    header = tk.Frame(root, bg=BG)
-    header.pack(fill="x", padx=10, pady=(8, 2))
-    dot = tk.Label(header, text="●", font=font_b, bg=BG, fg=LEVEL_COLORS["idle"])
-    dot.pack(side="left", anchor="n")
-    title = tk.Label(header, text=_idle_title(), font=font_b, bg=BG, fg=FG,
-                     anchor="w", justify="left", wraplength=390)
-    title.pack(side="left", fill="x", expand=True, padx=(6, 0))
-
     # 하단 상시 바 — [낚시][공유][↻][⚙] · 편집 모드 배지 · 경과시간
     #  제목·배지가 아무리 길어도 버튼이 밀리거나 잘리지 않도록 창 맨 밑에 따로 둔다.
     footer = tk.Frame(root, bg=BG)
     footer.pack(side="bottom", fill="x", padx=10, pady=(2, 6))
-    mode_btn = tk.Button(footer, text="[낚시]", font=font, bg=BG, fg=MUTED,
+    mode_btn = tk.Button(footer, text="[낚시]", font=font_btn, bg=BG, fg=MUTED,
                          activebackground="#1f2937", activeforeground=FG,
-                         relief="flat", bd=0, padx=4, cursor="hand2")
+                         relief="flat", bd=0, padx=3, cursor="hand2")
     mode_btn.pack(side="left", padx=(0, 2))
-    share_btn = tk.Button(footer, text="[공유]", font=font, bg=BG, fg="#38bdf8",
+    share_btn = tk.Button(footer, text="[공유]", font=font_btn, bg=BG, fg="#38bdf8",
                           activebackground="#1f2937", activeforeground=FG,
-                          relief="flat", bd=0, padx=4, cursor="hand2")
-    refresh_btn = tk.Button(footer, text="↻", font=font, bg=BG, fg=MUTED,
+                          relief="flat", bd=0, padx=3, cursor="hand2")
+    refresh_btn = tk.Button(footer, text="↻", font=font_btn, bg=BG, fg=MUTED,
                             activebackground="#1f2937", activeforeground=FG,
                             relief="flat", bd=0, padx=4, cursor="hand2")
     refresh_btn.pack(side="left", padx=(0, 2))
-    gear_btn = tk.Button(footer, text="⚙", font=font, bg=BG, fg=MUTED,
+    gear_btn = tk.Button(footer, text="⚙", font=font_btn, bg=BG, fg=MUTED,
                          activebackground="#1f2937", activeforeground=FG,
                          relief="flat", bd=0, padx=4, cursor="hand2")
     gear_btn.pack(side="left", padx=(0, 2))
-    age_lbl = tk.Label(footer, text="", font=font_sm, bg=BG, fg=MUTED, anchor="e")
+    age_lbl = tk.Label(footer, text="", font=font_sm, bg=BG, fg=DETAIL_FG, anchor="e")
     age_lbl.pack(side="right")
-    edit_badge = tk.Label(footer, text="", font=font, bg=BG, fg="#fed7aa", padx=6)
+    edit_badge = tk.Label(footer, text="", font=font_sm, bg=BG, fg="#fed7aa", padx=6)
     edit_badge.pack(side="right", padx=(0, 6))
 
+    # 내용 영역 — 왼쪽 세로형: 내용이 길어지면 아래로 늘어나고,
+    #  화면 높이의 72%(생명력 구슬 위)를 넘으면 창을 더 키우지 않고 마우스 휠로 스크롤한다.
+    scroll = tk.Canvas(root, bg=BG, highlightthickness=0, bd=0, takefocus=0)
+    scroll.pack(side="top", fill="both", expand=True)
+    content = tk.Frame(scroll, bg=BG)
+    content_id = scroll.create_window((0, 0), anchor="nw", window=content)
+    wrap_body = max(120, win_w - 20)
+
+    # 헤더: [●] [판정 제목(가장 큰 글씨) + 수익 요약]
+    header = tk.Frame(content, bg=BG)
+    header.pack(fill="x", padx=10, pady=(8, 2))
+    dot = tk.Label(header, text="●", font=font_profit, bg=BG, fg=LEVEL_COLORS["idle"])
+    dot.pack(side="left", anchor="n")
+    ttl_col = tk.Frame(header, bg=BG)
+    ttl_col.pack(side="left", fill="x", expand=True, padx=(6, 0))
+    title = tk.Label(ttl_col, text=_idle_title(), font=font_title, bg=BG, fg=FG,
+                     anchor="w", justify="left", wraplength=wrap_body - 26)
+    title.pack(fill="x")
+    profit_lbl = tk.Label(ttl_col, text="", font=font_profit, bg=BG, fg=FG,
+                          anchor="w", justify="left", wraplength=wrap_body - 26)
+
     # [낚시] 전용 입력줄 — 품목명(선택) + 공유 상태
-    maker_bar = tk.Frame(root, bg=BG)
-    note_lbl = tk.Label(maker_bar, text="품목명", font=font_sm, bg=BG, fg=MUTED)
+    maker_bar = tk.Frame(content, bg=BG)
+    maker_row = tk.Frame(maker_bar, bg=BG)
+    maker_row.pack(fill="x")
+    note_lbl = tk.Label(maker_row, text="품목명", font=font_sm, bg=BG, fg=DETAIL_FG)
     note_lbl.pack(side="left")
     note_var = tk.StringVar(value="")
-    note_entry = tk.Entry(maker_bar, textvariable=note_var, font=font_sm, bg="#1f2937", fg=FG,
-                          insertbackground=FG, relief="flat", width=22)
+    note_entry = tk.Entry(maker_row, textvariable=note_var, font=font_sm, bg="#1f2937", fg=FG,
+                          insertbackground=FG, relief="flat", width=16)
     note_entry.pack(side="left", padx=(6, 0))
-    share_lbl = tk.Label(maker_bar, text="", font=font_sm, bg=BG, fg=MUTED, anchor="w")
-    share_lbl.pack(side="left", padx=(8, 0))
+    share_lbl = tk.Label(maker_bar, text="", font=font_sm, bg=BG, fg=DETAIL_FG, anchor="w",
+                         justify="left", wraplength=wrap_body)
 
     # 주문 액션 박스 (매수·매도 2줄 · GO/WARN 일 때만 표시, 그 외엔 보류 안내 1줄 또는 숨김)
-    box = tk.Frame(root, bg="#1e293b", highlightbackground="#475569", highlightthickness=1)
+    box = tk.Frame(content, bg="#1e293b", highlightbackground="#475569", highlightthickness=1)
+
+    # 골드 강조 박스 — 액션 박스 바로 아래, 큰 금색 글씨 (예전 맨 아래 회색 작은 글씨에서 승격)
+    gold_box = tk.Frame(content, bg=GOLD_BG, highlightbackground=GOLD_BORDER, highlightthickness=1)
 
     body = tk.Label(
-        root,
+        content,
         text=_idle_body(),
-        font=font, bg=BG, fg=MUTED, anchor="w", justify="left", wraplength=430,
+        font=font_body, bg=BG, fg=DETAIL_FG, anchor="w", justify="left", wraplength=wrap_body,
     )
     body.pack(fill="x", padx=10, pady=(2, 4))
 
-    rate_lbl = tk.Label(root, text="", font=(settings["font_family"], max(8, int(settings["font_size"]) - 1)),
-                        bg=BG, fg=MUTED, anchor="w")
+    rate_lbl = tk.Label(content, text="", font=font_sm, bg=BG, fg=DETAIL_FG, anchor="w",
+                        justify="left", wraplength=wrap_body)
     rate_lbl.pack(fill="x", padx=10, pady=(0, 8))
 
     # 드래그 이동 + 위치 기억
@@ -678,28 +867,113 @@ def main() -> None:
         w.bind("<Button-1>", on_press)
         w.bind("<B1-Motion>", on_drag)
         w.bind("<ButtonRelease-1>", on_release)
-    for w in (root, header, title, footer, age_lbl, body, rate_lbl, note_lbl, share_lbl):
+    for w in (root, content, header, dot, ttl_col, title, profit_lbl, footer, age_lbl,
+              body, rate_lbl, note_lbl, share_lbl):
         bind_drag(w)
 
-    def fit_window() -> None:
-        """헤더 제목 줄바꿈 폭을 다시 재고, 내용 높이에 맞춰 창 높이를 맞춘다.
+    scroll_state = {"content_h": 0, "view_h": 0}
 
+    def fit_window() -> None:
+        """제목 줄바꿈 폭을 다시 재고, 내용 높이에 맞춰 창 높이를 맞춘다.
+
+        폭은 왼쪽 세로형 기본 폭(화면 폭 13.8%)을 그대로 두고 내용이 길면 아래로 늘어난다.
+        화면 높이의 72%(생명력 구슬 위)를 넘으면 창을 더 키우지 않고 마우스 휠로 스크롤한다.
         버튼줄은 하단 상시 바(footer)에 따로 있어 제목이 아무리 길어도 밀리지 않는다.
-        제목만 창 너비 안에서 줄바꿈되며, 창 높이는 헤더·본문·하단 바를 모두 합친 요청 높이.
         """
         try:
             root.update_idletasks()
             w = int(settings["window_w"])
             # 헤더에는 점·제목만 있으므로 제목은 창 너비에서 점 여백만 빼고 줄바꿈한다
             title.config(wraplength=header_title_wraplength(w, dot.winfo_reqwidth() + 16))
+            profit_lbl.config(wraplength=header_title_wraplength(w, dot.winfo_reqwidth() + 16))
+            body.config(wraplength=max(120, w - 20))
+            rate_lbl.config(wraplength=max(120, w - 20))
+            share_lbl.config(wraplength=max(120, w - 20))
+            scroll.itemconfigure(content_id, width=w)
             root.update_idletasks()
-            h = max(int(root.winfo_reqheight()), 100)
-            root.geometry(f"{w}x{h}+{root.winfo_x()}+{root.winfo_y()}")
+            content_h = max(int(content.winfo_reqheight()), 60)
+            footer_h = int(footer.winfo_reqheight()) + 8   # footer pack pady (2, 6)
+            max_content_h = max(120, max_panel_h - footer_h)
+            view_h = min(content_h, max_content_h)
+            scroll.configure(scrollregion=(0, 0, w, content_h), width=w, height=view_h)
+            root.update_idletasks()
+            total_h = max(int(root.winfo_reqheight()), 100)
+            root.geometry(f"{w}x{total_h}+{root.winfo_x()}+{root.winfo_y()}")
+            scroll_state["content_h"], scroll_state["view_h"] = content_h, view_h
+            scroll.yview_moveto(0)
         except Exception:
             pass
 
+    def on_wheel(e) -> str | None:
+        """내용이 화면 높이 상한(72%)을 넘을 때만 마우스 휠로 스크롤."""
+        if scroll_state["content_h"] <= scroll_state["view_h"]:
+            return None
+        delta = getattr(e, "delta", 0) or 0
+        scroll.yview_scroll(-2 if delta > 0 else 2, "units")
+        return "break"
+
+    root.bind("<MouseWheel>", on_wheel)
+
+    def apply_title(text: str, fg: str) -> None:
+        """판정 헤더(가장 큰 글씨)와 수익 요약(둘째 줄~)을 나눠 표시한다."""
+        lines = str(text or "").split("\n")
+        title.config(text=lines[0], fg=fg)
+        sub = "\n".join(lines[1:]).strip()
+        if sub:
+            profit_lbl.config(text=sub, fg=fg)
+            if not profit_lbl.winfo_manager():
+                profit_lbl.pack(fill="x", pady=(2, 0))
+        else:
+            profit_lbl.config(text="")
+            profit_lbl.pack_forget()
+
+    def _set_share_text(msg: str, fg: str = DETAIL_FG) -> None:
+        """[낚시] 공유 상태 줄 — 있을 때만 품목명 아래에 표시(좁은 폭에서 입력칸을 밀지 않게)."""
+        share_lbl.config(text=msg, fg=fg)
+        if msg and not share_lbl.winfo_manager():
+            share_lbl.pack(fill="x", pady=(2, 0))
+        elif not msg and share_lbl.winfo_manager():
+            share_lbl.pack_forget()
+
+    import tkinter.font as tkfont
+    _font_cache: dict = {}
+
+    def _measure(text: str, font_tuple) -> int:
+        """현재 글꼴로 그 글자가 실제로 그려질 픽셀 폭 — 좁은 폭 줄바꿈 판단용."""
+        key = tuple(font_tuple)
+        f = _font_cache.get(key)
+        if f is None:
+            try:
+                f = tkfont.Font(family=key[0], size=key[1],
+                                weight=(key[2] if len(key) > 2 else "normal"))
+            except Exception:
+                f = None
+            _font_cache[key] = f
+        if f is not None:
+            try:
+                return int(f.measure(text))
+            except Exception:
+                pass
+        return len(text) * int(key[1]) * 4 // 3
+
+    def _pack_join(items: list, sep: str, width: int, font_tuple) -> list[str]:
+        """항목들을 sep 로 이어 한 줄 폭(width) 안에서만 줄바꿈 — 항목 중간에서 잘리지 않게."""
+        out: list[str] = []
+        cur = ""
+        for it in items:
+            it = str(it)
+            cand = it if not cur else cur + sep + it
+            if cur and _measure(cand, font_tuple) > width:
+                out.append(cur)
+                cur = it
+            else:
+                cur = cand
+        if cur:
+            out.append(cur)
+        return out
+
     def render_order_box(res: dict | None) -> str:
-        """action: 강조 2줄 박스 · hold: 흐린 보류 1줄 · none: 숨김. kind 반환."""
+        """action: 강조 2줄 박스 · hold: 보류 1줄 · none: 숨김. kind 반환."""
         for ch in box.winfo_children():
             ch.destroy()
         info = format_order_box(res) if res is not None else {"kind": "none"}
@@ -707,29 +981,30 @@ def main() -> None:
         if kind == "none":
             box.pack_forget()
             return kind
-        wrap_all = max(200, int(settings["window_w"]) - 20 - 16 - 4)
+        wrap_all = max(120, int(settings["window_w"]) - 20 - 16 - 4)
         if kind == "hold":
             box.config(bg="#0f172a", highlightbackground="#334155", highlightthickness=1)
-            lbl = tk.Label(box, text=info["notice"], font=font, bg="#0f172a", fg=MUTED,
-                           anchor="w", justify="left", wraplength=wrap_all, padx=8, pady=6)
+            lbl = tk.Label(box, text=info["notice"], font=(fam, _fs["body"], "bold"), bg="#0f172a",
+                           fg="#f8fafc", anchor="w", justify="left", wraplength=wrap_all, padx=8, pady=6)
             lbl.pack(fill="x")
             bind_drag(lbl)
         else:
             lvl_color = LEVEL_COLORS.get((res or {}).get("level", ""), "#475569")
             box.config(bg="#1e293b", highlightbackground=lvl_color, highlightthickness=1)
             grid = tk.Frame(box, bg="#1e293b")
-            grid.pack(fill="x", padx=8, pady=5)
+            grid.pack(fill="x", padx=8, pady=6)
             grid.columnconfigure(1, weight=1)
-            val_wrap = max(160, int(settings["window_w"]) - 20 - 16 - 2 - 46)
+            # 왼쪽 '매수/매도' 태그(13pt 굵게, 2글자 ≈ 34px) + 간격을 뺀 값 칸 줄바꿈 폭
+            val_wrap = max(110, int(settings["window_w"]) - 20 - 16 - 2 - 52)
             row = 0
             pairs = (
                 ("매수", "#4ade80", info["buy_main"], "#fde047", info["buy_sub"]),
                 ("매도", "#fb923c", info["sell_main"], "#f8fafc", info["sell_sub"]),
             )
             for idx, (tag_txt, tag_fg, val_txt, val_fg, sub_txt) in enumerate(pairs):
-                top = 5 if idx else 0
+                top = 6 if idx else 0
                 t = tk.Label(grid, text=tag_txt, font=font_act, bg="#1e293b", fg=tag_fg, anchor="nw")
-                t.grid(row=row, column=0, sticky="nw", padx=(0, 10), pady=(top, 0))
+                t.grid(row=row, column=0, sticky="nw", padx=(0, 8), pady=(top, 0))
                 v = tk.Label(grid, text=val_txt, font=font_act, bg="#1e293b", fg=val_fg,
                              anchor="w", justify="left", wraplength=val_wrap)
                 v.grid(row=row, column=1, sticky="w", pady=(top, 0))
@@ -737,14 +1012,17 @@ def main() -> None:
                 bind_drag(v)
                 row += 1
                 if sub_txt:
-                    s = tk.Label(grid, text=sub_txt, font=font_sm, bg="#1e293b", fg=MUTED,
+                    # 호가·주문 회차가 좁은 폭에서 중간에 잘리지 않게 항목 단위로 줄바꿈
+                    sub_join = _pack_join(sub_txt.split(" · "), " · ", val_wrap, font_sm)
+                    s = tk.Label(grid, text="\n".join(sub_join), font=font_sm, bg="#1e293b", fg=DETAIL_FG,
                                  anchor="w", justify="left", wraplength=val_wrap)
                     s.grid(row=row, column=1, sticky="w")
                     bind_drag(s)
                     row += 1
             rc_txt = _format_rate_compare(res)
             if rc_txt:
-                rc_lbl = tk.Label(grid, text=rc_txt, font=font_act, bg="#1e293b", fg="#38bdf8",
+                # 환율 비교 줄은 12pt 굵게 — 1080p 265px에서도 한 줄에 들어간다
+                rc_lbl = tk.Label(grid, text=rc_txt, font=font_profit, bg="#1e293b", fg="#38bdf8",
                                   anchor="w", justify="left", wraplength=wrap_all)
                 rc_lbl.grid(row=row, column=0, columnspan=2, sticky="w", pady=(6, 1))
                 bind_drag(rc_lbl)
@@ -752,6 +1030,30 @@ def main() -> None:
         if not box.winfo_manager():
             box.pack(fill="x", padx=10, pady=(2, 4), before=body)
         return kind
+
+    def render_gold_box(info: dict | None) -> None:
+        """골드 강조 박스: 액션 박스 바로 아래 · 큰 금색 글씨. info=None 이면 숨김."""
+        for ch in gold_box.winfo_children():
+            ch.destroy()
+        if not info or not str(info.get("head") or "").strip():
+            gold_box.pack_forget()
+            return
+        gold_box.config(bg=GOLD_BG, highlightbackground=GOLD_BORDER, highlightthickness=1)
+        inner = tk.Frame(gold_box, bg=GOLD_BG)
+        inner.pack(fill="x", padx=8, pady=5)
+        wrap = max(120, int(settings["window_w"]) - 20 - 16 - 6)
+        head = tk.Label(inner, text=info["head"], font=font_gold, bg=GOLD_BG, fg=GOLD_FG,
+                        anchor="w", justify="left", wraplength=wrap)
+        head.pack(fill="x")
+        bind_drag(head)
+        for sub_txt in info.get("subs") or []:
+            sl = tk.Label(inner, text=sub_txt, font=font_gold_sub, bg=GOLD_BG, fg=GOLD_SUB_FG,
+                          anchor="w", justify="left", wraplength=wrap)
+            sl.pack(fill="x")
+            bind_drag(sl)
+        if not gold_box.winfo_manager():
+            anchor = maker_bar if maker_bar.winfo_manager() else body
+            gold_box.pack(fill="x", padx=10, pady=(0, 4), before=anchor)
 
     def _update_rate_label() -> None:
         rates = state.get("rates") or {}
@@ -774,9 +1076,9 @@ def main() -> None:
             parts.append(f"1카 = {float(rates['chaos_ex']):g}엑")
         msg = state.get("rate_msg") or ""
         if parts and rates:
-            rate_lbl.config(text=f"{' · '.join(parts)} ({msg})", fg=MUTED)
+            rate_lbl.config(text=" · ".join(parts) + f"\n({msg})", fg=DETAIL_FG)
         elif parts:
-            rate_lbl.config(text=f"{' · '.join(parts)} · ⚠ 자동 환율 미확정 ({msg})", fg="#eab308")
+            rate_lbl.config(text=" · ".join(parts) + f"\n⚠ 자동 환율 미확정 ({msg})", fg="#eab308")
         else:
             rate_lbl.config(text=f"⚠ 환율 미확정 ({msg}) — settings.json 또는 재조회 필요", fg="#eab308")
 
@@ -830,6 +1132,10 @@ def main() -> None:
             set_hidden(False)
         state["edit"] = on
         edit_badge.config(text="편집 모드" if on else "", bg="#7c2d12" if on else BG)
+        if on:
+            age_lbl.pack_forget()      # 좁은 폭에서 배지와 겹치지 않게 경과시간은 잠시 숨김
+        elif not age_lbl.winfo_manager():
+            age_lbl.pack(side="right")
         set_click_through(root, enabled=not on, opacity=float(settings["opacity"]))
 
     # ---- [낚시] (Maker sniper) 모드 ----
@@ -848,16 +1154,16 @@ def main() -> None:
         dm, cm = state.get("div_meta"), state.get("ch_meta")
         div_tag = " (역방향)" if analysis.get("div_inverted") else ""
         ch_tag = " (역방향)" if analysis.get("ch_inverted") else ""
-        if dm and cm:
-            lines.append(f"DIV: {dm.request_item or '?'} ← {dm.hold_item or '?'}{div_tag}  |  CH: {cm.request_item or '?'} ← {cm.hold_item or '?'}{ch_tag}")
-        elif dm:
-            lines.append(f"DIV: {dm.request_item or '?'} ← {dm.hold_item or '?'}{div_tag}")
-        elif cm:
-            lines.append(f"CH: {cm.request_item or '?'} ← {cm.hold_item or '?'}{ch_tag}")
+        if dm:
+            lines.append(f"DIV  {dm.request_item or '?'} ← {dm.hold_item or '?'}{div_tag}")
+        if cm:
+            lines.append(f"CH   {cm.request_item or '?'} ← {cm.hold_item or '?'}{ch_tag}")
         rate, src = _effective_chaos_rate()
         if rate and analysis.get("rate_ok"):
-            lines.append(f"환율: 1디={rate:.2f}카 ({src})")
+            lines.append(f"환율  1디 = {rate:.2f}카 ({src})")
         for n in analysis.get("notes") or []:
+            if str(n).startswith("환전 골드"):
+                continue      # 골드 강조 박스로 승격해서 본문에서는 뺀다
             lines.append(n)
         for w in analysis.get("warnings") or []:
             lines.append(w if str(w).startswith("⚠") else f"⚠ {w}")
@@ -874,12 +1180,15 @@ def main() -> None:
         box.config(bg="#1e293b", highlightbackground=color, highlightthickness=1)
         inner = tk.Frame(box, bg="#1e293b")
         inner.pack(fill="x", padx=8, pady=5)
-        wrap = max(200, int(settings["window_w"]) - 20 - 16 - 4)
+        wrap = max(120, int(settings["window_w"]) - 20 - 16 - 4)
         for line in lines:
-            is_secondary = line.startswith("다음 벽") or line.startswith("⚠")
+            is_warn = line.startswith("⚠")
+            is_secondary = line.startswith("다음 벽") or is_warn
             lbl = tk.Label(inner, text=line,
-                           font=font_sm if is_secondary else font_act,
-                           bg="#1e293b", fg=MUTED if is_secondary else "#fde047",
+                           font=((fam, _fs["body"], "bold") if is_warn
+                                 else (font_body if is_secondary else font_act)),
+                           bg="#1e293b",
+                           fg=("#fbbf24" if is_warn else (DETAIL_FG if is_secondary else "#fde047")),
                            anchor="w", justify="left", wraplength=wrap)
             lbl.pack(fill="x")
             bind_drag(lbl)
@@ -892,8 +1201,11 @@ def main() -> None:
         color = LEVEL_COLORS.get(analysis.get("level") or "warn", MUTED)
         dot.config(fg=color)
         blines = analysis.get("banner_lines") or []
-        title.config(text=blines[0] if blines else "낚시 분석", fg=color)
+        head_line = blines[0] if blines else "낚시 분석"
+        # "CH 확정: 5.0카 (벽 3,530개) | 1D=17.16카" → 제목과 둘째 줄로 나눠 좁은 폭에서도 깔끔하게
+        apply_title(head_line.replace(" | ", "\n", 1), color)
         _render_maker_box(blines[1:], color)
+        render_gold_box(format_maker_gold_box(analysis))
         body.config(text=_maker_body_text(analysis), fg=FG)
         fit_window()
 
@@ -926,39 +1238,40 @@ def main() -> None:
         banner_txt = result["banner"]
         u = result.get("unit") or "엑"
         if best and result.get("profit_ex") is not None and result.get("margin_pct") is not None:
-            tot_txt = f"총{best['cycle']}회 {_fmt_signed(result['profit_ex'])}{u}({result['margin_pct']:+.1f}%)"
+            tot_txt = f"총 {best['cycle']}회 {_fmt_signed(result['profit_ex'])}{u} ({result['margin_pct']:+.1f}%)"
             if best["cycle"] > 1 and cycles:
                 c0 = cycles[0]
                 p0 = c0.get("step_profit_ex")
                 cost0 = c0.get("step_cost_ex") or 0
                 if p0 is not None and cost0 > 0:
                     m0 = p0 / cost0 * 100.0
-                    banner_txt = f"{banner_txt}\n1회 {_fmt_signed(p0)}{u}({m0:+.1f}%) | {tot_txt}"
+                    # 좁은 세로 폭에서 12pt 굵은 글씨로 한 줄씩 깔끔하게
+                    banner_txt = f"{banner_txt}\n1회 {_fmt_signed(p0)}{u} ({m0:+.1f}%)\n{tot_txt}"
                 else:
                     banner_txt = f"{banner_txt}\n{tot_txt}"
             else:
-                banner_txt = f"{banner_txt}\n{_fmt_signed(result['profit_ex'])}{u}({result['margin_pct']:+.1f}%)"
+                banner_txt = f"{banner_txt}\n{_fmt_signed(result['profit_ex'])}{u} ({result['margin_pct']:+.1f}%)"
         elif cycles:
             c0 = cycles[0]
             p0 = c0.get("step_profit_ex")
             m0 = c0.get("cum_margin_pct")
             if p0 is not None and m0 is not None:
-                banner_txt = f"{banner_txt}\n{_fmt_signed(p0)}{u}({m0:+.1f}%)"
-        title.config(text=banner_txt, fg=color)
+                banner_txt = f"{banner_txt}\n{_fmt_signed(p0)}{u} ({m0:+.1f}%)"
+        apply_title(banner_txt, color)
         lines = []
         bm: CaptureMeta | None = state.get("buy_meta")
         sm: CaptureMeta | None = state.get("sell_meta")
-        if bm and sm:
-            lines.append(f"매수: {bm.request_item or '?'} ← {bm.hold_item or '?'}  |  매도: {sm.request_item or '?'} ← {sm.hold_item or '?'}")
+        if bm:
+            lines.append(f"매수  {bm.request_item or '?'} ← {bm.hold_item or '?'}")
+        if sm:
+            lines.append(f"매도  {sm.request_item or '?'} ← {sm.hold_item or '?'}")
         if result.get("reason"):
             lines.append(result["reason"])
         if best:
             unit = result.get("unit") or "엑"
-            gold_txt = format_gold_text(result)
-            lines.append(
-                f"{best['cycle']}바퀴 · 원가 {_fmt_amount(best['cum_cost_ex'])}{unit} → {_fmt_amount(best['cum_rev_ex'])}{unit} "
-                f"= {_fmt_signed(result['profit_ex'])}{unit} ({result['margin_pct']:+.1f}%) · {gold_txt}"
-            )
+            # 환전 골드·1만골드당 수익은 맨 아래 작은 회색 줄에서 분리해 골드 강조 박스로 승격
+            lines.append(f"{best['cycle']}바퀴 · 원가 {_fmt_amount(best['cum_cost_ex'])}{unit} → {_fmt_amount(best['cum_rev_ex'])}{unit}")
+            lines.append(f"수익 = {_fmt_signed(result['profit_ex'])}{unit} ({result['margin_pct']:+.1f}%)")
             def _fmt_cycle_pct(c: dict) -> str:
                 p = c.get("step_profit_ex")
                 cost = c.get("step_cost_ex") or 0
@@ -966,14 +1279,17 @@ def main() -> None:
                     return f"{c['cycle']}회 {_fmt_signed(p)}({p / cost * 100.0:+.0f}%)"
                 return f"{c['cycle']}회 {_fmt_signed(p)}"
 
-            lines.append("회차별: " + " | ".join(_fmt_cycle_pct(c) for c in result["cycles"][:5]) + f" {unit}")
+            # 회차별 요약은 항목 단위로 줄바꿈 — 좁은 폭에서 "+0.504(+5%)" 같은 항목이 중간에 찍어지지 않게
+            cyc_items = [_fmt_cycle_pct(c) for c in result["cycles"][:5]]
+            cyc_rows = _pack_join(cyc_items, "  ·  ", max(120, int(settings["window_w"]) - 20), font_body)
+            lines.append("회차별  " + cyc_rows[0] + f"  ({unit})")
+            lines.extend(cyc_rows[1:])
         for r in result.get("repaired_rows", []):
             lines.append(f"⚠ OCR 보정 행 {r.ratio_text} ({r.repair_kind or '보정'}) — 눈으로 확인")
+        kind = render_order_box(result)
+        render_gold_box(format_gold_box(result))
         body.config(text="\n".join(lines) or "결과 없음",
-                    fg=MUTED if result["level"] == "stale" else FG)
-        # 액션 박스가 보이면 아래 상세 줄은 흐리게 (액션 박스가 초점)
-        if render_order_box(result) == "action":
-            body.config(fg=MUTED)
+                    fg=MUTED if result["level"] == "stale" else (DETAIL_FG if kind == "action" else FG))
         fit_window()
 
     def reset_state() -> None:
@@ -992,12 +1308,13 @@ def main() -> None:
         state["share_status"] = ""
         state["captured_at"] = None
         dot.config(fg=LEVEL_COLORS["idle"])
-        title.config(text=_idle_title(), fg=FG)
+        apply_title(_idle_title(), FG)
         age_lbl.config(text="")
-        body.config(text=_idle_body(), fg=MUTED)
-        share_lbl.config(text="")
+        body.config(text=_idle_body(), fg=DETAIL_FG)
+        _set_share_text("")
         note_var.set("")
         render_order_box(None)
+        render_gold_box(None)
         fit_window()
 
     def on_sell_hotkey() -> None:
@@ -1010,9 +1327,10 @@ def main() -> None:
             if state["hidden"]:
                 set_hidden(False)
             dot.config(fg="#eab308")
-            title.config(text=f"먼저 {settings['hotkey'].upper()}로 매수를 찍으세요", fg="#eab308")
-            body.config(text=f"매수 고정({settings['hotkey'].upper()}) 없이 {sell_key} 매도 비교를 할 수 없어요.", fg=MUTED)
+            apply_title(f"먼저 {settings['hotkey'].upper()}로 매수를 찍으세요", "#eab308")
+            body.config(text=f"매수 고정({settings['hotkey'].upper()}) 없이 {sell_key} 매도 비교를 할 수 없어요.", fg=DETAIL_FG)
             render_order_box(None)
+            render_gold_box(None)
             fit_window()
             return
         _start_capture("sell")
@@ -1030,9 +1348,10 @@ def main() -> None:
         if state["busy"]:
             return
         state["busy"] = True
-        title.config(text=("매수 캡처 읽는 중..." if mode == "buy" else "매도 캡처 읽는 중..."), fg="#eab308")
+        apply_title(("매수 캡처 읽는 중..." if mode == "buy" else "매도 캡처 읽는 중..."), "#eab308")
         dot.config(fg="#eab308")
         render_order_box(None)
+        render_gold_box(None)
         fit_window()
 
         def worker():
@@ -1045,9 +1364,10 @@ def main() -> None:
                 def on_err(msg=err_msg):
                     state["busy"] = False
                     dot.config(fg="#ef4444")
-                    title.config(text="캡처/OCR 실패", fg="#ef4444")
+                    apply_title("캡처/OCR 실패", "#ef4444")
                     body.config(text=msg, fg="#fca5a5")
                     render_order_box(None)
+                    render_gold_box(None)
                     fit_window()
                 root.after(0, on_err)
                 return
@@ -1059,9 +1379,10 @@ def main() -> None:
                 if not rows:
                     now_key = buy_key if mode == "buy" else sell_key
                     dot.config(fg="#eab308")
-                    title.config(text=f"비율창 미감지 — 다시 {now_key}", fg="#eab308")
-                    body.config(text="시장 비율 팝업을 열고 다시 눌러 주세요.", fg=MUTED)
+                    apply_title(f"비율창 미감지 — 다시 {now_key}", "#eab308")
+                    body.config(text="시장 비율 팝업을 열고 다시 눌러 주세요.", fg=DETAIL_FG)
                     render_order_box(None)
+                    render_gold_box(None)
                     fit_window()
                     return
 
@@ -1074,12 +1395,13 @@ def main() -> None:
                     state["sell_meta"] = None
                     state["captured_at"] = meta.captured_at
                     dot.config(fg="#38bdf8")
-                    title.config(text=f"매수 고정됨 · {sell_key} 매도 비교", fg="#38bdf8")
+                    apply_title(f"매수 고정됨 · {sell_key} 매도 비교", "#38bdf8")
                     body.config(
                         text=f"매수 고정됨: {meta.request_item or '?'} ← {meta.hold_item or '?'} · {sell_key}으로 매도 비교",
                         fg=FG,
                     )
                     render_order_box(None)
+                    render_gold_box(None)
                     fit_window()
                 else:
                     # F3: 저장된 buy는 절대 덮어쓰지 않는다 — 새 sell만으로 즉시 evaluate (반복 누르면 또 새 sell)
@@ -1117,9 +1439,10 @@ def main() -> None:
         if state["busy"]:
             return
         state["busy"] = True
-        title.config(text=("DIV 대기 캡처 읽는 중..." if kind == "div" else "CH 매도 캡처 읽는 중..."), fg="#eab308")
+        apply_title(("DIV 대기 캡처 읽는 중..." if kind == "div" else "CH 매도 캡처 읽는 중..."), "#eab308")
         dot.config(fg="#eab308")
         _render_maker_box([], MUTED)
+        render_gold_box(None)
         fit_window()
 
         def worker():
@@ -1132,9 +1455,10 @@ def main() -> None:
                 def on_err(msg=err_msg):
                     state["busy"] = False
                     dot.config(fg="#ef4444")
-                    title.config(text="캡처/OCR 실패", fg="#ef4444")
+                    apply_title("캡처/OCR 실패", "#ef4444")
                     body.config(text=msg, fg="#fca5a5")
                     _render_maker_box([], MUTED)
+                    render_gold_box(None)
                     fit_window()
                 root.after(0, on_err)
                 return
@@ -1147,9 +1471,10 @@ def main() -> None:
         hk = settings["hotkey"].upper() if kind == "div" else settings["sell_hotkey"].upper()
         if not rows:
             dot.config(fg="#eab308")
-            title.config(text=f"비율창 미감지 — 다시 {hk}", fg="#eab308")
-            body.config(text="화폐 교환 창의 시장 비율 팝업을 열고 다시 눌러 주세요.", fg=MUTED)
+            apply_title(f"비율창 미감지 — 다시 {hk}", "#eab308")
+            body.config(text="화폐 교환 창의 시장 비율 팝업을 열고 다시 눌러 주세요.", fg=DETAIL_FG)
             _render_maker_box([], MUTED)
+            render_gold_box(None)
             fit_window()
             return
         inverted, orient_err = maker_capture_orientation(kind, meta)
@@ -1158,9 +1483,10 @@ def main() -> None:
             # 방향을 확정할 수 없거나 다른 화폐가 읽혔으면 저장하지 않는다 (인게임 확인)
             state["maker_analysis"] = None   # 직전 분석을 이 오캡처의 결과처럼 공유하지 않는다
             dot.config(fg="#eab308")
-            title.config(text=f"방향 확인 필요 — {hk}는 {want}", fg="#eab308")
-            body.config(text=f"{orient_err} {hk}는 {want} 창에서 눌러 주세요.", fg=MUTED)
+            apply_title(f"방향 확인 필요 — {hk}는 {want}", "#eab308")
+            body.config(text=f"{orient_err} {hk}는 {want} 창에서 눌러 주세요.", fg=DETAIL_FG)
             _render_maker_box([], MUTED)
+            render_gold_box(None)
             fit_window()
             return
         if kind == "div":
@@ -1173,7 +1499,7 @@ def main() -> None:
             state["ch_inverted"] = bool(inverted)
         state["captured_at"] = meta.captured_at or time.time()
         state["share_status"] = ""
-        share_lbl.config(text="")
+        _set_share_text("")
         item_name = maker_item_name(meta)
         if not note_var.get().strip() and item_name:
             note_var.set(item_name)
@@ -1183,17 +1509,18 @@ def main() -> None:
         dot.config(fg="#38bdf8")
         orient_txt = " (역방향)" if inverted else ""
         if kind == "div":
-            title.config(text=f"DIV 대기 고정됨 · {settings['sell_hotkey'].upper()} CH 매도 캡처", fg="#38bdf8")
+            apply_title(f"DIV 대기 고정됨 · {settings['sell_hotkey'].upper()} CH 매도 캡처", "#38bdf8")
             body.config(text=f"DIV 대기 고정: {meta.request_item or '?'} ← {meta.hold_item or '?'}{orient_txt} · {settings['sell_hotkey'].upper()}로 CH 매도(카오스 오브 ↔ 템) 캡처", fg=FG)
         else:
-            title.config(text=f"CH 매도 고정됨 · {settings['hotkey'].upper()} DIV 대기 캡처", fg="#38bdf8")
+            apply_title(f"CH 매도 고정됨 · {settings['hotkey'].upper()} DIV 대기 캡처", "#38bdf8")
             body.config(text=f"CH 매도 고정: {meta.request_item or '?'} ← {meta.hold_item or '?'}{orient_txt} · {settings['hotkey'].upper()}로 DIV 대기(신성한 오브 ↔ 템) 캡처", fg=FG)
         render_order_box(None)
+        render_gold_box(None)
         fit_window()
 
-    def _share_status(msg: str, fg: str = MUTED) -> None:
+    def _share_status(msg: str, fg: str = DETAIL_FG) -> None:
         state["share_status"] = msg
-        share_lbl.config(text=msg, fg=fg)
+        _set_share_text(msg, fg)
         if state.get("maker_analysis"):
             body.config(text=_maker_body_text(state["maker_analysis"]), fg=FG)
             fit_window()
@@ -1266,8 +1593,8 @@ def main() -> None:
             age = time.time() - state["captured_at"]
             stale = age > float(settings["stale_after_sec"])
             age_lbl.config(
-                text=f"가격 {age:.0f}초 전" + (" · 오래됨" if stale else ""),
-                fg="#64748b" if stale else MUTED,
+                text=(f"⚠ {age:.0f}초 전" if stale else f"{age:.0f}초 전"),
+                fg="#94a3b8" if stale else DETAIL_FG,
             )
             # 사냥 방해 방지: 편집 모드가 아니고 auto_hide_sec 초과 시 자동 숨김 (Alt+1 / F6으로 즉시 복귀)
             ah = float(settings.get("auto_hide_sec") or 0)

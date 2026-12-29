@@ -1605,5 +1605,112 @@ class TestGoldFees(unittest.TestCase):
                          "환전 골드 29,660 · 1만골드당 +0.22D")
 
 
+class TestSidebarBigFontUI(unittest.TestCase):
+    """왼쪽 세로형 · 큰 글씨 UI — 비율 기본 폭 · 높이 상한 · 글자 크기 단계 · 골드 강조 박스 · 설정 이전."""
+
+    def test_default_width_never_covers_currency_exchange_window(self):
+        from overlay import default_window_width, MIN_WINDOW_W, MAX_WINDOW_W, DEFAULT_WIDTH_FALLBACK
+        # 화폐 교환 창 왼쪽 테두리는 화면 폭의 ~14.16% → 기본 폭은 13.8%
+        self.assertEqual(default_window_width(1920), 265)
+        self.assertEqual(default_window_width(2560), 353)
+        self.assertLess(default_window_width(1920), 1920 * 0.1416)
+        self.assertLess(default_window_width(2560), 2560 * 0.1416)
+        self.assertEqual(default_window_width(1024), MIN_WINDOW_W)   # 좁은 화면은 최소 250
+        self.assertEqual(default_window_width(3840), MAX_WINDOW_W)   # 큰 화면은 최대 400
+        self.assertEqual(default_window_width(None), DEFAULT_WIDTH_FALLBACK)
+
+    def test_max_panel_height_above_life_orb(self):
+        from overlay import max_panel_height
+        self.assertEqual(max_panel_height(1080), 778)     # 0.72 * 1080
+        self.assertEqual(max_panel_height(1440), 1037)
+        self.assertLessEqual(max_panel_height(1080), 1080 * 0.75)   # 생명력 구슬 상단(~75%) 위
+        self.assertGreaterEqual(max_panel_height(300), 320)          # 아주 작은 화면 최소값
+
+    def test_font_sizes_are_bigger_than_old_defaults(self):
+        from overlay import font_sizes
+        fs = font_sizes(10)
+        self.assertEqual(fs["title"], 15)   # 판정 헤더 — 예전 13 → 15 bold
+        self.assertEqual(fs["profit"], 12)  # 수익 요약 — 별도 12 bold 줄
+        self.assertEqual(fs["action"], 13)  # 액션 박스 — 예전 12 → 13 bold
+        self.assertEqual(fs["gold"], 12)
+        self.assertEqual(fs["gold_sub"], 11)
+        self.assertEqual(fs["body"], 11)    # 상세줄 — 예전 9~10 → 11
+        self.assertEqual(fs["small"], 10)   # 보조 — 예전 9 → 10
+        self.assertEqual(fs["button"], 11)
+        self.assertEqual(font_sizes("x")["title"], 15)   # 이상값은 기본 10pt로 폴백
+
+    def test_gold_box_fees_variant_matches_screenshot(self):
+        from overlay import format_gold_box, _format_rate_compare
+        # 승권 님 2026-12-30 02시 스샷: 퀴폴라틀의 명제 6바퀴 · 1,047카 · 1D=16.66카
+        #   → 환전 골드 176,520 · 1만골드당 +0.16D (+2.7카) · 1회 +0.564디 / 총 6회 +2.85디
+        buy = meta("퀴폴라틀의 명제", "신성한 오브")
+        sell = meta("카오스 오브", "퀴폴라틀의 명제")
+        r = evaluate([Row(1, 10, 6)],
+                     [Row(176, 1, 176), Row(175, 1, 525), Row(174, 1, 174), Row(172, 1, 172)],
+                     None, EngineConfig(), buy, sell, now=NOW,
+                     rates={"div_ex": 381.5, "div_chaos": 16.66, "chaos_ex": 25.04})
+        self.assertEqual(r["banner"], "GO · 6바퀴 (6개 사기)")
+        self.assertEqual(format_gold_box(r),
+                         {"kind": "fees", "head": "골드  176,520",
+                          "subs": ["1만골드당  +0.16D (+2.7카)"]})
+        # 환율 비교 줄은 좁은 폭(1080p 265px)용 두 줄 단축 표기
+        self.assertEqual(_format_rate_compare(r),
+                         "환율 시장 16.66 → 1회 17.60카\n총 6회 17.45카 (+0.79카)")
+        for line_part in _format_rate_compare(r).split("\n"):
+            self.assertLessEqual(len(line_part), 24)
+
+    def test_gold_box_other_variants(self):
+        from overlay import format_gold_box
+        self.assertIsNone(format_gold_box(None))
+        self.assertEqual(format_gold_box({"gold": None}),
+                         {"kind": "unknown", "head": "골드  — (미추정)", "subs": []})
+        self.assertEqual(format_gold_box({"gold": 29660, "gold_mode": "fees",
+                                          "profit_per_10k_gold": 0.218}),
+                         {"kind": "fees", "head": "골드  29,660", "subs": ["1만골드당  +0.22D"]})
+        self.assertEqual(format_gold_box({"gold": 24760, "gold_mode": "exalted",
+                                          "gold_per_div": 57000.0}),
+                         {"kind": "legacy", "head": "골드  24,760", "subs": ["1디≈5.7만"]})
+        self.assertEqual(format_gold_box({"gold": 0, "gold_mode": "none", "round_trip": True}),
+                         {"kind": "legacy", "head": "골드  0", "subs": ["환전 0"]})
+
+    def test_settings_migrate_old_default_width_to_ratio(self):
+        import json, os, tempfile
+        from overlay import load_settings, save_settings, DEFAULT_SETTINGS, UI_LAYOUT
+        with tempfile.TemporaryDirectory() as d:
+            sp = os.path.join(d, "settings.json")
+            # 구버전 기본값(폭 450 · 위치 20,20) → 비율 자동 폭(0) · 왼쪽 도킹(x=0)으로 1회 이전
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"hotkey": "f2", "sell_hotkey": "f3",
+                           "window_x": 20, "window_y": 20, "window_w": 450}, f)
+            s = load_settings(sp)
+            self.assertEqual(s["window_w"], 0)
+            self.assertEqual(s["window_x"], 0)
+            self.assertEqual(s["ui_layout"], UI_LAYOUT)
+            # 사용자가 직접 바꾼 폭·위치는 그대로 존중
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"window_x": 40, "window_y": 5, "window_w": 310}, f)
+            s2 = load_settings(sp)
+            self.assertEqual((s2["window_w"], s2["window_x"], s2["window_y"]), (310, 40, 5))
+            self.assertEqual(s2["ui_layout"], UI_LAYOUT)
+            # 이미 새 레이아웃으로 저장된 설정은 다시 이전하지 않는다
+            save_settings(s2, sp)
+            s2["window_w"] = 280
+            save_settings(s2, sp)
+            self.assertEqual(load_settings(sp)["window_w"], 280)
+        self.assertEqual(DEFAULT_SETTINGS["window_w"], 0)
+        self.assertEqual(DEFAULT_SETTINGS["window_x"], 0)
+
+    def test_layout_regression_big_font_sidebar_widgets(self):
+        import inspect
+        import overlay
+        src = inspect.getsource(overlay.main)
+        for needle in ('scroll = tk.Canvas(root', 'content_id = scroll.create_window',
+                       'gold_box = tk.Frame(content', 'def render_gold_box(',
+                       'def fit_window(', 'max_panel_height(screen_h)',
+                       'default_window_width(screen_w)', 'font_sizes(_base)',
+                       'root.bind("<MouseWheel>", on_wheel)', 'def apply_title('):
+            self.assertIn(needle, src)
+
+
 if __name__ == "__main__":
     unittest.main()
