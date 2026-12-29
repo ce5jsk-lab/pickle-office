@@ -11,21 +11,37 @@
   F8           편집 모드 전환 (기본 클릭 통과)
   F7           초기화
   F10          종료
+
+[낚시] 모드 (편집 모드에서 헤더 [낚시] 버튼으로 전환):
+  F2           DIV 대기 캡처 (신성한 오브 ← 템 · 시장 비율 호가 사다리)
+  F3           CH 매도 캡처 (카오스 오브 ← 템 · 즉시 팔릴 카오스 벽)
+  두 캡처가 모두 있으면 maker_calc.analyze_maker 로 벽 앞 정수 조합(5D·10D·20D)을 자동 계산.
+  [공유] 버튼: 현재 분석 1줄을 captures.jsonl 에 JSONL 로 추가하고 백그라운드로 커밋·푸시.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import subprocess
 import threading
 import time
 
-from engine import CaptureMeta, EngineConfig, Row, currency_unit, evaluate
+import maker_calc
+from engine import (
+    CHAOS_NAME, DIVINE_NAME, SUPPORTED_CURRENCIES, CaptureMeta, EngineConfig, Row,
+    canonical_currency, currency_unit, evaluate,
+)
 from ocr_bridge import capture_once, fetch_currency_rates, latest_digest_hour
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
 CAPTURE_PATH = os.path.join(BASE_DIR, "last_capture.png")
+CAPTURES_PATH = os.path.join(BASE_DIR, "captures.jsonl")
+CAPTURES_REL_PATH = "poe2/tools/divcheck/v3/captures.jsonl"
+# v3 → divcheck → tools → poe2 → pickle-office (리포 루트)
+REPO_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "..", "..", ".."))
+SHARE_COMMIT_MSG = "captures: divcheck maker snapshot"
 
 DEFAULT_SETTINGS = {
     "hotkey": "f2",          # 매수 고정 — 누를 때마다 새 매수로 저장 (2회 토글 아님)
@@ -47,9 +63,11 @@ DEFAULT_SETTINGS = {
     "stale_after_sec": 60.0,
     "rate_ex_per_div": None,   # 1디=엑 수동값(직접 지정할 때만 override). None이면 자동 환율(3쌍) 사용, 실패 시 경고 표시
     "rate_chaos_per_div": None,  # 1디=카 수동값(직접 지정할 때만 override). None이면 자동 환율 사용
+    "maker_budgets": [5, 10, 20],  # [낚시] 벽 앞 정수 추천 예산(디바인, 쉼표 목록)
 }
 
 LEVEL_COLORS = {
+    "ok": "#22c55e",
     "go": "#22c55e",
     "warn": "#eab308",
     "pass": "#ef4444",
@@ -108,6 +126,97 @@ def maybe_save_capture(png_bytes: bytes, settings: dict, path: str = CAPTURE_PAT
     with open(path, "wb") as f:
         f.write(png_bytes)
     return True
+
+
+def parse_budgets(raw, default=(5, 10, 20)) -> list[int]:
+    """'5,10,20' 또는 [5, 10, 20] → 양의 정수 예산 목록(정렬·중복 제거). 비면 default."""
+    if isinstance(raw, str):
+        parts = [p.strip() for p in raw.replace(" ", ",").replace("D", "").replace("d", "").split(",") if p.strip()]
+    elif isinstance(raw, (list, tuple)):
+        parts = list(raw)
+    else:
+        parts = []
+    out: list[int] = []
+    for p in parts:
+        try:
+            v = int(float(p))
+        except (TypeError, ValueError):
+            continue
+        if v > 0 and v not in out:
+            out.append(v)
+    if not out:
+        try:
+            return sorted({int(float(d)) for d in (default or []) if int(float(d)) > 0})
+        except (TypeError, ValueError):
+            return [5, 10, 20]
+    return sorted(out)
+
+
+def append_capture_record(path: str, record: dict) -> int:
+    """captures.jsonl 에 JSON 1줄을 추가한다. 실패 시 되돌릴 수 있도록 이전 파일 크기(바이트)를 돌려준다."""
+    prev_size = os.path.getsize(path) if os.path.exists(path) else 0
+    line = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+    return prev_size
+
+
+def rollback_capture_record(path: str, prev_size: int) -> None:
+    """방금 추가한 1줄을 되돌린다 (커밋 전 실패 시 재시도가 중복을 만들지 않도록)."""
+    try:
+        if prev_size <= 0:
+            if os.path.exists(path):
+                os.remove(path)
+        elif os.path.exists(path):
+            with open(path, "r+b") as f:
+                f.truncate(prev_size)
+    except OSError:
+        pass
+
+
+def git_share_captures(repo_dir: str, rel_path: str = CAPTURES_REL_PATH,
+                       run_fn=None, timeout: float = 60.0) -> tuple[bool, bool, str]:
+    """captures.jsonl 만 커밋해 origin/main 에 올린다. (성공, 커밋됨, 메시지) 반환.
+
+    실행 순서: git add <rel_path> → git commit -m "captures: divcheck maker snapshot"
+              → git pull --rebase origin main → git push origin main
+    Tk UI 가 멈추지 않도록 반드시 백그라운드 스레드에서 호출한다.
+    """
+    if run_fn is None:
+        run_fn = subprocess.run
+
+    def _run(args: list[str]):
+        return run_fn(["git", "-C", repo_dir] + args, capture_output=True, text=True,
+                      encoding="utf-8", errors="replace", timeout=timeout)
+
+    def _txt(r) -> str:
+        return ((getattr(r, "stderr", "") or "") + " " + (getattr(r, "stdout", "") or "")).strip()
+
+    committed = False
+    try:
+        r = _run(["add", rel_path])
+        if r.returncode != 0:
+            return False, False, f"git add 실패: {_txt(r)[:120] or r.returncode}"
+        r = _run(["commit", "-m", SHARE_COMMIT_MSG])
+        out = _txt(r).lower()
+        if r.returncode == 0:
+            committed = True
+        elif "nothing to commit" not in out and "nothing added to commit" not in out:
+            return False, False, f"git commit 실패: {_txt(r)[:120] or r.returncode}"
+        r = _run(["pull", "--rebase", "origin", "main"])
+        if r.returncode != 0:
+            # 반쯤 걸린 리베이스가 있으면 정리하고 실패를 알린다
+            try:
+                _run(["rebase", "--abort"])
+            except Exception:
+                pass
+            return False, committed, f"git pull 실패: {_txt(r)[:140] or r.returncode}"
+        r = _run(["push", "origin", "main"])
+        if r.returncode != 0:
+            return False, committed, f"git push 실패: {_txt(r)[:140] or r.returncode}"
+        return True, committed, "커밋·푸시 완료"
+    except Exception as err:
+        return False, committed, f"{type(err).__name__}: {err}"
 
 
 def validate_hotkey(hotkey: str) -> str | None:
@@ -400,9 +509,16 @@ def main() -> None:
     font_sm = (settings["font_family"], max(8, int(settings["font_size"]) - 1))
 
     def _idle_title() -> str:
+        if state.get("mode") == "maker":
+            return f"낚시 대기 ({settings['hotkey'].upper()} DIV · {settings['sell_hotkey'].upper()} CH)"
         return f"대기 중 ({settings['hotkey'].upper()} 매수 · {settings['sell_hotkey'].upper()} 매도)"
 
     def _idle_body() -> str:
+        if state.get("mode") == "maker":
+            return (f"[낚시] {settings['hotkey'].upper()} 신성한 오브 ← 템 (DIV 대기) · "
+                    f"{settings['sell_hotkey'].upper()} 카오스 오브 ← 템 (CH 매도) · "
+                    f"공유 [공유] · 편집 {settings['edit_hotkey'].upper()} · "
+                    f"초기화 {settings['reset_hotkey'].upper()} · 종료 {settings['exit_hotkey'].upper()}")
         return (f"{settings['hotkey'].upper()} 매수 · {settings['sell_hotkey'].upper()} 매도 · "
                 f"숨김 {settings['toggle_hotkey'].upper()} · 편집 {settings['edit_hotkey'].upper()} · "
                 f"초기화 {settings['reset_hotkey'].upper()} · 종료 {settings['exit_hotkey'].upper()}")
@@ -418,11 +534,19 @@ def main() -> None:
     state: dict = {
         "edit": False,
         "hidden": False,
+        "mode": "scalp",     # 'scalp' = 환차익 스캘핑 모드 | 'maker' = [낚시] 모드
         "step": 0,           # 0=대기(매수 대기), 1=매수 완료(매도 대기), 2=결과 표시
         "buy_rows": None,
         "buy_meta": None,
         "sell_rows": None,
         "sell_meta": None,
+        "div_rows": None,    # [낚시] F2: 신성한 오브 ← 템 (DIV 대기 호가)
+        "div_meta": None,
+        "ch_rows": None,     # [낚시] F3: 카오스 오브 ← 템 (CH 매도 호가)
+        "ch_meta": None,
+        "maker_analysis": None,
+        "share_busy": False,
+        "share_status": "",
         "captured_at": None,
         "rates": {},         # API 자동 환율 직접 시장 쌍 (engine.RATE_PAIRS 키)
         "manual_rate": settings.get("rate_ex_per_div"),  # 사용자가 직접 지정했을 때만 div↔ex override
@@ -453,6 +577,24 @@ def main() -> None:
                             activebackground="#1f2937", activeforeground=FG,
                             relief="flat", bd=0, padx=4, cursor="hand2")
     refresh_btn.pack(side="right", padx=(0, 2))
+    mode_btn = tk.Button(header, text="[낚시]", font=font, bg=BG, fg=MUTED,
+                         activebackground="#1f2937", activeforeground=FG,
+                         relief="flat", bd=0, padx=4, cursor="hand2")
+    mode_btn.pack(side="right", padx=(0, 2))
+    share_btn = tk.Button(header, text="[공유]", font=font, bg=BG, fg="#38bdf8",
+                          activebackground="#1f2937", activeforeground=FG,
+                          relief="flat", bd=0, padx=4, cursor="hand2")
+
+    # [낚시] 전용 입력줄 — 품목명(선택) + 공유 상태
+    maker_bar = tk.Frame(root, bg=BG)
+    note_lbl = tk.Label(maker_bar, text="품목명", font=font_sm, bg=BG, fg=MUTED)
+    note_lbl.pack(side="left")
+    note_var = tk.StringVar(value="")
+    note_entry = tk.Entry(maker_bar, textvariable=note_var, font=font_sm, bg="#1f2937", fg=FG,
+                          insertbackground=FG, relief="flat", width=22)
+    note_entry.pack(side="left", padx=(6, 0))
+    share_lbl = tk.Label(maker_bar, text="", font=font_sm, bg=BG, fg=MUTED, anchor="w")
+    share_lbl.pack(side="left", padx=(8, 0))
 
     # 주문 액션 박스 (매수·매도 2줄 · GO/WARN 일 때만 표시, 그 외엔 보류 안내 1줄 또는 숨김)
     box = tk.Frame(root, bg="#1e293b", highlightbackground="#475569", highlightthickness=1)
@@ -481,7 +623,7 @@ def main() -> None:
         w.bind("<Button-1>", on_press)
         w.bind("<B1-Motion>", on_drag)
         w.bind("<ButtonRelease-1>", on_release)
-    for w in (root, header, title, body, rate_lbl):
+    for w in (root, header, title, body, rate_lbl, note_lbl, share_lbl):
         bind_drag(w)
 
     def fit_window() -> None:
@@ -586,6 +728,7 @@ def main() -> None:
             state["rate_hour"] = target if rates else None
             state["rate_busy"] = False
             _update_rate_label()
+            _recompute_maker_if_ready()
         root.after(0, apply)
 
     def _request_rate_refresh() -> bool:
@@ -626,6 +769,86 @@ def main() -> None:
         state["edit"] = on
         edit_badge.config(text="편집 모드" if on else "", bg="#7c2d12" if on else BG)
         set_click_through(root, enabled=not on, opacity=float(settings["opacity"]))
+
+    # ---- [낚시] (Maker sniper) 모드 ----
+    def _effective_chaos_rate():
+        """1디=카 유효 환율: ⚙ 수동값 우선, 없으면 자동 API rates['div_chaos']."""
+        mc = state.get("manual_chaos_rate")
+        if _pos_number(mc):
+            return float(mc), "수동"
+        rc = (state.get("rates") or {}).get("div_chaos")
+        if _pos_number(rc):
+            return float(rc), "자동"
+        return None, ""
+
+    def _maker_body_text(analysis: dict) -> str:
+        lines: list[str] = []
+        dm, cm = state.get("div_meta"), state.get("ch_meta")
+        if dm and cm:
+            lines.append(f"DIV: {dm.request_item or '?'} ← {dm.hold_item or '?'}  |  CH: {cm.request_item or '?'} ← {cm.hold_item or '?'}")
+        elif dm:
+            lines.append(f"DIV: {dm.request_item or '?'} ← {dm.hold_item or '?'}")
+        elif cm:
+            lines.append(f"CH: {cm.request_item or '?'} ← {cm.hold_item or '?'}")
+        rate, src = _effective_chaos_rate()
+        if rate and analysis.get("rate_ok"):
+            lines.append(f"환율: 1디={rate:.2f}카 ({src})")
+        for n in analysis.get("notes") or []:
+            lines.append(n)
+        for w in analysis.get("warnings") or []:
+            lines.append(w if str(w).startswith("⚠") else f"⚠ {w}")
+        if state.get("share_status"):
+            lines.append(state["share_status"])
+        return "\n".join(lines) or "낚시 대기"
+
+    def _render_maker_box(lines: list[str], color: str) -> None:
+        for ch in box.winfo_children():
+            ch.destroy()
+        if not lines:
+            box.pack_forget()
+            return
+        box.config(bg="#1e293b", highlightbackground=color, highlightthickness=1)
+        inner = tk.Frame(box, bg="#1e293b")
+        inner.pack(fill="x", padx=8, pady=5)
+        wrap = max(200, int(settings["window_w"]) - 20 - 16 - 4)
+        for line in lines:
+            is_secondary = line.startswith("다음 벽") or line.startswith("⚠")
+            lbl = tk.Label(inner, text=line,
+                           font=font_sm if is_secondary else font_act,
+                           bg="#1e293b", fg=MUTED if is_secondary else "#fde047",
+                           anchor="w", justify="left", wraplength=wrap)
+            lbl.pack(fill="x")
+            bind_drag(lbl)
+        if not box.winfo_ismapped():
+            anchor = maker_bar if maker_bar.winfo_ismapped() else body
+            box.pack(fill="x", padx=10, pady=(2, 4), before=anchor)
+
+    def _render_maker(analysis: dict) -> None:
+        state["maker_analysis"] = analysis
+        color = LEVEL_COLORS.get(analysis.get("level") or "warn", MUTED)
+        dot.config(fg=color)
+        blines = analysis.get("banner_lines") or []
+        title.config(text=blines[0] if blines else "낚시 분석", fg=color)
+        _render_maker_box(blines[1:], color)
+        body.config(text=_maker_body_text(analysis), fg=FG)
+        fit_window()
+
+    def _compute_maker() -> dict | None:
+        if not (state.get("div_rows") or state.get("ch_rows")):
+            return None
+        rate, _src = _effective_chaos_rate()
+        budgets = parse_budgets(settings.get("maker_budgets"), maker_calc.MAKER_DEFAULT_BUDGETS)
+        analysis = maker_calc.analyze_maker(
+            state.get("div_rows") or [], state.get("ch_rows") or [],
+            rate_chaos_per_div=rate, budgets=budgets,
+            item_note=(note_var.get() or "").strip(),
+        )
+        _render_maker(analysis)
+        return analysis
+
+    def _recompute_maker_if_ready() -> None:
+        if state.get("mode") == "maker" and state.get("div_rows") and state.get("ch_rows"):
+            _compute_maker()
 
     def render(result: dict) -> None:
         color = LEVEL_COLORS.get(result["level"], MUTED)
@@ -703,16 +926,27 @@ def main() -> None:
         state["buy_meta"] = None
         state["sell_rows"] = None
         state["sell_meta"] = None
+        state["div_rows"] = None
+        state["div_meta"] = None
+        state["ch_rows"] = None
+        state["ch_meta"] = None
+        state["maker_analysis"] = None
+        state["share_status"] = ""
         state["captured_at"] = None
         dot.config(fg=LEVEL_COLORS["idle"])
         title.config(text=_idle_title(), fg=FG)
         age_lbl.config(text="")
         body.config(text=_idle_body(), fg=MUTED)
+        share_lbl.config(text="")
+        note_var.set("")
         render_order_box(None)
         fit_window()
 
     def on_sell_hotkey() -> None:
         """F3: 매도 비교. 저장된 매수가 없으면 안내, 있으면 buy를 절대 덮어쓰지 않고 매도만 캡처해 즉시 비교."""
+        if state.get("mode") == "maker":
+            _start_maker_capture("ch")
+            return
         sell_key = settings["sell_hotkey"].upper()
         if state["buy_rows"] is None or state["buy_meta"] is None:
             if state["hidden"]:
@@ -727,6 +961,9 @@ def main() -> None:
 
     def on_buy_hotkey() -> None:
         """F2: 언제 눌러도 매수(buy)로 새로 저장·고정 (이전 매수는 교체, 매도 결과는 비움)."""
+        if state.get("mode") == "maker":
+            _start_maker_capture("div")
+            return
         _start_capture("buy")
 
     def _start_capture(mode: str) -> None:
@@ -814,6 +1051,149 @@ def main() -> None:
             root.after(0, on_ok)
 
         threading.Thread(target=worker, daemon=True).start()
+
+    def _start_maker_capture(kind: str) -> None:
+        """[낚시] 캡처: kind='div' (F2 · 신성한 오브 ← 템) / 'ch' (F3 · 카오스 오브 ← 템)."""
+        if state["hidden"]:
+            set_hidden(False)
+        if state["busy"]:
+            return
+        state["busy"] = True
+        title.config(text=("DIV 대기 캡처 읽는 중..." if kind == "div" else "CH 매도 캡처 읽는 중..."), fg="#eab308")
+        dot.config(fg="#eab308")
+        _render_maker_box([], MUTED)
+        fit_window()
+
+        def worker():
+            try:
+                rows, meta, _info = capture_once(
+                    save_png_fn=lambda b: maybe_save_capture(b, settings)
+                )
+            except Exception as err:
+                err_msg = f"{type(err).__name__}: {err}"
+                def on_err(msg=err_msg):
+                    state["busy"] = False
+                    dot.config(fg="#ef4444")
+                    title.config(text="캡처/OCR 실패", fg="#ef4444")
+                    body.config(text=msg, fg="#fca5a5")
+                    _render_maker_box([], MUTED)
+                    fit_window()
+                root.after(0, on_err)
+                return
+            root.after(0, lambda: _on_maker_captured(kind, rows, meta))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _on_maker_captured(kind: str, rows, meta: CaptureMeta) -> None:
+        state["busy"] = False
+        hk = settings["hotkey"].upper() if kind == "div" else settings["sell_hotkey"].upper()
+        if not rows:
+            dot.config(fg="#eab308")
+            title.config(text=f"비율창 미감지 — 다시 {hk}", fg="#eab308")
+            body.config(text="화폐 교환 창의 시장 비율 팝업을 열고 다시 눌러 주세요.", fg=MUTED)
+            _render_maker_box([], MUTED)
+            fit_window()
+            return
+        req = canonical_currency(meta.request_item or "")
+        expected = DIVINE_NAME if kind == "div" else CHAOS_NAME
+        want = "신성한 오브 ← 템 (DIV 대기)" if kind == "div" else "카오스 오브 ← 템 (CH 매도)"
+        if req in SUPPORTED_CURRENCIES and req != expected:
+            # 알려진 다른 화폐가 읽혔으면 방향 오류 — 인게임 확인을 위해 저장하지 않는다
+            dot.config(fg="#eab308")
+            title.config(text=f"방향 오류 — {hk}는 {want}", fg="#eab308")
+            body.config(text=f"요청 아이템이 '{meta.request_item}'로 읽혔어요. {hk}는 {want} 창에서 눌러 주세요.", fg=MUTED)
+            _render_maker_box([], MUTED)
+            fit_window()
+            return
+        if kind == "div":
+            state["div_rows"] = rows
+            state["div_meta"] = meta
+        else:
+            state["ch_rows"] = rows
+            state["ch_meta"] = meta
+        state["captured_at"] = meta.captured_at or time.time()
+        state["share_status"] = ""
+        share_lbl.config(text="")
+        if not note_var.get().strip() and meta.hold_item:
+            note_var.set(meta.hold_item)
+        if state.get("div_rows") and state.get("ch_rows"):
+            _compute_maker()
+            return
+        dot.config(fg="#38bdf8")
+        if kind == "div":
+            title.config(text=f"DIV 대기 고정됨 · {settings['sell_hotkey'].upper()} CH 매도 캡처", fg="#38bdf8")
+            body.config(text=f"DIV 대기 고정: {meta.request_item or '?'} ← {meta.hold_item or '?'} · {settings['sell_hotkey'].upper()}로 CH 매도(카오스 오브 ← 템) 캡처", fg=FG)
+        else:
+            title.config(text=f"CH 매도 고정됨 · {settings['hotkey'].upper()} DIV 대기 캡처", fg="#38bdf8")
+            body.config(text=f"CH 매도 고정: {meta.request_item or '?'} ← {meta.hold_item or '?'} · {settings['hotkey'].upper()}로 DIV 대기(신성한 오브 ← 템) 캡처", fg=FG)
+        render_order_box(None)
+        fit_window()
+
+    def _share_status(msg: str, fg: str = MUTED) -> None:
+        state["share_status"] = msg
+        share_lbl.config(text=msg, fg=fg)
+        if state.get("maker_analysis"):
+            body.config(text=_maker_body_text(state["maker_analysis"]), fg=FG)
+            fit_window()
+
+    def on_share() -> None:
+        """[공유]: 현재 [낚시] 분석 1건을 captures.jsonl 에 JSON 1줄로 남기고 백그라운드로 커밋·푸시."""
+        analysis = state.get("maker_analysis")
+        if not analysis or not (state.get("div_rows") or state.get("ch_rows")):
+            _share_status("공유할 캡처 없음", "#eab308")
+            return
+        if state.get("share_busy"):
+            return
+        item_note = note_var.get().strip()
+        try:
+            record = maker_calc.build_capture_record(analysis, item_note=item_note)
+            prev_size = append_capture_record(CAPTURES_PATH, record)
+        except Exception as err:
+            _share_status(f"기록 실패: {type(err).__name__}: {err}", "#ef4444")
+            return
+        state["share_busy"] = True
+        share_btn.config(text="[전송중]", state="disabled")
+        _share_status("전송 중...", "#eab308")
+
+        def worker():
+            ok, committed, msg = git_share_captures(REPO_DIR, CAPTURES_REL_PATH)
+            def done():
+                state["share_busy"] = False
+                try:
+                    share_btn.config(text="[공유]", state="normal")
+                except Exception:
+                    pass
+                if ok:
+                    _share_status("✅ 전송 완료", "#22c55e")
+                else:
+                    if not committed:
+                        rollback_capture_record(CAPTURES_PATH, prev_size)
+                    _share_status(f"⚠ {msg}", "#ef4444")
+            root.after(0, done)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def set_mode(mode: str) -> None:
+        """[낚시] 토글: scalp ↔ maker. 모드를 바꾸면 캡처·결과를 초기화한다."""
+        mode = "maker" if mode == "maker" else "scalp"
+        state["mode"] = mode
+        if mode == "maker":
+            mode_btn.config(text="[낚시 ✓]", fg="#22c55e")
+            if not share_btn.winfo_ismapped():
+                share_btn.pack(side="right", padx=(0, 2))
+            if not maker_bar.winfo_ismapped():
+                maker_bar.pack(fill="x", padx=10, pady=(0, 2), before=body)
+        else:
+            mode_btn.config(text="[낚시]", fg=MUTED)
+            share_btn.pack_forget()
+            maker_bar.pack_forget()
+        reset_state()
+
+    def toggle_mode() -> None:
+        set_mode("scalp" if state.get("mode") == "maker" else "maker")
+
+    mode_btn.config(command=toggle_mode)
+    share_btn.config(command=on_share)
 
     def on_capture_hotkey() -> None:
         # (하위 호환) 이전 이름 — 매수 고정과 동일
@@ -928,12 +1308,12 @@ def main() -> None:
     apply_hotkeys()
 
     def open_settings() -> None:
-        """심플 설정창: 단축키 6개 + 수동 환율(선택) + 저장 즉시 적용."""
+        """심플 설정창: 단축키 6개 + 수동 환율(선택) + 낚시 예산 + 저장 즉시 적용."""
         win = tk.Toplevel(root)
         win.title("환차익 오버레이 v3 설정")
         win.configure(bg=BG)
         win.attributes("-topmost", True)
-        win.geometry("390x375")
+        win.geometry("390x412")
         win.resizable(False, False)
 
         fields = [
@@ -946,6 +1326,7 @@ def main() -> None:
             ("자동 숨김(초, 0=끔)", "auto_hide_sec"),
             ("1디=엑 수동(비우면 자동)", "rate_ex_per_div"),
             ("1디=카 수동(비우면 자동)", "rate_chaos_per_div"),
+            ("낚시 예산 D(쉼표, 예: 5,10,20)", "maker_budgets"),
         ]
         vars_map: dict[str, tk.StringVar] = {}
         msg_lbl = tk.Label(win, text="", font=font, bg=BG, fg="#eab308")
@@ -954,7 +1335,10 @@ def main() -> None:
             tk.Label(win, text=label, font=font, bg=BG, fg=FG, anchor="w").grid(
                 row=i, column=0, padx=(14, 8), pady=(10 if i == 0 else 5, 4), sticky="w"
             )
-            val = "" if settings.get(key) is None else str(settings.get(key))
+            if key == "maker_budgets":
+                val = ",".join(str(x) for x in (settings.get(key) or []))
+            else:
+                val = "" if settings.get(key) is None else str(settings.get(key))
             var = tk.StringVar(value=val)
             vars_map[key] = var
             tk.Entry(win, textvariable=var, font=font, bg="#1f2937", fg=FG,
@@ -1009,10 +1393,21 @@ def main() -> None:
                 except ValueError:
                     msg_lbl.config(text="⚠ 카오스 환율은 0보다 큰 숫자로 입력해 주세요.", fg="#ef4444")
                     return
+            mb_raw = vars_map["maker_budgets"].get().strip()
+            parsed_budgets = parse_budgets(mb_raw, default=[])
+            if not parsed_budgets:
+                msg_lbl.config(text="⚠ 낚시 예산은 쉼표로 구분한 양의 정수로 입력해 주세요(예: 5,10,20).", fg="#ef4444")
+                return
+            settings["maker_budgets"] = parsed_budgets
             save_settings(settings)
             apply_hotkeys()
             _update_rate_label()
-            if state["step"] == 0:
+            if state.get("mode") == "maker":
+                if state.get("div_rows") and state.get("ch_rows"):
+                    _compute_maker()
+                elif state["step"] == 0:
+                    reset_state()
+            elif state["step"] == 0:
                 reset_state()
             msg_lbl.config(text="✅ 저장 & 즉시 적용 완료!", fg="#22c55e")
 
@@ -1040,6 +1435,7 @@ def main() -> None:
         icon = pystray.Icon("fx-overlay-v3", img, "환차익 오버레이 v3", menu=pystray.Menu(
             pystray.MenuItem("숨김/보이기", lambda: root.after(0, toggle_visible)),
             pystray.MenuItem("설정", lambda: root.after(0, open_settings)),
+            pystray.MenuItem("[낚시] 모드 전환", lambda: root.after(0, toggle_mode)),
             pystray.MenuItem("편집 모드 전환", lambda: root.after(0, toggle_edit)),
             pystray.MenuItem("환율 새로고침", lambda: root.after(0, _request_rate_refresh)),
             pystray.MenuItem("초기화", lambda: root.after(0, reset_state)),
