@@ -23,6 +23,12 @@
   · `niche` 섹션 신설: 1디당 20개 이하(gold_friendly, >= 0.05디/개) & DIV매수대기 >= 5디 &
     DIV >= 5디/h & 매수 품목 거래량 >= 20 인 EX -> DIV / CH -> DIV 틈새 후보
     (EX: avg >= 40%, low >= 0% / CH: avg >= 15%, low >= -10%, low < 0%는 [호가주의]).
+- v0.7 (2026-12-30): `poe2/dicts/gold_fees.json`(poe2db 화폐 거래소 고정 골드 수수료, 728종) 연동.
+  · 모든 후보 entry에 `est_gold_per_div`(1D어치 buy_cur 투입 → item 매수 → y 매도 왕복의
+    예상 골드 수수료 = item_qty * fee(item) + out_qty * fee(y)) · `profit_per_10k_gold`
+    (1만 골드당 수익, 단위 DIV = avg_margin/100 * 10000 / est_gold_per_div) · `gold_note` 추가.
+  · 골드 수수료 미등록 품목은 null + gold_note="골드 미확인"으로 정직 표시(추측값 없음).
+  · pending 최상위에 `gold_fees` 메타 블록(출처·기준·계산식·미확인 수) 추가. 기존 키/스키마 불변.
 사용: python3 tom_scan_digest.py  (또는 SCAN_HOUR_OVERRIDE=<epoch> python3 tom_scan_digest.py)
 """
 import datetime
@@ -101,6 +107,64 @@ DICT_CANDIDATES = (
 )
 DICT_ROW_RE = re.compile(r"^\|\s*[^|]+\|\s*([^|]+?)\s*\|\s*`([^`]+)`")
 
+# 골드 수수료 표 위치 후보 (저장소 배치 · 단독 실행 사본 배치 모두 대응)
+GOLD_FEES_CANDIDATES = (
+    Path(__file__).resolve().parent / "gold_fees.json",
+    Path(__file__).resolve().parent.parent / "dicts" / "gold_fees.json",
+    Path("gold_fees.json"),
+    Path("poe2/dicts/gold_fees.json"),
+)
+
+
+def load_gold_fees():
+    """poe2/dicts/gold_fees.json: {meta, by_id, by_en, by_ko}. 없으면 None."""
+    for path in GOLD_FEES_CANDIDATES:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and isinstance(data.get("by_id"), dict):
+            return data
+    return None
+
+
+def gold_metrics(gold_fees, scope, x_name, y_name, buy_per_item, sell_per_item, x_per_div, margin_pct):
+    """왕복 buy -> item -> sell 골드 수수료와 1만골드당 수익(DIV).
+
+    1D(디바인)어치 buy_cur x를 투입하는 기준:
+      item_qty = x_per_div / (x per item)  (받는 아이템 수)
+      out_qty  = item_qty * (y per item)   (받는 y 수 = out)
+      est_gold_per_div = item_qty * fee(item) + out_qty * fee(y)
+      profit_per_10k_gold = (margin_pct/100) * 10000 / est_gold_per_div  (단위 DIV)
+    미등록 품목은 (None, None, "골드 미확인").
+    """
+    if not gold_fees or x_per_div is None:
+        return None, None, "골드 미확인"
+    by_id = gold_fees.get("by_id") or {}
+    fee_item = by_id.get(scope)
+    fee_out = by_id.get(CURRENCIES[y_name].rsplit("/", 1)[-1])
+    if fee_item is None or fee_out is None:
+        return None, None, "골드 미확인"
+    try:
+        qty = float(x_per_div) / float(buy_per_item)
+        out_qty = qty * float(sell_per_item)
+        gold = qty * fee_item + out_qty * fee_out
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None, None, "골드 미확인"
+    if gold <= 0:
+        return None, None, "골드 미확인"
+    profit_per_10k = (float(margin_pct) / 100.0) * 10000.0 / gold
+    return int(round(gold)), round(profit_per_10k, 3), ""
+
+
+def format_gold_suffix(e):
+    """골드 수수료·1만골드당 수익 한 줄 꼬리표 (미확인은 정직 표시)."""
+    g = e.get("est_gold_per_div")
+    p = e.get("profit_per_10k_gold")
+    if g is None or p is None:
+        return " · 골드 미확인"
+    return f" · 예상 골드 {g:,}/1D · 1만골드당 {p:+.3f}D"
+
 
 def load_name_dictionary():
     """화폐 이름 사전: Metadata 마지막 조각(scope) -> 한글 공식명."""
@@ -129,7 +193,7 @@ def format_main_display(e):
         f"{prefix}{name} ({e.get('scope', '')}) {e['buy_cur']}→{e['sell_cur']} · "
         f"평균 {e['avg_margin']:+.1f}% / 하한 {e['low_margin']:+.1f}% · "
         f"DIV매수대기 {e['div_stock']}디 · 매도대기 {e['item_stock']}개 · DIV {e['div_vol']}디/h{ipd_txt} · "
-        f"거래량 {e['volume']:,} · {e['persist_hours']}시간 연속"
+        f"거래량 {e['volume']:,} · {e['persist_hours']}시간 연속{format_gold_suffix(e)}"
     )
 
 
@@ -146,7 +210,7 @@ def format_high_display(e, unit):
         f"{unit} 평균 {e['buy_avg']}개/개 · "
         f"평균 {e['avg_margin']:+.1f}% / 하한 {e['low_margin']:+.1f}% · "
         f"DIV매수대기 {e['div_stock']}디 · 매도대기 {e['item_stock']}개 · DIV {e['div_vol']}디/h · "
-        f"거래량 매수 {e['buy_volume']:,} / 매도 {e['sell_volume']:,} · {e['persist_hours']}시간 연속"
+        f"거래량 매수 {e['buy_volume']:,} / 매도 {e['sell_volume']:,} · {e['persist_hours']}시간 연속{format_gold_suffix(e)}"
     )
 
 
@@ -257,6 +321,11 @@ try:
     ed_m = mkt(CURRENCIES["exalted"], CURRENCIES["divine"])
     ed_r = ratio_values(ed_m, CURRENCIES["exalted"], CURRENCIES["divine"]) if ed_m else None
     ex_per_div = float(ed_r[0]) if ed_r else 380.0
+    cd_m = mkt(CURRENCIES["chaos"], CURRENCIES["divine"])
+    cd_r = ratio_values(cd_m, CURRENCIES["chaos"], CURRENCIES["divine"]) if cd_m else None
+    ch_per_div = float(cd_r[0]) if cd_r else None
+    ex_rate = float(ed_r[0]) if ed_r else None
+    x_per_div_map = {"divine": 1.0, "exalted": ex_per_div, "chaos": ch_per_div}
 
     items = set()
     for pair in markets:
@@ -264,6 +333,7 @@ try:
     items -= set(CURRENCIES.values())
 
     name_dict = load_name_dictionary()
+    gold_fees_data = load_gold_fees()
 
     results = []
     low_qty_hits = []
@@ -347,6 +417,13 @@ try:
                 }
                 entry["extreme_margin"] = entry["avg_margin"] > MAX_AVG_MARGIN
                 entry["tag"] = "[초고마진/호가확인]" if entry["extreme_margin"] else ""
+                eg, p10k, gnote = gold_metrics(
+                    gold_fees_data, scope, x_name, y_name, buy[0], sell[0],
+                    x_per_div_map.get(x_name), avg_margin,
+                )
+                entry["est_gold_per_div"] = eg
+                entry["profit_per_10k_gold"] = p10k
+                entry["gold_note"] = gnote
 
                 if volume >= MIN_VOLUME:
                     results.append(entry)
@@ -370,11 +447,7 @@ try:
     # EX->DIV / CH->DIV(DIV 매도)의 두 다리 직행 거래다. 환전 다리 없이
     # 각 통화의 1디바인 환산(체결량 가중 평균)으로 마진을 계산한다.
     # v0.6: div_stock(DIV매수대기) >= 5디 & div_vol >= 5디/h 를 실제 행동 조건으로 요구.
-    cd_m = mkt(CURRENCIES["chaos"], CURRENCIES["divine"])
-    cd_r = ratio_values(cd_m, CURRENCIES["chaos"], CURRENCIES["divine"]) if cd_m else None
-    ch_per_div = float(cd_r[0]) if cd_r else None
-    ex_rate = float(ed_r[0]) if ed_r else None
-
+    # (cd_m/cd_r/ch_per_div/ex_rate 는 메인 루프 앞에서 계산해 둔 값을 그대로 쓴다.)
     hp_ex_pass, hp_ex_ref, hp_ch_pass, hp_no_wall = [], [], [], []
     for item in items:
         sell_m = mkt(item, CURRENCIES["divine"])
@@ -446,6 +519,12 @@ try:
                 "tag": "[초고마진/호가확인]" if extreme else "",
                 "warn": "[호가주의]" if quote_warn else "",
             }
+            eg, p10k, gnote = gold_metrics(
+                gold_fees_data, scope, x_name, "divine", buy[0], s_avg, rate, avg_m,
+            )
+            entry["est_gold_per_div"] = eg
+            entry["profit_per_10k_gold"] = p10k
+            entry["gold_note"] = gnote
             entry["display"] = format_high_display(entry, unit)
             if div_stock < MIN_SELL_STOCK_DIV or div_vol < MIN_DIV_VOLUME:
                 hp_no_wall.append(entry)   # DIV 매수벽 없음/얇음 → 즉시 매도 불가, 제외 버킷
@@ -552,6 +631,12 @@ try:
                 "tag": "[초고마진/호가확인]" if extreme else "",
                 "warn": "[호가주의]" if quote_warn else "",
             }
+            eg, p10k, gnote = gold_metrics(
+                gold_fees_data, scope, x_name, "divine", buy[0], s_avg, rate, avg_m,
+            )
+            entry["est_gold_per_div"] = eg
+            entry["profit_per_10k_gold"] = p10k
+            entry["gold_note"] = gnote
             entry["display"] = format_high_display(entry, unit)
             if div_stock < NICHE_MIN_DIV_STOCK:
                 niche_no_wall.append(entry)   # DIV매수대기 0~4디 → maker-only 대기열, 제외
@@ -687,6 +772,29 @@ try:
         "excluded_no_div_wall": niche_no_wall,
     }
 
+    # 골드 수수료 메타(출처·계산식·출력 중 미확인 수). 기존 키 추가만 한다.
+    gold_meta = (gold_fees_data or {}).get("meta", {})
+    gold_out_entries = {
+        id(r): r for r in (
+            hits + priority_anomalies + low_qty_hits
+            + hp_ex_pass + hp_ex_ref + hp_ch_pass + hp_no_wall
+            + niche_ex_pass + niche_ex_ref + niche_ch_pass + niche_no_wall
+        )
+    }
+    gold_fees_block = {
+        "loaded": bool(gold_fees_data),
+        "items_by_id": len((gold_fees_data or {}).get("by_id", {})),
+        "source_urls": gold_meta.get("source_urls"),
+        "fetched_at": gold_meta.get("fetched_at"),
+        "basis": "1D(디바인)어치 buy_cur x 투입 → item 매수 → y 매도 왕복",
+        "formula_est_gold_per_div": "item_qty * fee(item) + out_qty * fee(y); item_qty = x_per_div / (x per item), out_qty = item_qty * (y per item). 환전 다리(y→x) 골드 제외.",
+        "formula_profit_per_10k_gold": "(avg_margin/100) * 10000 / est_gold_per_div",
+        "profit_per_10k_gold_unit": "DIV",
+        "unknown_in_output": sum(
+            1 for r in gold_out_entries.values() if r.get("est_gold_per_div") is None
+        ),
+    }
+
     pending = {
         "hour": hour,
         "when_kst": when_str,
@@ -715,6 +823,7 @@ try:
         "hits": hits[:5],
         "high_price": high_price,
         "niche": niche,
+        "gold_fees": gold_fees_block,
     }
     if not os.environ.get("SCAN_HOUR_OVERRIDE"):
         save({"last_seen_hour": hour, "pending": pending})
