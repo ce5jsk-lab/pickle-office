@@ -10,10 +10,11 @@ import tempfile
 import unittest
 
 import maker_calc as mc
-from engine import Row
+from engine import CaptureMeta, Row
 from overlay import (
     CAPTURES_REL_PATH, DEFAULT_SETTINGS, append_capture_record, git_share_captures,
-    parse_budgets, rollback_capture_record,
+    header_title_wraplength, maker_capture_orientation, maker_item_name, parse_budgets,
+    rollback_capture_record,
 )
 
 # ---------------------------------------------------------------------------
@@ -301,6 +302,272 @@ class TestEdgeCasesAndSafety(unittest.TestCase):
         self.assertEqual((a["primary_by_budget"][3]["items"], a["primary_by_budget"][3]["tie_wall"]), (15, True))
         self.assertEqual((a["primary_by_budget"][8]["items"], a["primary_by_budget"][8]["tie_wall"]), (39, False))
         self.assertEqual([l.split(":")[0] for l in a["banner_lines"][1:3]], ["3D", "8D"])
+
+
+class TestReversedOrientation(unittest.TestCase):
+    """2026-12-29 20:41 실전 스샷 버그 — '승리의 운명 ← 신성한 오브' 역방향 창 회귀 테스트.
+
+    스샷(역방향을 정방향으로 잘못 읽은 기존 출력):
+      CH 확정: 4.0카 (벽 4,176개) | 1D=16.62카
+      5D: 1←5D (5.00:1, -95.2% / -4.76D) · 10D: 3←10D (3.33:1, -92.8% / -9.28D)
+      20D: 6←20D (3.33:1, -92.8% / -18.56D) · 다음 벽 2.95:1
+      앞줄 얇아 건너뜀: 3.25:1 (13개) · 품목명 '신성한 오브'(오기)
+    """
+    SCREEN_DIV = [(3.25, 1, 13), (3.0, 1, 40), (2.95, 1, 50)]   # 승리의 운명 ← 신성한 오브
+    SCREEN_CH = [(4.5, 1, 9), (4.0, 1, 4176)]                    # 카오스 오브 ← 승리의 운명
+    RATE = 16.62
+
+    def test_buggy_forward_reading_reproduces_screenshot_numbers(self):
+        a = mc.analyze_maker(self.SCREEN_DIV, self.SCREEN_CH, self.RATE)
+        lines = a["banner_lines"]
+        self.assertEqual(lines[0], "CH 확정: 4.0카 (벽 4,176개) | 1D=16.62카")
+        self.assertEqual(lines[1], "5D: 1←5D (5.00:1, -95.2% / -4.76D)")
+        self.assertEqual(lines[2], "10D: 3←10D (3.33:1, -92.8% / -9.28D)")
+        self.assertEqual(lines[3], "20D: 6←20D (3.33:1, -92.8% / -18.56D)")
+        self.assertEqual(lines[4], "다음 벽 2.95:1 · 5D: 1←5D (5.00:1, -95.2% / -4.76D)")
+        self.assertIn("앞줄 얇아 건너뜀: 3.25:1 (13개)", a["notes"])
+        self.assertIn("CH 최고호가 4.5카 (9개) → 콘크리트 벽 4.0카 기준", a["notes"])
+
+    def test_inverted_screen_data_uses_items_per_div_math(self):
+        a = mc.analyze_maker(self.SCREEN_DIV, self.SCREEN_CH, self.RATE,
+                             div_inverted=True, item_note="승리의 운명")
+        self.assertEqual(a["level"], "ok")
+        self.assertTrue(a["div_inverted"])
+        self.assertFalse(a["ch_inverted"])
+        self.assertTrue(a["div"]["inverted"])
+        self.assertFalse(a["ch"]["inverted"])
+        # 원문 비율 텍스트는 화면 그대로 유지 (3.25:1 = 1디에 3.25개)
+        self.assertEqual(a["walls"][0]["wall_ratio"], "3:1")
+        self.assertEqual(a["walls"][0]["wall_stock"], 40)
+        self.assertEqual(a["walls"][1]["wall_ratio"], "2.95:1")
+        self.assertAlmostEqual(a["walls"][0]["wall_items_per_div"], 3.0, places=6)
+        self.assertAlmostEqual(a["walls"][0]["wall_div_per_item"], 1 / 3.0, places=6)
+        # 창 맨 위 얇은 3.25:1 (13개) 만 건너뛴다
+        self.assertEqual([s["ratio"] for s in a["div"]["skipped_front"]], ["3.25:1"])
+        self.assertEqual(a["div"]["skipped_front"][0]["stock"], 13)
+        self.assertAlmostEqual(a["div"]["skipped_front"][0]["div_per_item"], 1 / 3.25, places=6)
+
+        o5 = a["primary_by_budget"][5]          # 5×3.0=15 동률, 1개 줄이면 -6.7% → 동률 유지
+        self.assertEqual((o5["items"], o5["div_cost"], o5["tie_wall"]), (15, 5, True))
+        self.assertEqual(o5["ratio_label"], "3.00:1")
+        self.assertAlmostEqual(o5["div_per_item"], 5 / 15, places=5)
+        self.assertAlmostEqual(o5["chaos_per_item"], 16.62 * 5 / 15, places=4)
+        self.assertAlmostEqual(o5["profit_chaos"], 15 * (4.0 - 16.62 * 5 / 15), places=4)
+        self.assertAlmostEqual(o5["roi_pct"], -27.8, places=1)     # 스샷 -95.2% 가 아니다
+
+        o10 = a["primary_by_budget"][10]        # 30 동률 → 29 엄격히 앞 (-3.3%)
+        self.assertEqual((o10["items"], o10["ratio_label"], o10["tie_wall"]), (29, "2.90:1", False))
+        o20 = a["primary_by_budget"][20]        # 60 동률 → 59 엄격히 앞
+        self.assertEqual((o20["items"], o20["ratio_label"], o20["tie_wall"]), (59, "2.95:1", False))
+
+        lines = a["banner_lines"]
+        self.assertEqual(lines[0], "CH 확정: 4.0카 (벽 4,176개) | 1D=16.62카")
+        self.assertEqual(lines[1], "5D: 15←5D (3.00:1, -27.8% / -1.39D)")
+        self.assertEqual(lines[2], "10D: 29←10D (2.90:1, -30.2% / -3.02D)")
+        self.assertEqual(lines[3], "20D: 59←20D (2.95:1, -29.0% / -5.80D)")
+        self.assertEqual(lines[4], "다음 벽 2.95:1 · 5D: 14←5D (2.80:1, -32.6% / -1.63D)")
+        self.assertIn("앞줄 얇아 건너뜀: 3.25:1 (13개)", a["notes"])
+
+    def test_two_row_screenshot_case_primary_2_95(self):
+        div = [(3.25, 1, 13), (2.95, 1, 50)]
+        a = mc.analyze_maker(div, [(4.0, 1, 4176)], 16.62, div_inverted=True)
+        self.assertEqual(a["walls"][0]["wall_ratio"], "2.95:1")
+        self.assertEqual(a["walls"][0]["wall_stock"], 50)
+        self.assertEqual(len(a["walls"]), 1)
+        self.assertEqual([s["ratio"] for s in a["div"]["skipped_front"]], ["3.25:1"])
+        o5 = a["primary_by_budget"][5]          # floor(5×2.95)=14
+        self.assertEqual((o5["items"], o5["ratio_label"]), (14, "2.80:1"))
+        self.assertAlmostEqual(o5["profit_chaos"], 14 * (4.0 - 16.62 * 5 / 14), places=4)  # -27.1
+        self.assertAlmostEqual(o5["roi_pct"], -32.6, places=1)
+        o10 = a["primary_by_budget"][10]        # floor(10×2.95)=29
+        self.assertEqual((o10["items"], o10["ratio_label"]), (29, "2.90:1"))
+        o20 = a["primary_by_budget"][20]        # 59 동률 → 5% 이내 58 엄격히 앞
+        self.assertEqual((o20["items"], o20["ratio_label"], o20["tie_wall"]), (58, "2.90:1", False))
+        self.assertEqual(a["banner_lines"][0], "CH 확정: 4.0카 (벽 4,176개) | 1D=16.62카")
+        self.assertEqual(a["banner_lines"][1], "5D: 14←5D (2.80:1, -32.6% / -1.63D)")
+
+    def test_inverted_primary_3_25_when_stock_deep(self):
+        div = [(3.25, 1, 50), (2.95, 1, 50)]
+        a = mc.analyze_maker(div, self.SCREEN_CH, 16.62, div_inverted=True)
+        self.assertEqual(a["walls"][0]["wall_ratio"], "3.25:1")
+        self.assertEqual(a["div"]["skipped_front"], [])
+        o5 = a["primary_by_budget"][5]          # floor(5×3.25)=16
+        self.assertEqual((o5["items"], o5["ratio_label"]), (16, "3.20:1"))
+        self.assertAlmostEqual(o5["chaos_per_item"], 16.62 * 5 / 16, places=4)
+        self.assertAlmostEqual(o5["profit_chaos"], 16 * (4.0 - 16.62 * 5 / 16), places=4)  # -19.1
+        self.assertAlmostEqual(o5["roi_pct"], -23.0, places=1)
+        o10 = a["primary_by_budget"][10]
+        self.assertEqual((o10["items"], o10["ratio_label"]), (32, "3.20:1"))
+        o20 = a["primary_by_budget"][20]        # 65 동률 → 64 엄격히 앞
+        self.assertEqual((o20["items"], o20["ratio_label"], o20["tie_wall"]), (64, "3.20:1", False))
+        self.assertEqual(a["banner_lines"][1], "5D: 16←5D (3.20:1, -23.0% / -1.15D)")
+        self.assertTrue(any(l.startswith("다음 벽 2.95:1 · 5D: 14←5D") for l in a["banner_lines"]))
+
+    def test_ch_inverted_orientation(self):
+        # '승리의 운명 ← 카오스 오브' = 1카에 아이템 N개 → ch_per_item = right/left
+        ch = [("4.5:1", 9), ("4:1", 4176)]
+        a = mc.analyze_maker(FATAL_FATE_DIV, ch, 17.16, ch_inverted=True)
+        self.assertTrue(a["ch_inverted"])
+        self.assertFalse(a["div_inverted"])
+        self.assertEqual(a["ch"]["wall_ratio"], "4:1")
+        self.assertEqual(a["ch"]["wall_stock"], 4176)
+        self.assertAlmostEqual(a["ch"]["wall_ch_per_item"], 0.25, places=6)
+        self.assertEqual(a["ch"]["top_ratio"], "4.5:1")
+        self.assertAlmostEqual(a["ch"]["top_ch_per_item"], 1 / 4.5, places=5)
+        self.assertEqual(a["banner_lines"][0], "CH 확정: 0.25카 (벽 4,176개) | 1D=17.16카")
+        self.assertIn("CH 최저호가 0.22카 (9개) → 콘크리트 벽 0.25카 기준", a["notes"])
+        # 정방향 DIV 쪽은 그대로 (1:5, 141개) → 5D: 24←5D (4.80:1)
+        self.assertEqual(a["walls"][0]["wall_ratio"], "1:5")
+        o5 = a["primary_by_budget"][5]
+        self.assertEqual((o5["items"], o5["ratio_label"]), (24, "4.80:1"))
+        self.assertAlmostEqual(o5["sell_ch_per_item"], 0.25, places=6)
+        self.assertAlmostEqual(o5["profit_chaos"], 24 * (0.25 - 17.16 * 5 / 24), places=4)
+
+    def test_default_flags_match_explicit_false(self):
+        a = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE)
+        b = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE,
+                             div_inverted=False, ch_inverted=False)
+        self.assertEqual(a, b)
+        self.assertFalse(a["div_inverted"])
+        self.assertFalse(a["ch_inverted"])
+        self.assertFalse(a["div"]["inverted"])
+        self.assertFalse(a["ch"]["inverted"])
+
+    def test_maker_row_inverted_properties_and_serialization(self):
+        rows = mc.coerce_rows([("3.25:1", 13), {"left": 2.95, "right": 1, "stock": 50}],
+                              inverted=True)
+        self.assertEqual([r.ratio_text for r in rows], ["3.25:1", "2.95:1"])
+        self.assertAlmostEqual(rows[0].per_item, 1 / 3.25, places=6)
+        self.assertAlmostEqual(rows[0].items_per_unit, 3.25, places=6)
+        self.assertAlmostEqual(rows[0].view_ratio, 3.25, places=6)
+        self.assertTrue(all(r.inverted for r in rows))
+        ser = mc.serialize_rows(rows)
+        self.assertEqual(ser[0]["ratio"], "3.25:1")
+        self.assertEqual(ser[0]["left"], 3.25)
+        self.assertTrue(ser[0]["inverted"])
+        # 기본(coerce_rows)은 정방향 그대로
+        normal = mc.coerce_rows([(1, 5, 141)])[0]
+        self.assertFalse(normal.inverted)
+        self.assertAlmostEqual(normal.per_item, 0.2, places=6)
+
+    def test_capture_record_records_orientation_flags(self):
+        a = mc.analyze_maker(self.SCREEN_DIV, self.SCREEN_CH, self.RATE,
+                             div_inverted=True, item_note="승리의 운명")
+        rec = mc.build_capture_record(a, timestamp="2026-12-29T20:41:00+09:00")
+        self.assertEqual(rec["item_note"], "승리의 운명")
+        self.assertTrue(rec["div_inverted"])
+        self.assertFalse(rec["ch_inverted"])
+        self.assertEqual([r["ratio"] for r in rec["div_rows"]], ["3.25:1", "3:1", "2.95:1"])
+        self.assertTrue(rec["div_rows"][0]["inverted"])
+        self.assertEqual(rec["recommendations"][0]["wall_ratio"], "3:1")
+        self.assertEqual(rec["recommendations"][0]["options"][0]["items"], 15)
+        self.assertIn("5D: 15←5D (3.00:1", rec["banner_lines"][1])
+        line = json.dumps(rec, ensure_ascii=False, separators=(",", ":"))
+        self.assertNotIn("\n", line)
+
+    def test_meta_drives_orientation_automatically(self):
+        # 라벨 메타만 넘겨도 '승리의 운명 ← 신성한 오브' 를 역방향으로 알아서 판정한다
+        meta = CaptureMeta("승리의 운명", "신성한 오브")
+        a = mc.analyze_maker(self.SCREEN_DIV, self.SCREEN_CH, self.RATE, div_meta=meta)
+        self.assertTrue(a["div_inverted"])
+        self.assertFalse(a["ch_inverted"])
+        self.assertEqual(a["level"], "ok")
+        self.assertEqual(a["walls"][0]["wall_ratio"], "3:1")
+        self.assertEqual(a["primary_by_budget"][5]["items"], 15)
+        self.assertEqual(a["banner_lines"][1], "5D: 15←5D (3.00:1, -27.8% / -1.39D)")
+
+    def test_wrong_currency_capture_blocks_analysis(self):
+        # 2026-12-29 두 번째 실전 스샷: DIV 역방향 창에서 F3를 잘못 눌러 CH가 '템 ← 신성한 오브'가 된 경우
+        ch_meta = CaptureMeta("그루스트의 우상", "신성한 오브")
+        a = mc.analyze_maker(self.SCREEN_DIV, [(4.5, 1, 3)], self.RATE,
+                             div_meta=CaptureMeta("그루스트의 우상", "신성한 오브"), ch_meta=ch_meta)
+        self.assertFalse(a["ok"])
+        self.assertEqual(a["level"], "blocked")
+        self.assertEqual(a["walls"], [])
+        self.assertEqual(a["primary_by_budget"], {})
+        self.assertTrue(any("CH 캡처 확인 필요" in w and "카오스 오브" in w for w in a["warnings"]))
+        self.assertIn("CH 캡처 확인 필요", a["banner_lines"][0])
+        # F2를 CH 창에서 잘못 눌러 DIV에 '카오스 오브'만 나온 경우도 막힌다
+        b = mc.analyze_maker(self.SCREEN_DIV, self.SCREEN_CH, self.RATE,
+                             div_meta=CaptureMeta("그루스트의 우상", "카오스 오브"))
+        self.assertEqual(b["level"], "blocked")
+        self.assertFalse(b["ok"])
+        self.assertTrue(any("DIV 캡처 확인 필요" in w and "신성한 오브" in w for w in b["warnings"]))
+        # 정상 캡처면 같은 데이터로 정상 계산된다
+        ok = mc.analyze_maker(self.SCREEN_DIV, self.SCREEN_CH, self.RATE,
+                              div_meta=CaptureMeta("승리의 운명", "신성한 오브"),
+                              ch_meta=CaptureMeta("카오스 오브", "승리의 운명"))
+        self.assertEqual(ok["level"], "ok")
+        self.assertTrue(ok["ok"])
+
+
+class TestOverlayOrientationHelpers(unittest.TestCase):
+    """overlay 의 방향 판정 · 품목명 자동 채움 헬퍼."""
+
+    def test_maker_capture_orientation_normal_and_inverted(self):
+        self.assertEqual(maker_capture_orientation("div", CaptureMeta("신성한 오브", "승리의 운명")), (False, ""))
+        self.assertEqual(maker_capture_orientation("div", CaptureMeta("승리의 운명", "신성한 오브")), (True, ""))
+        self.assertEqual(maker_capture_orientation("ch", CaptureMeta("카오스 오브", "승리의 운명")), (False, ""))
+        self.assertEqual(maker_capture_orientation("ch", CaptureMeta("승리의 운명", "카오스 오브")), (True, ""))
+        # OCR 공백·수량 배지 꼬리 정규화
+        self.assertEqual(maker_capture_orientation("div", CaptureMeta(" 신성한 오브 2 ", "승리의 운명")), (False, ""))
+        self.assertEqual(maker_capture_orientation("ch", CaptureMeta("승리의 운명", "카오스 오브 1")), (True, ""))
+
+    def test_maker_capture_orientation_blocks_wrong_or_unreadable(self):
+        inv, msg = maker_capture_orientation("div", CaptureMeta("카오스 오브", "승리의 운명"))
+        self.assertIsNone(inv)
+        self.assertIn("카오스 오브", msg)
+        inv, msg = maker_capture_orientation("div", CaptureMeta("엑잘티드 오브", "신성한 오브"))
+        self.assertIsNone(inv)
+        self.assertIn("엑잘티드 오브", msg)
+        inv, msg = maker_capture_orientation("ch", CaptureMeta("신성한 오브", "승리의 운명"))
+        self.assertIsNone(inv)
+        self.assertIn("신성한 오브", msg)
+        inv, msg = maker_capture_orientation("div", CaptureMeta("", ""))
+        self.assertIsNone(inv)
+        self.assertTrue(msg)
+        inv, msg = maker_capture_orientation("div", CaptureMeta("", "신성한 오브"))
+        self.assertIsNone(inv)
+        self.assertTrue(msg)
+
+    def test_maker_item_name_picks_non_currency_side(self):
+        self.assertEqual(maker_item_name(CaptureMeta("승리의 운명", "신성한 오브")), "승리의 운명")
+        self.assertEqual(maker_item_name(CaptureMeta("신성한 오브", "승리의 운명")), "승리의 운명")
+        self.assertEqual(maker_item_name(CaptureMeta("카오스 오브", "승리의 운명")), "승리의 운명")
+        self.assertEqual(maker_item_name(CaptureMeta("승리의 운명", "카오스 오브")), "승리의 운명")
+        self.assertEqual(maker_item_name(CaptureMeta("신성한 오브 2", "치명적인 운명")), "치명적인 운명")
+        self.assertEqual(maker_item_name(CaptureMeta("신성한 오브", "")), "")
+        self.assertEqual(maker_item_name(CaptureMeta("엑잘티드 오브", "카오스 오브")), "")
+
+
+class TestLayoutRegression(unittest.TestCase):
+    """헤더 긴 제목이 버튼을 밀어내지 못하도록 하단 상시 바·제목 줄바꿈을 고정한다."""
+
+    def test_title_wraplength_helper(self):
+        self.assertEqual(header_title_wraplength(450, 50), 380)
+        self.assertEqual(header_title_wraplength(450, 300), 130)
+        # 고정폭이 아무리 커도 최소 폭은 보장 (0 이하로 떨어지지 않는다)
+        self.assertEqual(header_title_wraplength(450, 999), 90)
+
+    def test_controls_live_in_bottom_footer_not_header(self):
+        import inspect
+        import overlay
+        src = inspect.getsource(overlay.main)
+        # 하단 상시 바(footer)가 창 맨 밑(side="bottom")에 고정되고,
+        self.assertIn('footer = tk.Frame(root, bg=BG)', src)
+        self.assertIn('footer.pack(side="bottom", fill="x"', src)
+        #  낚시·공유·↻·⚙ 버튼과 편집 모드 배지가 모두 footer 안에 있다.
+        for widget in ("mode_btn = tk.Button(footer", "share_btn = tk.Button(footer",
+                       "refresh_btn = tk.Button(footer", "gear_btn = tk.Button(footer",
+                       "edit_badge = tk.Label(footer"):
+            self.assertIn(widget, src)
+        # 헤더에는 버튼을 두지 않는다 (예전처럼 제목이 길면 버튼이 밀려 사라지는 버그 방지)
+        self.assertNotIn("tk.Button(header", src)
+        self.assertNotIn("tk.Button(controls", src)
+        # 제목 줄바꿈 폭은 fit_window 가 매번 다시 계산한다
+        self.assertIn("title.config(wraplength=header_title_wraplength(", src)
+        # [공유]는 [낚시] 바로 뒤에 붙는다
+        self.assertIn("after=mode_btn", src)
 
 
 class TestShareRecordAndOverlayHelpers(unittest.TestCase):

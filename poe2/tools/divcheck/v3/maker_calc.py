@@ -11,6 +11,16 @@
   - CH 매도 창 (요청=카오스 오브, 보유=템): `5:1` → 1개=5카, `17.67:1` → 1개=17.67카,
     `1:5` → 1개=0.2카(=1카에 5개).
 
+[낚시] 방향 뒤집힘 (역방향 창)
+  사용자가 팝업을 반대 방향으로 캡처할 수 있다: `템 ← 신성한 오브`(요청=템, 보유=신성한 오브) 또는
+  `템 ← 카오스 오브`(요청=템, 보유=카오스 오브). 이때 원문 비율 left:right 는
+    - DIV 역방향: left = 아이템 개수, right = 디바인 개수 → `3.25:1` = 1디에 3.25개
+    - CH  역방향: left = 아이템 개수, right = 카오스 개수 → `4:1`   = 1카에 4개
+  로 읽어야 한다. `div_inverted=True` / `ch_inverted=True` 로 표시하면
+    - 정규화 가격: per_item(단위화폐/개) = right/left, items_per_unit(개/단위화폐) = left/right
+    - 게임 창의 위→아래 정렬 기준은 언제나 원문 비율 left/right 높은 순(view_ratio)
+    - 화면에 보이는 원문 ratio_text(`3.25:1`)는 그대로 유지한다.
+
 [낚시] 계산 규칙
 1. CH 매도 호가에서 "콘크리트 벽"을 확정 매도가로 고른다:
    카오스/개 가격이 높은 순으로 보며 재고가 CH_WALL_MIN_STOCK 이상인 첫 행.
@@ -42,6 +52,51 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable
 
+from engine import (
+    CHAOS_NAME, DIVINE_NAME, EXALTED_NAME, SUPPORTED_CURRENCIES, canonical_currency,
+)
+
+BASE_CURRENCY_NAMES = (DIVINE_NAME, CHAOS_NAME, EXALTED_NAME)
+
+
+def maker_capture_orientation(kind: str, meta) -> tuple[bool | None, str]:
+    """[낚시] 캡처 라벨의 팝업 방향 판정 → (inverted, 오류 안내문).
+
+    kind='div' 기대 창: '신성한 오브 ← 템'(정방향) 또는 '템 ← 신성한 오브'(역방향)
+    kind='ch'  기대 창: '카오스 오브 ← 템'(정방향) 또는 '템 ← 카오스 오브'(역방향)
+      - 정방향: 요청 아이템이 기대 화폐 → (False, "")
+      - 역방향: 보유 아이템이 기대 화폐이고 요청 아이템은 화폐가 아닌 일반 템 → (True, "")
+      - 그 외(다른 화폐·화폐끼리 교환·라벨 미판독)는 (None, 안내문) → 저장·계산하지 않는다.
+    """
+    expected = DIVINE_NAME if kind == "div" else CHAOS_NAME
+    req_raw = (getattr(meta, "request_item", "") or "").strip()
+    hold_raw = (getattr(meta, "hold_item", "") or "").strip()
+    req = canonical_currency(req_raw)
+    hold = canonical_currency(hold_raw)
+    if req == expected:
+        if hold in SUPPORTED_CURRENCIES:
+            return None, f"보유 아이템이 '{hold_raw}'로 읽혔어요. 화폐 교환이 아닌 템 창에서 눌러 주세요."
+        return False, ""
+    if hold == expected and req and req not in SUPPORTED_CURRENCIES:
+        return True, ""
+    if req in SUPPORTED_CURRENCIES:
+        return None, f"요청 아이템이 '{req_raw}'로 읽혔어요."
+    if hold in SUPPORTED_CURRENCIES:
+        return None, f"보유 아이템이 '{hold_raw}'로 읽혔어요."
+    return None, "요청·보유 아이템 라벨을 읽지 못했어요."
+
+
+def maker_item_name(meta) -> str:
+    """[낚시] 품목명 자동 채움 — 요청·보유 중 기준 화폐(신성한/카오스/엑잘티드 오브)가 아닌 쪽.
+
+    역방향 창('승리의 운명 ← 신성한 오브')이면 요청 아이템이 품목명이 된다.
+    """
+    for raw in (getattr(meta, "request_item", "") or "", getattr(meta, "hold_item", "") or ""):
+        s = raw.strip()
+        if s and canonical_currency(s) not in BASE_CURRENCY_NAMES:
+            return s
+    return ""
+
 MAKER_DEFAULT_BUDGETS = (5, 10, 20)
 CH_WALL_MIN_STOCK = 100     # CH 확정 벽으로 볼 최소 재고
 DIV_WALL_MIN_STOCK = 20     # DIV 벽으로 볼 최소 재고 (더 얇은 앞줄은 건너뜀)
@@ -57,26 +112,35 @@ class MakerRow:
     right: float
     stock: int | None = None
     is_lt: bool = False
+    inverted: bool = False   # True = 팝업이 '템 ← 화폐' 역방향 (left=템, right=화폐)
 
     @property
     def ratio_text(self) -> str:
+        """화면에 보이는 원문 비율(left:right) — 역방향이어도 그대로 유지한다."""
         def _f(v: float) -> str:
             return str(int(v)) if float(v).is_integer() else f"{v:g}"
         return f"{_f(self.left)}:{_f(self.right)}"
 
     @property
-    def per_item(self) -> float:
-        """보유 아이템 1개당 요청 화폐 가격 (= left / right)."""
+    def view_ratio(self) -> float:
+        """원문 비율 left/right (= 요청/보유) — 게임 창의 위→아래 정렬 기준(높은 순)."""
         if self.left <= 0 or self.right <= 0:
             return 0.0
         return self.left / self.right
 
     @property
-    def items_per_unit(self) -> float:
-        """요청 화폐 1개당 아이템 개수 (= right / left)."""
+    def per_item(self) -> float:
+        """보유 아이템 1개당 요청 화폐(디/카) 가격. 정방향=left/right, 역방향=right/left."""
         if self.left <= 0 or self.right <= 0:
             return 0.0
-        return self.right / self.left
+        return (self.right / self.left) if self.inverted else (self.left / self.right)
+
+    @property
+    def items_per_unit(self) -> float:
+        """요청 화폐 1개당 아이템 개수. 정방향=right/left, 역방향=left/right."""
+        if self.left <= 0 or self.right <= 0:
+            return 0.0
+        return (self.left / self.right) if self.inverted else (self.right / self.left)
 
 
 # ---------------------------------------------------------------------------
@@ -115,12 +179,14 @@ def _to_stock(v) -> int | None:
     return int(f)
 
 
-def _coerce_one(item) -> MakerRow | None:
+def _coerce_one(item, inverted: bool = False) -> MakerRow | None:
     """Row / MakerRow / dict / ('1:5', 141) / (1, 5, 141) / '1:5 (141)' → MakerRow. 불량은 None."""
     if item is None:
         return None
+    inv = bool(inverted)
     if isinstance(item, MakerRow):
         left, right, stock, is_lt = item.left, item.right, item.stock, item.is_lt
+        inv = bool(item.inverted) or inv
     elif isinstance(item, str):
         s = item.strip()
         m = _RATIO_STR_RE.search(s)
@@ -139,6 +205,7 @@ def _coerce_one(item) -> MakerRow | None:
             raw_stock = item.get("stock_units")
         stock = _to_stock(raw_stock)
         is_lt = bool(item.get("is_lt", False))
+        inv = bool(item.get("inverted", inv))
     elif isinstance(item, (tuple, list)):
         if len(item) == 2 and isinstance(item[0], str):
             s = item[0].strip()
@@ -162,13 +229,18 @@ def _coerce_one(item) -> MakerRow | None:
         right = _to_positive_float(getattr(item, "right", None))
         stock = _to_stock(getattr(item, "stock", None))
         is_lt = bool(getattr(item, "is_lt", False))
+        inv = bool(getattr(item, "inverted", inv))
     if left is None or right is None:
         return None
-    return MakerRow(left=left, right=right, stock=stock, is_lt=is_lt)
+    return MakerRow(left=left, right=right, stock=stock, is_lt=is_lt, inverted=inv)
 
 
-def coerce_rows(rows: Iterable[Any] | None, include_lt: bool = False) -> list[MakerRow]:
-    """호가 행 목록을 MakerRow 로 정리한다. '<' 숨김 행은 기본 제외, 불량 행은 조용히 버린다."""
+def coerce_rows(rows: Iterable[Any] | None, include_lt: bool = False,
+                inverted: bool = False) -> list[MakerRow]:
+    """호가 행 목록을 MakerRow 로 정리한다. '<' 숨김 행은 기본 제외, 불량 행은 조용히 버린다.
+
+    inverted=True 면 이 목록이 '템 ← 화폐' 역방향 창에서 읽힌 행임을 표시한다.
+    """
     out: list[MakerRow] = []
     if rows is None:
         return out
@@ -177,7 +249,7 @@ def coerce_rows(rows: Iterable[Any] | None, include_lt: bool = False) -> list[Ma
     except TypeError:
         return out
     for item in items:
-        r = _coerce_one(item)
+        r = _coerce_one(item, inverted=inverted)
         if r is None:
             continue
         if r.is_lt and not include_lt:
@@ -196,6 +268,7 @@ def serialize_rows(rows: Iterable[Any] | None) -> list[dict]:
             "right": round(r.right, 6),
             "stock": int(r.stock) if r.stock is not None else None,
             "is_lt": bool(r.is_lt),
+            "inverted": bool(r.inverted),
         })
     return out
 
@@ -212,7 +285,8 @@ def select_ch_wall(rows, min_stock: int = CH_WALL_MIN_STOCK):
       - 없으면 최고 호가 top 을 벽으로 쓰되 fallback=True.
     """
     usable = [r for r in coerce_rows(rows) if r.stock is not None and r.stock > 0]
-    usable.sort(key=lambda r: (r.per_item, r.stock or 0), reverse=True)
+    # 창 위→아래 = 원문 비율(request/hold) 높은 순 (역방향이어도 같은 기준)
+    usable.sort(key=lambda r: (r.view_ratio, r.stock or 0), reverse=True)
     if not usable:
         return None, None, False
     top = usable[0]
@@ -231,7 +305,8 @@ def select_div_walls(rows, min_stock: int = DIV_WALL_MIN_STOCK):
       - secondary: primary 바로 아래 행 하나 (있으면).
     """
     usable = [r for r in coerce_rows(rows) if r.stock is not None and r.stock > 0]
-    usable.sort(key=lambda r: (r.per_item, r.stock or 0), reverse=True)
+    # 창 위→아래 = 원문 비율(request/hold) 높은 순 (역방향이어도 같은 기준)
+    usable.sort(key=lambda r: (r.view_ratio, r.stock or 0), reverse=True)
     if not usable:
         return [], []
     idx = next((i for i, r in enumerate(usable) if (r.stock or 0) >= min_stock), 0)
@@ -364,13 +439,23 @@ def analyze_maker(
     ch_min_stock: int = CH_WALL_MIN_STOCK,
     div_min_stock: int = DIV_WALL_MIN_STOCK,
     tie_step_max_rel: float = TIE_STEP_MAX_REL,
+    div_inverted: bool = False,
+    ch_inverted: bool = False,
+    div_meta: Any = None,
+    ch_meta: Any = None,
 ) -> dict:
     """[낚시] 분석 전체. 어떤 입력에도 예외를 던지지 않고 level/ok/warnings 로 상태를 알린다.
 
+    div_inverted / ch_inverted: 팝업을 반대 방향('템 ← 신성한 오브' / '템 ← 카오스 오브')으로 캡처했을 때 True.
+    원문 ratio_text 는 그대로 두고, 단위화폐/개 ↔ 개/단위화폐 해석만 뒤집는다 (기본값 False = 기존 동작).
+    div_meta / ch_meta: 캡처 라벨(CaptureMeta)이 있으면 방향을 다시 판정하고, 기대 화폐(신성한/카오스 오브)가
+    어느 쪽에도 없는 캡처는 level='blocked' 로 막는다 (예: F3를 DIV 역방향 창에서 누른 경우).
     level: 'ok' (DIV 벽·CH 벽·환율 모두 있음) | 'warn' (일부 누락, 부분 결과)
-           | 'blocked' (DIV 대기 호가 없음 — 계산 불가)
+           | 'blocked' (DIV 대기 호가 없음·캡처 방향/화폐 오류 — 계산 불가)
     """
     rate = _to_positive_float(rate_chaos_per_div)
+    div_inv = bool(div_inverted)
+    ch_inv = bool(ch_inverted)
 
     b_list: list[int] = []
     try:
@@ -388,8 +473,24 @@ def analyze_maker(
     if not b_list:
         b_list = list(MAKER_DEFAULT_BUDGETS)
 
-    div_all = coerce_rows(div_rows, include_lt=True)
-    ch_all = coerce_rows(ch_rows, include_lt=True)
+    # 라벨 메타가 주어지면 방향·화폐를 다시 검증한다 (잘못된 창을 캡처했으면 계산을 막는다)
+    if div_meta is not None:
+        inv, err = maker_capture_orientation("div", div_meta)
+        if inv is None:
+            return _blocked_orientation_result(
+                "div", err, rate=rate, budgets=b_list, item_note=item_note,
+                div_rows=div_rows, ch_rows=ch_rows, div_inv=div_inv, ch_inv=ch_inv)
+        div_inv = inv
+    if ch_meta is not None:
+        inv, err = maker_capture_orientation("ch", ch_meta)
+        if inv is None:
+            return _blocked_orientation_result(
+                "ch", err, rate=rate, budgets=b_list, item_note=item_note,
+                div_rows=div_rows, ch_rows=ch_rows, div_inv=div_inv, ch_inv=ch_inv)
+        ch_inv = inv
+
+    div_all = coerce_rows(div_rows, include_lt=True, inverted=div_inv)
+    ch_all = coerce_rows(ch_rows, include_lt=True, inverted=ch_inv)
 
     ch_wall_row, ch_top_row, ch_fallback = select_ch_wall(ch_all, ch_min_stock)
     wall_rows, skipped = select_div_walls(div_all, div_min_stock)
@@ -398,15 +499,17 @@ def analyze_maker(
     warnings: list[str] = []
     notes: list[str] = []
     if not wall_rows:
-        warnings.append("DIV 대기 호가 없음 — '신성한 오브 ← 템' 창을 F2로 캡처")
+        warnings.append("DIV 대기 호가 없음 — '신성한 오브 ← 템' 또는 '템 ← 신성한 오브' 창을 F2로 캡처")
     if ch_wall_row is None:
-        warnings.append("CH 매도 벽 미확인 — '카오스 오브 ← 템' 창을 F3로 캡처")
+        warnings.append("CH 매도 벽 미확인 — '카오스 오브 ← 템' 또는 '템 ← 카오스 오브' 창을 F3로 캡처")
     elif ch_fallback:
         warnings.append(f"CH 벽 재고가 모두 얇음({int(ch_wall_row.stock or 0):,}개) — 최고 호가 기준")
     if (ch_wall_row is not None and ch_top_row is not None
-            and ch_top_row.per_item > ch_wall_row.per_item + 1e-9):
+            and ch_top_row is not ch_wall_row
+            and abs(ch_top_row.per_item - ch_wall_row.per_item) > 1e-9):
+        top_label = "최저호가" if ch_inv else "최고호가"
         notes.append(
-            f"CH 최고호가 {_fmt_price(ch_top_row.per_item)}카 ({int(ch_top_row.stock or 0):,}개) "
+            f"CH {top_label} {_fmt_price(ch_top_row.per_item)}카 ({int(ch_top_row.stock or 0):,}개) "
             f"→ 콘크리트 벽 {_fmt_price(ch_wall_row.per_item)}카 기준"
         )
     if rate is None and wall_rows:
@@ -435,6 +538,7 @@ def analyze_maker(
             "wall_items_per_div": round(wr.items_per_unit, 6),
             "wall_div_per_item": round(wr.per_item, 6),
             "wall_stock": int(wr.stock or 0),
+            "inverted": div_inv,
             "options": [o for o in opts if o is not None],
             "by_budget": by_b,
         })
@@ -471,6 +575,8 @@ def analyze_maker(
         "rate_chaos_per_div": rate,
         "rate_ok": rate is not None,
         "budgets": b_list,
+        "div_inverted": div_inv,
+        "ch_inverted": ch_inv,
         "ch": {
             "wall_ch_per_item": round(ch_wall_row.per_item, 6) if ch_wall_row is not None else None,
             "wall_stock": int(ch_wall_row.stock or 0) if ch_wall_row is not None else None,
@@ -479,10 +585,12 @@ def analyze_maker(
             "top_stock": int(ch_top_row.stock or 0) if ch_top_row is not None else None,
             "top_ratio": ch_top_row.ratio_text if ch_top_row is not None else "",
             "fallback": bool(ch_fallback),
+            "inverted": ch_inv,
             "rows": serialize_rows(ch_all),
         },
         "div": {
             "rows": serialize_rows(div_all),
+            "inverted": div_inv,
             "primary_wall": wall_entries[0] if wall_entries else None,
             "secondary_wall": wall_entries[1] if len(wall_entries) > 1 else None,
             "skipped_front": [
@@ -496,6 +604,44 @@ def analyze_maker(
         "warnings": warnings,
         "notes": notes,
         "banner_lines": banner,
+    }
+
+
+def _blocked_orientation_result(kind: str, err: str, *, rate, budgets, item_note,
+                                div_rows, ch_rows, div_inv: bool, ch_inv: bool) -> dict:
+    """[낚시] 캡처 방향/화폐 오류 — 계산 불가(blocked) 결과를 표준 구조로 돌려준다."""
+    side = "DIV" if kind == "div" else "CH"
+    expect = DIVINE_NAME if kind == "div" else CHAOS_NAME
+    hk = "F2" if kind == "div" else "F3"
+    msg = (f"{side} 캡처 확인 필요 — {err} {hk}는 '{expect} ← 템' 또는 '템 ← {expect}' "
+           f"창에서 눌러 주세요.")
+    div_c = coerce_rows(div_rows, include_lt=True, inverted=bool(div_inv))
+    ch_c = coerce_rows(ch_rows, include_lt=True, inverted=bool(ch_inv))
+    return {
+        "ok": False,
+        "level": "blocked",
+        "mode": "maker",
+        "item_note": (item_note or "").strip(),
+        "rate_chaos_per_div": rate,
+        "rate_ok": rate is not None,
+        "budgets": budgets,
+        "div_inverted": bool(div_inv),
+        "ch_inverted": bool(ch_inv),
+        "ch": {
+            "wall_ch_per_item": None, "wall_stock": None, "wall_ratio": "",
+            "top_ch_per_item": None, "top_stock": None, "top_ratio": "",
+            "fallback": False, "inverted": bool(ch_inv), "rows": serialize_rows(ch_c),
+        },
+        "div": {
+            "rows": serialize_rows(div_c), "inverted": bool(div_inv),
+            "primary_wall": None, "secondary_wall": None, "skipped_front": [],
+        },
+        "walls": [],
+        "primary_by_budget": {},
+        "options": [],
+        "warnings": [msg],
+        "notes": [],
+        "banner_lines": [f"⚠ {msg}"],
     }
 
 
@@ -547,6 +693,8 @@ def build_capture_record(analysis: dict | None, item_note: str | None = None,
         "mode": "maker",
         "item_note": str(note or "").strip(),
         "rate_chaos_per_div": a.get("rate_chaos_per_div"),
+        "div_inverted": bool(a.get("div_inverted", False)),
+        "ch_inverted": bool(a.get("ch_inverted", False)),
         "div_rows": (a.get("div") or {}).get("rows", []),
         "ch_rows": ch.get("rows", []),
         "ch_wall": {

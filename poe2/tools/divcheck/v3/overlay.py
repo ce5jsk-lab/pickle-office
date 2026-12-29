@@ -12,10 +12,13 @@
   F7           초기화
   F10          종료
 
-[낚시] 모드 (편집 모드에서 헤더 [낚시] 버튼으로 전환):
-  F2           DIV 대기 캡처 (신성한 오브 ← 템 · 시장 비율 호가 사다리)
-  F3           CH 매도 캡처 (카오스 오브 ← 템 · 즉시 팔릴 카오스 벽)
+[낚시] 모드 (편집 모드에서 하단 상시 바의 [낚시] 버튼으로 전환):
+  F2           DIV 대기 캡처 (신성한 오브 ↔ 템 · 정방향/역방향 모두) · 시장 비율 호가 사다리
+  F3           CH 매도 캡처 (카오스 오브 ↔ 템 · 정방향/역방향 모두) · 즉시 팔릴 카오스 벽
   두 캡처가 모두 있으면 maker_calc.analyze_maker 로 벽 앞 정수 조합(5D·10D·20D)을 자동 계산.
+  '템 ← 신성한 오브' / '템 ← 카오스 오브' 역방향 창도 라벨로 자동 판별하고,
+  기대 화폐(신성한/카오스 오브)가 없는 캡처는 방향 확인 필요로 막는다.
+  버튼줄([낚시][공유][↻][⚙] · 편집 모드 배지)은 창 맨 밑 하단 상시 바에 고정.
   [공유] 버튼: 현재 분석 1줄을 captures.jsonl 에 JSONL 로 추가하고 백그라운드로 커밋·푸시.
 """
 
@@ -28,6 +31,7 @@ import threading
 import time
 
 import maker_calc
+from maker_calc import maker_capture_orientation, maker_item_name
 from engine import (
     CHAOS_NAME, DIVINE_NAME, SUPPORTED_CURRENCIES, CaptureMeta, EngineConfig, Row,
     canonical_currency, currency_unit, evaluate,
@@ -126,6 +130,14 @@ def maybe_save_capture(png_bytes: bytes, settings: dict, path: str = CAPTURE_PAT
     with open(path, "wb") as f:
         f.write(png_bytes)
     return True
+
+
+def header_title_wraplength(window_w: int, fixed_w: int, pad_x: int = 20, min_w: int = 90) -> int:
+    """헤더 제목 줄바꿈 폭 — 창 너비에서 고정폭(점·배지·버튼줄)을 뺀 남은 너비 (최소 min_w).
+
+    제목이 아무리 길어도 하단 버튼줄([낚시]·[공유]·↻·⚙)이 밀리지 않도록, 제목을 남은 폭 안에서 줄바꿈한다.
+    """
+    return max(int(min_w), int(window_w) - int(pad_x) - int(fixed_w))
 
 
 def parse_budgets(raw, default=(5, 10, 20)) -> list[int]:
@@ -515,8 +527,8 @@ def main() -> None:
 
     def _idle_body() -> str:
         if state.get("mode") == "maker":
-            return (f"[낚시] {settings['hotkey'].upper()} 신성한 오브 ← 템 (DIV 대기) · "
-                    f"{settings['sell_hotkey'].upper()} 카오스 오브 ← 템 (CH 매도) · "
+            return (f"[낚시] {settings['hotkey'].upper()} 신성한 오브 ↔ 템 (DIV 대기) · "
+                    f"{settings['sell_hotkey'].upper()} 카오스 오브 ↔ 템 (CH 매도) · "
                     f"공유 [공유] · 편집 {settings['edit_hotkey'].upper()} · "
                     f"초기화 {settings['reset_hotkey'].upper()} · 종료 {settings['exit_hotkey'].upper()}")
         return (f"{settings['hotkey'].upper()} 매수 · {settings['sell_hotkey'].upper()} 매도 · "
@@ -540,10 +552,12 @@ def main() -> None:
         "buy_meta": None,
         "sell_rows": None,
         "sell_meta": None,
-        "div_rows": None,    # [낚시] F2: 신성한 오브 ← 템 (DIV 대기 호가)
+        "div_rows": None,    # [낚시] F2: 신성한 오브 ↔ 템 (DIV 대기 호가)
         "div_meta": None,
-        "ch_rows": None,     # [낚시] F3: 카오스 오브 ← 템 (CH 매도 호가)
+        "div_inverted": False,  # [낚시] F2 창이 '템 ← 신성한 오브' 역방향인지
+        "ch_rows": None,     # [낚시] F3: 카오스 오브 ↔ 템 (CH 매도 호가)
         "ch_meta": None,
+        "ch_inverted": False,   # [낚시] F3 창이 '템 ← 카오스 오브' 역방향인지
         "maker_analysis": None,
         "share_busy": False,
         "share_status": "",
@@ -559,31 +573,38 @@ def main() -> None:
         "busy": False,
     }
 
+    # 헤더: [●] [제목 — 남는 폭 안에서만 줄바꿈]
     header = tk.Frame(root, bg=BG)
     header.pack(fill="x", padx=10, pady=(8, 2))
     dot = tk.Label(header, text="●", font=font_b, bg=BG, fg=LEVEL_COLORS["idle"])
-    dot.pack(side="left")
-    title = tk.Label(header, text=_idle_title(), font=font_b, bg=BG, fg=FG, anchor="w", justify="left")
-    title.pack(side="left", padx=(6, 0))
-    edit_badge = tk.Label(header, text="", font=font, bg=BG, fg="#fed7aa", padx=6)
-    edit_badge.pack(side="left", padx=(8, 0))
-    age_lbl = tk.Label(header, text="", font=font, bg=BG, fg=MUTED)
-    age_lbl.pack(side="right")
-    gear_btn = tk.Button(header, text="⚙", font=font, bg=BG, fg=MUTED,
+    dot.pack(side="left", anchor="n")
+    title = tk.Label(header, text=_idle_title(), font=font_b, bg=BG, fg=FG,
+                     anchor="w", justify="left", wraplength=390)
+    title.pack(side="left", fill="x", expand=True, padx=(6, 0))
+
+    # 하단 상시 바 — [낚시][공유][↻][⚙] · 편집 모드 배지 · 경과시간
+    #  제목·배지가 아무리 길어도 버튼이 밀리거나 잘리지 않도록 창 맨 밑에 따로 둔다.
+    footer = tk.Frame(root, bg=BG)
+    footer.pack(side="bottom", fill="x", padx=10, pady=(2, 6))
+    mode_btn = tk.Button(footer, text="[낚시]", font=font, bg=BG, fg=MUTED,
                          activebackground="#1f2937", activeforeground=FG,
                          relief="flat", bd=0, padx=4, cursor="hand2")
-    gear_btn.pack(side="right", padx=(0, 4))
-    refresh_btn = tk.Button(header, text="↻", font=font, bg=BG, fg=MUTED,
-                            activebackground="#1f2937", activeforeground=FG,
-                            relief="flat", bd=0, padx=4, cursor="hand2")
-    refresh_btn.pack(side="right", padx=(0, 2))
-    mode_btn = tk.Button(header, text="[낚시]", font=font, bg=BG, fg=MUTED,
-                         activebackground="#1f2937", activeforeground=FG,
-                         relief="flat", bd=0, padx=4, cursor="hand2")
-    mode_btn.pack(side="right", padx=(0, 2))
-    share_btn = tk.Button(header, text="[공유]", font=font, bg=BG, fg="#38bdf8",
+    mode_btn.pack(side="left", padx=(0, 2))
+    share_btn = tk.Button(footer, text="[공유]", font=font, bg=BG, fg="#38bdf8",
                           activebackground="#1f2937", activeforeground=FG,
                           relief="flat", bd=0, padx=4, cursor="hand2")
+    refresh_btn = tk.Button(footer, text="↻", font=font, bg=BG, fg=MUTED,
+                            activebackground="#1f2937", activeforeground=FG,
+                            relief="flat", bd=0, padx=4, cursor="hand2")
+    refresh_btn.pack(side="left", padx=(0, 2))
+    gear_btn = tk.Button(footer, text="⚙", font=font, bg=BG, fg=MUTED,
+                         activebackground="#1f2937", activeforeground=FG,
+                         relief="flat", bd=0, padx=4, cursor="hand2")
+    gear_btn.pack(side="left", padx=(0, 2))
+    age_lbl = tk.Label(footer, text="", font=font_sm, bg=BG, fg=MUTED, anchor="e")
+    age_lbl.pack(side="right")
+    edit_badge = tk.Label(footer, text="", font=font, bg=BG, fg="#fed7aa", padx=6)
+    edit_badge.pack(side="right", padx=(0, 6))
 
     # [낚시] 전용 입력줄 — 품목명(선택) + 공유 상태
     maker_bar = tk.Frame(root, bg=BG)
@@ -623,14 +644,21 @@ def main() -> None:
         w.bind("<Button-1>", on_press)
         w.bind("<B1-Motion>", on_drag)
         w.bind("<ButtonRelease-1>", on_release)
-    for w in (root, header, title, body, rate_lbl, note_lbl, share_lbl):
+    for w in (root, header, title, footer, age_lbl, body, rate_lbl, note_lbl, share_lbl):
         bind_drag(w)
 
     def fit_window() -> None:
-        """액션 박스·보류 안내 추가로 늘어난 내용 높이에 맞춰 창 높이를 맞춘다."""
+        """헤더 제목 줄바꿈 폭을 다시 재고, 내용 높이에 맞춰 창 높이를 맞춘다.
+
+        버튼줄은 하단 상시 바(footer)에 따로 있어 제목이 아무리 길어도 밀리지 않는다.
+        제목만 창 너비 안에서 줄바꿈되며, 창 높이는 헤더·본문·하단 바를 모두 합친 요청 높이.
+        """
         try:
             root.update_idletasks()
             w = int(settings["window_w"])
+            # 헤더에는 점·제목만 있으므로 제목은 창 너비에서 점 여백만 빼고 줄바꿈한다
+            title.config(wraplength=header_title_wraplength(w, dot.winfo_reqwidth() + 16))
+            root.update_idletasks()
             h = max(int(root.winfo_reqheight()), 100)
             root.geometry(f"{w}x{h}+{root.winfo_x()}+{root.winfo_y()}")
         except Exception:
@@ -687,7 +715,7 @@ def main() -> None:
                 rc_lbl.grid(row=row, column=0, columnspan=2, sticky="w", pady=(6, 1))
                 bind_drag(rc_lbl)
                 row += 1
-        if not box.winfo_ismapped():
+        if not box.winfo_manager():
             box.pack(fill="x", padx=10, pady=(2, 4), before=body)
         return kind
 
@@ -784,12 +812,14 @@ def main() -> None:
     def _maker_body_text(analysis: dict) -> str:
         lines: list[str] = []
         dm, cm = state.get("div_meta"), state.get("ch_meta")
+        div_tag = " (역방향)" if analysis.get("div_inverted") else ""
+        ch_tag = " (역방향)" if analysis.get("ch_inverted") else ""
         if dm and cm:
-            lines.append(f"DIV: {dm.request_item or '?'} ← {dm.hold_item or '?'}  |  CH: {cm.request_item or '?'} ← {cm.hold_item or '?'}")
+            lines.append(f"DIV: {dm.request_item or '?'} ← {dm.hold_item or '?'}{div_tag}  |  CH: {cm.request_item or '?'} ← {cm.hold_item or '?'}{ch_tag}")
         elif dm:
-            lines.append(f"DIV: {dm.request_item or '?'} ← {dm.hold_item or '?'}")
+            lines.append(f"DIV: {dm.request_item or '?'} ← {dm.hold_item or '?'}{div_tag}")
         elif cm:
-            lines.append(f"CH: {cm.request_item or '?'} ← {cm.hold_item or '?'}")
+            lines.append(f"CH: {cm.request_item or '?'} ← {cm.hold_item or '?'}{ch_tag}")
         rate, src = _effective_chaos_rate()
         if rate and analysis.get("rate_ok"):
             lines.append(f"환율: 1디={rate:.2f}카 ({src})")
@@ -819,8 +849,8 @@ def main() -> None:
                            anchor="w", justify="left", wraplength=wrap)
             lbl.pack(fill="x")
             bind_drag(lbl)
-        if not box.winfo_ismapped():
-            anchor = maker_bar if maker_bar.winfo_ismapped() else body
+        if not box.winfo_manager():
+            anchor = maker_bar if maker_bar.winfo_manager() else body
             box.pack(fill="x", padx=10, pady=(2, 4), before=anchor)
 
     def _render_maker(analysis: dict) -> None:
@@ -842,6 +872,10 @@ def main() -> None:
             state.get("div_rows") or [], state.get("ch_rows") or [],
             rate_chaos_per_div=rate, budgets=budgets,
             item_note=(note_var.get() or "").strip(),
+            div_inverted=bool(state.get("div_inverted")),
+            ch_inverted=bool(state.get("ch_inverted")),
+            div_meta=state.get("div_meta"),
+            ch_meta=state.get("ch_meta"),
         )
         _render_maker(analysis)
         return analysis
@@ -928,8 +962,10 @@ def main() -> None:
         state["sell_meta"] = None
         state["div_rows"] = None
         state["div_meta"] = None
+        state["div_inverted"] = False
         state["ch_rows"] = None
         state["ch_meta"] = None
+        state["ch_inverted"] = False
         state["maker_analysis"] = None
         state["share_status"] = ""
         state["captured_at"] = None
@@ -1053,7 +1089,7 @@ def main() -> None:
         threading.Thread(target=worker, daemon=True).start()
 
     def _start_maker_capture(kind: str) -> None:
-        """[낚시] 캡처: kind='div' (F2 · 신성한 오브 ← 템) / 'ch' (F3 · 카오스 오브 ← 템)."""
+        """[낚시] 캡처: kind='div' (F2 · 신성한 오브 ↔ 템) / 'ch' (F3 · 카오스 오브 ↔ 템)."""
         if state["hidden"]:
             set_hidden(False)
         if state["busy"]:
@@ -1094,38 +1130,42 @@ def main() -> None:
             _render_maker_box([], MUTED)
             fit_window()
             return
-        req = canonical_currency(meta.request_item or "")
-        expected = DIVINE_NAME if kind == "div" else CHAOS_NAME
-        want = "신성한 오브 ← 템 (DIV 대기)" if kind == "div" else "카오스 오브 ← 템 (CH 매도)"
-        if req in SUPPORTED_CURRENCIES and req != expected:
-            # 알려진 다른 화폐가 읽혔으면 방향 오류 — 인게임 확인을 위해 저장하지 않는다
+        inverted, orient_err = maker_capture_orientation(kind, meta)
+        want = "신성한 오브 ↔ 템 (DIV 대기)" if kind == "div" else "카오스 오브 ↔ 템 (CH 매도)"
+        if inverted is None:
+            # 방향을 확정할 수 없거나 다른 화폐가 읽혔으면 저장하지 않는다 (인게임 확인)
+            state["maker_analysis"] = None   # 직전 분석을 이 오캡처의 결과처럼 공유하지 않는다
             dot.config(fg="#eab308")
-            title.config(text=f"방향 오류 — {hk}는 {want}", fg="#eab308")
-            body.config(text=f"요청 아이템이 '{meta.request_item}'로 읽혔어요. {hk}는 {want} 창에서 눌러 주세요.", fg=MUTED)
+            title.config(text=f"방향 확인 필요 — {hk}는 {want}", fg="#eab308")
+            body.config(text=f"{orient_err} {hk}는 {want} 창에서 눌러 주세요.", fg=MUTED)
             _render_maker_box([], MUTED)
             fit_window()
             return
         if kind == "div":
             state["div_rows"] = rows
             state["div_meta"] = meta
+            state["div_inverted"] = bool(inverted)
         else:
             state["ch_rows"] = rows
             state["ch_meta"] = meta
+            state["ch_inverted"] = bool(inverted)
         state["captured_at"] = meta.captured_at or time.time()
         state["share_status"] = ""
         share_lbl.config(text="")
-        if not note_var.get().strip() and meta.hold_item:
-            note_var.set(meta.hold_item)
+        item_name = maker_item_name(meta)
+        if not note_var.get().strip() and item_name:
+            note_var.set(item_name)
         if state.get("div_rows") and state.get("ch_rows"):
             _compute_maker()
             return
         dot.config(fg="#38bdf8")
+        orient_txt = " (역방향)" if inverted else ""
         if kind == "div":
             title.config(text=f"DIV 대기 고정됨 · {settings['sell_hotkey'].upper()} CH 매도 캡처", fg="#38bdf8")
-            body.config(text=f"DIV 대기 고정: {meta.request_item or '?'} ← {meta.hold_item or '?'} · {settings['sell_hotkey'].upper()}로 CH 매도(카오스 오브 ← 템) 캡처", fg=FG)
+            body.config(text=f"DIV 대기 고정: {meta.request_item or '?'} ← {meta.hold_item or '?'}{orient_txt} · {settings['sell_hotkey'].upper()}로 CH 매도(카오스 오브 ↔ 템) 캡처", fg=FG)
         else:
             title.config(text=f"CH 매도 고정됨 · {settings['hotkey'].upper()} DIV 대기 캡처", fg="#38bdf8")
-            body.config(text=f"CH 매도 고정: {meta.request_item or '?'} ← {meta.hold_item or '?'} · {settings['hotkey'].upper()}로 DIV 대기(신성한 오브 ← 템) 캡처", fg=FG)
+            body.config(text=f"CH 매도 고정: {meta.request_item or '?'} ← {meta.hold_item or '?'}{orient_txt} · {settings['hotkey'].upper()}로 DIV 대기(신성한 오브 ↔ 템) 캡처", fg=FG)
         render_order_box(None)
         fit_window()
 
@@ -1179,9 +1219,9 @@ def main() -> None:
         state["mode"] = mode
         if mode == "maker":
             mode_btn.config(text="[낚시 ✓]", fg="#22c55e")
-            if not share_btn.winfo_ismapped():
-                share_btn.pack(side="right", padx=(0, 2))
-            if not maker_bar.winfo_ismapped():
+            if not share_btn.winfo_manager():
+                share_btn.pack(side="left", padx=(0, 2), after=mode_btn)
+            if not maker_bar.winfo_manager():
                 maker_bar.pack(fill="x", padx=10, pady=(0, 2), before=body)
         else:
             mode_btn.config(text="[낚시]", fg=MUTED)
