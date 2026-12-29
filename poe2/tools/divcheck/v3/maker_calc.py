@@ -55,6 +55,7 @@ from typing import Any, Iterable
 from engine import (
     CHAOS_NAME, DIVINE_NAME, EXALTED_NAME, SUPPORTED_CURRENCIES, canonical_currency,
 )
+from gold_fees import gold_fee, resolve_fees_arg
 
 BASE_CURRENCY_NAMES = (DIVINE_NAME, CHAOS_NAME, EXALTED_NAME)
 
@@ -385,6 +386,8 @@ def _make_option(wall: MakerRow, div_cost: int, items: int, tie_wall: bool,
         "profit_chaos": None,
         "profit_div": None,
         "roi_pct": None,
+        "gold_est": None,              # 예상 환전 골드 = items×fee(item) + 수취 카오스×fee(카오스 오브)
+        "profit_per_10k_gold": None,  # 1만골드당 수익(D) = profit_div / gold_est × 10000
     }
     if rate and rate > 0:
         cpi = dpi * rate
@@ -443,6 +446,7 @@ def analyze_maker(
     ch_inverted: bool = False,
     div_meta: Any = None,
     ch_meta: Any = None,
+    gold_fees: Any = None,
 ) -> dict:
     """[낚시] 분석 전체. 어떤 입력에도 예외를 던지지 않고 level/ok/warnings 로 상태를 알린다.
 
@@ -450,6 +454,9 @@ def analyze_maker(
     원문 ratio_text 는 그대로 두고, 단위화폐/개 ↔ 개/단위화폐 해석만 뒤집는다 (기본값 False = 기존 동작).
     div_meta / ch_meta: 캡처 라벨(CaptureMeta)이 있으면 방향을 다시 판정하고, 기대 화폐(신성한/카오스 오브)가
     어느 쪽에도 없는 캡처는 level='blocked' 로 막는다 (예: F3를 DIV 역방향 창에서 누른 경우).
+    gold_fees: None 이면 poe2/dicts/gold_fees.json 자동 로드, dict 면 그 표를 쓴다 ({} 면 연동 끔).
+      품목명(item_note 또는 캡처 라벨의 비화폐 쪽)과 카오스 오브의 받는 1개당 골드가 있으면
+      옵션마다 gold_est = items×fee(item) + (items×매도카오스)×fee(카오스 오브) 를 붙인다.
     level: 'ok' (DIV 벽·CH 벽·환율 모두 있음) | 'warn' (일부 누락, 부분 결과)
            | 'blocked' (DIV 대기 호가 없음·캡처 방향/화폐 오류 — 계산 불가)
     """
@@ -496,6 +503,18 @@ def analyze_maker(
     wall_rows, skipped = select_div_walls(div_all, div_min_stock)
     sell_ch = ch_wall_row.per_item if ch_wall_row is not None else None
 
+    # 골드 수수료 표: 받는 1개당 고정 골드. 품목명은 입력칸(item_note) → 캡처 라벨의 비화폐 쪽 순으로 쓴다.
+    fees = resolve_fees_arg(gold_fees)
+    fee_item_name = (item_note or "").strip()
+    if not fee_item_name:
+        for _meta in (div_meta, ch_meta):
+            if _meta is not None:
+                fee_item_name = maker_item_name(_meta)
+                if fee_item_name:
+                    break
+    fee_item = gold_fee(fee_item_name, fees) if fees and fee_item_name else None
+    fee_chaos = gold_fee(CHAOS_NAME, fees) if fees else None
+
     warnings: list[str] = []
     notes: list[str] = []
     if not wall_rows:
@@ -530,6 +549,11 @@ def analyze_maker(
                 opts.append(None)  # type: ignore[arg-type]
                 continue
             opt = _make_option(wr, b, n, tie, rate, sell_ch, role)
+            if fee_item is not None and fee_chaos is not None and sell_ch is not None:
+                gold_est = n * fee_item + n * sell_ch * fee_chaos
+                opt["gold_est"] = int(round(gold_est))
+                if opt.get("profit_div") is not None and gold_est > 0:
+                    opt["profit_per_10k_gold"] = round(opt["profit_div"] / gold_est * 10000.0, 3)
             opts.append(opt)
             by_b[b] = opt
         wall_entries.append({
@@ -543,12 +567,30 @@ def analyze_maker(
             "by_budget": by_b,
         })
 
+    # --- 골드 수수료 한 줄 (품목명이 있는데 표에 없으면 '미확인'으로 정직 표시) ---
+    primary = wall_entries[0] if wall_entries else None
+    gold_note = None
+    if primary is not None and fee_item_name and fees:
+        if fee_item is None or fee_chaos is None:
+            gold_note = f"환전 골드 미확인 — gold_fees.json에 수록되지 않은 품목/화폐 ({fee_item_name})"
+        else:
+            segs = []
+            for b in b_list:
+                ob = _by_budget(primary, b)
+                if not isinstance(ob, dict) or ob.get("gold_est") is None:
+                    continue
+                p10k = ob.get("profit_per_10k_gold")
+                segs.append(f"{b}D {ob['gold_est']:,}" + (f" ({p10k:+.2f}D)" if p10k is not None else ""))
+            if segs:
+                gold_note = "환전 골드 " + " · ".join(segs) + " · 괄호=1만골드당 수익"
+    if gold_note:
+        notes.insert(0, gold_note)
+
     # --- 배너 문구 ---
     ch_txt = (f"{_fmt_price(ch_wall_row.per_item)}카 (벽 {int(ch_wall_row.stock or 0):,}개)"
               if ch_wall_row is not None else "—")
     rate_txt = f"{_fmt_rate(rate)}카" if rate is not None else "—카"
     banner: list[str] = [f"CH 확정: {ch_txt} | 1D={rate_txt}"]
-    primary = wall_entries[0] if wall_entries else None
     if primary is not None:
         for b in b_list:
             banner.append(format_option_line(_by_budget(primary, b), b))
@@ -603,6 +645,7 @@ def analyze_maker(
         "options": [o for w in wall_entries for o in w["options"]],
         "warnings": warnings,
         "notes": notes,
+        "gold_note": gold_note,
         "banner_lines": banner,
     }
 
@@ -665,6 +708,7 @@ def kst_iso_now() -> str:
 _OPTION_KEYS = (
     "budget_div", "items", "div_cost", "ratio_label", "items_per_div", "div_per_item",
     "tie_wall", "chaos_per_item", "sell_ch_per_item", "profit_chaos", "profit_div", "roi_pct",
+    "gold_est", "profit_per_10k_gold",
 )
 
 

@@ -23,7 +23,7 @@ python overlay.py
   - `<` 미공개 구간 제외 · 계단식 호가 소비 · 정수 올림
   - 자동 환율 직접 시장 쌍: `1디↔엑`, `1디↔카`, `1카↔엑` + `디/엑/카 ↔ 상위·완벽한 엑잘티드/카오스` 12쌍 (GGG 공식 API `volume_traded` 평균). 직접 쌍이 없으면 교차 추론 없이 경고. 수동 입력(`1디=엑`)은 직접 지정했을 때만 div↔ex override · 시작 시와 매시 정각 새 다이제스트로 자동 재조회(30초 확인, 실패 시 2분 재시도)
   - 지원 화폐명 뒤 수량 배지 영숫자 노이즈(`신성한 오브 2`, `신성한 오브 8c`, `완벽한 엑잘티드 오브 12`)는 화폐명으로 정규화 — 긴 이름 우선 매칭이라 `완벽한 엑잘티드 오브`·`상위 카오스 오브`가 기본 화폐명으로 잘리지 않음 (한글 접미·일반 품목명은 그대로)
-  - 골드 공식: `매매 골드(설정값) + 실제 투입 엑잘 × 120원` (매수 보유가 엑잘티드일 때) · 같은 화폐 왕복은 환전 골드 0 · 카오스/신성한 보유 교차 거래와 **고액 준기축(상위/완벽한 엑잘티드·카오스 오브)이 A 또는 B인 거래는 환전 골드 —(미추정)** → GO 대신 WARN(`환전 골드 미추정(—) — GO 판정 보류`)
+  - 골드 수수료(`poe2/dicts/gold_fees.json` 연동): 거래소에서 **받는** 아이템 1개당 고정 골드 — 왕복 골드 = 매수 획득 item 수량 × `fee(item)` + 매도 획득 sell_cur(B) 수량 × `fee(B)` (지급 통화 A에는 안 붙는다). 상세줄에 `환전 골드 205,700 · 1만골드당 +0.18D (+3.1카)` 로 표시(`1만골드당 D` = 10000 / 1D 수익당 골드 · 카오스 괄호는 `1D=카` 환율이 있을 때만). 표에 없는 품목·화폐이거나 파일이 없으면 기존 규칙으로 폴백: `매매 골드(설정값) + 실제 투입 엑잘 × 120` (매수 보유가 엑잘티드일 때) · 같은 화폐 왕복 환전 골드 0 · 그 밖은 **환전 골드 —(미추정)** → WARN(`환전 골드 미추정(—) — GO 판정 보류`). 판정 임계값은 그대로다: 1D 수익당 골드(`gold_per_div`) ≤ 15만 GO · > 22만 PASS
   - 신선도 60초 초과 회색 경고
   - 환율 자동 조회 실패 시 폴백 없이 경고
   - OCR 보정 행 `⚠` 표시 · `last_capture.png` 저장 토글 기본 끔
@@ -54,7 +54,8 @@ python overlay.py
    - 환율은 `⚙`의 `1디=카 수동` 값이 있으면 그 값, 없으면 자동 API `1디=카`를 쓴다 (둘 다 없으면 수익 없이 조합만 표시 + 경고).
    - 예산 목록은 `⚙` 설정창의 `낚시 예산 D(쉼표)` 칸 또는 `settings.json`의 `maker_budgets`(기본 `[5, 10, 20]`)로 바꿀 수 있다.
 5. **`[공유]`** 버튼(낚시 모드에서만 표시): 현재 분석 1건을 `poe2/tools/divcheck/v3/captures.jsonl`에 **JSON 1줄**로 추가하고, `git add → git commit -m "captures: divcheck maker snapshot" → git pull --rebase origin main → git push origin main` 을 **백그라운드 스레드**로 실행한다(창 안 멈춤, 상태줄 `전송 중...` → `✅ 전송 완료` / 실패 메시지).
-   - 기록 내용: `timestamp`(KST ISO) · `mode: "maker"` · `item_note`(품목명 입력칸, 비우면 OCR로 읽은 품목명 아이템 자동 채움) · `rate_chaos_per_div` · `div_inverted`/`ch_inverted`(역방향 창 여부) · `div_rows` · `ch_rows` · `ch_wall`/`ch_top` · `recommendations`(벽별·예산별 옵션) · `banner_lines` · `warnings`
+   - 기록 내용: `timestamp`(KST ISO) · `mode: "maker"` · `item_note`(품목명 입력칸, 비우면 OCR로 읽은 품목명 아이템 자동 채움) · `rate_chaos_per_div` · `div_inverted`/`ch_inverted`(역방향 창 여부) · `div_rows` · `ch_rows` · `ch_wall`/`ch_top` · `recommendations`(벽별·예산별 옵션; 옵션에 `gold_est`·`profit_per_10k_gold` 포함) · `banner_lines` · `warnings`
+   - 골드 수수료: 품목명(입력칸 → 캡처 라벨의 비화폐 쪽)과 카오스 오브의 받는 1개당 골드가 `gold_fees.json`에 있으면 옵션마다 `gold_est = items × fee(item) + (items × 매도카오스) × fee(카오스 오브)` · `profit_per_10k_gold = profit_div / gold_est × 10000` 를 붙이고, 본문 첫 줄에 `환전 골드 5D 27,600 (+0.72D) · 10D 56,350 (+0.76D) · 20D 113,850 (+0.78D) · 괄호=1만골드당 수익` 을 표시한다. 표에 없는 품목이면 `환전 골드 미확인 — gold_fees.json에 수록되지 않은 품목/화폐 (...)`, 표 파일이 없으면 기존처럼 골드 줄 없음(안전 폴백, `gold_fees={}`로 테스트에서 연동 끔)
    - 캡처할 때마다 자동으로 올리지 않는다 — 커밋 도배 방지를 위해 **`[공유]`를 누를 때만** 전송.
    - 커밋 전 단계에서 실패하면 방금 추가한 줄을 되돌려 재시도 시 중복이 남지 않는다(`pull` 실패 시 `rebase --abort`로 정리). `captures.jsonl`은 첫 공유 때 생긴다.
 

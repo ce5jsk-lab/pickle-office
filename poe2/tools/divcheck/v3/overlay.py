@@ -368,6 +368,40 @@ def _format_rate_compare(result: dict | None) -> str | None:
     return f"{prefix} → 이번 {tot_s}{unit_disp} ({diff_s})"
 
 
+def format_gold_text(result: dict | None) -> str:
+    """상세줄 꼬리 골드 문구 (순수 함수 — Tkinter 없이 테스트 가능).
+
+    - gold_fees.json 연동(gold_mode='fees'): `환전 골드 205,700 · 1만골드당 +0.18D (+3.1카)`
+      (1만골드당 D = 10000 / 1D수익당 골드 · 카오스 괄호는 1D=카 환율이 있을 때만)
+    - 기존 폴백: `골드 24,760 (1디≈5.7만)` (투입 엑잘×120 근사) / `골드 0 (환전 0)`
+    - 미추정: `환전 골드 — (미추정)` (표에 없는 품목·화폐 — 지어내지 않음)
+    """
+    if not isinstance(result, dict):
+        return "환전 골드 — (미추정)"
+    gold = result.get("gold")
+    gpd = result.get("gold_per_div")
+    if gold is None:
+        return "환전 골드 — (미추정)"
+    if result.get("gold_mode") == "fees":
+        txt = f"환전 골드 {gold:,.0f}"
+        p10k = result.get("profit_per_10k_gold")
+        if p10k is not None:
+            txt += f" · 1만골드당 {p10k:+.2f}D"
+            p10k_ch = result.get("profit_per_10k_gold_chaos")
+            if p10k_ch is not None:
+                txt += f" ({p10k_ch:+.1f}카)"
+        return txt
+    txt = f"골드 {gold:,.0f}"
+    notes = []
+    if result.get("round_trip"):
+        notes.append("환전 0")
+    elif gpd is not None:
+        notes.append(f"1디≈{gpd / 10000:.1f}만")
+    if notes:
+        txt += f" ({', '.join(notes)})"
+    return txt
+
+
 def format_order_box(result: dict | None) -> dict:
     """주문 액션 박스(매수·매도 2줄) 텍스트 생성 — Tkinter 없이 동작하는 순수 함수.
 
@@ -920,19 +954,7 @@ def main() -> None:
             lines.append(result["reason"])
         if best:
             unit = result.get("unit") or "엑"
-            gold = result.get("gold")
-            gpd = result.get("gold_per_div")
-            if gold is None:
-                gold_txt = "환전 골드 — (미추정)"
-            else:
-                gold_txt = f"골드 {gold:,.0f}"
-                notes = []
-                if result.get("round_trip"):
-                    notes.append("환전 0")
-                elif gpd is not None:
-                    notes.append(f"1디≈{gpd / 10000:.1f}만")
-                if notes:
-                    gold_txt += f" ({', '.join(notes)})"
+            gold_txt = format_gold_text(result)
             lines.append(
                 f"{best['cycle']}바퀴 · 원가 {_fmt_amount(best['cum_cost_ex'])}{unit} → {_fmt_amount(best['cum_rev_ex'])}{unit} "
                 f"= {_fmt_signed(result['profit_ex'])}{unit} ({result['margin_pct']:+.1f}%) · {gold_txt}"

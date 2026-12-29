@@ -30,7 +30,10 @@
 
 ### 읽는 법 (divcheck/v3 등에서)
 
-`divcheck/v3` 코드는 수정하지 않았고, 아래처럼 경로만 이어 쓰면 바로 읽힌다.
+`divcheck/v3`는 이제 이 파일을 `poe2/tools/divcheck/v3/gold_fees.py` 로더로 앱니다 (`engine.evaluate` · `maker_calc.analyze_maker`).
+`load_gold_fees()` → `{meta, by_id, by_en, by_ko}`, `gold_fee(name)` → 한글명(`by_ko`) → 영문명(`by_en`) → 내부 ID(`by_id`) 순으로 받는 1개당 고정 골드(없으면 `None` → 화면은 기존처럼 `환전 골드 — (미추정)`/골드 줄 없음 폴백).
+
+아래처럼 경로만 이어 쓰면 다른 도구에서도 바로 읽힌다.
 
 ```python
 import json

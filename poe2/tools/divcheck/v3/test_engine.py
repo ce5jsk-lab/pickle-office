@@ -9,7 +9,7 @@ from engine import (
     CaptureMeta, EngineConfig, Row, STOCK_MODE_TRADE_UNITS, evaluate,
     resolve_rate,
 )
-from overlay import format_order_box
+from overlay import format_gold_text, format_order_box
 
 NOW = 1_800_000_000.0
 
@@ -30,7 +30,11 @@ class TestEngine(unittest.TestCase):
         c1 = r["cycles"][0]
         self.assertEqual(c1["step_cost_ex"], 198)          # 11개 x 18엑
         self.assertEqual(c1["step_profit_ex"], 152)        # 350 - 198
-        self.assertEqual(c1["gold"], 1000 + 198 * 120)     # 매매 골드 + 엑잘x120
+        # gold_fees.json 연동: 받는 쪽 1개당 고정 골드 — 매수 획득 item 11개×1,000 + 매도 획득 디 1개×800
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertEqual(r["gold_fee_item"], 1000)         # 신비한 합금
+        self.assertEqual(r["gold_fee_sell"], 800)          # 신성한 오브
+        self.assertEqual(c1["gold"], 1000 + 11 * 1000 + 1 * 800)
         self.assertEqual(r["level"], "go")
 
     def test_tiered_depth_not_top_row_repeat(self):
@@ -230,11 +234,13 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(len(r["cycles"]), 5)                          # 재고 100 // 18
         self.assertEqual(r["cycles"][-1]["cum_items"], 5)
         self.assertAlmostEqual(r["profit_ex_equiv"], 5 * (18 - 17.5))  # 엑잘 환산 2.5엑
-        self.assertIsNone(r["gold"])                                   # 디 보유 → 환전 골드 미추정
-        self.assertIsNone(r["gold_per_div"])
+        # fee 표 연동: 매수 획득 item 5개×1,000 + 매도 획득 엑 90개×120 = 15,800골드
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertEqual(r["gold"], 5 * 1000 + 90 * 120)
+        self.assertAlmostEqual(r["gold_per_div"], 15800 / r["profit_ex"])
         self.assertEqual(r["level"], "pass")
 
-    def test_div_to_chaos_profit_warn_gold_unknown(self):
+    def test_div_to_chaos_fee_gold_pass_low_gold_efficiency(self):
         # A=디, B=카: 1디=23.6카. 13카:10아이템 팔이(1아이템=1.3카) vs 매수 0.05디(=1.18카)
         buy = meta("신비한 합금", "신성한 오브")
         sell = meta("카오스 오브", "신비한 합금")
@@ -247,12 +253,16 @@ class TestEngine(unittest.TestCase):
         self.assertAlmostEqual(r["profit_ex_equiv"], r["profit_ex"] * 350, places=6)
         self.assertGreater(r["profit_ex_equiv"], 40)
         self.assertLess(r["profit_ex_equiv"], 100)
-        self.assertIsNone(r["gold"])
-        self.assertEqual(r["level"], "warn")
-        self.assertIn("환전 골드 미추정", r["reason"])
+        # fee 표: 받는 item 30개×1,000 + 받는 카오스 39개×160 = 36,240골드
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertEqual(r["gold"], 30 * 1000 + 39 * 160)
+        self.assertAlmostEqual(r["gold_per_div"], r["gold"] / r["profit_ex"])
+        self.assertGreater(r["gold_per_div"], EngineConfig().pass_gold_per_div)  # 1디 수익당 22만골드 초과
+        self.assertEqual(r["level"], "pass")          # 기존 골드 임계값 규칙 그대로 적용 → PASS
+        self.assertEqual(r["banner"], "PASS · 골드·수익 미달")
 
-    def test_roundtrip_same_currency_rate_one_and_zero_exchange_gold(self):
-        # A=카 → X → B=카 (동일 화폐 왕복): 환율 없이도 1.0, 환전 골드 0
+    def test_roundtrip_same_currency_rate_one_and_fee_gold(self):
+        # A=카 → X → B=카 (동일 화폐 왕복): 환율 없이도 1.0. 골드는 받는 쪽 수수료로 계산된다
         buy = meta("신비한 합금", "카오스 오브")
         sell = meta("카오스 오브", "신비한 합금")
         rates = {"div_ex": 350, "div_chaos": 23.6, "chaos_ex": 15.3}
@@ -266,8 +276,12 @@ class TestEngine(unittest.TestCase):
         self.assertAlmostEqual(r["cycles"][0]["step_profit_ex"], 2.0)
         self.assertAlmostEqual(r["profit_ex"], 14.0)
         self.assertAlmostEqual(r["profit_ex_equiv"], 14.0 * 15.3)
-        self.assertEqual(r["gold"], 0)                 # 매매 골드 0 + 환전 0
-        self.assertEqual(r["gold_per_div"], 0.0)
+        # 받는 item 70개×1,000 + 받는 카오스 91개×160 = 84,560골드 (예전 '환전 0' 아님)
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertEqual(r["gold"], 70 * 1000 + 91 * 160)
+        self.assertAlmostEqual(r["gold_per_div"], r["gold"] / (14.0 / 23.6))
+        self.assertLessEqual(r["gold_per_div"], EngineConfig().go_gold_per_div)   # 1디당 14.3만골드
+        self.assertAlmostEqual(r["profit_per_10k_gold"], 10000 / r["gold_per_div"])
         self.assertEqual(r["level"], "go")
         self.assertIn("7바퀴", r["banner"])
 
@@ -279,8 +293,10 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(r["rate_req_in_hold"], 1.0)
         self.assertEqual(r["level"], "pass")
         self.assertNotIn("환율 조회 실패", r["banner"])
-        self.assertEqual(r["gold"], 0)
-        self.assertEqual(r["gold_per_div"], 0.0)
+        # 유청률이 없어도 fee 표(받는 쪽) 보고는 붙는다: item 9개×1,000 + 엑 15개×120 = 10,800
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertEqual(r["gold"], 9 * 1000 + 15 * 120)
+        self.assertIsNone(r["gold_per_div"])           # 환율이 없어 D 환산 불가 → 1디당 골드 없음
         self.assertAlmostEqual(r["profit_ex"], 9.0)    # 3회: 원가 2엑 -> 5엑
 
     def test_ex_to_chaos_direction_full_go(self):
@@ -297,9 +313,12 @@ class TestEngine(unittest.TestCase):
         c1 = r["cycles"][0]
         self.assertEqual(c1["step_cost_ex"], 20)          # 엑잘 단위는 기존 정수 올림 유지
         self.assertAlmostEqual(c1["step_profit_ex"], 3 * 15.3 - 20)
-        self.assertEqual(c1["gold"], 20 * 120)            # 엑잘 보유: 기존 공식 그대로
+        self.assertEqual(c1["gold"], 2 * 1000 + 3 * 160)   # 받는 item 2개×1,000 + 받는 카오스 3개×160
         self.assertAlmostEqual(r["profit_ex"], 10 * (3 * 15.3 - 20))
-        self.assertAlmostEqual(r["gold_per_div"], (200 * 120) / (r["profit_ex"] / 350))
+        self.assertAlmostEqual(r["gold"], 20 * 1000 + 30 * 160)
+        self.assertAlmostEqual(r["gold_per_div"], r["gold"] / (r["profit_ex"] / 350))
+        self.assertAlmostEqual(r["profit_per_10k_gold"], 10000 / r["gold_per_div"])
+        self.assertAlmostEqual(r["profit_per_10k_gold_chaos"], r["profit_per_10k_gold"] * 23.6)   # 1D=23.6카
         self.assertEqual(r["level"], "go")
 
     def test_missing_rate_pair_no_cross_inference(self):
@@ -838,20 +857,23 @@ class TestOrderBox(unittest.TestCase):
 
     def test_screenshot_three_round_multi_price_buy(self):
         # 승권 님 실게임 스샷 재현: 24×11 · 26×11 · 28×11 엑 매수 → 1디당 11개로 3회 매도
-        # 3회째까지 가면 1디당 골드가 기준 초과(WARN)라, 최적 회차 컷오프로 알짜 2바퀴 GO를 고른다.
+        # gold_fees.json 연동 뒤: 회차당 받는 item 11개×1,000 + 받는 디 1개×800 = 11,800골드 →
+        # 3회 누적 35,400골드 · 1디 수익당 5.7만골드(≤15만) → 3바퀴 모두 GO 기준을 충족한다.
         r = evaluate([Row(1, 24, 11), Row(1, 26, 11), Row(1, 28, 11)], [Row(1, 11, 3)], 360,
                      EngineConfig(), self.ESSENCE_BUY, self.ESSENCE_SELL, now=NOW)
         self.assertEqual(r["level"], "go")
-        self.assertIn("2바퀴", r["banner"])
-        self.assertEqual(r["best"]["cum_cost_ex"], 550)
-        self.assertAlmostEqual(r["profit_ex"], 170)
+        self.assertIn("3바퀴", r["banner"])
+        self.assertEqual(r["best"]["cum_cost_ex"], 858)
+        self.assertAlmostEqual(r["profit_ex"], 222)
+        self.assertEqual(r["gold"], 33 * 1000 + 3 * 800)
+        self.assertLessEqual(r["gold_per_div"], EngineConfig().go_gold_per_div)
         ob = format_order_box(r)
         self.assertEqual(ob["kind"], "action")
-        self.assertEqual(ob["buy_main"], "총 22개 · 550엑")
-        self.assertEqual(ob["buy_sub"], "24×11 · 26×11")
-        self.assertEqual(ob["sell_main"], "22개 → 2디")
+        self.assertEqual(ob["buy_main"], "총 33개 · 858엑")
+        self.assertEqual(ob["buy_sub"], "24×11 · 26×11 · 28×11")
+        self.assertEqual(ob["sell_main"], "33개 → 3디")
         self.assertEqual(ob["sell_sub"], "1디당 11개")
-        self.assertEqual((ob["items"], ob["cost"], ob["receive"]), (22, 550.0, 2.0))
+        self.assertEqual((ob["items"], ob["cost"], ob["receive"]), (33, 858.0, 3.0))
         self.assertEqual(ob["notice"], "")
 
     def test_single_price_warn_and_go_single_line(self):
@@ -965,11 +987,15 @@ class TestOrderBox(unittest.TestCase):
         self.assertEqual(ob2["sell_sub"], "1개당 50엑")
 
         # 디 → 카 (보유 신성한, 매도 요청 카오스): 0.05디×30개 = 1.5디 → 39카 (10개당 13카)
+        # 골드 표에 없는 품목명으로 기존 '골드 미추정' 경로의 액션 박스 표기를 검증한다
         r3 = evaluate([Row(20, 1, 100)], [Row(13, 10, 50)], None, EngineConfig(),
-                      meta("신비한 합금", "신성한 오브"), meta("카오스 오브", "신비한 합금"),
+                      meta("표에없는 품목", "신성한 오브"), meta("카오스 오브", "표에없는 품목"),
                       now=NOW, rates=rates)
         self.assertEqual(r3["level"], "warn")
+        self.assertIsNone(r3["gold"])
+        self.assertIn("환전 골드 미추정", r3["reason"])
         ob3 = format_order_box(r3)
+        self.assertEqual(ob3["kind"], "action")
         self.assertEqual(ob3["buy_main"], "30개 × 0.05디 = 1.5디")
         self.assertEqual(ob3["sell_main"], "30개 → 39카")
         self.assertEqual(ob3["sell_sub"], "10개당 13카")
@@ -1082,8 +1108,11 @@ class TestSellDecimalRestore(unittest.TestCase):
                      self.BUY_META, self.SELL_META, now=NOW)
         self.assertEqual(r["repaired_rows"], [])
         self.assertNotIn("OCR 보정", r["banner"])
-        self.assertEqual(r["level"], "pass")          # 골드·수익 미달 (기존 판정 로직 그대로)
-        self.assertIn("골드", r["banner"])
+        # gold_fees.json: 받는 item 2개×1,000 + 받는 디 4.66개×800 = 5,728골드 → 1디 수익당 1.3만골드 → GO
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertEqual(r["gold"], 2 * 1000 + 4.66 * 800)
+        self.assertEqual(r["level"], "go")
+        self.assertIn("GO", r["banner"])
         self.assertAlmostEqual(r["margin_pct"], (2.33 * 350 - 741) / 741 * 100, places=1)
 
     def test_genuine_1_to_150_low_price_item_not_restored(self):
@@ -1278,12 +1307,14 @@ class TestPremiumCurrencySupport(unittest.TestCase):
         self.assertAlmostEqual(c1["step_profit_ex"], 1.15 / 0.4152 - 2.5)
         self.assertAlmostEqual(r["profit_ex"], 8 * (1.15 / 0.4152 - 2.5))
         self.assertAlmostEqual(r["profit_ex_equiv"], r["profit_ex"] * 364.6)
-        # 고액 준기축이 B → 환전 골드 미추정(—), GO 대신 기존 non-exalt 교차 규칙과 동일하게 WARN 보류
-        self.assertIsNone(r["gold"])
-        self.assertIsNone(r["gold_per_div"])
-        self.assertEqual(r["level"], "warn")
-        self.assertIn("환전 골드 미추정", r["reason"])
-        self.assertNotIn("GO", r["banner"])
+        # 고액 준기축이 B → gold_fees.json 연동: 받는 완카 8개×1,500 + 받는 완엑 9.2개×1,000 = 21,200골드
+        #   → 1디 수익당 9,824골드(≤15만) → 기존 임계값 규칙 그대로 GO
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertAlmostEqual(r["gold"], 8 * 1500 + 9.2 * 1000)
+        self.assertAlmostEqual(r["gold_per_div"], 21200 / r["profit_ex"])
+        self.assertLessEqual(r["gold_per_div"], EngineConfig().go_gold_per_div)
+        self.assertEqual(r["level"], "go")
+        self.assertIn("GO", r["banner"])
         ob = format_order_box(r)
         self.assertEqual(ob["kind"], "action")
         self.assertEqual(ob["buy_main"], "8개 × 2.5디 = 20디")
@@ -1368,8 +1399,8 @@ class TestPremiumCurrencySupport(unittest.TestCase):
         self.assertEqual(ocr_bridge.rate_for_pair("신성한 오브", "완벽한 엑잘티드 오브", {"div_ex": 364.6}),
                          (None, "환율 없음: 1 완벽한 엑잘티드 오브 → 신성한 오브"))
 
-    def test_exalt_hold_premium_request_gold_unknown_not_exalted_formula(self):
-        # A=엑, B=완엑: 기존 엑잘 공식(투입 엑잘×120)을 쓰지 않고 환전 골드 —(미추정)
+    def test_exalt_hold_premium_request_fee_gold_go(self):
+        # A=엑, B=완엑: gold_fees.json — 받는 item 100개×1,000 + 받는 완엑 50개×1,000 = 150,000골드
         buy = meta("신비한 합금", "엑잘티드 오브")
         sell = meta("완벽한 엑잘티드 오브", "신비한 합금")
         r = evaluate([Row(1, 330, 100)], [Row(1, 2, 50)], None, EngineConfig(),
@@ -1377,17 +1408,18 @@ class TestPremiumCurrencySupport(unittest.TestCase):
         self.assertAlmostEqual(r["rate_req_in_hold"], 1 / 0.001464)   # 1완엑 = 683엑 (ex↔완엑)
         self.assertEqual(r["unit"], "엑")
         self.assertGreater(r["profit_ex_equiv"], EngineConfig().go_profit_ex)
-        self.assertIsNone(r["gold"])
-        self.assertIsNone(r["gold_per_div"])
-        self.assertEqual(r["level"], "warn")
-        self.assertIn("환전 골드 미추정", r["reason"])
-        self.assertNotIn("GO", r["banner"])
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertEqual(r["gold"], 100 * 1000 + 50 * 1000)
+        self.assertAlmostEqual(r["gold_per_div"], 150000 / (r["profit_ex"] / 364.6))
+        self.assertLessEqual(r["gold_per_div"], EngineConfig().go_gold_per_div)
+        self.assertEqual(r["level"], "go")
+        self.assertIn("GO", r["banner"])
 
-    def test_roundtrip_premium_currency_rate_one_gold_zero(self):
-        # A=B=완엑 왕복: 환율 1.0, 환전 골드 0 (매매 골드 0) → GO 가능
+    def test_roundtrip_premium_currency_rate_one_fee_gold(self):
+        # A=B=완엑 왕복: 환율 1.0 · 받는 쪽 수수료 = item 70개×1,000 + 완엑 91개×1,000 = 161,000골드
         buy = meta("신비한 합금", "완벽한 엑잘티드 오브")
         sell = meta("완벽한 엑잘티드 오브", "신비한 합금")
-        rates = {"div_ex": 364.6, "ex_pex": 0.001464}
+        rates = {"div_ex": 364.6, "ex_pex": 0.001464, "div_pex": 0.4152}  # 1D 환산용 직접 쌍 포함
         r = evaluate([Row(10, 11, 100)], [Row(13, 10, 100)], None, EngineConfig(),
                      buy, sell, now=NOW, rates=rates)
         self.assertEqual(r["rate_req_in_hold"], 1.0)
@@ -1396,8 +1428,10 @@ class TestPremiumCurrencySupport(unittest.TestCase):
         self.assertEqual(len(r["cycles"]), 7)                  # 100 // 13
         self.assertAlmostEqual(r["profit_ex"], 14.0)          # 7바퀴 × 2완엑
         self.assertAlmostEqual(r["profit_ex_equiv"], 14.0 / 0.001464, places=0)
-        self.assertEqual(r["gold"], 0)
-        self.assertEqual(r["gold_per_div"], 0.0)
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertEqual(r["gold"], 70 * 1000 + 91 * 1000)
+        self.assertAlmostEqual(r["gold_per_div"], 161000 / (14.0 / 0.4152))
+        self.assertLessEqual(r["gold_per_div"], EngineConfig().go_gold_per_div)
         self.assertEqual(r["level"], "go")
 
     def test_buy_decimal_restore_still_warns_with_premium_sell_currency(self):
@@ -1458,6 +1492,117 @@ class TestBuySellHotkeyDefaults(unittest.TestCase):
                 json.dump({"hotkey": "f2", "sell_hotkey": "f4"}, f)
             s3 = load_settings(sp)
             self.assertEqual((s3["hotkey"], s3["sell_hotkey"]), ("f2", "f4"))
+
+
+class TestGoldFees(unittest.TestCase):
+    """poe2/dicts/gold_fees.json 연동 — 받는 1개당 고정 골드 + 1만골드당 수익 표시.
+
+    검산 기준(승권 님 2026-12-30 01:4x 실전 스샷): 매수 퀴폴라틀의 명제 ← 신성한 오브,
+    매도 카오스 오브 ← 퀴폴라틀의 명제 · 1D=16.53카 · 1D=373.9엑.
+      퀴폴라틀의 명제 fee=1,500 · 카오스 오브 fee=160 · 신성한 오브 fee=800.
+    """
+
+    RATES = {"div_ex": 373.9, "div_chaos": 16.53, "chaos_ex": 24.32}
+    BUY = meta("퀴폴라틀의 명제", "신성한 오브")
+    SELL = meta("카오스 오브", "퀴폴라틀의 명제")
+
+    def test_gold_fees_file_and_lookup_by_ko_en_id(self):
+        import gold_fees
+        self.assertTrue(gold_fees.GOLD_FEES_PATH.is_file())
+        data = gold_fees.load_gold_fees()
+        self.assertIsInstance(data, dict)
+        for section in ("by_id", "by_en", "by_ko"):
+            self.assertIsInstance(data[section], dict)
+        self.assertEqual(gold_fees.gold_fee("퀴폴라틀의 명제"), 1500)          # by_ko
+        self.assertEqual(gold_fees.gold_fee("Quipolatl's Thesis"), 1500)      # by_en
+        self.assertEqual(gold_fees.gold_fee("CurrencyModValues"), 800)        # by_id
+        self.assertEqual(gold_fees.gold_fee("  신성한  오브 "), 800)            # 공백 정규화
+        self.assertEqual(gold_fees.gold_fee("이름 없음", item_id="CurrencyRitualBossFragment"), 1500)
+        self.assertIsNone(gold_fees.gold_fee("사전에 없는 품목"))
+        self.assertIsNone(gold_fees.gold_fee("퀴폴라틀의 명제", fees={}))          # 빈 표 = 연동 끔
+
+    def test_quipolatl_one_cycle_gold_29660_and_per_10k_gold(self):
+        # 1개 ← 10D → 176카: 1,500 + 28,160 = 29,660골드
+        r = evaluate([Row(1, 10, 1)], [Row(176, 1, 176)], None, EngineConfig(),
+                     self.BUY, self.SELL, now=NOW, rates=self.RATES)
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertEqual(r["gold_fee_item"], 1500)
+        self.assertEqual(r["gold_fee_sell"], 160)
+        self.assertEqual(r["best"]["cycle"], 1)
+        self.assertEqual(r["gold"], 1500 + 176 * 160)
+        self.assertEqual(r["gold"], 29660)
+        self.assertAlmostEqual(r["profit_per_10k_gold"], 0.218, places=3)
+        self.assertAlmostEqual(r["profit_per_10k_gold_chaos"], 0.218 * 16.53, places=2)
+        self.assertEqual(r["level"], "go")
+        self.assertEqual(format_gold_text(r), "환전 골드 29,660 · 1만골드당 +0.22D (+3.6카)")
+
+    def test_quipolatl_seven_cycle_screenshot_fee_gold_go(self):
+        # 스샷 재현: 매수 7개×10D / 매도 176(1)·175(3)·174(1)·173(1)·172(1) = 1,220카 · 7바퀴
+        buy = [Row(1, 10, 7)]
+        sell = [Row(176, 1, 176), Row(175, 1, 525), Row(174, 1, 174),
+                Row(173, 1, 173), Row(172, 1, 172)]
+        r = evaluate(buy, sell, None, EngineConfig(), self.BUY, self.SELL, now=NOW, rates=self.RATES)
+        self.assertEqual(len(r["cycles"]), 7)
+        self.assertEqual(r["gold"], 7 * 1500 + 1220 * 160)
+        self.assertEqual(r["gold"], 205700)
+        self.assertAlmostEqual(r["profit_ex"], 1220 / 16.53 - 70, places=3)
+        self.assertAlmostEqual(r["gold_per_div"], 205700 / r["profit_ex"], places=1)
+        # 기존 임계값(1디 수익당 15만골드 이하 ─ 5.4만)을 충족 → GO, '미추정 — GO 판정 보류' 해소
+        self.assertEqual(r["level"], "go")
+        self.assertEqual(r["banner"], "GO · 7바퀴 (7개 사기)")
+        self.assertIsNone(r["reason"])
+        self.assertEqual(format_gold_text(r), "환전 골드 205,700 · 1만골드당 +0.18D (+3.1카)")
+
+    def test_english_item_name_lookup_in_evaluate(self):
+        buy = meta("Quipolatl's Thesis", "신성한 오브")
+        sell = meta("카오스 오브", "Quipolatl's Thesis")
+        r = evaluate([Row(1, 10, 1)], [Row(176, 1, 176)], None, EngineConfig(),
+                     buy, sell, now=NOW, rates=self.RATES)
+        self.assertEqual(r["gold_mode"], "fees")
+        self.assertEqual(r["gold"], 29660)
+
+    def test_missing_fee_table_falls_back_to_legacy_behavior(self):
+        import gold_fees
+        self.assertIsNone(gold_fees.load_gold_fees("/nonexistent/gold_fees.json"))
+        # 빈 표(파일 없음과 같은 fallback) → 예전 규칙: 디 보유 교차 거래는 미추정
+        r = evaluate([Row(1, 10, 1)], [Row(176, 1, 176)], None, EngineConfig(),
+                     self.BUY, self.SELL, now=NOW, rates=self.RATES, gold_fees={})
+        self.assertEqual(r["gold_mode"], "unknown")
+        self.assertIsNone(r["gold"])
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("환전 골드 미추정", r["reason"])
+        self.assertEqual(format_gold_text(r), "환전 골드 — (미추정)")
+        # 엑잘 보유는 예전 엑잘×120 근사로 폴백 (기존과 동일)
+        r2 = evaluate([Row(1, 18, 100)], [Row(1, 11, 10)], 350, EngineConfig(),
+                      GOOD_BUY, GOOD_SELL, now=NOW, gold_fees={})
+        self.assertEqual(r2["gold_mode"], "exalted")
+        self.assertEqual(r2["cycles"][0]["gold"], 198 * 120)
+
+    def test_unregistered_item_falls_back_to_unknown_gold(self):
+        buy = meta("사전에 없는 품목", "신성한 오브")
+        sell = meta("카오스 오브", "사전에 없는 품목")
+        r = evaluate([Row(1, 10, 1)], [Row(176, 1, 176)], None, EngineConfig(),
+                     buy, sell, now=NOW, rates=self.RATES)
+        self.assertEqual(r["gold_mode"], "unknown")
+        self.assertIsNone(r["gold"])
+        self.assertIsNone(r["gold_per_div"])
+        self.assertEqual(r["level"], "warn")
+        self.assertIn("환전 골드 미추정", r["reason"])
+        self.assertNotIn("GO", r["banner"])
+        self.assertEqual(format_gold_text(r), "환전 골드 — (미추정)")
+
+    def test_format_gold_text_legacy_and_fee_variants(self):
+        self.assertEqual(format_gold_text(None), "환전 골드 — (미추정)")
+        self.assertEqual(format_gold_text({"gold": None}), "환전 골드 — (미추정)")
+        self.assertEqual(format_gold_text({"gold": 0, "gold_mode": "none", "round_trip": True}),
+                         "골드 0 (환전 0)")
+        self.assertEqual(format_gold_text({"gold": 24760, "gold_mode": "exalted",
+                                           "gold_per_div": 57000.0}),
+                         "골드 24,760 (1디≈5.7만)")
+        # 1D=카 환율이 없으면 카오스 괄호는 생략 (D만 표시)
+        self.assertEqual(format_gold_text({"gold": 29660, "gold_mode": "fees",
+                                           "profit_per_10k_gold": 0.218}),
+                         "환전 골드 29,660 · 1만골드당 +0.22D")
 
 
 if __name__ == "__main__":

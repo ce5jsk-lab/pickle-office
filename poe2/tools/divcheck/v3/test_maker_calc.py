@@ -694,6 +694,60 @@ class TestShareRecordAndOverlayHelpers(unittest.TestCase):
         self.assertFalse(ok)
         self.assertFalse(committed)
         self.assertIn("git not found", msg)
+class TestMakerGoldFees(unittest.TestCase):
+    """[낚시] gold_fees.json 연동 — 옵션별 예상 환전 골드·1만골드당 수익."""
+
+    def test_fatal_fate_gold_est_and_note(self):
+        # 치명적인 운명 fee=350 · 카오스 오브 fee=160 · CH 벽 5.0카
+        a = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE, item_note="치명적인 운명")
+        o5 = a["primary_by_budget"][5]
+        # 24개 받음 24×350 + 수취 카오스 120개×160 = 27,600골드
+        self.assertEqual(o5["gold_est"], 24 * 350 + 120 * 160)
+        self.assertEqual(o5["gold_est"], 27600)
+        self.assertAlmostEqual(o5["profit_per_10k_gold"], 1.993 / 27600 * 10000, places=2)
+        o10 = a["primary_by_budget"][10]
+        self.assertEqual(o10["gold_est"], 49 * 350 + 245 * 160)      # 56,350
+        o20 = a["primary_by_budget"][20]
+        self.assertEqual(o20["gold_est"], 99 * 350 + 495 * 160)      # 113,850
+        self.assertEqual(a["gold_note"],
+                         "환전 골드 5D 27,600 (+0.72D) · 10D 56,350 (+0.76D) · 20D 113,850 (+0.78D) · 괄호=1만골드당 수익")
+        self.assertEqual(a["notes"][0], a["gold_note"])
+        # 기존 배너·옵션 문구는 그대로 (레이아웃 불변)
+        self.assertEqual(a["banner_lines"][1], "5D: 24←5D (4.80:1, +39.9% / +1.99D)")
+
+    def test_item_name_from_capture_meta_when_note_empty(self):
+        a = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE,
+                             div_meta=CaptureMeta("신성한 오브", "치명적인 운명"))
+        self.assertEqual(a["primary_by_budget"][5]["gold_est"], 27600)
+
+    def test_missing_fee_table_is_silent_fallback(self):
+        # gold_fees={} (파일 없음과 같은 fallback) → 골드 미표시, 기존 문구·배너 그대로
+        a = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE,
+                             item_note="치명적인 운명", gold_fees={})
+        self.assertIsNone(a["gold_note"])
+        self.assertIsNone(a["primary_by_budget"][5]["gold_est"])
+        self.assertFalse(any("환전 골드" in n for n in a["notes"]))
+        self.assertEqual(a["banner_lines"][1], "5D: 24←5D (4.80:1, +39.9% / +1.99D)")
+        # 품목명이 아예 없으면(입력칸 비고 라벨도 없음) 골드 줄을 만들지 않는다
+        a2 = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE)
+        self.assertIsNone(a2["gold_note"])
+        self.assertIsNone(a2["primary_by_budget"][5]["gold_est"])
+
+    def test_unregistered_item_reports_unconfirmed_gold(self):
+        a = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE, item_note="사전에 없는 품목")
+        self.assertIsNone(a["primary_by_budget"][5]["gold_est"])
+        self.assertIn("환전 골드 미확인", a["gold_note"])
+        self.assertIn("사전에 없는 품목", a["gold_note"])
+        self.assertEqual(a["notes"][0], a["gold_note"])
+
+    def test_capture_record_carries_gold_fields(self):
+        a = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE, item_note="치명적인 운명")
+        rec = mc.build_capture_record(a, timestamp="2026-12-30T02:00:00+09:00")
+        opt5 = rec["recommendations"][0]["options"][0]
+        self.assertEqual(opt5["gold_est"], 27600)
+        self.assertIsNotNone(opt5["profit_per_10k_gold"])
+        line = json.dumps(rec, ensure_ascii=False, separators=(",", ":"))
+        self.assertNotIn("\n", line)
 
 
 if __name__ == "__main__":

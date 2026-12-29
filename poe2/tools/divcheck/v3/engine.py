@@ -1,7 +1,9 @@
 """PoE2 화폐거래소 환차익 엔진.
 
 톰 tom_divcheck v2.0.1의 운용 규칙을 화면과 분리해 다시 구현한 모듈이다.
-- 퍼센트 수수료 없음. 골드 = 매매 골드(고정, 설정값) + 투입 엑잘 x 120 (매수 보유가 엑잘티드일 때).
+- 퍼센트 수수료 없음. 골드는 `poe2/dicts/gold_fees.json`(받는 1개당 고정 골드)이 있으면
+  매수 획득 item 수량 × fee(item) + 매도 획득 sell_cur 수량 × fee(sell_cur).
+  표에 없는 품목/화폐면 기존 규칙 폴백: 매매 골드(고정) + 투입 엑잘 x 120 (매수 보유가 엑잘티드일 때), 그 밖은 미추정.
 - A → X → B 전 화폐 판별: 매수 보유 화폐 A · 매도 요청 화폐 B가
   엑잘티드/카오스/신성한 오브와 고액 준기축(상위·완벽한 엑잘티드/카오스 오브)이면
   어떤 조합이든 판정한다 (같은 화폐 왕복 포함 · 직접 시장 환율이 있을 때만, 교차 추론 없음).
@@ -15,6 +17,8 @@ import math
 import re
 import time
 from dataclasses import dataclass, field
+
+from gold_fees import gold_fee, resolve_fees_arg
 
 EXALTED_NAME = "엑잘티드 오브"
 CHAOS_NAME = "카오스 오브"
@@ -461,6 +465,7 @@ def evaluate(
     sell_meta: CaptureMeta | None = None,
     now: float | None = None,
     rates: dict | None = None,
+    gold_fees: dict | None = None,
 ) -> dict:
     """환차익 판정. 어떤 입력에서도 예외를 던지지 않고 level로 상태를 알린다.
 
@@ -469,6 +474,9 @@ def evaluate(
       - 기존 필드(*_ex, profit_ex, gold 등) 이름은 호환성을 위해 유지하되 단위는 A다.
         짧은 단위 표기는 result["unit"] (엑/카/디).
       - 환율은 1 B = N A 로 환산(resolve_rate). A == B 왕복이면 1.0.
+
+    gold_fees: None 이면 poe2/dicts/gold_fees.json 자동 로드, dict 를 주면 그 표를 쓴다.
+      {} (빈 dict) 면 연동을 끄고 기존 규칙(엑잘×120 근사 · 미추정)으로 폴백한다.
     """
     cfg = config or EngineConfig()
     now = time.time() if now is None else now
@@ -491,6 +499,9 @@ def evaluate(
         "req_currency": canonical_currency(b_norm),
         "round_trip": round_trip,
         "rate_req_in_hold": None,
+        "gold_mode": None,        # "fees" | "exalted" | "none" | "unknown"
+        "gold_fee_item": None,    # 받는 item 1개당 고정 골드 (fees 모드)
+        "gold_fee_sell": None,    # 받는 sell_cur 1개당 고정 골드 (fees 모드)
     }
 
     if buy_meta is not None and sell_meta is not None:
@@ -573,14 +584,26 @@ def evaluate(
                 "reason": "공개 재고 부족 (비율/재고 확인 필요)"}
 
     # 골드 산정 방식
-    #  - A == B 왕복: 환전이 없으므로 환전 골드 0 (매매 골드만)
-    #  - 고액 준기축(A 또는 B가 상위/완벽한 엑잘티드/카오스) 관여: 환전 골드를 추정하지 않는다 —(미추정)
-    #    (엑잘×120 공식은 엑잘 보유 교차 거래 전용이라 고액 준기축엔 뻥튀기 위험)
-    #  - A == 엑잘티드: 기존 공식 그대로 (매매 골드 + 투입 엑잘 × 120)
-    #  - A == 카오스/신성한: 엑잘×120을 그대로 곱하면 15배/350배 뻥튀기 → 미추정(None)
-    #    (환전 수수료는 '요청 화폐 종류별 아이템 1개당'이라 투입 화폐 개수와 직결되지 않는다)
+    #  1순위(검증된 표): poe2/dicts/gold_fees.json — 거래소에서 '받는' 아이템 1개당 고정 골드.
+    #     왕복 골드 = (매수 획득 item 수량 × fee(item)) + (매도 획득 sell_cur=B 수량 × fee(B))
+    #     A==B 왕복·고액 준기축도 받는 쪽 수수료는 동일하게 붙는다(지급 통화 A에는 골드 없음).
+    #  2순위(표에 품목/화폐가 없을 때 기존 규칙 그대로 — 안전 폴백):
+    #     - A == B 왕복: 환전 골드 0 (매매 골드만)
+    #     - 고액 준기축(A 또는 B가 상위/완벽한 엑잘티드/카오스) 관여: 미추정(None)
+    #     - A == 엑잘티드: 매매 골드 + 투입 엑잘 × 120
+    #     - A == 카오스/신성한: 미추정(None)
+    fees = resolve_fees_arg(gold_fees)
+    item_name = ""
+    if buy_meta is not None:
+        item_name = (buy_meta.request_item or "").strip()
+    if not item_name and sell_meta is not None:
+        item_name = (sell_meta.hold_item or "").strip()
+    fee_item = gold_fee(item_name, fees) if fees and item_name else None
+    fee_sell = gold_fee(canonical_currency(b_norm), fees) if fees else None
     premium_norms = {_norm_name(c) for c in PREMIUM_CURRENCIES}
-    if round_trip:
+    if fee_item is not None and fee_sell is not None:
+        gold_mode = "fees"
+    elif round_trip:
         gold_mode = "none"
     elif a_norm in premium_norms or b_norm in premium_norms:
         gold_mode = "unknown"
@@ -588,11 +611,17 @@ def evaluate(
         gold_mode = "exalted"
     else:
         gold_mode = "unknown"
+    base["gold_mode"] = gold_mode
+    base["gold_fee_item"] = fee_item if gold_mode == "fees" else None
+    base["gold_fee_sell"] = fee_sell if gold_mode == "fees" else None
+    # 매수 보유가 엑잘티드 오브면 기존처럼 정수 엑잘 체결(올림) — 골드 산정 방식과 별개 규칙
+    exalt_unit = a_norm == _norm_name(EXALTED_NAME)
 
     cycles: list[dict] = []
     cum_items = 0
     cum_cost: float = 0
     cum_rev: float = 0.0
+    cum_req_b: float = 0.0        # 매도로 받는 B(요청 화폐) 누적 수량 — 골드는 '받는' 쪽에 붙는다
     cycle_no = 0
     for tier in sell_tiers:
         while tier["remain_exec"] > 0:
@@ -618,7 +647,7 @@ def evaluate(
                 break
             tier["remain_exec"] -= 1
             cycle_no += 1
-            if gold_mode == "exalted":
+            if exalt_unit:
                 # 기존 엑잘 단위 계산: 정수 엑잘 체결(올림) 그대로 유지
                 step_cost = int(math.ceil(cost_exact))
                 cum_cost = cum_cost + step_cost
@@ -632,7 +661,10 @@ def evaluate(
             cum_profit = cum_rev - cum_cost
             step_profit = unit_rev - step_cost
             trade_gold = cfg.trade_gold_per_cycle * cycle_no
-            if gold_mode == "exalted":
+            if gold_mode == "fees":
+                cum_req_b += tier["unit_req"]
+                gold = trade_gold + int(round(cum_items * fee_item + cum_req_b * fee_sell))
+            elif gold_mode == "exalted":
                 gold = trade_gold + int(cum_cost) * cfg.exalt_gold_rate
             elif gold_mode == "none":
                 gold = trade_gold
@@ -725,8 +757,18 @@ def evaluate(
     profit_ex_equiv = best_scored["profit_ex_equiv"]
     gold = best_scored["gold"]
     gold_per_div = best_scored["gold_per_div"]
+    # 1만골드당 수익(D) = 10000 / (1D 수익당 골드) · 카오스 환산은 rates['div_chaos'] 가 있을 때만
+    profit_per_10k_gold = None
+    profit_per_10k_gold_chaos = None
+    if gold is not None and gold_per_div is not None and gold_per_div > 0:
+        profit_per_10k_gold = 10000.0 / gold_per_div
+        div_chaos = _positive_number((rates or {}).get(RATE_DIV_CHAOS)) if isinstance(rates, dict) else None
+        if div_chaos:
+            profit_per_10k_gold_chaos = profit_per_10k_gold * div_chaos
     base.update({"profit_ex": profit, "margin_pct": pct, "gold": gold,
-                 "gold_per_div": gold_per_div, "profit_ex_equiv": profit_ex_equiv})
+                 "gold_per_div": gold_per_div, "profit_ex_equiv": profit_ex_equiv,
+                 "profit_per_10k_gold": profit_per_10k_gold,
+                 "profit_per_10k_gold_chaos": profit_per_10k_gold_chaos})
 
     if pct > 500:
         return {**base, "level": "warn", "banner": "OCR 오독 의심 · 확인",
@@ -750,5 +792,9 @@ def evaluate(
         level, banner, reason = "pass", "PASS · 골드·수익 미달", None
     else:
         level, banner = "warn", f"애매 · {best['cycle']}바퀴 확인"
-        reason = "환전 골드 미추정(—) — GO 판정 보류" if gold_per_div is None else None
+        if gold_per_div is None:
+            reason = ("환전 골드 미추정(—) — GO 판정 보류" if gold is None
+                      else "1디 환산 불가 — 골드 기준 보류")
+        else:
+            reason = None
     return {**base, "level": level, "banner": banner, "reason": _with_missing_note(reason)}
