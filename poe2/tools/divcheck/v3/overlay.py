@@ -1375,13 +1375,13 @@ def main() -> None:
         """창 폭이 정해진 뒤 실제로 줄바꿈된 표시 줄 수를 재서 Text 높이를 맞춘다(잘림·빈칸 없이)."""
         try:
             root.update_idletasks()
-            n_disp = txt.count("1.0", "end-1c", "displaylines")
+            n_disp = txt.count("1.0", "end", "displaylines")
             if isinstance(n_disp, (tuple, list)):
                 n_disp = n_disp[0] if n_disp else 0
             n_disp = int(n_disp or 0)
         except Exception:
             n_disp = 0
-        txt.configure(height=max(1, n_disp or n_lines))
+        txt.configure(height=max(1, (n_disp + 1) if n_disp else n_lines))
 
     def _render_maker(analysis: dict) -> None:
         state["maker_analysis"] = analysis
