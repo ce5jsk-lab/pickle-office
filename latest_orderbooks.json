@@ -1,144 +1,75 @@
 {
-  "generated_at": "2026-12-30T20:40:33+09:00",
-  "generated_at_kst": "2026-12-30 20:40 KST",
-  "count": 2,
+  "generated_at": "2026-12-30T20:57:02+09:00",
+  "generated_at_kst": "2026-12-30 20:57 KST",
+  "count": 1,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "카오스 오브",
-      "hold_item": "세비라의 두 번째 인장",
-      "pair": "카오스 오브 ← 세비라의 두 번째 인장",
-      "captured_at": "2026-12-30T20:40:22+09:00",
-      "captured_at_unix": 1798630822.5822556,
+      "request_item": "육체 기폭제",
+      "hold_item": "카오스 오브",
+      "pair": "육체 기폭제 ← 카오스 오브",
+      "captured_at": "2026-12-30T20:57:00+09:00",
+      "captured_at_unix": 1798631820.2080452,
       "asks": [
         {
-          "ratio": "55:1",
-          "stock": 23
+          "ratio": "1:1.25",
+          "stock": 65
         },
         {
-          "ratio": "56:1",
-          "stock": 27
+          "ratio": "1:1.25",
+          "stock": 201
         },
         {
-          "ratio": "57:1",
-          "stock": 20
+          "ratio": "1:1.25",
+          "stock": 296
         },
         {
-          "ratio": "58:1",
-          "stock": 16
-        },
-        {
-          "ratio": "58.33:1",
-          "stock": 3
-        },
-        {
-          "ratio": "58.33:1",
-          "stock": 258,
-          "is_gt": true
-        }
-      ],
-      "bids": [
-        {
-          "ratio": "54:1",
-          "stock": 163
-        },
-        {
-          "ratio": "52:1",
-          "stock": 104
-        },
-        {
-          "ratio": "51:1",
-          "stock": 2091
-        },
-        {
-          "ratio": "50.50:1",
-          "stock": 1010
-        },
-        {
-          "ratio": "50:1",
-          "stock": 2800
-        },
-        {
-          "ratio": "50:1",
-          "stock": 4164,
-          "is_lt": true
-        }
-      ],
-      "market_rates": "1디=348.4엑 · 1디=13카(수동) · 1카=27.35엑",
-      "gold_fees": {
-        "item_name": "세비라의 두 번째 인장",
-        "item_fee": 2500,
-        "currency_name": "카오스 오브",
-        "currency_fee": 160
-      }
-    },
-    {
-      "index": 2,
-      "request_item": "신성한 오브",
-      "hold_item": "세비라의 두 번째 인장",
-      "pair": "신성한 오브 ← 세비라의 두 번째 인장",
-      "captured_at": "2026-12-30T20:40:31+09:00",
-      "captured_at_unix": 1798630831.8423414,
-      "asks": [
-        {
-          "ratio": "4.17:1",
-          "stock": 54
-        },
-        {
-          "ratio": "4.20:1",
+          "ratio": "1:1.27",
           "stock": 30
         },
         {
-          "ratio": "4.25:1",
-          "stock": 100
+          "ratio": "1:1.29",
+          "stock": 7
         },
         {
-          "ratio": "4.30:1",
-          "stock": 40
-        },
-        {
-          "ratio": "4.33:1",
-          "stock": 3
-        },
-        {
-          "ratio": "4.33:1",
-          "stock": 983,
-          "is_gt": true
+          "ratio": "1:1.29",
+          "stock": 16350,
+          "is_lt": true
         }
       ],
       "bids": [
         {
-          "ratio": "4:1",
-          "stock": 1740
+          "ratio": "1:1.20",
+          "stock": 12
         },
         {
-          "ratio": "3.90:1",
-          "stock": 39
+          "ratio": "1:1.10",
+          "stock": 44
         },
         {
-          "ratio": "3.70:1",
-          "stock": 148
+          "ratio": "1:1.02",
+          "stock": 306
         },
         {
-          "ratio": "3.67:1",
-          "stock": 1056
+          "ratio": "1:1",
+          "stock": 33336
         },
         {
-          "ratio": "3.60:1",
-          "stock": 180
+          "ratio": "1.07:1",
+          "stock": 100
         },
         {
-          "ratio": "3.60:1",
-          "stock": 13842,
-          "is_lt": true
+          "ratio": "1.07:1",
+          "stock": 6176,
+          "is_gt": true
         }
       ],
       "market_rates": "1디=348.4엑 · 1디=13카(수동) · 1카=27.35엑",
       "gold_fees": {
-        "item_name": "세비라의 두 번째 인장",
-        "item_fee": 2500,
-        "currency_name": "신성한 오브",
-        "currency_fee": 800
+        "item_name": "육체 기폭제",
+        "item_fee": 100,
+        "currency_name": "카오스 오브",
+        "currency_fee": 160
       }
     }
   ]
