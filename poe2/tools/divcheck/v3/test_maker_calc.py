@@ -1138,5 +1138,184 @@ class TestMakerBoxColorHierarchy(unittest.TestCase):
         self.assertEqual(overlay.build_maker_box_view(None), [])
 
 
+class TestManualBuyPrice(unittest.TestCase):
+    """[낚시] 내 단가(수동 매수 체결 단가) 재계산 — 실제 체결한 단가로 다시 계산."""
+
+    # 완벽한 철 룬: 매수 대기 카오스 오브 ← 완벽한 철 룬 (26:1 · 25.5:1), 즉각 매도벽 신성한 오브 ← 완벽한 철 룬 2.5:1
+    RUNE_DIV = [("26:1", 40), ("25.5:1", 300)]
+    RUNE_CH = [("2.5:1", 300)]
+    RUNE_META_DIV = CaptureMeta("카오스 오브", "완벽한 철 룬")
+    RUNE_META_CH = CaptureMeta("신성한 오브", "완벽한 철 룬")
+    RUNE_RATE = 14.45
+
+    def _rune(self, manual=None, ch=None, rate=RUNE_RATE):
+        return mc.analyze_maker(
+            self.RUNE_DIV, self.RUNE_CH if ch is None else ch, rate,
+            div_meta=self.RUNE_META_DIV, ch_meta=self.RUNE_META_CH,
+            manual_buy_price=manual)
+
+    def test_ch_to_div_manual_25_5_and_26_0(self):
+        a = self._rune(25.5)
+        self.assertEqual(a["level"], "ok")
+        self.assertEqual((a["buy_cur"], a["sell_cur"]), ("카오스 오브", "신성한 오브"))
+        self.assertEqual(a["budgets"], [100, 200, 400])
+        m = a["manual"]
+        self.assertTrue(m["ok"])
+        self.assertEqual(m["price"], 25.5)
+        self.assertEqual(m["price_text"], "25.5카")
+        self.assertAlmostEqual(m["sell_in_buy"], 36.125, places=4)     # 2.5D × 14.45
+        self.assertAlmostEqual(m["profit_per_item"], 10.625, places=4)
+        self.assertAlmostEqual(m["roi_pct"], 41.67, places=2)
+        self.assertEqual(m["headline"], "내 단가 25.5카: 개당 +10.63카 (+41.7%)")
+        self.assertAlmostEqual(m["effective_rate_chaos_per_div"], 10.2, places=4)  # 25.5 / 2.5
+        self.assertIn("내 단가 기준 실질 1D=10.20카 (시장 14.45카)", a["notes"])
+
+        # 예산 프리셋 100/200/400카 — 체결 가능 정수 수량 floor(예산 / 내 단가)
+        b100 = m["by_budget"][100]
+        self.assertEqual(b100["items"], 3)                              # floor(100/25.5)
+        self.assertAlmostEqual(b100["cost"], 76.5, places=4)
+        self.assertAlmostEqual(b100["profit_buy"], 31.875, places=4)
+        self.assertAlmostEqual(b100["roi_pct"], 41.67, places=2)
+        self.assertEqual(b100["gold_est"], 3 * 1500 + int(round(3 * 2.5 * 800)))   # 10,500
+        self.assertAlmostEqual(b100["profit_per_10k_gold"], 30.357, places=2)
+        self.assertEqual(m["by_budget"][200]["items"], 7)              # floor(200/25.5)
+        self.assertEqual(m["by_budget"][400]["items"], 15)             # floor(400/25.5)
+
+        # 액션 박스 맨 위 + 배너 첫줄(제목) 다음에 내 단가 줄이 끼어든다
+        self.assertEqual(a["box_lines"][0], m["headline"])
+        self.assertEqual(a["box_lines"][1],
+                         "내 단가 100카: 3개 → +31.88카 (+41.7%) · 골드 10,500 (+30.36카)")
+        self.assertEqual(a["box_lines"][2],
+                         "내 단가 200카: 7개 → +74.38카 (+41.7%) · 골드 24,500 (+30.36카)")
+        self.assertEqual(a["box_lines"][3],
+                         "내 단가 400카: 15개 → +159.38카 (+41.7%) · 골드 52,500 (+30.36카)")
+        # 원본 벽 기준 줄은 그대로 아래에 이어진다
+        self.assertTrue(a["box_lines"][4].startswith("콘크리트 벽"))
+        self.assertEqual(a["banner_lines"][0], "DIV 확정: 2.5D (벽 300개) | 1D=14.45카")
+        self.assertEqual(a["banner_lines"][1], m["headline"])
+
+        # 26.0카 — 정확한 계산 (36.125-26)/26 = 38.94% → 표시 +38.9%
+        a26 = self._rune(26.0)
+        m26 = a26["manual"]
+        self.assertAlmostEqual(m26["profit_per_item"], 10.125, places=4)
+        self.assertAlmostEqual(m26["roi_pct"], 38.94, places=2)
+        self.assertEqual(m26["headline"], "내 단가 26.0카: 개당 +10.13카 (+38.9%)")
+
+        # 별도 순수 함수 evaluate_manual_buy_price(analysis, manual_price) 도 같은 결과
+        base = self._rune(None)
+        ev = mc.evaluate_manual_buy_price(base, 25.5)
+        self.assertEqual(ev["headline"], m["headline"])
+        self.assertEqual(ev["by_budget"][100]["items"], 3)
+        self.assertIsNone(base["manual"])
+
+    def test_ch_to_ch_same_currency_no_rate(self):
+        div = [("84.50:1", 120)]   # 카오스 오브 ← 절사의 징조
+        ch = [("94.50:1", 500)]    # 카오스 오브 ← 절사의 징조
+        a = mc.analyze_maker(div, ch, None, budgets=(1000, 2000),
+                             div_meta=CaptureMeta("카오스 오브", "절사의 징조"),
+                             ch_meta=CaptureMeta("카오스 오브", "절사의 징조"),
+                             manual_buy_price=84.5)
+        self.assertTrue(a["same_currency"])
+        self.assertEqual(a["level"], "ok")
+        m = a["manual"]
+        self.assertTrue(m["ok"])
+        # 환율 없이 순수 차익: 94.5 - 84.5 = 10카
+        self.assertAlmostEqual(m["profit_per_item"], 10.0, places=4)
+        self.assertAlmostEqual(m["roi_pct"], 11.83, places=2)
+        self.assertEqual(m["headline"], "내 단가 84.5카: 개당 +10.00카 (+11.8%)")
+        self.assertIsNone(m["effective_rate_chaos_per_div"])
+        self.assertFalse(any("실질" in n for n in a["notes"]))
+        b1000 = m["by_budget"][1000]
+        self.assertEqual(b1000["items"], 11)                        # floor(1000/84.5)
+        self.assertAlmostEqual(b1000["cost"], 929.5, places=4)
+        self.assertAlmostEqual(b1000["profit_buy"], 110.0, places=4)
+        self.assertAlmostEqual(b1000["roi_pct"], 11.83, places=2)
+        self.assertEqual(b1000["gold_est"], 175_120)                # 기존 옵션과 같은 골드 (11개)
+        self.assertAlmostEqual(b1000["profit_per_10k_gold"], 6.281, places=2)
+        self.assertEqual(m["by_budget"][2000]["items"], 23)
+        self.assertEqual(a["box_lines"][0], m["headline"])
+        self.assertEqual(a["box_lines"][1],
+                         "내 단가 1000카: 11개 → +110.00카 (+11.8%) · 골드 175,120 (+6.28카)")
+
+    def test_deficit_manual_price_red(self):
+        from overlay import tokenize_maker_line
+        # 매도벽 1.67D × 14.45 = 24.13카 < 내 단가 25.5카 → 적자
+        a = self._rune(25.5, ch=[("1.67:1", 300)])
+        m = a["manual"]
+        self.assertTrue(m["ok"])
+        self.assertAlmostEqual(m["sell_in_buy"], 24.1315, places=4)
+        self.assertAlmostEqual(m["profit_per_item"], -1.3685, places=4)
+        self.assertAlmostEqual(m["roi_pct"], -5.37, places=2)
+        self.assertEqual(m["headline"], "내 단가 25.5카: 개당 -1.37카 (-5.4%)")
+        b100 = m["by_budget"][100]
+        self.assertEqual(b100["items"], 3)
+        self.assertAlmostEqual(b100["profit_buy"], -4.1055, places=4)
+        self.assertEqual(b100["gold_est"], 3 * 1500 + int(round(3 * 1.67 * 800)))
+        self.assertLess(b100["profit_per_10k_gold"], 0)
+        toks = tokenize_maker_line(m["headline"])
+        self.assertEqual("".join(t for t, _ in toks), m["headline"])
+        self.assertEqual(toks[0], ("내 단가 25.5카", "main"))
+        self.assertEqual([t for t, g in toks if g == "roi_neg"], ["-1.37카", "-5.4%"])
+
+    def test_invalid_manual_ignored_keeps_auto_behavior(self):
+        base = self._rune(None)
+        for bad in (None, 0, 0.0, -5, -0.01, "", "   ", "abc", "nan", "inf", True):
+            a = self._rune(bad)
+            self.assertIsNone(a["manual"], f"bad={bad!r}")
+            self.assertEqual(a["box_lines"], base["box_lines"], f"bad={bad!r}")
+            self.assertEqual(a["banner_lines"], base["banner_lines"], f"bad={bad!r}")
+            self.assertEqual(a["notes"], base["notes"], f"bad={bad!r}")
+        self.assertEqual(mc.parse_manual_price("25.5"), 25.5)
+        self.assertEqual(mc.parse_manual_price(" 1,025.5 "), 1025.5)
+        self.assertEqual(mc.parse_manual_price("25"), 25.0)
+        for bad in (None, "", " ", "0", "-3", "abc", "nan", "inf", True, 0, -1):
+            self.assertIsNone(mc.parse_manual_price(bad), f"bad={bad!r}")
+        # 기준 결과(내 단가 없음)는 기존과 동일: 박스 0번 줄은 콘크리트 벽 섹션
+        self.assertTrue(base["box_lines"][0].startswith("콘크리트 벽"))
+        self.assertEqual(base["banner_lines"][0], "DIV 확정: 2.5D (벽 300개) | 1D=14.45카")
+        self.assertEqual(base["banner_lines"][1], "100카: 3←100카 (33.33:1, +8.4% / +8.38카 · +0.58D)")
+
+    def test_manual_missing_rate_warns(self):
+        from overlay import tokenize_maker_line
+        a = self._rune(25.5, rate=None)
+        self.assertEqual(a["level"], "warn")
+        m = a["manual"]
+        self.assertFalse(m["ok"])
+        self.assertEqual(m["lines"], ["⚠ 내 단가 25.5카: 1디=카 환율 미확정 — 계산 불가"])
+        self.assertEqual(a["box_lines"][0], m["lines"][0])
+        self.assertEqual(tokenize_maker_line(m["lines"][0])[0][1], "warn")
+
+    def test_overlay_manual_tokens_and_gold_box(self):
+        import overlay
+        a = self._rune(25.5)
+        view = overlay.build_maker_box_view(a)
+        self.assertEqual(view[0], "내 단가 25.5카: 개당 +10.63카 (+41.7%)")
+        for line in view:
+            toks = overlay.tokenize_maker_line(line)
+            self.assertEqual("".join(t for t, _ in toks), line)
+        head_toks = overlay.tokenize_maker_line(view[0])
+        self.assertEqual(head_toks[0], ("내 단가 25.5카", "main"))
+        self.assertIn(("+10.63카", "roi_hi"), head_toks)     # 15%↑ 에메랄드
+        self.assertIn(("+41.7%", "roi_hi"), head_toks)
+        b_toks = overlay.tokenize_maker_line(view[1])
+        self.assertEqual(b_toks[0], ("내 단가 100카", "main"))
+        self.assertIn(("+31.88카", "roi_hi"), b_toks)
+        self.assertIn((" · 골드 10,500 (+30.36카)", "muted"), b_toks)
+        # 골드 강조 박스도 내 단가 기준으로 (벽 기준 숫자와 섞지 않는다)
+        gb = overlay.format_maker_gold_box(a)
+        self.assertEqual(gb["head"], "골드  100카 10,500 (+30.36카)")
+        self.assertEqual(gb["subs"], ["200카 24,500 (+30.36카)", "400카 52,500 (+30.36카)",
+                                        "괄호 = 1만골드당 수익"])
+        # [공유] 레코드에도 내 단가 결과가 실린다
+        rec = mc.build_capture_record(a, item_note="완벽한 철 룬", timestamp="2026-12-30T12:00:00+09:00")
+        self.assertEqual(rec["manual"]["price"], 25.5)
+        self.assertEqual(rec["manual"]["headline"], "내 단가 25.5카: 개당 +10.63카 (+41.7%)")
+        self.assertEqual([e["items"] for e in rec["manual"]["by_budget"]], [3, 7, 15])
+        # 내 단가가 없으면 레코드 manual 은 None (기존과 동일)
+        base_rec = mc.build_capture_record(self._rune(None))
+        self.assertIsNone(base_rec["manual"])
+        json.loads(json.dumps(rec, ensure_ascii=False))   # 직렬화 가능
+
+
 if __name__ == "__main__":
     unittest.main()

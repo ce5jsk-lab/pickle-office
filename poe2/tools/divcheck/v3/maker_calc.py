@@ -655,6 +655,194 @@ def format_beat_line(opt: dict | None, budget: int, top_row: MakerRow, buy_cur: 
     return f"{head} {body})"
 
 
+# ---------------------------------------------------------------------------
+# [낚시] 내 단가 (수동 매수 체결 단가) 재계산 — Tk·OCR 없이 도는 순수 함수
+# ---------------------------------------------------------------------------
+
+def parse_manual_price(raw) -> float | None:
+    """입력칸 값(문자열/숫자) → 0보다 큰 유한한 단가. 비었거나 불량(0·음수·문자)이면 None(자동 모드)."""
+    if isinstance(raw, bool) or raw is None:
+        return None
+    if isinstance(raw, str):
+        s = raw.replace(",", "").strip()
+        if not s:
+            return None
+        try:
+            f = float(s)
+        except ValueError:
+            return None
+    else:
+        try:
+            f = float(raw)
+        except (TypeError, ValueError):
+            return None
+    if not math.isfinite(f) or f <= 0:
+        return None
+    return f
+
+
+def _fmt_signed2(v: float) -> str:
+    """부호 있는 소수 둘째 자리(+10.63 / -1.37) — 10.125 같은 .xx5 를 반올림(사사오입) 처리."""
+    eps = 1e-9 if v >= 0 else -1e-9
+    return f"{v + eps:+.2f}"
+
+
+def evaluate_manual_buy_price(analysis: dict | None, manual_price) -> dict | None:
+    """[낚시] '내 단가' — 실제 매수 체결 단가(1개당 buy_cur)로 다시 계산한 수익.
+
+    - manual_price 가 None·0·음수·비숫자면 None (자동 모드 — 기존 동작 그대로).
+    - 현재 F3 확정 매도단가(analysis['ch']['wall_ch_per_item']) · 환율(rate_chaos_per_div /
+      rate_div_ex / rate_chaos_per_ex) · 고정 골드(fee_item · fee_sell)를 그대로 쓰고,
+      buy_cur 예산 프리셋(analysis['budgets'])마다 floor(budget / 내 단가) 정수 수량의
+      총 수익 · 총 골드 · 1만골드당 수익을 계산한다.
+    - buy_cur == sell_cur 이면 환율 없이 순수 차익, 다르면 기존 환율을 적용하고 실질 환율
+      (1D=XX카)도 notes 에 남긴다.
+
+    반환 dict: ok · price · price_text · buy_cur/sell_cur · buy_unit/sell_unit · sell_price ·
+      sell_in_buy · profit_per_item · roi_pct · headline · lines · by_budget ·
+      effective_rate_chaos_per_div · notes · warnings
+    """
+    price = parse_manual_price(manual_price)
+    if price is None or not isinstance(analysis, dict):
+        return None
+    if analysis.get("level") == "blocked":
+        return None
+    buy_c = analysis.get("buy_cur")
+    sell_c = analysis.get("sell_cur")
+    if buy_c not in BASE_CURRENCY_NAMES or sell_c not in BASE_CURRENCY_NAMES:
+        return None
+    buy_u = _cur_unit(buy_c)
+    sell_u = _cur_unit(sell_c)
+    price_txt = f"{_fmt_price(price)}{buy_u}"
+    ch_info = analysis.get("ch") or {}
+    sell_price = _to_positive_float(ch_info.get("wall_ch_per_item"))
+    rate_r = _to_positive_float(analysis.get("rate_chaos_per_div"))
+    rate_de = _to_positive_float(analysis.get("rate_div_ex"))
+    rate_ce = _to_positive_float(analysis.get("rate_chaos_per_ex"))
+    out: dict = {
+        "ok": False,
+        "price": price,
+        "price_text": price_txt,
+        "buy_cur": buy_c,
+        "sell_cur": sell_c,
+        "buy_unit": buy_u,
+        "sell_unit": sell_u,
+        "sell_price": sell_price,
+        "sell_in_buy": None,
+        "profit_per_item": None,
+        "roi_pct": None,
+        "headline": "",
+        "lines": [],
+        "by_budget": {},
+        "effective_rate_chaos_per_div": None,
+        "notes": [],
+        "warnings": [],
+    }
+    if sell_price is None:
+        msg = f"내 단가 {price_txt}: 매도벽(F3) 미확인 — 계산 불가"
+        out["lines"] = [f"⚠ {msg}"]
+        out["warnings"] = [msg]
+        return out
+    buy_to_sell = exchange_rate(buy_c, sell_c, rate_r, rate_de, rate_ce)
+    if buy_to_sell is None or buy_to_sell <= 0:
+        label = _pair_rate_label(buy_c, sell_c)
+        msg = f"내 단가 {price_txt}: {label} 환율 미확정 — 계산 불가"
+        out["lines"] = [f"⚠ {msg}"]
+        out["warnings"] = [msg]
+        return out
+
+    # 개당 매도 수취를 buy_cur 로 환산 (= sell_price / (1 buy_cur = buy_to_sell sell_cur))
+    sell_in_buy = sell_price / buy_to_sell
+    profit_item = sell_in_buy - price
+    roi = profit_item / price * 100.0
+    headline = f"내 단가 {price_txt}: 개당 {_fmt_signed2(profit_item)}{buy_u} ({roi:+.1f}%)"
+
+    profit_sell_item = sell_price - price * buy_to_sell
+    # DIV 기준 개당 순수익 (기존 옵션과 같은 규칙)
+    profit_div_item = None
+    if buy_c == DIVINE_NAME:
+        profit_div_item = profit_item
+    elif sell_c == DIVINE_NAME:
+        profit_div_item = profit_sell_item
+    else:
+        buy_chaos = exchange_rate(buy_c, CHAOS_NAME, rate_r, rate_de, rate_ce)
+        sell_chaos = exchange_rate(sell_c, CHAOS_NAME, rate_r, rate_de, rate_ce)
+        if buy_chaos is not None and sell_chaos is not None and rate_r is not None:
+            profit_div_item = (sell_price * sell_chaos - price * buy_chaos) / rate_r
+
+    fee_item = analysis.get("fee_item")
+    fee_sell = analysis.get("fee_sell")
+
+    def _budget_line(bi: int, n: int, p_buy: float, p_roi: float, gold: int | None,
+                     p10k: float | None) -> str:
+        seg = f"내 단가 {bi}{buy_u}: {n}개 → {_fmt_signed2(p_buy)}{buy_u} ({p_roi:+.1f}%)"
+        if gold is not None:
+            seg += f" · 골드 {gold:,}"
+            if p10k is not None:
+                seg += f" ({_fmt_signed2(p10k)}{buy_u})"
+        return seg
+
+    lines = [headline]
+    by_budget: dict = {}
+    for b in analysis.get("budgets") or []:
+        try:
+            bi = int(b)
+        except (TypeError, ValueError):
+            continue
+        if bi <= 0:
+            continue
+        n = int(math.floor(bi / price + 1e-9))
+        if n < 1:
+            by_budget[bi] = None
+            lines.append(f"내 단가 {bi}{buy_u}: 불가(예산 부족)")
+            continue
+        cost = n * price
+        p_buy = n * profit_item
+        p_roi = p_buy / cost * 100.0
+        gold_est = None
+        p10k = None
+        if fee_item is not None and fee_sell is not None:
+            gold_est = int(round(n * fee_item + n * sell_price * fee_sell))
+            if gold_est > 0:
+                p10k = p_buy / gold_est * 10000.0
+        entry = {
+            "budget": bi,
+            "budget_unit": buy_u,
+            "items": n,
+            "cost": round(cost, 4),
+            "revenue_buy": round(n * sell_in_buy, 4),
+            "profit_buy": round(p_buy, 4),
+            "profit_sell": round(n * profit_sell_item, 4),
+            "profit_div": round(n * profit_div_item, 4) if profit_div_item is not None else None,
+            "roi_pct": round(p_roi, 2),
+            "gold_est": gold_est,
+            "profit_per_10k_gold": round(p10k, 3) if p10k is not None else None,
+        }
+        entry["line"] = _budget_line(bi, n, p_buy, p_roi, gold_est, p10k)
+        by_budget[bi] = entry
+        lines.append(entry["line"])
+
+    # 실질 환율 (DIV↔CH 경로만 · 내 단가 기준 손익분기 환율)
+    if {buy_c, sell_c} == {DIVINE_NAME, CHAOS_NAME}:
+        eff = (price / sell_price) if buy_c == CHAOS_NAME else (sell_price / price)
+        out["effective_rate_chaos_per_div"] = round(eff, 4)
+        if rate_r is not None:
+            out["notes"].append(f"내 단가 기준 실질 1D={eff:.2f}카 (시장 {rate_r:.2f}카)")
+        else:
+            out["notes"].append(f"내 단가 기준 실질 1D={eff:.2f}카")
+
+    out.update({
+        "ok": True,
+        "sell_in_buy": round(sell_in_buy, 4),
+        "profit_per_item": round(profit_item, 4),
+        "roi_pct": round(roi, 2),
+        "headline": headline,
+        "lines": lines,
+        "by_budget": by_budget,
+    })
+    return out
+
+
 def _has_negative_roi(by_budget: dict, b_list: list[int]) -> bool:
     for b in b_list:
         ob = by_budget.get(b)
@@ -718,6 +906,7 @@ def analyze_maker(
     sell_cur: str | None = None,
     rate_div_ex: float | None = None,
     rate_chaos_per_ex: float | None = None,
+    manual_buy_price: float | str | None = None,
 ) -> dict:
     """[낚시] 분석 전체. 어떤 입력에도 예외를 던지지 않고 level/ok/warnings 로 상태를 알린다.
 
@@ -736,6 +925,10 @@ def analyze_maker(
       gold_est = items×fee(item) + (items×매도단가)×fee(sell_cur).
     - level: 'ok' (F2 후보 벽·F3 벽·필요 환율 모두 있음) | 'warn' (일부 누락, 부분 결과)
            | 'blocked' (F2 호가 없음·캡처 방향/화폐/품목 오류 — 계산 불가)
+    - manual_buy_price: '내 단가' — 실제 매수 체결 단가(1개당 buy_cur). >0 이면 그 단가로
+      개당 순익·수익률·예산별 체결 수량/총 수익/총 골드/1만골드당 수익을 다시 계산해
+      result['manual'] 에 담고, 그 줄을 box_lines·banner_lines 맨 위(배너 첫줄 다음)에 끼워 넣는다.
+      None·0·음수·비숫자면 기존 결과와 100% 동일(manual=None).
     """
     rate = _to_positive_float(rate_chaos_per_div)
     rate_de = _to_positive_float(rate_div_ex)
@@ -1017,7 +1210,7 @@ def analyze_maker(
     else:
         level, ok = "ok", True
 
-    return {
+    result = {
         "ok": ok,
         "level": level,
         "mode": "maker",
@@ -1067,7 +1260,22 @@ def analyze_maker(
         "gold_note": gold_note,
         "banner_lines": banner,
         "box_lines": box_lines,
+        "fee_item": fee_item,
+        "fee_sell": fee_sell,
+        "manual": None,
     }
+    # ---- 내 단가(수동 매수 체결 단가) 재계산 ----
+    manual = evaluate_manual_buy_price(result, manual_buy_price)
+    if manual is not None:
+        result["manual"] = manual
+        mlines = [str(x) for x in (manual.get("lines") or [])]
+        if mlines:
+            result["box_lines"] = mlines + list(result["box_lines"])
+            blines = list(result["banner_lines"])
+            result["banner_lines"] = ([blines[0]] + mlines + blines[1:]) if blines else mlines
+        if manual.get("notes"):
+            result["notes"] = list(result["notes"]) + list(manual["notes"])
+    return result
 
 
 def _blocked_result(msg: str, *, rate, budgets, item_note, div_rows, ch_rows,
@@ -1133,6 +1341,9 @@ def _blocked_result(msg: str, *, rate, budgets, item_note, div_rows, ch_rows,
         "gold_note": None,
         "banner_lines": [f"⚠ {msg}"],
         "box_lines": [],
+        "fee_item": None,
+        "fee_sell": None,
+        "manual": None,
     }
 
 
@@ -1193,6 +1404,23 @@ def build_capture_record(analysis: dict | None, item_note: str | None = None,
             "options": [_record_option(o) for o in (bt.get("options") or []) if isinstance(o, dict)],
         }
     note = item_note if item_note is not None else (a.get("item_note") or "")
+    manual = a.get("manual")
+    manual_rec = None
+    if isinstance(manual, dict) and manual.get("ok"):
+        manual_rec = {
+            "price": manual.get("price"),
+            "buy_unit": manual.get("buy_unit"),
+            "sell_in_buy": manual.get("sell_in_buy"),
+            "profit_per_item": manual.get("profit_per_item"),
+            "roi_pct": manual.get("roi_pct"),
+            "headline": manual.get("headline"),
+            "effective_rate_chaos_per_div": manual.get("effective_rate_chaos_per_div"),
+            "by_budget": [
+                {k: e.get(k) for k in ("budget", "items", "cost", "profit_buy", "roi_pct",
+                                       "gold_est", "profit_per_10k_gold")}
+                for e in (manual.get("by_budget") or {}).values() if isinstance(e, dict)
+            ],
+        }
     return {
         "timestamp": timestamp or kst_iso_now(),
         "mode": "maker",
@@ -1217,6 +1445,7 @@ def build_capture_record(analysis: dict | None, item_note: str | None = None,
         },
         "recommendations": walls,
         "beat_top": beat_rec,
+        "manual": manual_rec,
         "banner_lines": a.get("banner_lines") or [],
         "warnings": a.get("warnings") or [],
     }

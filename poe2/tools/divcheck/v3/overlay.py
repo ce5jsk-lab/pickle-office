@@ -724,6 +724,22 @@ def format_maker_gold_box(analysis: dict | None) -> dict | None:
     if not isinstance(analysis, dict):
         return None
     note = analysis.get("gold_note")
+    # [낚시] 내 단가(수동)가 유효하면 골드 박스도 내 단가 기준으로 — 벽 기준 숫자와 섞지 않는다
+    manual = analysis.get("manual")
+    if isinstance(manual, dict) and manual.get("ok"):
+        mrows: list[str] = []
+        for ent in (manual.get("by_budget") or {}).values():
+            if not isinstance(ent, dict) or ent.get("gold_est") is None:
+                continue
+            u = ent.get("budget_unit") or manual.get("buy_unit") or "D"
+            p10k = ent.get("profit_per_10k_gold")
+            mrows.append(f"{ent['budget']}{u} {ent['gold_est']:,}"
+                         + (f" ({p10k:+.2f}{u})" if p10k is not None else ""))
+        if mrows:
+            return {"kind": "fees", "head": f"골드  {mrows[0]}",
+                    "subs": mrows[1:] + ["괄호 = 1만골드당 수익"]}
+        if not str(note or "").startswith("환전 골드 미확인"):
+            return None
     if not note:
         return None
     if str(note).startswith("환전 골드 미확인"):
@@ -808,6 +824,14 @@ _MAKER_BEAT_DEFICIT_RE = re.compile(
     r"^(?P<prefix>1위\([^)]*\)\s*제치면\s*적자\()(?P<roi>[+-]?\d+(?:\.\d+)?)%\)\s+(?P<core>.*)$")
 _MAKER_BEAT_PREFIX_RE = re.compile(r"^(?P<prefix>1위\([^)]*\)\s*제치기)\s+(?P<core>.*)$")
 _MAKER_NEXT_PREFIX_RE = re.compile(r"^(?P<prefix>다음 벽\s+\S+)\s*·\s*(?P<core>.*)$")
+# [낚시] 내 단가 줄 — '내 단가 25.5카: 개당 +10.63카 (+41.7%)' ·
+#   '내 단가 100카: 3개 → +31.88카 (+41.7%) · 골드 10,500 (+30.36카)'
+_MANUAL_HEAD_RE = re.compile(
+    r"^(?P<label>내 단가 [^:]+)(?P<sep>: 개당 )(?P<profit>[+-]\d+(?:\.\d+)?\S*) "
+    r"\((?P<roi>[+-]\d+(?:\.\d+)?)%\)$")
+_MANUAL_BUDGET_RE = re.compile(
+    r"^(?P<label>내 단가 [^:]+)(?P<sep>: \d+개 → )(?P<profit>[+-]\d+(?:\.\d+)?\S*) "
+    r"\((?P<roi>[+-]\d+(?:\.\d+)?)%\)(?P<rest>.*)$")
 
 
 def _maker_core_tokens(core: str, head_tag: str = "main") -> list[tuple[str, str]]:
@@ -846,6 +870,26 @@ def tokenize_maker_line(line: str) -> list[tuple[str, str]]:
         return [(s, "warn")]
     if s == MAKER_SAME_LINE:
         return [(s, "same")]
+    if s.startswith("내 단가 "):
+        m = _MANUAL_HEAD_RE.match(s)
+        if m:
+            rtag = roi_tag(float(m.group("roi")))
+            return [(m.group("label"), "main"), (m.group("sep"), "muted"),
+                    (m.group("profit"), rtag), (" (", "muted"),
+                    (f"{m.group('roi')}%", rtag), (")", "muted")]
+        m = _MANUAL_BUDGET_RE.match(s)
+        if m:
+            rtag = roi_tag(float(m.group("roi")))
+            toks: list[tuple[str, str]] = [
+                (m.group("label"), "main"), (m.group("sep"), "main"),
+                (m.group("profit"), rtag), (" (", "muted"),
+                (f"{m.group('roi')}%", rtag), (")", "muted"),
+            ]
+            if m.group("rest"):
+                toks.append((m.group("rest"), "muted"))
+            return toks
+        if ": 불가" in s:
+            return [(s, "muted")]
     if s.startswith("콘크리트 벽"):
         return [(s, "section")]
     m = _MAKER_NEXT_PREFIX_RE.match(s)
@@ -1122,6 +1166,8 @@ def main() -> None:
         "ch_meta": None,
         "ch_inverted": False,   # [낚시] F3 창이 '템 ← 화폐' 역방향인지
         "maker_analysis": None,
+        "manual_buy_price": None,   # [낚시] 내 단가(수동 매수 체결 단가) — 메모리 1회성
+        "div_item_name": "",        # [낚시] 직전 F2 품목명 — 품목이 바뀌면 내 단가 자동 초기화
         "share_busy": False,
         "share_status": "",
         "captured_at": None,
@@ -1191,6 +1237,21 @@ def main() -> None:
     note_entry = tk.Entry(maker_row, textvariable=note_var, font=font_sm, bg="#1f2937", fg=FG,
                           insertbackground=FG, relief="flat", width=16)
     note_entry.pack(side="left", padx=(6, 0))
+    # [낚시] 내 단가 — 실제 매수 체결 단가를 넣으면 그 단가로 즉시 재계산 (F8 편집 모드에서 입력)
+    manual_row = tk.Frame(maker_bar, bg=BG)
+    manual_row.pack(fill="x", pady=(2, 0))
+    manual_lbl = tk.Label(manual_row, text="내 단가", font=font_sm, bg=BG, fg=DETAIL_FG)
+    manual_lbl.pack(side="left")
+    manual_var = tk.StringVar(value="")
+    manual_entry = tk.Entry(manual_row, textvariable=manual_var, font=font_sm, bg="#1f2937", fg=FG,
+                            insertbackground=FG, relief="flat", width=8)
+    manual_entry.pack(side="left", padx=(6, 0))
+    manual_clear_btn = tk.Button(manual_row, text="X", font=font_sm, bg="#1f2937", fg=DETAIL_FG,
+                                 activebackground="#334155", activeforeground=FG,
+                                 relief="flat", bd=0, padx=5, cursor="hand2")
+    manual_clear_btn.pack(side="left", padx=(4, 0))
+    manual_hint = tk.Label(manual_row, text="(F8 입력)", font=font_sm, bg=BG, fg=MUTED)
+    manual_hint.pack(side="left", padx=(4, 0))
     share_lbl = tk.Label(maker_bar, text="", font=font_sm, bg=BG, fg=DETAIL_FG, anchor="w",
                          justify="left", wraplength=wrap_body)
 
@@ -1225,7 +1286,7 @@ def main() -> None:
         w.bind("<B1-Motion>", on_drag)
         w.bind("<ButtonRelease-1>", on_release)
     for w in (root, content, header, dot, ttl_col, title, profit_lbl, footer, age_lbl,
-              body, rate_lbl, note_lbl, share_lbl):
+              body, rate_lbl, note_lbl, share_lbl, manual_lbl, manual_hint):
         bind_drag(w)
 
     scroll_state = {"content_h": 0, "view_h": 0}
@@ -1712,6 +1773,7 @@ def main() -> None:
             ch_meta=state.get("ch_meta"),
             rate_div_ex=rate_div_ex,
             rate_chaos_per_ex=rate_chaos_ex,
+            manual_buy_price=state.get("manual_buy_price"),
         )
         _render_maker(analysis)
         return analysis
@@ -1719,6 +1781,38 @@ def main() -> None:
     def _recompute_maker_if_ready() -> None:
         if state.get("mode") == "maker" and state.get("div_rows") and state.get("ch_rows"):
             _compute_maker()
+
+    def _apply_manual_entry() -> None:
+        """[낚시] 내 단가 입력칸 적용 — <Return>/<FocusOut> 에서 즉시 재계산. 비거나 불량이면 자동 모드."""
+        raw = (manual_var.get() or "").strip()
+        val = maker_calc.parse_manual_price(raw)
+        prev = state.get("manual_buy_price")
+        if raw and val is None:
+            # 0·음수·문자가 섞이면 자동 모드로 두고 안내 (입력값은 남겨 고칠 수 있게)
+            if prev is not None:
+                state["manual_buy_price"] = None
+                _recompute_maker_if_ready()
+            _share_status("⚠ 내 단가는 0보다 큰 숫자로 입력해 주세요", "#ef4444")
+            return
+        if prev == val:
+            return
+        state["manual_buy_price"] = val
+        if str(state.get("share_status") or "").startswith("⚠ 내 단가"):
+            _share_status("")
+        _recompute_maker_if_ready()
+
+    def _clear_manual_price(*_args) -> None:
+        """[낚시] X 버튼 — 내 단가를 비우고 즉시 자동 모드로 복귀."""
+        manual_var.set("")
+        if str(state.get("share_status") or "").startswith("⚠ 내 단가"):
+            _share_status("")
+        if state.get("manual_buy_price") is not None:
+            state["manual_buy_price"] = None
+            _recompute_maker_if_ready()
+
+    manual_entry.bind("<Return>", lambda _e: _apply_manual_entry())
+    manual_entry.bind("<FocusOut>", lambda _e: _apply_manual_entry())
+    manual_clear_btn.config(command=_clear_manual_price)
 
     def render(result: dict) -> None:
         color = LEVEL_COLORS.get(result["level"], MUTED)
@@ -1796,6 +1890,8 @@ def main() -> None:
         state["ch_meta"] = None
         state["ch_inverted"] = False
         state["maker_analysis"] = None
+        state["manual_buy_price"] = None
+        state["div_item_name"] = ""
         state["share_status"] = ""
         state["captured_at"] = None
         dot.config(fg=LEVEL_COLORS["idle"])
@@ -1804,6 +1900,7 @@ def main() -> None:
         body.config(text=_idle_body(), fg=DETAIL_FG)
         _set_share_text("")
         note_var.set("")
+        manual_var.set("")
         render_order_box(None)
         render_gold_box(None)
         fit_window()
@@ -1979,6 +2076,13 @@ def main() -> None:
             fit_window()
             return
         if kind == "div":
+            # 품목이 바뀐 F2 새 캡처면 내 단가(메모리 1회성)를 자동 초기화
+            prev_item = state.get("div_item_name") or ""
+            new_item = maker_item_name(meta)
+            if prev_item and new_item and prev_item.strip() != new_item.strip():
+                manual_var.set("")
+                state["manual_buy_price"] = None
+            state["div_item_name"] = new_item
             state["div_rows"] = rows
             state["div_meta"] = meta
             state["div_inverted"] = bool(inverted)
