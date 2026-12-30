@@ -1032,5 +1032,111 @@ class TestBeatCurrentTop(unittest.TestCase):
         self.assertNotIn("\n", line)
 
 
+class TestMakerBoxColorHierarchy(unittest.TestCase):
+    """[낚시] 액션 박스 색상 계층 — roi_color · tokenize_maker_line · build_maker_box_view (Tk 없이)."""
+
+    def test_roi_color_thresholds(self):
+        from overlay import roi_color
+        self.assertEqual(roi_color(15.0), "#34D399")
+        self.assertEqual(roi_color(99.9), "#34D399")
+        self.assertEqual(roi_color(14.99), "#A3E635")
+        self.assertEqual(roi_color(5.0), "#A3E635")
+        self.assertEqual(roi_color(4.99), "#CBD5E1")
+        self.assertEqual(roi_color(0.0), "#CBD5E1")
+        self.assertEqual(roi_color(-0.01), "#F87171")
+        self.assertEqual(roi_color(None), "#94A3B8")      # 수익률 미상 → 보조 회색
+
+    def test_tokenize_budget_line_colors(self):
+        from overlay import tokenize_maker_line
+        line = "5D: 24←5D (4.80:1, +39.9% / +1.99D)"
+        toks = tokenize_maker_line(line)
+        self.assertEqual("".join(t for t, _ in toks), line)
+        self.assertEqual(toks[0], ("5D: 24←5D", "main"))   # 예산+주문 = 흰색 굵게
+        self.assertIn((" (", "muted"), toks)
+        self.assertIn(("4.80:1", "muted"), toks)         # 비율 = 연회색
+        self.assertIn(("+39.9%", "roi_hi"), toks)        # 15%↑ 에메랄드
+        self.assertIn(("+1.99D", "roi_hi"), toks)
+
+    def test_tokenize_ch_profit_tail_muted_div_extra(self):
+        from overlay import tokenize_maker_line
+        line = "100카: 7←100카 (14.29:1, +2.9% / +2.90카 · +0.20D)"
+        toks = tokenize_maker_line(line)
+        self.assertEqual("".join(t for t, _ in toks), line)
+        self.assertEqual(toks[0], ("100카: 7←100카", "main"))
+        self.assertIn(("+2.9%", "roi_low"), toks)        # 0~5% 차분한 회백
+        self.assertIn(("+2.90카", "roi_low"), toks)      # 핵심 수익 숫자
+        self.assertIn((" · +0.20D", "muted"), toks)      # D 병기 꼬리는 연회색
+
+    def test_tokenize_next_wall_and_deficit_beat(self):
+        from overlay import tokenize_maker_line
+        nxt = "다음 벽 1:5.5 · 5D: 27←5D (5.40:1, +57.3% / +2.87D)"
+        toks = tokenize_maker_line(nxt)
+        self.assertEqual("".join(t for t, _ in toks), nxt)
+        self.assertEqual(toks[:2], [("다음 벽 1:5.5", "muted"), (" · ", "muted")])
+        self.assertIn(("5.40:1", "muted"), toks)
+        self.assertIn(("+57.3%", "roi_hi"), toks)
+        self.assertIn(("+2.87D", "roi_hi"), toks)
+
+        d = "1위(0.91D) 제치면 적자(-7.8%) 5D: 5개←5D (1.00:1, -7.8% / -0.39D)"
+        toks = tokenize_maker_line(d)
+        self.assertEqual("".join(t for t, _ in toks), d)
+        self.assertEqual(toks[0], ("1위(0.91D) 제치면 적자(", "deficit"))
+        self.assertEqual([t for t, g in toks if g == "roi_neg"], ["-7.8%", "-7.8%", "-0.39D"])
+        self.assertIn(("5D: 5개←5D", "main"), toks)
+
+    def test_tokenize_plain_and_warn_lines(self):
+        from overlay import tokenize_maker_line
+        self.assertEqual(tokenize_maker_line("5D: —"), [("5D: —", "main")])
+        self.assertEqual(tokenize_maker_line("⚠ 환율 미확정"), [("⚠ 환율 미확정", "warn")])
+        self.assertEqual(tokenize_maker_line(""), [])
+
+    def test_build_box_view_compresses_identical_beat_top(self):
+        import overlay
+        a = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE)
+        self.assertTrue(a["beat_top"]["matches_primary"])
+        banner_before, box_before = list(a["banner_lines"]), list(a["box_lines"])
+        view = overlay.build_maker_box_view(a)
+        # 긴 반복 줄은 짧은 민트 확인 한 줄로 압축
+        self.assertEqual(view[-1], overlay.MAKER_SAME_LINE)
+        self.assertFalse(any(l.startswith("1위(") for l in view))
+        self.assertEqual(view[:-1], box_before[:-1])
+        self.assertIn("5D: 24←5D (4.80:1, +39.9% / +1.99D)", view)
+        # maker_calc 원본 banner_lines·box_lines 는 불변
+        self.assertEqual(a["banner_lines"], banner_before)
+        self.assertEqual(a["box_lines"], box_before)
+        self.assertIn("1위(0.2D) 제치기 = 콘크리트 벽 1:5 앞:", box_before[-1])
+        # 확인 줄은 민트 한 색으로 토큰화
+        self.assertEqual(overlay.tokenize_maker_line(view[-1]),
+                         [(overlay.MAKER_SAME_LINE, "same")])
+        self.assertEqual(overlay.MAKER_TEXT_TAG_STYLE["same"][0], "#5EEAD4")
+        # 모든 표시 줄은 토큰을 이어 붙이면 원문 그대로
+        for line in view:
+            self.assertEqual("".join(t for t, _ in overlay.tokenize_maker_line(line)), line)
+
+    def test_build_box_view_keeps_beat_lines_when_different(self):
+        import overlay
+        a = mc.analyze_maker(KOMAKI_DIV, KOMAKI_CH, KOMAKI_RATE)
+        self.assertFalse(a["beat_top"]["matches_primary"])
+        view = overlay.build_maker_box_view(a)
+        self.assertNotIn(overlay.MAKER_SAME_LINE, view)
+        beats = [l for l in view if l.startswith("1위(")]
+        self.assertEqual(beats, [l for l in a["box_lines"] if l.startswith("1위(")])
+        self.assertTrue(beats)
+        for line in view:
+            toks = overlay.tokenize_maker_line(line)
+            self.assertEqual("".join(t for t, _ in toks), line)
+            if "제치면 적자" in line:
+                self.assertIn("roi_neg", [g for _, g in toks])
+
+    def test_build_box_view_victory_per_budget_beat_lines_stay(self):
+        import overlay
+        a = mc.analyze_maker(VICTORY_FATE_DIV, VICTORY_FATE_CH, VICTORY_FATE_RATE)
+        view = overlay.build_maker_box_view(a)
+        beats = [l for l in view if l.startswith("1위(")]
+        self.assertEqual(len(beats), len(a["budgets"]))
+        self.assertIn("roi_hi", [g for _, g in overlay.tokenize_maker_line(beats[0])])
+        self.assertEqual(overlay.build_maker_box_view(None), [])
+
+
 if __name__ == "__main__":
     unittest.main()

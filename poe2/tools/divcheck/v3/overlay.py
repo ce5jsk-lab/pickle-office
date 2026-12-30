@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import threading
 import time
@@ -546,6 +547,154 @@ def format_maker_gold_box(analysis: dict | None) -> dict | None:
         return None
     return {"kind": "fees", "head": f"골드  {rows[0]}",
             "subs": rows[1:] + ["괄호 = 1만골드당 수익"]}
+
+
+# ---------------------------------------------------------------------------
+# [낚시] 액션 박스 색상 계층 — Tk 없이 동작하는 순수 함수 (렌더링·테스트 공용)
+# ---------------------------------------------------------------------------
+MAKER_FG_MAIN = "#F8FAFC"      # 예산 + 입력 주문 (밝은 흰색 · 굵게)
+MAKER_FG_MUTED = "#94A3B8"     # 비율·괄호 보조 (연한 회색)
+MAKER_FG_ROI_HI = "#34D399"    # roi >= 15%       선명한 에메랄드 · 굵게
+MAKER_FG_ROI_MID = "#A3E635"   # 5% <= roi < 15%  밝은 라임 · 굵게
+MAKER_FG_ROI_LOW = "#CBD5E1"   # 0% <= roi < 5%   차분한 회백
+MAKER_FG_ROI_NEG = "#F87171"   # roi < 0%         선명한 코랄 레드 · 굵게
+MAKER_FG_SAME = "#5EEAD4"      # 1위 = 콘크리트 벽 동일 안내 (민트)
+MAKER_FG_SECTION = "#CBD5E1"   # '콘크리트 벽 ... 앞' 섹션 라벨
+MAKER_FG_WARN = "#FBBF24"      # ⚠ 경고 · 적자 라벨
+MAKER_SAME_LINE = "✓ 1위 = 콘크리트 벽과 동일 (위 숫자 그대로 입력)"
+
+# 태그 → (전경색, 글꼴 키). 글꼴 키: action_bold | action | body | body_bold
+MAKER_TEXT_TAG_STYLE: dict[str, tuple[str, str]] = {
+    "main": (MAKER_FG_MAIN, "action_bold"),
+    "muted": (MAKER_FG_MUTED, "action"),
+    "roi_hi": (MAKER_FG_ROI_HI, "action_bold"),
+    "roi_mid": (MAKER_FG_ROI_MID, "action_bold"),
+    "roi_low": (MAKER_FG_ROI_LOW, "action"),
+    "roi_neg": (MAKER_FG_ROI_NEG, "action_bold"),
+    "same": (MAKER_FG_SAME, "action_bold"),
+    "section": (MAKER_FG_SECTION, "body"),
+    "warn": (MAKER_FG_WARN, "body_bold"),
+    "deficit": (MAKER_FG_WARN, "action_bold"),
+}
+
+
+def roi_tag(roi_pct: float | None) -> str:
+    """수익률(%) → 색상 태그. None·숫자가 아니면 'muted'(보조 회색)."""
+    try:
+        v = float(roi_pct)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return "muted"
+    if v != v:          # NaN
+        return "muted"
+    if v >= 15.0:
+        return "roi_hi"
+    if v >= 5.0:
+        return "roi_mid"
+    if v >= 0.0:
+        return "roi_low"
+    return "roi_neg"
+
+
+def roi_color(roi_pct: float | None) -> str:
+    """수익률 구간별 인라인 글자색 — 15%↑ 에메랄드 · 5%↑ 라임 · 0%↑ 회백 · 적자 코랄 레드."""
+    return MAKER_TEXT_TAG_STYLE[roi_tag(roi_pct)][0]
+
+
+# '(4.80:1, +39.9% / +1.99D · +0.20D)' 괄호 안 한 조각
+_MAKER_INNER_RE = re.compile(
+    r"^(?P<ratio>[^,]+?)"
+    r"(?:,\s*(?P<roi>[+-]?\d+(?:\.\d+)?)%(?:\s*/\s*(?P<profit>[+-]?\d+(?:\.\d+)?\S*))?)?"
+    r"(?:\s*·\s*(?P<extra>.+))?$"
+)
+_MAKER_BEAT_DEFICIT_RE = re.compile(
+    r"^(?P<prefix>1위\([^)]*\)\s*제치면\s*적자\()(?P<roi>[+-]?\d+(?:\.\d+)?)%\)\s+(?P<core>.*)$")
+_MAKER_BEAT_PREFIX_RE = re.compile(r"^(?P<prefix>1위\([^)]*\)\s*제치기)\s+(?P<core>.*)$")
+_MAKER_NEXT_PREFIX_RE = re.compile(r"^(?P<prefix>다음 벽\s+\S+)\s*·\s*(?P<core>.*)$")
+
+
+def _maker_core_tokens(core: str, head_tag: str = "main") -> list[tuple[str, str]]:
+    """'5D: 24←5D (4.80:1, +39.9% / +1.99D)' 한 조각 → (텍스트, 태그) 토큰 목록."""
+    idx = core.rfind(" (")
+    if idx > 0 and core.endswith(")"):
+        inner = core[idx + 2:-1]
+        m = _MAKER_INNER_RE.match(inner)
+        if m:
+            out: list[tuple[str, str]] = [
+                (core[:idx], head_tag), (" (", "muted"), (m.group("ratio"), "muted"),
+            ]
+            if m.group("roi") is not None:
+                rtag = roi_tag(float(m.group("roi")))
+                out.append((", ", "muted"))
+                out.append((f"{m.group('roi')}%", rtag))
+                if m.group("profit") is not None:
+                    out.append((" / ", "muted"))
+                    out.append((m.group("profit"), rtag))
+            if m.group("extra") is not None:
+                out.append((" · " + m.group("extra"), "muted"))
+            out.append((")", "muted"))
+            return out
+    return [(core, head_tag)]
+
+
+def tokenize_maker_line(line: str) -> list[tuple[str, str]]:
+    """[낚시] 액션 박스 한 줄을 색상 태그가 붙은 토큰으로 분리한다.
+
+    토큰 텍스트를 그대로 이어 붙이면 원문 한 줄과 같다(렌더링은 tk.Text 태그로 색을 입힌다).
+    """
+    s = str(line)
+    if not s:
+        return []
+    if s.startswith("⚠"):
+        return [(s, "warn")]
+    if s == MAKER_SAME_LINE:
+        return [(s, "same")]
+    if s.startswith("콘크리트 벽"):
+        return [(s, "section")]
+    m = _MAKER_NEXT_PREFIX_RE.match(s)
+    if m:
+        return [(m.group("prefix"), "muted"), (" · ", "muted")] + _maker_core_tokens(m.group("core"))
+    m = _MAKER_BEAT_DEFICIT_RE.match(s)
+    if m:
+        return [(m.group("prefix"), "deficit"),
+                (f"{m.group('roi')}%", roi_tag(float(m.group("roi")))),
+                (") ", "deficit")] + _maker_core_tokens(m.group("core"))
+    if s.startswith("1위(") and " 제치기 = " in s:
+        # (방어) 압축 전 '제치기 = 콘크리트 벽' 반복 줄이 들어와도 같은 규칙으로 색을 입힌다
+        head, sep, rest = s.partition(" 앞: ")
+        toks: list[tuple[str, str]] = [(head + sep, "muted")] if sep else []
+        for i, seg in enumerate((rest if sep else s).split(" · ")):
+            if i:
+                toks.append((" · ", "muted"))
+            toks.extend(_maker_core_tokens(seg))
+        return toks
+    m = _MAKER_BEAT_PREFIX_RE.match(s)
+    if m:
+        return [(m.group("prefix") + " ", "muted")] + _maker_core_tokens(m.group("core"))
+    return _maker_core_tokens(s)
+
+
+def build_maker_box_view(analysis: dict | None) -> list[str]:
+    """[낚시] 액션 박스에 실제로 그릴 줄 목록.
+
+    - 1위 제치기 줄이 '콘크리트 벽 앞' 예산 행과 완전히 같으면(matches_primary)
+      긴 반복 줄 대신 짧은 확인 한 줄(MAKER_SAME_LINE)로 접는다.
+    - 적자 경고가 붙은 제치기 줄은 접지 않는다(빨간 수익률 강조가 살아 있게).
+    - maker_calc 의 banner_lines·box_lines 원본은 건드리지 않는다(불변).
+    """
+    if not isinstance(analysis, dict):
+        return []
+    raw = analysis.get("box_lines")
+    if raw is None:
+        raw = (analysis.get("banner_lines") or [])[1:]
+    lines = [str(x) for x in raw]
+    beats = [l for l in lines if l.startswith("1위(")]
+    if not beats:
+        return lines
+    head = [l for l in lines if not l.startswith("1위(")]
+    bt = analysis.get("beat_top") or {}
+    if isinstance(bt, dict) and bt.get("matches_primary") and not any("적자" in l for l in beats):
+        return head + [MAKER_SAME_LINE]
+    return head + beats
 
 
 def format_order_box(result: dict | None) -> dict:
@@ -1180,35 +1329,59 @@ def main() -> None:
             lines.append(state["share_status"])
         return "\n".join(lines) or "낚시 대기"
 
-    def _render_maker_box(lines: list[str], color: str) -> None:
+    def _render_maker_box(lines: list[str], color: str):
+        """[낚시] 액션 박스 — 줄마다 색·굵기를 나눈 read-only tk.Text 한 판.
+
+        lines 는 build_maker_box_view() 결과(압축된 확인 줄 포함). 각 줄은 tokenize_maker_line()
+        으로 (텍스트, 태그) 토큰이 되고 태그별 전경색·글꼴은 MAKER_TEXT_TAG_STYLE 을 따른다.
+        """
         for ch in box.winfo_children():
             ch.destroy()
         if not lines:
             box.pack_forget()
             return
-        box.config(bg="#1e293b", highlightbackground=color, highlightthickness=1)
-        inner = tk.Frame(box, bg="#1e293b")
+        box_bg = "#1e293b"
+        box.config(bg=box_bg, highlightbackground=color, highlightthickness=1)
+        inner = tk.Frame(box, bg=box_bg)
         inner.pack(fill="x", padx=8, pady=5)
-        wrap = max(120, int(settings["window_w"]) - 20 - 16 - 4)
-        for line in lines:
-            is_warn = line.startswith("⚠")
-            is_section = (not is_warn) and (line.startswith("콘크리트 벽") or line.startswith("다음 벽"))
-            is_deficit = "제치면 적자(" in line
-            if is_warn:
-                fnt, fg = (fam, _fs["body"], "bold"), "#fbbf24"
-            elif is_section:
-                fnt, fg = font_body, DETAIL_FG
-            elif is_deficit:
-                fnt, fg = font_act, "#fbbf24"
-            else:
-                fnt, fg = font_act, "#fde047"
-            lbl = tk.Label(inner, text=line, font=fnt, bg="#1e293b", fg=fg,
-                           anchor="w", justify="left", wraplength=wrap)
-            lbl.pack(fill="x")
-            bind_drag(lbl)
+        tag_fonts = {
+            "action_bold": font_act,
+            "action": (fam, _fs["action"]),
+            "body": font_body,
+            "body_bold": (fam, _fs["body"], "bold"),
+        }
+        txt = tk.Text(inner, bg=box_bg, fg=MAKER_FG_MAIN, font=font_act,
+                      bd=0, highlightthickness=0, padx=0, pady=0,
+                      width=1, height=max(1, len(lines)), wrap="word", cursor="arrow", takefocus=0,
+                      spacing1=1, spacing3=1, insertwidth=0,
+                      selectbackground=box_bg, selectforeground=MAKER_FG_MAIN)
+        for tag, (fg, fkey) in MAKER_TEXT_TAG_STYLE.items():
+            txt.tag_configure(tag, foreground=fg, font=tag_fonts[fkey])
+        for i, line in enumerate(lines):
+            if i:
+                txt.insert("end", "\n")
+            for chunk, tag in tokenize_maker_line(line):
+                txt.insert("end", chunk, tag)
+        txt.config(state="disabled")
+        txt.pack(fill="x")
+        bind_drag(txt)
+        txt.bind("<MouseWheel>", on_wheel)
         if not box.winfo_manager():
             anchor = maker_bar if maker_bar.winfo_manager() else body
             box.pack(fill="x", padx=10, pady=(2, 4), before=anchor)
+        return txt
+
+    def _fit_maker_text_height(txt, n_lines: int) -> None:
+        """창 폭이 정해진 뒤 실제로 줄바꿈된 표시 줄 수를 재서 Text 높이를 맞춘다(잘림·빈칸 없이)."""
+        try:
+            root.update_idletasks()
+            n_disp = txt.count("1.0", "end-1c", "displaylines")
+            if isinstance(n_disp, (tuple, list)):
+                n_disp = n_disp[0] if n_disp else 0
+            n_disp = int(n_disp or 0)
+        except Exception:
+            n_disp = 0
+        txt.configure(height=max(1, n_disp or n_lines))
 
     def _render_maker(analysis: dict) -> None:
         state["maker_analysis"] = analysis
@@ -1218,11 +1391,19 @@ def main() -> None:
         head_line = blines[0] if blines else "낚시 분석"
         # "CH 확정: 5.0카 (벽 3,530개) | 1D=17.16카" → 제목과 둘째 줄로 나눠 좁은 폭에서도 깔끔하게
         apply_title(head_line.replace(" | ", "\n", 1), color)
+        # maker_calc 의 box_lines 원본은 그대로 두고, 표시용 줄만 build_maker_box_view() 가 가공한다
+        # (None 이면 banner_lines[1:] 로 폴백).
         box_lines = analysis.get("box_lines")
-        _render_maker_box(box_lines if box_lines is not None else blines[1:], color)
+        view = build_maker_box_view(analysis) if box_lines is not None else build_maker_box_view(
+            {**analysis, "box_lines": blines[1:]})
+        txt = _render_maker_box(view, color)
         render_gold_box(format_maker_gold_box(analysis))
         body.config(text=_maker_body_text(analysis), fg=FG)
         fit_window()
+        if txt is not None:
+            # 창 폭이 정해진 뒤 Text 높이를 실제 줄바꿈 수에 맞추고 창 높이를 다시 맞춘다
+            _fit_maker_text_height(txt, len(view))
+            fit_window()
 
     def _maker_budgets_for(buy_cur: str | None):
         """매수 화폐에 맞는 예산 프리셋 — D는 maker_budgets · 카는 maker_budgets_ch · 엑은 maker_budgets_ex."""
