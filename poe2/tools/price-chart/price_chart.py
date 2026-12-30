@@ -241,11 +241,15 @@ HTML = r"""<!DOCTYPE html>
 body{background:#14161a;color:#e6e6e6;font-family:'Malgun Gothic',sans-serif;margin:16px}
 input,button,select{background:#1e2128;color:#e6e6e6;border:1px solid #3a3f4a;border-radius:6px;padding:6px 10px}
 button{cursor:pointer} button.on{background:#2d4a7a}
-#search{width:340px} #results{position:absolute;background:#1e2128;border:1px solid #3a3f4a;max-height:300px;overflow:auto;z-index:9}
-#results div{padding:6px 10px;cursor:pointer} #results div:hover{background:#2d4a7a}
+#search{width:340px} #results{position:absolute;background:#1e2128;border:1px solid #3a3f4a;max-height:300px;min-width:340px;overflow:auto;z-index:9}
+#results div{padding:6px 10px;cursor:pointer} #results div:hover{background:#2d4a7a} #results div.active{background:#2d4a7a;outline:1px solid #5c8ae0}
 .row{margin:8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #summary{color:#bcd} #tip{position:absolute;background:#000d;border:1px solid #555;padding:8px;border-radius:6px;pointer-events:none;display:none;font-size:13px;white-space:pre}
 .chip{background:#24304a;border-radius:12px;padding:3px 10px;cursor:pointer}
+#legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#cbd5e1;margin:4px 0 6px}
+#legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#legend .sw{display:inline-block;width:20px;height:0;border-top:3px solid #fff}
+#legend .swb{display:inline-block;width:14px;height:10px;border-radius:2px}
 </style></head><body>
 <h2>PoE2 화폐 교환소 시간별 시세 (Conquerors of Wraeclast)</h2>
 <div class="row" style="position:relative">
@@ -256,7 +260,7 @@ button{cursor:pointer} button.on{background:#2d4a7a}
 </div>
 <div class="row">
  <button data-days="1">24시간</button><button data-days="3">3일</button>
- <button data-days="7">7일</button><button data-days="0">시즌 전체</button>
+ <button data-days="7">7일</button><button data-days="0" class="on">시즌 전체</button>
  <input type="datetime-local" id="from"><input type="datetime-local" id="to">
  <button id="custom">직접 지정</button>
 </div>
@@ -267,6 +271,7 @@ button{cursor:pointer} button.on{background:#2d4a7a}
  <button id="collectBtn">새 시간대 수집</button><span id="collectMsg"></span>
 </div>
 <div id="summary"></div>
+<div id="legend"></div>
 <canvas id="chart" width="1180" height="560" style="width:100%;background:#191c21;border:1px solid #333"></canvas>
 <div id="tip"></div>
 <p style="color:#889">평균가 = 거래량 가중 체결 평균(volume_traded 비율). 저가/고가는 비율 극값이라 이상 거래 하나로 튈 수 있습니다.
@@ -278,21 +283,52 @@ const fmt=(v,d=4)=>v==null?'—':(+v).toLocaleString('ko-KR',{maximumFractionDig
 const kst=ts=>new Date(ts*1000).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false});
 async function loadItems(){ITEMS=await(await fetch('/api/items')).json();renderFavs();}
 function nameOf(id){const it=ITEMS.find(x=>x.id===id);return it?it.ko+' ('+it.en+')':id.split('/').pop();}
+let currentHits=[], activeIdx=-1;
+function setActive(i,scroll=true){
+ const rows=$('results').querySelectorAll('div'); if(!rows.length)return;
+ activeIdx=Math.max(0,Math.min(rows.length-1,i));
+ rows.forEach((d,j)=>d.classList.toggle('active',j===activeIdx));
+ if(scroll)rows[activeIdx].scrollIntoView({block:'nearest'});
+}
+function closeHits(){$('results').style.display='none';activeIdx=-1;}
+function chooseHit(i,add){
+ const it=currentHits[i]; if(!it)return;
+ $('search').value=it.ko;
+ closeHits();
+ pick(it.id,!!add);
+}
 $('search').oninput=e=>{
  const q=e.target.value.trim().toLowerCase(), box=$('results');
- if(!q){box.style.display='none';return;}
- const hits=ITEMS.filter(x=>x.ko.toLowerCase().includes(q)||x.en.toLowerCase().includes(q)||x.id.toLowerCase().includes(q)).slice(0,30);
- box.innerHTML=hits.map(x=>`<div data-id="${x.id}">${x.ko} · ${x.en}${x.fee!=null?' · 골드 '+x.fee.toLocaleString():''}</div>`).join('');
- box.style.display=hits.length?'block':'none';
- box.querySelectorAll('div').forEach(d=>d.onclick=ev=>{pick(d.dataset.id,ev.altKey);box.style.display='none';});
+ currentHits=[]; activeIdx=-1;
+ if(!q){box.innerHTML='';box.style.display='none';return;}
+ currentHits=ITEMS.filter(x=>x.ko.toLowerCase().includes(q)||x.en.toLowerCase().includes(q)||x.id.toLowerCase().includes(q)).slice(0,30);
+ box.innerHTML=currentHits.map((x,i)=>`<div data-id="${x.id}" data-i="${i}">${x.ko} · ${x.en}${x.fee!=null?' · 골드 '+x.fee.toLocaleString():''}</div>`).join('');
+ box.style.display=currentHits.length?'block':'none';
+ box.querySelectorAll('div').forEach((d,i)=>{
+  d.onmousemove=()=>{if(activeIdx!==i)setActive(i,false);};
+  d.onclick=ev=>chooseHit(i,ev.altKey);
+ });
+ if(currentHits.length)setActive(0,false);
 };
+$('search').onkeydown=e=>{
+ if(e.isComposing||e.keyCode===229)return;
+ const box=$('results'), open=box.style.display!=='none'&&currentHits.length>0;
+ if(e.key==='ArrowDown'){if(!open)return;e.preventDefault();setActive(activeIdx<0?0:(activeIdx+1)%currentHits.length);}
+ else if(e.key==='ArrowUp'){if(!open)return;e.preventDefault();setActive(activeIdx<=0?currentHits.length-1:activeIdx-1);}
+ else if(e.key==='Enter'){if(!open)return;e.preventDefault();chooseHit(activeIdx>=0?activeIdx:0,e.altKey);}
+ else if(e.key==='Escape'){if(box.style.display!=='none'){e.preventDefault();closeHits();}}
+};
+document.addEventListener('mousedown',e=>{
+ const t=e.target; if(t===$('search')||(t.closest&&t.closest('#results')))return;
+ if($('results').style.display!=='none')closeHits();
+});
 async function pick(id,add){
  if(add){if(!picked.includes(id)&&picked.length<3)picked.push(id);}
  else picked=[id];
  $('picked').textContent=picked.map(nameOf).join('  vs  ');
  await loadSeries();
 }
-let range={from:0,to:0};
+let range={from:0,to:9999999999};
 document.querySelectorAll('[data-days]').forEach(b=>b.onclick=async()=>{
  document.querySelectorAll('[data-days]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
  const d=+b.dataset.days, now=Math.floor(Date.now()/1000);
@@ -326,7 +362,26 @@ function ma(arr,k,hours){let lo=0,sum=0,cnt=0;return arr.map(r=>{
  while(arr[lo].ts<=r.ts-hours*3600){if(arr[lo][k]!=null){sum-=arr[lo][k];cnt--;}lo++;}
  if(r[k]!=null){sum+=r[k];cnt++;}return cnt?sum/cnt:null;});}
 let geom=null;
+function renderLegend(){
+ const line=(c,dash)=>`<span class="sw" style="border-top:3px ${dash?'dashed':'solid'} ${c}"></span>`;
+ const box=c=>`<span class="swb" style="background:${c}"></span>`;
+ const lg=t=>`<span class="lg">${t}</span>`;
+ const main=picked[0]&&ITEMS.find(x=>x.id===picked[0]);
+ const cmp=['#ff6b9d','#7be495'];
+ const out=[
+  lg(line('#4da3ff')+(main?main.ko+' ':'')+'DIV 평균가 (좌측 축)'),
+  lg(line('#e8a33d')+'CH 평균가 (우측 축)'),
+  lg(box('#3a5a8a')+'거래량 (개수)'),
+ ];
+ picked.slice(1,3).forEach((id,i)=>{const it=ITEMS.find(x=>x.id===id);
+  out.push(lg(line(cmp[i])+(it?it.ko:id.split('/').pop())+' DIV 평균가'));});
+ if($('ovRate').checked)out.push(lg(line('#b48cff',true)+'1D→CH 환율'));
+ if($('ovExt').checked)out.push(lg(line('#c66',true)+line('#6c6',true)+'저가 / 고가 (이상치 주의)'));
+ if($('ovMa').checked)out.push(lg(line('#fff')+'24시간 이동평균 (DIV)'));
+ $('legend').innerHTML=out.join('');
+}
 function draw(){
+ renderLegend();
  const c=$('chart'),ctx=c.getContext('2d'),W=c.width,H=c.height;
  ctx.clearRect(0,0,W,H); if(!picked.length)return;
  const main=series[picked[0]]||[]; if(!main.length)return;
@@ -395,6 +450,7 @@ function renderFavs(){$('favs').innerHTML=favs().map(id=>`<span class="chip" dat
 $('fav').onclick=()=>{if(!picked.length)return;let f=favs();
  f=f.includes(picked[0])?f.filter(x=>x!==picked[0]):[...f,picked[0]];
  localStorage.setItem('poe2favs',JSON.stringify(f));renderFavs();};
+renderLegend();
 loadItems();
 </script></body></html>"""
 
@@ -437,7 +493,8 @@ class Handler(BaseHTTPRequestHandler):
         elif u.path == "/api/series":
             item = q.get("item", [""])[0]
             frm = int(q.get("from", ["0"])[0] or 0)
-            to = int(q.get("to", ["9999999999"])[0] or 9999999999)
+            raw_to = int(q.get("to", ["0"])[0] or 0)
+            to = raw_to if raw_to > 0 else 9999999999
             con = connect()
             rows = con.execute(
                 "SELECT ts,cur,avg,low,high,vol_item FROM prices "
