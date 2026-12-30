@@ -47,6 +47,36 @@ USER_FEASIBLE = [("1:10", 131), ("1:10.50", 2), ("1:11", 77), ("1:12", 103),
 USER_COMPETING = [("1:9", 432), ("1:7", 623), ("1:6", 414), ("1:5", 505),
                   ("1:4.50", 81), (">1:4.50", 288)]
 
+# Alt+1 이중 표 OCR 회귀용 실사용 **1440p 원본 픽셀** 캡처 (2026-12-30 20:25 · 315x552 = 2560x1440 픽셀 그대로,
+# 글자 높이 17px · 팝업 바깥 배경 숫자까지 포함된 사용자 크롭)
+# — git 에는 커밋하지 않는다. 워크스페이스에 있으면 그대로 쓰고, 없으면 그 테스트만 건너뜀.
+USER_SCREENSHOT_1440_NAME = "photo-d90828a083df42b18a657aa6f92541c2.jpg"
+
+
+def _find_user_screenshot_1440():
+    cands = []
+    for env_name in ("DIVCHECK_DUAL_SCREENSHOT_1440", "DIVCHECK_DUAL_SCREENSHOT_1440P",
+                     "DIVCHECK_DUAL_SCREENSHOT"):
+        env = os.environ.get(env_name)
+        if env:
+            cands.append(Path(env))
+    here = Path(__file__).resolve()
+    if len(here.parents) > 5:
+        cands.append(here.parents[5] / "attachments" / "2026-12-30" / USER_SCREENSHOT_1440_NAME)
+    for p in cands:
+        if p.is_file():
+            return p
+    return None
+
+
+# 1440p 원본 픽셀 스크린샷 실제 값 (카오스 오브 ← 균열석 · 픽셀에서 직접 확인: 첨부 사진 315x552)
+# — 2026-12-30 20:23 업로드 분에서 아래 표 3→8 오독 (`13`→`18`·`13.38`→`18.88`·`13.40`→`18.40`)과
+#   헤더·배경 잡음 행(`4:4 (미확인)`)이 났던 바로 그 화면.
+USER_1440_FEASIBLE = [("12:1", 120), ("11.50:1", 46), ("11.25:1", 450), ("11:1", 2211),
+                      ("10:1", 240), ("<10:1", 1558)]
+USER_1440_COMPETING = [("12.50:1", 4), ("12.90:1", 290), ("13:1", 325), ("13.38:1", 8),
+                       ("13.40:1", 70), (">13.40:1", 1301)]
+
 
 def ts(y, m, d, H, M):
     return datetime(y, m, d, H, M, tzinfo=KST).timestamp()
@@ -689,6 +719,52 @@ class TestDualTableCapture(unittest.TestCase):
         self.assertEqual(ob["bids"][-1], {"ratio": "1:4.50", "stock": 288, "is_gt": True})
         self.assertEqual(len(ob["asks"]), 6)
         self.assertEqual(len(ob["bids"]), 6)
+
+    def test_user_screenshot_1440p_native_crop_exact(self):
+        """사용자 실사용 1440p 원본 픽셀 캡처(카오스 오브 ← 균열석 · 315x552) — 두 표 12행 전부 정확히.
+
+        예전엔 315폭을 기준 256폭으로 줄겨 글자가 뭉개지며 아래 표 `13`→`18`·`13.38`→`18.88`·
+        `13.40`→`18.40`(3→8 오독)과 헤더·배경 잡음 행(`4:4 (미확인)`)이 나왔다.
+        """
+        path = _find_user_screenshot_1440()
+        if path is None:
+            self.skipTest(f"실사용 1440p 스크린샷 없음: {USER_SCREENSHOT_1440_NAME} "
+                          f"(env DIVCHECK_DUAL_SCREENSHOT_1440 로 지정)")
+        import glyph_ocr
+        res = glyph_ocr.parse_dual_popup_image(path.read_bytes())
+        self.assertEqual(len(res["feasible"]), 6)
+        self.assertEqual(len(res["competing"]), 6)
+        self.assertEqual(len(res["rows"]), 12)          # 가짜 헤더/배경 잡음 행 없음
+
+        def _fmt(rows):
+            return [(r["prefix"] + r["ratio"], r["stock_units"]) for r in rows]
+
+        self.assertEqual(_fmt(res["feasible"]), USER_1440_FEASIBLE)
+        self.assertEqual(_fmt(res["competing"]), USER_1440_COMPETING)
+        # '<' 누적 행 · '>' 누적 행 플래그, 나머지 행은 접두 없음
+        self.assertTrue(res["feasible"][-1]["is_lt"])
+        self.assertFalse(res["feasible"][-1]["is_gt"])
+        self.assertTrue(res["competing"][-1]["is_gt"])
+        self.assertFalse(res["competing"][-1]["is_lt"])
+        self.assertFalse(any(r["is_lt"] or r["is_gt"] for r in res["feasible"][:-1]))
+        self.assertFalse(any(r["is_lt"] or r["is_gt"] for r in res["competing"][:-1]))
+        # 원문 비율 문자열 보존(소수점 둘째 자리) · 1글자 재고(4, 8)도 살아 있다
+        self.assertEqual(res["feasible"][1]["ratio"], "11.50:1")
+        self.assertEqual(res["competing"][3]["ratio"], "13.38:1")
+        self.assertEqual(res["competing"][0]["stock_units"], 4)
+        self.assertEqual(res["competing"][3]["stock_units"], 8)
+        self.assertEqual(res["feasible"][4]["stock_units"], 240)
+        self.assertGreater(res["score"], 20.0)
+
+        # 실제 Alt+1 캡처와 같은 256폭으로 잘라도(팝업 테두리 안쪽만) 12/12 그대로
+        from PIL import Image
+        im = Image.open(path)
+        crop = im.crop((24, 0, 24 + 256, im.height))
+        buf = io.BytesIO()
+        crop.save(buf, format="PNG")
+        res2 = glyph_ocr.parse_dual_popup_image(buf.getvalue())
+        self.assertEqual(_fmt(res2["feasible"]), USER_1440_FEASIBLE)
+        self.assertEqual(_fmt(res2["competing"]), USER_1440_COMPETING)
 
     def test_user_screenshot_reversed_label_swaps_walls(self):
         import glyph_ocr

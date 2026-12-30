@@ -11,9 +11,13 @@
   · parse_popup_image(png)        — 기존 F2/F3 경로. '체결 가능 거래' 표 1개(REGION 크롭) 전용.
   · parse_dual_popup_image(png)   — Alt+1([담기]) 경로. 팝업 **전체**(체결 가능 거래 + 경쟁 거래
     위아래 두 표) 크롭에서 두 표를 모두 읽어 {'feasible': [...], 'competing': [...]} 로 돌려준다.
-    크롭 폭을 DUAL_REF_WIDTH(256px = 2560x1440 실측 비율)로 정규화한 뒤, 이진화 임계값 후보
-    (DUAL_THRESHOLDS)마다 전체를 읽어 **총 일치점수가 가장 높은 결과**를 채택한다
-    (무손실 1440p 캡처는 158, 축소·압축된 스크린샷은 더 낮은 임계값이 이긴다).
+    원본 이미지에서 잰 **행 피치**를 기준(DUAL_REF_PITCH=30.8px · 글자 높이 17px)과 비교해 배율을
+    정한다(1440p 원본 픽셀 캡처는 무변환 · 2048x1152 스샷 크롭은 ∓1.26배). 전체 폭 1차 판독으로
+    표 내용(비율·재고)의 **열 창**을 먼저 재고, 그 창 안에서만 행 밴드를 잡는다 — 팝업 밖 게임 화면
+    글자가 행 간격을 메워 두 행을 합치거나(행 소실) 헤더와 첫 행을 붙여 가짜 행을 만들지 않게.
+    이진화 임계값 후보(DUAL_THRESHOLDS)마다 읽어 **총 일치점수가 가장 높은 결과**를 채택한다.
+    숫자 글리프는 관측·템플릿을 **원래 폭 그대로 둔 채 가로±1px·세로±1px 이동 정렬**로 비교한다
+    ('3'→'8' 오독 방지 — 2026-12-30 실사용 스크린샷 `13`→`18`·`13.38`→`18.88` 사고).
     표 구분은 행 간격의 최대 공백(두 표 사이 제목+헤더 구간 ≈ 행 간격의 3배)으로 판정한다.
 """
 from __future__ import annotations
@@ -33,8 +37,10 @@ BRIGHT_THRESHOLD = 158
 RATIO_RE = re.compile(r"([<>]?)\s*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)")
 
 # ---- 이중 표(체결 가능 거래 + 경쟁 거래) 인식기 기본값 ----
-DUAL_REF_WIDTH = 256            # 크롭 정규화 폭(px) — 2560x1440 실측 캡처(화면폭×0.100)와 동일
-DUAL_GLYPH_H = 17.0             # 정규화 폭에서의 기준 글자 높이(px)
+DUAL_REF_WIDTH = 256            # 2560x1440 실측 캡처(화면폭×0.100)의 팝업 크롭 폭(px)
+DUAL_GLYPH_H = 17.0             # 기준 글자 높이(px) — glyphs.json 템플릿과 같은 크기
+DUAL_REF_PITCH = 30.8           # 기준 크롭(256폭)에서의 행 간격(px) — 실측 2048 스샷 크롭(256폭) 30.8
+DUAL_PROBE_THRESHOLD = 140      # 표 내용 열 범위(창)를 먼저 잴 때 쓰는 이진화 임계값
 DUAL_THRESHOLDS = (125, 130, 135, 140, 148, 158)   # 이진화 임계값 후보 (총 일치점수 최댓값 채택)
 DUAL_GAP_RATIO = 0.82           # 열 묶음 분리 간격 = 글자 높이 × 이 비율 (비율 칸 ↔ 재고 칸)
 DUAL_TABLE_GAP_FACTOR = 2.2     # 두 표 사이 세로 간격 > 행 간격 × 이 배수 → 표 경계
@@ -115,19 +121,50 @@ def _segment_spans(band: list[list[int]], x0: int, x1: int) -> list[tuple[int, i
     return out
 
 
-def _resize_mask(sub: list[list[int]], tw: int, th: int) -> list[float]:
-    sh = len(sub)
-    sw = len(sub[0]) if sh else 0
-    if sh == th and sw == tw:
-        return [float(v) for row in sub for v in row]
-    im = Image.new("L", (sw, sh))
-    im.putdata([255 if v else 0 for row in sub for v in row])
-    res = im.resize((tw, th), Image.BILINEAR)
-    return [v / 255.0 for v in res.getdata()]
+if hasattr(int, "bit_count"):          # Python 3.10+
+    def _popcount(v: int) -> int:
+        return v.bit_count()
+else:                                   # 3.8/3.9 호환
+    def _popcount(v: int) -> int:
+        return bin(v).count("1")
+
+
+def _bits_from_template(data: list[list[float]], thr: float = 0.5) -> tuple[list[int], int]:
+    """템플릿 행렬 → 행별 비트마스크(bit x = 그 열에 잉크) + 잉크 픽셀 수."""
+    rows = []
+    on = 0
+    for row in data:
+        v = 0
+        for x, val in enumerate(row):
+            if val >= thr:
+                v |= 1 << x
+        rows.append(v)
+        on += _popcount(v)
+    return rows, on
+
+
+def _bits_from_sub(sub: list[list[int]]) -> tuple[list[int], int]:
+    rows = []
+    on = 0
+    for row in sub:
+        v = 0
+        for x, val in enumerate(row):
+            if val:
+                v |= 1 << x
+        rows.append(v)
+        on += _popcount(v)
+    return rows, on
 
 
 def _match_char(sub: list[list[int]], glyphs: dict, allowed: str) -> tuple[str, float]:
-    """정규화 L1/MSE 기반 최적 문자 매칭 (반환: (char, score 0~1))."""
+    """픽셀 템플릿 최적 문자 매칭 (반환: (char, score 0~1)).
+
+    숫자 글리프는 **템플릿·관측 글리프를 원래 폭 그대로 둔 채 가로 ±1px·세로 ±1px 이동만
+    시도해 가장 잘 겹치는 위치의 불일치율(XOR/면적)로 채점**한다.
+    (예전처럼 관측 글리프를 템플릿 폭으로 압축(리샘플)하면, 화면 렌더링 반투명 가장자리 때문에
+    1~2px 넓어진 '3'(12px)이 12px 템플릿인 '8'과 거의 동점이 되어 '3'→'8' 오독이 났다 —
+    2026-12-30 실사용 1440p 스샷 `13`→`18`, `13.38`→`18.88` 사고. 원폭 정렬 비교로 분리한다.)
+    """
     sh = len(sub)
     sw = len(sub[0]) if sh else 0
     if sh == 0 or sw == 0:
@@ -156,6 +193,7 @@ def _match_char(sub: list[list[int]], glyphs: dict, allowed: str) -> tuple[str, 
             return ",", 0.95
         return ".", 0.95
 
+    s_bits, s_on = _bits_from_sub(sub)
     best_ch = ""
     best_score = -1.0
     for ch in allowed:
@@ -166,13 +204,39 @@ def _match_char(sub: list[list[int]], glyphs: dict, allowed: str) -> tuple[str, 
         # 폭 차이가 너무 큰 후보 제외 (예: 0/4/8 vs 1)
         if abs(norm_w - tw) > 4.2:
             continue
-        vec = _resize_mask(sub, tw, th)
-        tf = t["flat"]
-        n = len(tf)
-        # 부드러운 일치도: 1 - 평균절대오차(MAE)
-        mae = sum(abs(vec[i] - tf[i]) for i in range(n)) / n
-        # 폭 차이 미세 패널티
-        score = (1.0 - mae) - abs(norm_w - tw) * 0.015
+        t_bits = t.get("bits")
+        if t_bits is None:
+            t_bits, t_on = _bits_from_template(t["data"])
+            t["bits"], t["bits_on"] = t_bits, t_on
+        else:
+            t_on = t["bits_on"]
+        # 공통 캔버스: 양쪽 원폭 유지·가운데 정렬. 관측 글리프는 (가로 1px 여백, 세로 중앙).
+        H = max(sh, th)
+        W = max(sw, tw) + 2
+        oy0 = (H - sh) // 2
+        a_rows = [0] * H
+        for y in range(sh):
+            a_rows[oy0 + y] = s_bits[y] << 1
+        dya = (0,) if sh == th else (0, -1, 1)
+        area = float(H * W)
+        best_mae = 2.0
+        for dy in dya:
+            oy = oy0 + dy
+            if oy < 0 or oy + th > H:
+                continue
+            for dx in (-1, 0, 1):
+                ox = 1 + dx
+                if ox < 0:
+                    continue
+                overlap = 0
+                for y in range(th):
+                    tr = t_bits[y] << ox
+                    if tr:
+                        overlap += _popcount(a_rows[oy + y] & tr)
+                mae = (s_on + t_on - 2 * overlap) / area
+                if mae < best_mae:
+                    best_mae = mae
+        score = 1.0 - best_mae
         if score > best_score:
             best_score = score
             best_ch = ch
@@ -314,13 +378,16 @@ def _merge_spans_to_clusters(spans: list[tuple[int, int]], gap: float) -> list[t
 
 
 def _decode_dual_band(band: list[list[int]], w: int, band_h: int, y_mid: float, glyphs: dict,
-                      gap: float) -> tuple[dict | None, list[tuple]]:
-    """행 밴드 1개 → (행 dict 또는 None, 디버그 클러스터 목록).
+                      gap: float) -> tuple[dict | None, list[tuple], tuple | None]:
+    """행 밴드 1개 → (행 dict 또는 None, 디버그 클러스터 목록, 사용한 열 구간).
 
     밴드 안의 열 span 을 gap 으로 묶어 클러스터로 나눈 뒤, ':' 를 포함해 RATIO_RE 에 맞는
     클러스터를 비율 칸으로, 그 오른쪽 첫 클러스터를 재고 칸으로 읽는다(재고는 숫자·쉼표 전용
     글리프 집합으로 다시 읽어 '1'/'<' 오독을 막는다). 팝업 밖 배경 숫자(예: 뒤에 보이는 주문
     수량)는 별도 클러스터로 떨어져 있어 무시된다.
+
+    세 번째 반환값은 이 행이 실제로 쓴 클러스터의 열 구간 (비율 c0, c1, 재고 s0, s1) —
+    표 내용 열 범위(테이블 창)를 재는 데 쓴다. 재고 클러스터가 없으면 s0/s1 은 None.
     """
     cols = [1 if any(band[y][x] for y in range(band_h)) else 0 for x in range(w)]
     spans: list[tuple[int, int]] = []
@@ -365,8 +432,9 @@ def _decode_dual_band(band: list[list[int]], w: int, band_h: int, y_mid: float, 
         stock = None
         stock_txt = ""
         right_sc = 0.0
+        s0 = s1 = None
         if i + 1 < len(decoded):
-            _c0, _c1, _lt, _ls, stock_txt, right_sc = decoded[i + 1]
+            s0, s1, _lt, _ls, stock_txt, right_sc = decoded[i + 1]
             digits = re.sub(r"\D", "", stock_txt)
             stock = int(digits) if digits else None
         frac = Fraction(left_s) / Fraction(right_s)
@@ -385,23 +453,62 @@ def _decode_dual_band(band: list[list[int]], w: int, band_h: int, y_mid: float, 
             "left_score": round(left_sc, 3),
             "right_score": round(right_sc, 3),
         }
-        return entry, debug
-    return None, debug
+        return entry, debug, (c0, c1, s0, s1)
+    return None, debug, None
 
 
 def _parse_dual_at(img: Image.Image, threshold: int, *, gap: float, min_h: int,
-                   glyphs: dict) -> tuple[list[dict], list[dict]]:
-    """한 임계값으로 크롭 전체를 읽어 (행들, 디버그) 반환."""
+                   glyphs: dict, x_range: tuple[int, int] | None = None
+                   ) -> tuple[list[dict], list[dict]]:
+    """한 임계값으로 크롭 전체를 읽어 (행들, 디버그) 반환.
+
+    x_range=(x0, x1) 를 주면 **그 열 구간 안에서만** 밝기 합을 세어 행 밴드를 찾는다 —
+    팝업 밖 게임 화면의 다른 글자(주문 수량 숫자 등)가 행 간격을 메워 두 행을 한 밴드로
+    합치거나(→ 첫 행·마지막 행 소실) 가짜 행을 만드는 것을 막는다.
+    """
     w, h, bw = _img_to_bw(img, threshold)
+    x0, x1 = x_range if x_range is not None else (0, w)
+    x0 = max(0, min(w, x0))
+    x1 = max(x0, min(w, x1))
+    win_w = x1 - x0
+    if win_w <= 0:
+        return [], []
+    win = [row[x0:x1] for row in bw]
     rows: list[dict] = []
     debug: list[dict] = []
-    for by0, by1 in _find_dual_bands(bw, w, h, min_h):
-        band = bw[by0:by1]
-        row, clusters = _decode_dual_band(band, w, by1 - by0, (by0 + by1) / 2.0, glyphs, gap)
+    for by0, by1 in _find_dual_bands(win, win_w, h, min_h):
+        band = win[by0:by1]
+        row, clusters, used = _decode_dual_band(band, win_w, by1 - by0, (by0 + by1) / 2.0, glyphs, gap)
         debug.append({"y": (by0, by1), "clusters": clusters, "row": row})
         if row is not None:
             rows.append(row)
+            if used is not None:
+                debug[-1]["used"] = (used[0] + x0, used[1] + x0,
+                                     None if used[2] is None else used[2] + x0,
+                                     None if used[3] is None else used[3] + x0)
     return rows, debug
+
+
+def _table_x_window(debug: list[dict], w: int, pad_left: int, pad_right: int) -> tuple[int, int] | None:
+    """행 밴드 디버그에서 표 내용(비율·재고 클러스터)의 열 구간을 재어 창을 만든다.
+
+    왼쪽에는 `<`/`>` 접두 글리프 자리(글리프 높이의 약 1.15배)를 더 주고, 오른쪽은 재고 끝
+    에서 조금만 넓힌다 — 게임 배경 숫자(팝업 밖)는 들어오지 않고 접두 글리프는 들어온다.
+    읽은 행이 하나도 없으면 None(창 없이 전체 폭으로 시도).
+    """
+    xs0: list[int] = []
+    xs1: list[int] = []
+    for d in debug:
+        used = d.get("used")
+        if not used or d.get("row") is None:
+            continue
+        xs0.append(used[0])
+        xs1.append(used[3] if used[3] is not None else used[1])
+    if not xs0:
+        return None
+    x0 = max(0, min(xs0) - pad_left)
+    x1 = min(w, max(xs1) + pad_right)
+    return (x0, x1) if x1 - x0 > 0 else None
 
 
 def split_dual_tables(rows: list[dict], *, gap_factor: float = DUAL_TABLE_GAP_FACTOR) -> tuple[list[dict], list[dict]]:
@@ -429,13 +536,48 @@ def split_dual_tables(rows: list[dict], *, gap_factor: float = DUAL_TABLE_GAP_FA
     return list(rows), []
 
 
-def parse_dual_popup_image(png_bytes: bytes, *, ref_width: int = DUAL_REF_WIDTH,
+def _estimate_row_pitch(img: Image.Image) -> float | None:
+    """원본 해상도 그대로 행 밴드를 잡아 이웃 행 밴드 시작점 간격(행 피치, px)의 중앙값을 잰다.
+
+    스크린샷마다 캡처가 기준 크롭(256폭 = 1440p 원본 픽셀)보다 줄거나 늘어나 있을 수 있다 —
+    (예: 2048x1152 스샷 크롭은 204폭 = 기준의 0.8배, 사용자 캡처는 315폭에 글자 17px 그대로).
+    폭이 아니라 **실제 행 간격**을 기준(DUAL_REF_PITCH)과 비교해야 배율이 맞는다.
+    """
+    w, h = img.size
+    if w <= 0 or h <= 0:
+        return None
+    diffs: list[int] = []
+    min_h = max(4, int(h * 0.012))
+    for thr in (120, 135, 150):
+        _, _, bw = _img_to_bw(img, thr)
+        bands = _find_dual_bands(bw, w, h, min_h)
+        for (a0, _b0), (a1, _b1) in zip(bands, bands[1:]):
+            d = a1 - a0
+            if d > 0:
+                diffs.append(d)
+    if len(diffs) < 2:
+        return None
+    diffs.sort()
+    med = diffs[len(diffs) // 2]
+    kept = [d for d in diffs if 0.6 * med <= d <= 1.5 * med]
+    if not kept:
+        return None
+    return sum(kept) / len(kept)
+
+
+def parse_dual_popup_image(png_bytes: bytes,
                            thresholds: tuple[int, ...] = DUAL_THRESHOLDS,
                            gap_ratio: float = DUAL_GAP_RATIO) -> dict:
     """팝업 전체(체결 가능 거래 + 경쟁 거래 위아래 두 표) PNG → 두 표의 모든 행.
 
-    크롭 폭을 ref_width 로 정규화(실게임 2560x1440 캡처는 256px 그대로 = 무변환)한 뒤,
-    thresholds 각각으로 전체를 읽어 (비율+재고) 일치점수 합이 가장 큰 결과를 채택한다.
+    **스케일**: 폭이 아니라 원본 이미지에서 잰 행 피치(DUAL_REF_PITCH=30.8px 기준)로 배율을 정해
+    기준 크기(글자 높이 17px·행 간격 30.8px)로 맞춘다. 1440p 원본 픽셀 캡처(폭 256이든 315든)는
+    배율≈1 → 무변환, 2048x1152 스샷 크롭(204폭)은 1.26배 확대.
+    (예전엔 무조건 폭을 256으로 정규화해서, 1440p 원본 픽셀인 315폭 사용자 캡처가 0.81배로
+    줄어 글자가 뭉개지고 `12.50:1`·`13.40:1` 행이 합쳐지며 `3`→`8` 오독이 났다.)
+    **열 창**: 먼저 전체 폭으로 한 번 읽어 표 내용(비율·재고 클러스터)의 열 범위를 재고, 그 안에서만
+    행 밴드를 잡는다 — 팝업 밖 게임 화면 글자가 행 간격을 메워 밴드를 합치거나 가짜 행을 만들지 않게.
+    **임계값**: thresholds 각각으로 읽어 (비율+재고) 일치점수 합이 가장 큰 결과를 채택한다.
 
     반환: {
       'feasible':  [행...]   # 위 표 — 체결 가능 거래,
@@ -453,25 +595,34 @@ def parse_dual_popup_image(png_bytes: bytes, *, ref_width: int = DUAL_REF_WIDTH,
     w0, h0 = img.size
     if w0 <= 0 or h0 <= 0:
         return {"feasible": [], "competing": [], "rows": [], "threshold": None, "score": 0.0,
-                "attempts": [], "debug": []}
-    if abs(w0 - ref_width) > 1:
-        img = img.resize((int(ref_width), max(1, int(round(h0 * ref_width / w0)))), Image.LANCZOS)
+                "attempts": [], "debug": [], "scale": 1.0, "x_window": None}
+    pitch = _estimate_row_pitch(img)
+    scale = (DUAL_REF_PITCH / pitch) if pitch else 1.0
+    if abs(scale - 1.0) > 0.03:
+        img = img.resize((max(1, int(round(w0 * scale))), max(1, int(round(h0 * scale)))), Image.LANCZOS)
     w, h = img.size
-    gh = DUAL_GLYPH_H * (w / float(ref_width))
+    # 행 피치를 기준(30.8px)에 맞춘 뒤이므로 글자 높이도 기준값(17px) 그대로다 — 폭에 비례시키지 않는다.
+    gh = DUAL_GLYPH_H
     gap = gh * gap_ratio
     min_h = max(6, int(gh * 0.55))
+
+    # 1차: 전체 폭으로 한 번 읽어 표 내용의 열 범위를 잰다 → 그 창 안에서만 행 밴드를 잡는다.
+    _prow, probe_debug = _parse_dual_at(img, DUAL_PROBE_THRESHOLD, gap=gap, min_h=min_h, glyphs=glyphs)
+    pad_left = max(6, int(round(gh * 1.15)))     # `<`/`>` 접두 글리프 자리
+    pad_right = max(4, int(round(gh * 0.35)))
+    x_window = _table_x_window(probe_debug, w, pad_left, pad_right)
 
     best = None
     attempts: list[tuple] = []
     for thr in thresholds:
-        rows, debug = _parse_dual_at(img, thr, gap=gap, min_h=min_h, glyphs=glyphs)
+        rows, debug = _parse_dual_at(img, thr, gap=gap, min_h=min_h, glyphs=glyphs, x_range=x_window)
         total = sum(r["left_score"] + r["right_score"] for r in rows)
         attempts.append((thr, round(total, 3), len(rows)))
         if rows and (best is None or total > best[0]):
             best = (total, thr, rows, debug)
     if best is None:
         return {"feasible": [], "competing": [], "rows": [], "threshold": None, "score": 0.0,
-                "attempts": attempts, "debug": []}
+                "attempts": attempts, "debug": [], "scale": round(scale, 4), "x_window": x_window}
     total, thr, rows, debug = best
     rows = sorted(rows, key=lambda r: r["y"])
     feasible, competing = split_dual_tables(rows)
@@ -483,4 +634,6 @@ def parse_dual_popup_image(png_bytes: bytes, *, ref_width: int = DUAL_REF_WIDTH,
         "score": round(total, 3),
         "attempts": attempts,
         "debug": debug,
+        "scale": round(scale, 4),
+        "x_window": x_window,
     }
