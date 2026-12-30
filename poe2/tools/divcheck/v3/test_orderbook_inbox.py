@@ -425,12 +425,32 @@ class TestUpload(unittest.TestCase):
 
 
 class TestOverlayWiring(unittest.TestCase):
+    def test_win_hotkey_parse_alt_digits(self):
+        from overlay import parse_win_hotkey, normalize_hotkey, validate_hotkey
+        MOD_ALT, MOD_NOREPEAT = 0x0001, 0x4000
+        # Alt+1/2/3 = MOD_ALT + VK_1/2/3 (0x31/0x32/0x33)
+        self.assertEqual(parse_win_hotkey("alt+1"), (MOD_NOREPEAT | MOD_ALT, 0x31))
+        self.assertEqual(parse_win_hotkey("alt+2"), (MOD_NOREPEAT | MOD_ALT, 0x32))
+        self.assertEqual(parse_win_hotkey("alt+3"), (MOD_NOREPEAT | MOD_ALT, 0x33))
+        self.assertEqual(parse_win_hotkey(" Alt + 3 "), (MOD_NOREPEAT | MOD_ALT, 0x33))
+        # 소문자 · '+' 주변 공백 제거 정규화 (keyboard fallback · 설정 검증 공통)
+        self.assertEqual(normalize_hotkey(" Alt + 1 "), "alt+1")
+        self.assertEqual(normalize_hotkey("CTRL + S"), "ctrl+s")
+        for hk in ("alt+1", "alt+2", "alt+3", "ctrl+s", "f5"):
+            self.assertIsNone(validate_hotkey(hk))
+        self.assertIsNotNone(validate_hotkey("alt+"))
+        self.assertIsNotNone(validate_hotkey("a"))
+        # 기존 펑션키는 그대로 해석된다 (MOD_ALT 없음)
+        for hk, vk in (("f4", 0x73), ("f5", 0x74), ("f9", 0x78), ("f10", 0x79)):
+            self.assertEqual(parse_win_hotkey(hk), (MOD_NOREPEAT, vk))
+
     def test_default_hotkeys_no_conflict(self):
-        from overlay import DEFAULT_SETTINGS
+        from overlay import DEFAULT_SETTINGS, INBOX_HOTKEY_LAYOUT
         hsl = DEFAULT_SETTINGS
-        self.assertEqual(hsl["inbox_add_hotkey"], "f4")
-        self.assertEqual(hsl["inbox_upload_hotkey"], "f5")
-        self.assertEqual(hsl["inbox_clear_hotkey"], "f9")
+        self.assertEqual(hsl["inbox_add_hotkey"], "alt+1")
+        self.assertEqual(hsl["inbox_upload_hotkey"], "alt+2")
+        self.assertEqual(hsl["inbox_clear_hotkey"], "alt+3")
+        self.assertEqual(hsl["inbox_hotkey_layout"], INBOX_HOTKEY_LAYOUT)
         keys = ["hotkey", "sell_hotkey", "toggle_hotkey", "edit_hotkey", "reset_hotkey",
                 "exit_hotkey", "inbox_add_hotkey", "inbox_upload_hotkey", "inbox_clear_hotkey"]
         vals = [hsl[k] for k in keys]
@@ -440,25 +460,73 @@ class TestOverlayWiring(unittest.TestCase):
             self.assertNotIn(avoid, vals[6:])
 
     def test_old_settings_get_inbox_hotkeys_and_collision_shifts(self):
-        from overlay import load_settings
+        from overlay import load_settings, HOTKEY_KEYS
         with tempfile.TemporaryDirectory() as d:
             sp = os.path.join(d, "settings.json")
+            # 인박스 키가 없던 구버전 설정 → 새 기본값 Alt+1/Alt+2/Alt+3
             with open(sp, "w", encoding="utf-8") as f:
                 json.dump({"hotkey": "f2", "sell_hotkey": "f3", "ui_layout": "sidebar-big-v2"}, f)
             s = load_settings(sp)
             self.assertEqual((s["inbox_add_hotkey"], s["inbox_upload_hotkey"], s["inbox_clear_hotkey"]),
-                             ("f4", "f5", "f9"))
-            # 사용자가 매도 키를 f4 로 바꿔 둔 경우 → 인박스 키가 빈 펑션키로 자동 이동(중복 0)
+                             ("alt+1", "alt+2", "alt+3"))
+            # 사용자가 매도 키를 f4 로 바꿔 둔 경우 → 인박스 키와 겹치지 않고 사용자 선택 보존
             with open(sp, "w", encoding="utf-8") as f:
                 json.dump({"hotkey": "f2", "sell_hotkey": "f4"}, f)
             s2 = load_settings(sp)
-            vals = [s2[k] for k in ("hotkey", "sell_hotkey", "toggle_hotkey", "edit_hotkey",
-                                    "reset_hotkey", "exit_hotkey", "inbox_add_hotkey",
-                                    "inbox_upload_hotkey", "inbox_clear_hotkey")]
+            vals = [s2[k] for k in HOTKEY_KEYS]
             self.assertEqual(len(vals), len(set(vals)))
-            self.assertEqual(s2["sell_hotkey"], "f4")        # 사용자 선택은 보존
+            self.assertEqual(s2["sell_hotkey"], "f4")
             self.assertNotIn("f4", (s2["inbox_add_hotkey"], s2["inbox_upload_hotkey"],
                                     s2["inbox_clear_hotkey"]))
+            # 사용자 키가 Alt+2 를 쓰는 경우 → 그 인박스 키만 빈 펑션키로 자동 이동 (중복 0)
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"hotkey": "f2", "sell_hotkey": "alt+2"}, f)
+            s3 = load_settings(sp)
+            self.assertEqual(len([s3[k] for k in HOTKEY_KEYS]), len({s3[k] for k in HOTKEY_KEYS}))
+            self.assertEqual(s3["sell_hotkey"], "alt+2")
+            self.assertEqual(s3["inbox_add_hotkey"], "alt+1")
+            self.assertEqual(s3["inbox_clear_hotkey"], "alt+3")
+            self.assertEqual(s3["inbox_upload_hotkey"], "f4")   # 빈 펑션키로 자동 이동
+            # 사용자 매수 키가 Alt+1 인 경우 → 담기 키만 빈 펑션키로 자동 이동
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"hotkey": "alt+1", "sell_hotkey": "f3"}, f)
+            s4 = load_settings(sp)
+            self.assertEqual(len([s4[k] for k in HOTKEY_KEYS]), len({s4[k] for k in HOTKEY_KEYS}))
+            self.assertEqual(s4["hotkey"], "alt+1")
+            self.assertEqual(s4["inbox_upload_hotkey"], "alt+2")
+            self.assertEqual(s4["inbox_clear_hotkey"], "alt+3")
+            self.assertEqual(s4["inbox_add_hotkey"], "f4")
+
+    def test_legacy_inbox_defaults_f4_f5_f9_migrate_to_alt123(self):
+        from overlay import load_settings, INBOX_HOTKEY_LAYOUT
+        with tempfile.TemporaryDirectory() as d:
+            sp = os.path.join(d, "settings.json")
+            # 구버전이 저장해 둔 옛 기본값 F4/F5/F9 → Alt+1/Alt+2/Alt+3 로 1회 이전
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"hotkey": "f2", "sell_hotkey": "f3", "ui_layout": "sidebar-big-v2",
+                           "inbox_add_hotkey": "f4", "inbox_upload_hotkey": "f5",
+                           "inbox_clear_hotkey": "f9"}, f)
+            s = load_settings(sp)
+            self.assertEqual((s["inbox_add_hotkey"], s["inbox_upload_hotkey"], s["inbox_clear_hotkey"]),
+                             ("alt+1", "alt+2", "alt+3"))
+            self.assertEqual(s["inbox_hotkey_layout"], INBOX_HOTKEY_LAYOUT)
+            # 사용자가 직접 바꾼 인박스 키(옛 기본값이 아닌 값)는 보존
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"hotkey": "f2", "sell_hotkey": "f3", "ui_layout": "sidebar-big-v2",
+                           "inbox_add_hotkey": "f1", "inbox_upload_hotkey": "f5",
+                           "inbox_clear_hotkey": "f9"}, f)
+            s2 = load_settings(sp)
+            self.assertEqual((s2["inbox_add_hotkey"], s2["inbox_upload_hotkey"], s2["inbox_clear_hotkey"]),
+                             ("f1", "alt+2", "alt+3"))
+            # 새 세대 표시가 있으면 F4 를 직접 골라 저장한 경우 다시 Alt+1 로 덮지 않는다
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"hotkey": "f2", "sell_hotkey": "f3", "ui_layout": "sidebar-big-v2",
+                           "inbox_add_hotkey": "f4", "inbox_upload_hotkey": "alt+2",
+                           "inbox_clear_hotkey": "alt+3",
+                           "inbox_hotkey_layout": INBOX_HOTKEY_LAYOUT}, f)
+            s3 = load_settings(sp)
+            self.assertEqual((s3["inbox_add_hotkey"], s3["inbox_upload_hotkey"], s3["inbox_clear_hotkey"]),
+                             ("f4", "alt+2", "alt+3"))
 
     def test_overlay_source_wiring(self):
         import overlay
@@ -478,16 +546,20 @@ class TestOverlayWiring(unittest.TestCase):
         self.assertIn("건 업로드됨", src)
         self.assertIn("큐 비움 (0건)", src)
         self.assertIn("업로드 실패", src)
-        # 단축키 등록 (F4/F5/F9 설정 키 사용)
+        # 단축키 등록 (Alt+1/Alt+2/Alt+3 설정 키 사용)
         self.assertIn("inbox_add_hotkey", src)
         self.assertIn("inbox_upload_hotkey", src)
         self.assertIn("inbox_clear_hotkey", src)
+        # 비Windows keyboard fallback 도 소문자 정규화된 키를 쓴다
+        self.assertIn('kb.add_hotkey(normalize_hotkey(settings["inbox_add_hotkey"])', src)
+        self.assertIn('kb.add_hotkey(normalize_hotkey(settings["inbox_upload_hotkey"])', src)
+        self.assertIn('kb.add_hotkey(normalize_hotkey(settings["inbox_clear_hotkey"])', src)
         # 마지막 OCR 스냅샷 기록 + 담기
         self.assertIn("last_ocr_snap", src)
-        # 설정창에도 새 키 3개가 들어간다
-        self.assertIn("호가창 담기 키", src)
-        self.assertIn("호가창 올리기 키", src)
-        self.assertIn("호가창 비우기 키", src)
+        # 설정창에도 새 키 3개(라벨 Alt+1/Alt+2/Alt+3)가 들어간다
+        self.assertIn("호가창 담기 키 (Alt+1)", src)
+        self.assertIn("호가창 올리기 키 (Alt+2)", src)
+        self.assertIn("호가창 비우기 키 (Alt+3)", src)
 
     def test_gitignore_blocks_local_inbox_config(self):
         path = os.path.join(os.path.dirname(os.path.abspath(oi.__file__)), ".gitignore")

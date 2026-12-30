@@ -4,16 +4,16 @@
   pip install mss pillow winrt-Windows.Media.Ocr winrt-Windows.Graphics.Imaging winrt-Windows.Storage.Streams winrt-Windows.Globalization keyboard pystray
   python overlay.py
 
-단축키 (settings.json에서 변경 가능 — Ctrl 충돌 0% 펑션키 기본):
+단축키 (settings.json에서 변경 가능 — Ctrl 충돌 0% · 펑션키 + 호가창 인박스 Alt+1/2/3 기본):
   F2           매수 고정 캡처 (누를 때마다 현재 팝업을 매수로 새로 저장·고정)
   F3           매도 비교 캡처 (저장된 매수는 유지하고 새 매도만 캡처해 즉시 계산·반복 비교)
   F6           숨김/보이기
   F8           편집 모드 전환 (기본 클릭 통과)
   F7           초기화
   F10          종료
-  F4           호가창 큐에 담기 ([담기]) — 직전 OCR 호가창 1건, 같은 종목+통화쌍은 최신으로 교체, 최대 15건
-  F5           호가창 묶음 올리기 ([올리기]) — orderbook-inbox 브랜치 latest_orderbooks.md 덮어쓰기, 성공 시 큐 비움
-  F9           호가창 큐 비우기 ([비우기])
+  Alt+1        호가창 큐에 담기 ([담기]) — 직전 OCR 호가창 1건, 같은 종목+통화쌍은 최신으로 교체, 최대 15건
+  Alt+2        호가창 묶음 올리기 ([올리기]) — orderbook-inbox 브랜치 latest_orderbooks.md 덮어쓰기, 성공 시 큐 비움
+  Alt+3        호가창 큐 비우기 ([비우기])
   (호가창 인박스 상세·파일 포맷·토큰 설정은 orderbook_inbox.py · README.md 참고)
 
 [낚시] 모드 (편집 모드에서 하단 상시 바의 [낚시] 버튼으로 전환):
@@ -66,6 +66,8 @@ DEFAULT_WIDTH_FALLBACK = 340      # 화면 폭을 모를 때
 MAX_HEIGHT_RATIO = 0.72           # 생명력 구슬(화면 높이 ~75% 아래) 위까지만 — 넘치면 마우스 휠 스크롤
 MIN_MAX_HEIGHT = 320
 
+INBOX_HOTKEY_LAYOUT = "alt123"   # 호가창 인박스 기본 키 세대 (Alt+1/Alt+2/Alt+3 · 구버전 F4/F5/F9 1회 이전 표시)
+
 DEFAULT_SETTINGS = {
     "hotkey": "f2",          # 매수 고정 — 누를 때마다 새 매수로 저장 (2회 토글 아님)
     "sell_hotkey": "f3",     # 매도 비교 — 저장된 매수는 그대로, 매도만 새로 캡처해 즉시 계산
@@ -73,9 +75,10 @@ DEFAULT_SETTINGS = {
     "edit_hotkey": "f8",
     "reset_hotkey": "f7",
     "exit_hotkey": "f10",
-    "inbox_add_hotkey": "f4",     # 호가창 큐에 담기 ([담기])
-    "inbox_upload_hotkey": "f5",  # 호가창 묶음 올리기 ([올리기] → orderbook-inbox 브랜치)
-    "inbox_clear_hotkey": "f9",   # 호가창 큐 비우기 ([비우기])
+    "inbox_add_hotkey": "alt+1",     # 호가창 큐에 담기 ([담기]) — Alt+1 (MOD_ALT + VK_1 0x31)
+    "inbox_upload_hotkey": "alt+2",  # 호가창 묶음 올리기 ([올리기] → orderbook-inbox 브랜치) — Alt+2 (VK_2 0x32)
+    "inbox_clear_hotkey": "alt+3",   # 호가창 큐 비우기 ([비우기]) — Alt+3 (VK_3 0x33)
+    "inbox_hotkey_layout": INBOX_HOTKEY_LAYOUT,  # 인박스 키 기본값 세대 (구버전 F4/F5/F9 → Alt+1/2/3 1회 이전용)
     "auto_hide_sec": 60,
     "only_show_in_poe2": True,  # PoE2 창(또는 오버레이 자신)이 포그라운드일 때만 표시 — 다른 창(Alt+Tab)에선 자동 숨김
     "opacity": 0.94,
@@ -102,18 +105,32 @@ HOTKEY_KEYS = (
     "inbox_add_hotkey", "inbox_upload_hotkey", "inbox_clear_hotkey",
 )
 INBOX_HOTKEY_KEYS = ("inbox_add_hotkey", "inbox_upload_hotkey", "inbox_clear_hotkey")
+INBOX_LEGACY_DEFAULTS = {             # 구버전 기본값 — 이 값 그대로인 설정만 새 기본값 Alt+1/2/3 으로 이전한다
+    "inbox_add_hotkey": "f4",
+    "inbox_upload_hotkey": "f5",
+    "inbox_clear_hotkey": "f9",
+}
 INBOX_FREE_FUNCTION_KEYS = ("f4", "f5", "f9", "f11", "f12")
 
 
-def _ensure_unique_inbox_hotkeys(settings: dict) -> dict:
-    """기존 사용자 단축키(매수·매도 등)와 새 호가창 인박스 키가 겹치지 않게 자동 이동.
+def normalize_hotkey(hotkey) -> str:
+    """' Alt + 1 ' 같은 단축키 설정 문자열 → 'alt+1' (소문자 · '+' 주변 공백 제거).
 
-    사용자가 직접 바꾼 기존 키는 절대 건드리지 않고, 기본값이 겹치는 인박스 키만
+    Win32 RegisterHotKey(parse_win_hotkey) · 비Windows keyboard fallback · 설정창 검증이
+    모두 같은 소문자 형태를 쓰도록 통일한다.
+    """
+    return re.sub(r"\s*\+\s*", "+", str(hotkey or "").strip().lower())
+
+
+def _ensure_unique_inbox_hotkeys(settings: dict) -> dict:
+    """기존 사용자 단축키(매수·매도 등)와 호가창 인박스 키가 겹치지 않게 자동 이동.
+
+    사용자가 직접 바꾼 기존 키는 절대 건드리지 않고, 겹치는 인박스 키(기본 Alt+1/Alt+2/Alt+3 포함)만
     빈 펑션키(f4→f5→f9→f11→f12)로 옮긴다.
     """
-    used = {str(settings.get(k) or "").strip().lower() for k in HOTKEY_KEYS if k not in INBOX_HOTKEY_KEYS}
+    used = {normalize_hotkey(settings.get(k)) for k in HOTKEY_KEYS if k not in INBOX_HOTKEY_KEYS}
     for k in INBOX_HOTKEY_KEYS:
-        v = str(settings.get(k) or "").strip().lower()
+        v = normalize_hotkey(settings.get(k))
         if not v or v in used:
             for cand in INBOX_FREE_FUNCTION_KEYS:
                 if cand not in used:
@@ -399,10 +416,17 @@ def load_settings(path: str = SETTINGS_PATH) -> dict:
         # 구버전 settings.json(매도 비교 키 없음) 마이그레이션:
         # 매수 키가 옛 기본값 alt+1이면 새 기본 F2로 옮긴다 (직접 바꾼 매수 키는 그대로).
         # 매도 비교 키(sell_hotkey)는 DEFAULT_SETTINGS의 F3이 자동으로 채워진다.
-        if "sell_hotkey" not in saved and (saved.get("hotkey") or "").strip().lower() == "alt+1":
+        if "sell_hotkey" not in saved and normalize_hotkey(saved.get("hotkey")) == "alt+1":
             saved = dict(saved)
             saved["hotkey"] = DEFAULT_SETTINGS["hotkey"]
         s.update(saved)
+        # 구버전 호가창 인박스 기본 키(F4/F5/F9)를 새 기본값(Alt+1/Alt+2/Alt+3)으로 1회 이전.
+        # 예전 기본값 그대로인 키만 옮기고, 사용자가 직접 바꾼 키는 보존한다.
+        if saved.get("inbox_hotkey_layout") != INBOX_HOTKEY_LAYOUT:
+            for k in INBOX_HOTKEY_KEYS:
+                if normalize_hotkey(s.get(k)) == INBOX_LEGACY_DEFAULTS[k]:
+                    s[k] = DEFAULT_SETTINGS[k]
+            s["inbox_hotkey_layout"] = INBOX_HOTKEY_LAYOUT
     if saved.get("ui_layout") != UI_LAYOUT:
         # 구버전 설정 → 왼쪽 세로형 · 큰 글씨 UI 기본값으로 1회 이전:
         #  · 옛 기본 폭(450) 그대로면 화면 폭 비율 기본 폭(0 = 자동)으로 옮긴다.
@@ -417,7 +441,10 @@ def load_settings(path: str = SETTINGS_PATH) -> dict:
         if saved.get("window_x") in (None, 20):
             s["window_x"] = 0
         s["ui_layout"] = UI_LAYOUT
-    # 새 호가창 인박스 단축키(F4/F5/F9)가 구버전 settings.json 의 사용자 키와 겹치지 않게 정리
+    # 단축키 문자열은 소문자·'+' 주변 공백 제거 형태로 통일 (' Alt + 1 ' → 'alt+1')
+    for k in HOTKEY_KEYS:
+        s[k] = normalize_hotkey(s.get(k))
+    # 새 호가창 인박스 단축키(Alt+1/Alt+2/Alt+3)가 구버전 settings.json 의 사용자 키와 겹치지 않게 정리
     s = _ensure_unique_inbox_hotkeys(s)
     return s
 
@@ -537,23 +564,26 @@ def git_share_captures(repo_dir: str, rel_path: str = CAPTURES_REL_PATH,
 
 
 def validate_hotkey(hotkey: str) -> str | None:
-    """단독 영문·숫자 키는 게임 입력을 가로챌 수 있어 경고한다."""
-    h = (hotkey or "").strip().lower()
+    """단독 영문·숫자 키는 경고 · Win32 RegisterHotKey 로 해석 못 하는 형식은 거부한다."""
+    h = normalize_hotkey(hotkey)
     if not h:
         return "단축키가 비어 있어요."
     if len(h) == 1 and h.isalnum():
         return "단독 글자 키는 게임 중 입력을 가로챌 수 있어요. 조합키를 권해요."
+    if parse_win_hotkey(h) is None:
+        return "해석할 수 없는 단축키예요. 예: alt+1 · alt+2 · alt+3 · ctrl+s · f2"
     return None
 
 
 def parse_win_hotkey(hk: str) -> tuple[int, int] | None:
-    """'f2' · 'ctrl+s' 같은 단축키 문자열 → (mods, vk) (Windows RegisterHotKey용).
+    """'f2' · 'ctrl+s' · 'alt+1' 같은 단축키 문자열 → (mods, vk) (Windows RegisterHotKey용).
 
-    F1~F12 = VK_F1(0x70) + (n-1) → F2=0x71, F3=0x72. 해석 불가면 None.
+    F1~F12 = VK_F1(0x70) + (n-1) → F2=0x71, F3=0x72.
+    Alt+1/2/3 = MOD_ALT(0x0001) + VK_1/2/3(0x31/0x32/0x33). 해석 불가면 None.
     """
     MOD_ALT, MOD_CONTROL, MOD_SHIFT = 0x0001, 0x0002, 0x0004
     MOD_NOREPEAT = 0x4000
-    parts = [p.strip().lower() for p in (hk or "").split("+") if p.strip()]
+    parts = [p for p in normalize_hotkey(hk).split("+") if p]
     mods = MOD_NOREPEAT
     vk = None
     for p in parts:
@@ -2458,9 +2488,9 @@ def main() -> None:
                     (4, settings["exit_hotkey"], root.destroy),
                     (5, settings["toggle_hotkey"], toggle_visible),
                     (6, settings["sell_hotkey"], on_sell_hotkey),  # F3(VK 0x72) 매도 비교
-                    (7, settings["inbox_add_hotkey"], on_inbox_add),        # F4 호가창 담기
-                    (8, settings["inbox_upload_hotkey"], on_inbox_upload),  # F5 호가창 묶음 올리기
-                    (9, settings["inbox_clear_hotkey"], on_inbox_clear),    # F9 호가창 큐 비우기
+                    (7, settings["inbox_add_hotkey"], on_inbox_add),        # Alt+1 호가창 담기 (MOD_ALT + VK_1 0x31)
+                    (8, settings["inbox_upload_hotkey"], on_inbox_upload),  # Alt+2 호가창 묶음 올리기 (VK_2 0x32)
+                    (9, settings["inbox_clear_hotkey"], on_inbox_clear),    # Alt+3 호가창 큐 비우기 (VK_3 0x33)
                 ])
                 if failed:
                     # 등록 실패해도 크래시 없이 계속 — 기존 [v3] 로그 패턴으로 안내
@@ -2473,14 +2503,14 @@ def main() -> None:
             try:
                 import keyboard as kb
                 kb.unhook_all_hotkeys()
-                kb.add_hotkey(settings["hotkey"], lambda: root.after(0, on_buy_hotkey), suppress=False)
-                kb.add_hotkey(settings["sell_hotkey"], lambda: root.after(0, on_sell_hotkey), suppress=False)
-                kb.add_hotkey(settings["edit_hotkey"], lambda: root.after(0, toggle_edit), suppress=False)
-                kb.add_hotkey(settings["reset_hotkey"], lambda: root.after(0, reset_state), suppress=False)
-                kb.add_hotkey(settings["exit_hotkey"], lambda: root.after(0, root.destroy), suppress=False)
-                kb.add_hotkey(settings["inbox_add_hotkey"], lambda: root.after(0, on_inbox_add), suppress=False)
-                kb.add_hotkey(settings["inbox_upload_hotkey"], lambda: root.after(0, on_inbox_upload), suppress=False)
-                kb.add_hotkey(settings["inbox_clear_hotkey"], lambda: root.after(0, on_inbox_clear), suppress=False)
+                kb.add_hotkey(normalize_hotkey(settings["hotkey"]), lambda: root.after(0, on_buy_hotkey), suppress=False)
+                kb.add_hotkey(normalize_hotkey(settings["sell_hotkey"]), lambda: root.after(0, on_sell_hotkey), suppress=False)
+                kb.add_hotkey(normalize_hotkey(settings["edit_hotkey"]), lambda: root.after(0, toggle_edit), suppress=False)
+                kb.add_hotkey(normalize_hotkey(settings["reset_hotkey"]), lambda: root.after(0, reset_state), suppress=False)
+                kb.add_hotkey(normalize_hotkey(settings["exit_hotkey"]), lambda: root.after(0, root.destroy), suppress=False)
+                kb.add_hotkey(normalize_hotkey(settings["inbox_add_hotkey"]), lambda: root.after(0, on_inbox_add), suppress=False)
+                kb.add_hotkey(normalize_hotkey(settings["inbox_upload_hotkey"]), lambda: root.after(0, on_inbox_upload), suppress=False)
+                kb.add_hotkey(normalize_hotkey(settings["inbox_clear_hotkey"]), lambda: root.after(0, on_inbox_clear), suppress=False)
             except Exception:
                 pass
 
@@ -2502,9 +2532,9 @@ def main() -> None:
             ("편집 모드 키", "edit_hotkey"),
             ("초기화 키", "reset_hotkey"),
             ("종료 키", "exit_hotkey"),
-            ("호가창 담기 키 (F4)", "inbox_add_hotkey"),
-            ("호가창 올리기 키 (F5)", "inbox_upload_hotkey"),
-            ("호가창 비우기 키 (F9)", "inbox_clear_hotkey"),
+            ("호가창 담기 키 (Alt+1)", "inbox_add_hotkey"),
+            ("호가창 올리기 키 (Alt+2)", "inbox_upload_hotkey"),
+            ("호가창 비우기 키 (Alt+3)", "inbox_clear_hotkey"),
             ("자동 숨김(초, 0=끔)", "auto_hide_sec"),
             ("1디=엑 수동(비우면 자동)", "rate_ex_per_div"),
             ("1디=카 수동(비우면 자동)", "rate_chaos_per_div"),
@@ -2542,7 +2572,7 @@ def main() -> None:
 
         def save_and_apply():
             for key in HOTKEY_KEYS:
-                hv = vars_map[key].get().strip().lower()
+                hv = normalize_hotkey(vars_map[key].get())
                 warn = validate_hotkey(hv)
                 if warn:
                     msg_lbl.config(text=f"⚠ {key}: {warn}", fg="#eab308")

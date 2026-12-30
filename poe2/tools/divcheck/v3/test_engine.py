@@ -459,6 +459,10 @@ class TestShellHelpers(unittest.TestCase):
             self.assertTrue(os.path.exists(cap))
         self.assertIsNotNone(validate_hotkey("a"))
         self.assertIsNone(validate_hotkey("ctrl+s"))
+        self.assertIsNone(validate_hotkey("alt+1"))
+        self.assertIsNone(validate_hotkey(" Alt + 2 "))
+        self.assertIsNone(validate_hotkey("alt+3"))
+        self.assertIsNotNone(validate_hotkey("alt+"))
 
     def test_overlay_unit_amount_formatting(self):
         from overlay import _fmt_amount, _fmt_signed
@@ -1467,7 +1471,10 @@ class TestBuySellHotkeyDefaults(unittest.TestCase):
         self.assertEqual(parse_win_hotkey("f2"), (MOD_NOREPEAT, 0x71))
         self.assertEqual(parse_win_hotkey("f3"), (MOD_NOREPEAT, 0x72))   # VK_F3
         self.assertEqual(parse_win_hotkey("F3"), (MOD_NOREPEAT, 0x72))
-        self.assertEqual(parse_win_hotkey("alt+1"), (MOD_NOREPEAT | MOD_ALT, ord("1")))
+        self.assertEqual(parse_win_hotkey("alt+1"), (MOD_NOREPEAT | MOD_ALT, 0x31))
+        self.assertEqual(parse_win_hotkey("alt+2"), (MOD_NOREPEAT | MOD_ALT, 0x32))
+        self.assertEqual(parse_win_hotkey("alt+3"), (MOD_NOREPEAT | MOD_ALT, 0x33))
+        self.assertEqual(parse_win_hotkey(" Alt + 1 "), (MOD_NOREPEAT | MOD_ALT, 0x31))
         self.assertIsNone(parse_win_hotkey(""))
         self.assertIsNone(parse_win_hotkey("f13"))
 
@@ -1482,6 +1489,9 @@ class TestBuySellHotkeyDefaults(unittest.TestCase):
             s = load_settings(sp)
             self.assertEqual((s["hotkey"], s["sell_hotkey"]), ("f2", "f3"))
             self.assertEqual(s["window_x"], 77)
+            # 매수 키가 alt+1 에서 F2 로 비운 뒤에는 인박스 담기 키가 Alt+1 / Alt+2 / Alt+3 로 채워진다
+            self.assertEqual((s["inbox_add_hotkey"], s["inbox_upload_hotkey"], s["inbox_clear_hotkey"]),
+                             ("alt+1", "alt+2", "alt+3"))
             # 직접 바꾼 매수 키는 보존하고 F3만 추가
             with open(sp, "w", encoding="utf-8") as f:
                 json.dump({"hotkey": "ctrl+m"}, f)
