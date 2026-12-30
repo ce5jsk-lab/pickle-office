@@ -499,6 +499,9 @@ def capture_once(save_png_fn: Callable[[bytes], None] | None = None) -> tuple[li
         "parsed_count": len(parsed),
         "lt_count": len(lt_rows),
         "reader": reader_used,
+        # OCR 원문 비율 문자열 — 행 순서는 rows 와 동일(parsed 뒤 lt_rows).
+        # 호가창 인박스(orderbook_inbox)가 '1:10.50' 같은 표시 원문을 그대로 보존할 때 쓴다.
+        "ratios": [str(r.get("ratio", "")) for r in parsed] + [str(r.get("ratio", "")) for r in lt_rows],
     }
     return rows, meta, info
 

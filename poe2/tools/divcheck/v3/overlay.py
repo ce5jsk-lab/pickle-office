@@ -11,6 +11,10 @@
   F8           편집 모드 전환 (기본 클릭 통과)
   F7           초기화
   F10          종료
+  F4           호가창 큐에 담기 ([담기]) — 직전 OCR 호가창 1건, 같은 종목+통화쌍은 최신으로 교체, 최대 15건
+  F5           호가창 묶음 올리기 ([올리기]) — orderbook-inbox 브랜치 latest_orderbooks.md 덮어쓰기, 성공 시 큐 비움
+  F9           호가창 큐 비우기 ([비우기])
+  (호가창 인박스 상세·파일 포맷·토큰 설정은 orderbook_inbox.py · README.md 참고)
 
 [낚시] 모드 (편집 모드에서 하단 상시 바의 [낚시] 버튼으로 전환):
   F2           매수 대기 창 캡처 (기축 화폐 ↔ 템 · 정방향/역방향 모두) · 내가 1틱 앞 1위로 걸 호가 사다리
@@ -34,6 +38,7 @@ import threading
 import time
 
 import maker_calc
+import orderbook_inbox
 from maker_calc import maker_capture_currency, maker_capture_orientation, maker_item_name
 from engine import (
     CHAOS_NAME, DIVINE_NAME, EXALTED_NAME, SUPPORTED_CURRENCIES, CaptureMeta, EngineConfig, Row,
@@ -68,6 +73,9 @@ DEFAULT_SETTINGS = {
     "edit_hotkey": "f8",
     "reset_hotkey": "f7",
     "exit_hotkey": "f10",
+    "inbox_add_hotkey": "f4",     # 호가창 큐에 담기 ([담기])
+    "inbox_upload_hotkey": "f5",  # 호가창 묶음 올리기 ([올리기] → orderbook-inbox 브랜치)
+    "inbox_clear_hotkey": "f9",   # 호가창 큐 비우기 ([비우기])
     "auto_hide_sec": 60,
     "only_show_in_poe2": True,  # PoE2 창(또는 오버레이 자신)이 포그라운드일 때만 표시 — 다른 창(Alt+Tab)에선 자동 숨김
     "opacity": 0.94,
@@ -87,6 +95,33 @@ DEFAULT_SETTINGS = {
     "maker_budgets_ch": [100, 200, 400],  # [낚시] 매수 화폐=카오스 오브일 때 추천 예산(카오스)
     "maker_budgets_ex": [1000, 2000, 5000],  # [낚시] 매수 화폐=엑잘티드 오브일 때 추천 예산(엑잘티드)
 }
+
+# 단축키 설정 키 목록 (모두 서로 다른 키여야 한다 — 충돌 시 뒤쪽 키를 빈 펑션키로 자동 이동)
+HOTKEY_KEYS = (
+    "hotkey", "sell_hotkey", "toggle_hotkey", "edit_hotkey", "reset_hotkey", "exit_hotkey",
+    "inbox_add_hotkey", "inbox_upload_hotkey", "inbox_clear_hotkey",
+)
+INBOX_HOTKEY_KEYS = ("inbox_add_hotkey", "inbox_upload_hotkey", "inbox_clear_hotkey")
+INBOX_FREE_FUNCTION_KEYS = ("f4", "f5", "f9", "f11", "f12")
+
+
+def _ensure_unique_inbox_hotkeys(settings: dict) -> dict:
+    """기존 사용자 단축키(매수·매도 등)와 새 호가창 인박스 키가 겹치지 않게 자동 이동.
+
+    사용자가 직접 바꾼 기존 키는 절대 건드리지 않고, 기본값이 겹치는 인박스 키만
+    빈 펑션키(f4→f5→f9→f11→f12)로 옮긴다.
+    """
+    used = {str(settings.get(k) or "").strip().lower() for k in HOTKEY_KEYS if k not in INBOX_HOTKEY_KEYS}
+    for k in INBOX_HOTKEY_KEYS:
+        v = str(settings.get(k) or "").strip().lower()
+        if not v or v in used:
+            for cand in INBOX_FREE_FUNCTION_KEYS:
+                if cand not in used:
+                    v = cand
+                    break
+        settings[k] = v
+        used.add(v)
+    return settings
 
 
 def default_window_width(screen_w) -> int:
@@ -382,6 +417,8 @@ def load_settings(path: str = SETTINGS_PATH) -> dict:
         if saved.get("window_x") in (None, 20):
             s["window_x"] = 0
         s["ui_layout"] = UI_LAYOUT
+    # 새 호가창 인박스 단축키(F4/F5/F9)가 구버전 settings.json 의 사용자 키와 겹치지 않게 정리
+    s = _ensure_unique_inbox_hotkeys(s)
     return s
 
 
@@ -1113,14 +1150,19 @@ def main() -> None:
         ek = settings["edit_hotkey"].upper()
         rk = settings["reset_hotkey"].upper()
         xk = settings["exit_hotkey"].upper()
+        ak = settings["inbox_add_hotkey"].upper()
+        uk = settings["inbox_upload_hotkey"].upper()
+        ck = settings["inbox_clear_hotkey"].upper()
         if state.get("mode") == "maker":
             return "\n".join([
                 f"[낚시] {hk} 매수 대기 창 (1위 제치기 계산)",
                 f"{sk} 즉각 매도벽 창 (사자마자 던질 가격)",
+                f"호가창 담기 {ak} · 올리기 {uk} · 비우기 {ck}",
                 f"공유 [공유] · 편집 {ek} · 초기화 {rk} · 종료 {xk}",
             ])
         return "\n".join([
             f"{hk} 매수 · {sk} 매도",
+            f"호가창 담기 {ak} · 올리기 {uk} · 비우기 {ck}",
             f"숨김 {settings['toggle_hotkey'].upper()} · 편집 {ek} · 초기화 {rk} · 종료 {xk}",
         ])
 
@@ -1170,6 +1212,8 @@ def main() -> None:
         "div_item_name": "",        # [낚시] 직전 F2 품목명 — 품목이 바뀌면 내 단가 자동 초기화
         "share_busy": False,
         "share_status": "",
+        "last_ocr_snap": None,   # 직전 OCR 호가창 원본 {rows, meta, info} — [담기]용
+        "inbox_busy": False,     # [올리기] 백그라운드 업로드 진행 중
         "captured_at": None,
         "rates": {},         # API 자동 환율 직접 시장 쌍 (engine.RATE_PAIRS 키)
         "manual_rate": settings.get("rate_ex_per_div"),  # 사용자가 직접 지정했을 때만 div↔ex override
@@ -1186,6 +1230,32 @@ def main() -> None:
     #  제목·배지가 아무리 길어도 버튼이 밀리거나 잘리지 않도록 창 맨 밑에 따로 둔다.
     footer = tk.Frame(root, bg=BG)
     footer.pack(side="bottom", fill="x", padx=10, pady=(2, 6))
+    # 호가창 인박스 줄 — [담기][올리기][비우기][복사] + 상태 (footer 안 아랫줄 · 항상 보임)
+    inbox_bar = tk.Frame(footer, bg=BG)
+    inbox_bar.pack(side="bottom", fill="x", pady=(2, 0))
+    inbox_btns = tk.Frame(inbox_bar, bg=BG)
+    inbox_btns.pack(fill="x")
+    inbox_add_btn = tk.Button(inbox_btns, text="[담기]", font=font_btn, bg=BG, fg="#a3e635",
+                              activebackground="#1f2937", activeforeground=FG,
+                              relief="flat", bd=0, padx=2, cursor="hand2")
+    inbox_add_btn.pack(side="left", padx=(0, 2))
+    inbox_upload_btn = tk.Button(inbox_btns, text="[올리기]", font=font_btn, bg=BG, fg="#38bdf8",
+                                 activebackground="#1f2937", activeforeground=FG,
+                                 relief="flat", bd=0, padx=2, cursor="hand2")
+    inbox_upload_btn.pack(side="left", padx=(0, 2))
+    inbox_clear_btn = tk.Button(inbox_btns, text="[비우기]", font=font_btn, bg=BG, fg=MUTED,
+                                activebackground="#1f2937", activeforeground=FG,
+                                relief="flat", bd=0, padx=2, cursor="hand2")
+    inbox_clear_btn.pack(side="left", padx=(0, 2))
+    inbox_copy_btn = tk.Button(inbox_btns, text="[복사]", font=font_btn, bg=BG, fg=MUTED,
+                               activebackground="#1f2937", activeforeground=FG,
+                               relief="flat", bd=0, padx=2, cursor="hand2")
+    inbox_copy_btn.pack(side="left", padx=(0, 2))
+    inbox_lbl = tk.Label(inbox_bar, text="호가창 큐 0건", font=font_sm, bg=BG, fg=MUTED, anchor="w",
+                         justify="left", wraplength=max(120, win_w - 20))
+    inbox_lbl.pack(fill="x", pady=(2, 0))
+    inbox_queue = orderbook_inbox.OrderbookQueue(orderbook_inbox.MAX_QUEUE)
+    inbox_status_seq = [0]
     mode_btn = tk.Button(footer, text="[낚시]", font=font_btn, bg=BG, fg=MUTED,
                          activebackground="#1f2937", activeforeground=FG,
                          relief="flat", bd=0, padx=3, cursor="hand2")
@@ -1286,7 +1356,7 @@ def main() -> None:
         w.bind("<B1-Motion>", on_drag)
         w.bind("<ButtonRelease-1>", on_release)
     for w in (root, content, header, dot, ttl_col, title, profit_lbl, footer, age_lbl,
-              body, rate_lbl, note_lbl, share_lbl, manual_lbl, manual_hint):
+              body, rate_lbl, note_lbl, share_lbl, manual_lbl, manual_hint, inbox_lbl):
         bind_drag(w)
 
     scroll_state = {"content_h": 0, "view_h": 0}
@@ -1307,6 +1377,7 @@ def main() -> None:
             body.config(wraplength=max(120, w - 20))
             rate_lbl.config(wraplength=max(120, w - 20))
             share_lbl.config(wraplength=max(120, w - 20))
+            inbox_lbl.config(wraplength=max(120, w - 20))
             scroll.itemconfigure(content_id, width=w)
             root.update_idletasks()
             content_h = max(int(content.winfo_reqheight()), 60)
@@ -1893,6 +1964,7 @@ def main() -> None:
         state["manual_buy_price"] = None
         state["div_item_name"] = ""
         state["share_status"] = ""
+        state["last_ocr_snap"] = None   # 초기화 — 다음 캡처 전까지 [담기] 대상 없음 (큐 자체는 유지)
         state["captured_at"] = None
         dot.config(fg=LEVEL_COLORS["idle"])
         apply_title(_idle_title(), FG)
@@ -1980,6 +2052,7 @@ def main() -> None:
                     state["sell_rows"] = None
                     state["sell_meta"] = None
                     state["captured_at"] = meta.captured_at
+                    state["last_ocr_snap"] = {"rows": rows, "meta": meta, "info": _info or {}}
                     vis.touch(time.time())   # 새 캡처 결과 → 자동 숨김 타이머 새로 시작
                     dot.config(fg="#38bdf8")
                     apply_title(f"매수 고정됨 · {sell_key} 매도 비교", "#38bdf8")
@@ -1996,6 +2069,7 @@ def main() -> None:
                     state["sell_rows"] = rows
                     state["sell_meta"] = meta
                     state["captured_at"] = meta.captured_at
+                    state["last_ocr_snap"] = {"rows": rows, "meta": meta, "info": _info or {}}
                     vis.touch(time.time())   # 새 캡처 결과 → 자동 숨김 타이머 새로 시작
                     cfg = EngineConfig(
                         stock_unit_mode=settings["stock_unit_mode"],
@@ -2049,11 +2123,11 @@ def main() -> None:
                     fit_window()
                 root.after(0, on_err)
                 return
-            root.after(0, lambda: _on_maker_captured(kind, rows, meta))
+            root.after(0, lambda: _on_maker_captured(kind, rows, meta, _info))
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def _on_maker_captured(kind: str, rows, meta: CaptureMeta) -> None:
+    def _on_maker_captured(kind: str, rows, meta: CaptureMeta, info: dict | None = None) -> None:
         state["busy"] = False
         hk = settings["hotkey"].upper() if kind == "div" else settings["sell_hotkey"].upper()
         if not rows:
@@ -2091,6 +2165,7 @@ def main() -> None:
             state["ch_meta"] = meta
             state["ch_inverted"] = bool(inverted)
         state["captured_at"] = meta.captured_at or time.time()
+        state["last_ocr_snap"] = {"rows": rows, "meta": meta, "info": info or {}}
         vis.touch(time.time())   # 새 캡처 결과 → 자동 숨김 타이머를 지금부터 새로 시작
         state["share_status"] = ""
         _set_share_text("")
@@ -2156,6 +2231,119 @@ def main() -> None:
 
         threading.Thread(target=worker, daemon=True).start()
 
+    # ---- 호가창 인박스 ([담기][올리기][비우기][복사]) ----
+    def _inbox_summary() -> str:
+        return f"호가창 큐 {len(inbox_queue)}건"
+
+    def _set_inbox_status(msg: str, fg: str = DETAIL_FG, ttl_ms: int | None = None) -> None:
+        """인박스 상태 줄 — ttl_ms 뒤에는 기본 요약(호가창 큐 N건)으로 돌아온다."""
+        inbox_status_seq[0] += 1
+        seq = inbox_status_seq[0]
+        inbox_lbl.config(text=msg or _inbox_summary(), fg=fg)
+        if ttl_ms:
+            def _restore():
+                if inbox_status_seq[0] != seq:
+                    return   # 그 사이 새 상태가 찍혔으면 건드리지 않는다
+                inbox_lbl.config(text=_inbox_summary(), fg=MUTED)
+            root.after(ttl_ms, _restore)
+        fit_window()
+
+    def _current_market_rates_text() -> str | None:
+        """현재 시장 비율(환율) 한 줄 — 수동 우선, 자동 API 값. 없으면 None → 미확인."""
+        return orderbook_inbox.format_market_rates(
+            state.get("rates") or {},
+            manual_div_ex=state.get("manual_rate"),
+            manual_div_chaos=state.get("manual_chaos_rate"),
+        )
+
+    def _snapshot_from_last_ocr():
+        snap_src = state.get("last_ocr_snap")
+        if not snap_src:
+            return None
+        info = snap_src.get("info") or {}
+        hints = info.get("ratios") if isinstance(info, dict) else None
+        return orderbook_inbox.build_snapshot(
+            snap_src.get("rows") or [], snap_src.get("meta"),
+            ratio_hints=hints if isinstance(hints, list) else None,
+            market_rates=_current_market_rates_text(),
+        )
+
+    def on_inbox_add() -> None:
+        """[담기]: 직전 OCR 호가창 1건을 큐에 추가 — 같은 종목+통화쌍은 최신으로 교체, 최대 15건."""
+        if not state.get("last_ocr_snap"):
+            _set_inbox_status("담을 호가창 없음 — 먼저 F2/F3로 캡처", "#eab308", ttl_ms=5000)
+            return
+        res = inbox_queue.add(_snapshot_from_last_ocr())
+        if res.ok:
+            _set_inbox_status(res.message, "#22c55e", ttl_ms=2500)
+        else:
+            _set_inbox_status(f"⚠ {res.reason}", "#ef4444", ttl_ms=5000)
+
+    def on_inbox_clear() -> None:
+        """[비우기]: 호가창 큐 초기화."""
+        inbox_queue.clear()
+        _set_inbox_status("큐 비움 (0건)", "#eab308", ttl_ms=2500)
+
+    def _render_inbox_payload() -> tuple[str, str]:
+        now_ts = time.time()
+        return orderbook_inbox.serialize_inbox(inbox_queue.items(), generated_at=now_ts)
+
+    def on_inbox_copy() -> None:
+        """[복사]: 렌더링한 latest_orderbooks.md 텍스트를 클립보드로."""
+        n = len(inbox_queue)
+        if n == 0:
+            _set_inbox_status("복사할 호가창 없음 (0건)", "#eab308", ttl_ms=3000)
+            return
+        md, _js = _render_inbox_payload()
+        try:
+            root.clipboard_clear()
+            root.clipboard_append(md)
+            root.update()
+        except Exception as err:
+            _set_inbox_status(f"⚠ 복사 실패 — {type(err).__name__}: {err}", "#ef4444", ttl_ms=5000)
+            return
+        _set_inbox_status(f"복사됨 ({n}건)", "#22c55e", ttl_ms=2500)
+
+    def on_inbox_upload() -> None:
+        """[올리기]: 큐 N건을 latest_orderbooks.md(+json) 로 묶어 orderbook-inbox 브랜치에 덮어쓰기 업로드.
+
+        성공 → "N건 업로드됨" + 큐 자동 비움 · 실패 → 큐 유지 + 이유 표시.
+        토큰 조회(gh CLI 포함)와 네트워크는 백그라운드 스레드에서 — Tk 가 멈추지 않는다.
+        """
+        if state.get("inbox_busy"):
+            return
+        n = len(inbox_queue)
+        if n == 0:
+            _set_inbox_status("올릴 호가창 없음 (0건)", "#eab308", ttl_ms=3000)
+            return
+        now_ts = time.time()
+        md, js = orderbook_inbox.serialize_inbox(inbox_queue.items(), generated_at=now_ts)
+        commit_msg = orderbook_inbox.default_commit_message(n, now_ts)
+        state["inbox_busy"] = True
+        inbox_upload_btn.config(text="[전송중]", state="disabled")
+        _set_inbox_status(f"업로드 중... ({n}건)", "#eab308")
+
+        def worker():
+            token, src = orderbook_inbox.resolve_github_token()
+            if not token:
+                res = orderbook_inbox.UploadResult(ok=False, message=src)
+            else:
+                res = orderbook_inbox.upload_orderbooks(md, js, token=token, commit_message=commit_msg)
+            def done():
+                state["inbox_busy"] = False
+                try:
+                    inbox_upload_btn.config(text="[올리기]", state="normal")
+                except Exception:
+                    pass
+                if res.ok:
+                    inbox_queue.clear()   # 성공 시에만 큐 비움 — 실패면 그대로 유지
+                    _set_inbox_status(f"{n}건 업로드됨", "#22c55e", ttl_ms=4000)
+                else:
+                    _set_inbox_status(f"⚠ 업로드 실패 — {res.message}", "#ef4444")
+            root.after(0, done)
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def set_mode(mode: str) -> None:
         """[낚시] 토글: scalp ↔ maker. 모드를 바꾸면 캡처·결과를 초기화한다."""
         mode = "maker" if mode == "maker" else "scalp"
@@ -2177,6 +2365,10 @@ def main() -> None:
 
     mode_btn.config(command=toggle_mode)
     share_btn.config(command=on_share)
+    inbox_add_btn.config(command=on_inbox_add)
+    inbox_upload_btn.config(command=on_inbox_upload)
+    inbox_clear_btn.config(command=on_inbox_clear)
+    inbox_copy_btn.config(command=on_inbox_copy)
 
     def on_capture_hotkey() -> None:
         # (하위 호환) 이전 이름 — 매수 고정과 동일
@@ -2266,6 +2458,9 @@ def main() -> None:
                     (4, settings["exit_hotkey"], root.destroy),
                     (5, settings["toggle_hotkey"], toggle_visible),
                     (6, settings["sell_hotkey"], on_sell_hotkey),  # F3(VK 0x72) 매도 비교
+                    (7, settings["inbox_add_hotkey"], on_inbox_add),        # F4 호가창 담기
+                    (8, settings["inbox_upload_hotkey"], on_inbox_upload),  # F5 호가창 묶음 올리기
+                    (9, settings["inbox_clear_hotkey"], on_inbox_clear),    # F9 호가창 큐 비우기
                 ])
                 if failed:
                     # 등록 실패해도 크래시 없이 계속 — 기존 [v3] 로그 패턴으로 안내
@@ -2283,18 +2478,21 @@ def main() -> None:
                 kb.add_hotkey(settings["edit_hotkey"], lambda: root.after(0, toggle_edit), suppress=False)
                 kb.add_hotkey(settings["reset_hotkey"], lambda: root.after(0, reset_state), suppress=False)
                 kb.add_hotkey(settings["exit_hotkey"], lambda: root.after(0, root.destroy), suppress=False)
+                kb.add_hotkey(settings["inbox_add_hotkey"], lambda: root.after(0, on_inbox_add), suppress=False)
+                kb.add_hotkey(settings["inbox_upload_hotkey"], lambda: root.after(0, on_inbox_upload), suppress=False)
+                kb.add_hotkey(settings["inbox_clear_hotkey"], lambda: root.after(0, on_inbox_clear), suppress=False)
             except Exception:
                 pass
 
     apply_hotkeys()
 
     def open_settings() -> None:
-        """심플 설정창: 단축키 6개 + 수동 환율(선택) + 낚시 예산 + 저장 즉시 적용."""
+        """심플 설정창: 단축키 9개 + 수동 환율(선택) + 낚시 예산 + 저장 즉시 적용."""
         win = tk.Toplevel(root)
         win.title("환차익 오버레이 v3 설정")
         win.configure(bg=BG)
         win.attributes("-topmost", True)
-        win.geometry("390x490")
+        win.geometry("390x590")
         win.resizable(False, False)
 
         fields = [
@@ -2304,6 +2502,9 @@ def main() -> None:
             ("편집 모드 키", "edit_hotkey"),
             ("초기화 키", "reset_hotkey"),
             ("종료 키", "exit_hotkey"),
+            ("호가창 담기 키 (F4)", "inbox_add_hotkey"),
+            ("호가창 올리기 키 (F5)", "inbox_upload_hotkey"),
+            ("호가창 비우기 키 (F9)", "inbox_clear_hotkey"),
             ("자동 숨김(초, 0=끔)", "auto_hide_sec"),
             ("1디=엑 수동(비우면 자동)", "rate_ex_per_div"),
             ("1디=카 수동(비우면 자동)", "rate_chaos_per_div"),
@@ -2340,7 +2541,7 @@ def main() -> None:
         msg_lbl.grid(row=len(fields) + 1, column=0, columnspan=2, padx=14, pady=(4, 2), sticky="w")
 
         def save_and_apply():
-            for key in ("hotkey", "sell_hotkey", "toggle_hotkey", "edit_hotkey", "reset_hotkey", "exit_hotkey"):
+            for key in HOTKEY_KEYS:
                 hv = vars_map[key].get().strip().lower()
                 warn = validate_hotkey(hv)
                 if warn:
@@ -2350,6 +2551,12 @@ def main() -> None:
             if settings["sell_hotkey"] == settings["hotkey"]:
                 msg_lbl.config(text="⚠ 매수 고정 키와 매도 비교 키는 달라야 해요.", fg="#eab308")
                 return
+            seen_hk: dict[str, str] = {}
+            for key in HOTKEY_KEYS:
+                if settings[key] in seen_hk:
+                    msg_lbl.config(text=f"⚠ 단축키 중복({settings[key].upper()}): {key} 와 {seen_hk[settings[key]]} 는 달라야 해요.", fg="#eab308")
+                    return
+                seen_hk[settings[key]] = key
             ah_raw = vars_map["auto_hide_sec"].get().strip()
             try:
                 settings["auto_hide_sec"] = max(0, int(float(ah_raw or "0")))

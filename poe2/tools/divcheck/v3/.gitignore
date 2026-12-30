@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+# 로컬 전용 호가창 인박스 토큰 파일 (절대 커밋 금지)
+.inbox_config.json
