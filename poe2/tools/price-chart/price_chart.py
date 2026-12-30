@@ -73,8 +73,9 @@ def load_dictionary():
 
 # ---------------------------------------------------------------- DB
 def connect(db_path=DB_PATH):
-    con = sqlite3.connect(str(db_path))
+    con = sqlite3.connect(str(db_path), timeout=15)
     con.execute("PRAGMA journal_mode=WAL")
+    con.execute("PRAGMA busy_timeout=15000")
     con.executescript(
         """
         CREATE TABLE IF NOT EXISTS hours(
@@ -147,14 +148,14 @@ def parse_markets(data):
 
 
 # ---------------------------------------------------------------- 수집
-def fetch_hour(ts, retries=5):
+def fetch_hour(ts, retries=2):
     """(status, data|None, note). 429는 지수 백오프, 404는 skip."""
     url = f"{BASE}/{ts}"
-    delay = 2.0
+    delay = 1.5
     for attempt in range(retries + 1):
         req = urllib.request.Request(url, headers={"User-Agent": "poe2-price-chart/0.1"})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=15) as r:
                 return "ok", json.loads(r.read().decode("utf-8")), ""
         except urllib.error.HTTPError as e:
             if e.code == 404:
@@ -164,6 +165,7 @@ def fetch_hour(ts, retries=5):
                 retry_after = e.headers.get("Retry-After") if e.headers else None
                 if retry_after and retry_after.isdigit():
                     wait = max(wait, int(retry_after))
+                wait = min(wait, 15)
                 time.sleep(wait)
                 delay *= 2
                 continue
@@ -177,8 +179,12 @@ def fetch_hour(ts, retries=5):
     return "error", None, "재시도 소진"
 
 
-def collect(db_path=DB_PATH, start=START_TS, end=None, limit=None, log=print):
-    """증분 수집. 이미 ok/skip404로 기록된 시간대는 건너뛴다(error는 재시도)."""
+def collect(db_path=DB_PATH, start=START_TS, end=None, limit=None, log=print, progress=None):
+    """증분 수집. 이미 ok/skip404로 기록된 시간대는 건너뛴다(error는 재시도).
+
+    progress(dict)가 주어지면 시간대마다 진행 스냅샷을 보낸다:
+      {done, total, ok, skip404, error, rows, current_ts, note}
+    """
     # 다이제스트는 지난 완료 시간만 공개되므로 현재 정각은 아직 없다
     latest = (int(time.time()) // 3600 - 1) * 3600
     end = latest if end is None else min(end, latest)
@@ -190,28 +196,42 @@ def collect(db_path=DB_PATH, start=START_TS, end=None, limit=None, log=print):
         todo = todo[:limit]
     log(f"수집 대상 {len(todo)}시간 (전체 {((end-start)//3600)+1}시간 중 미수집분)")
     stats = {"ok": 0, "skip404": 0, "error": 0, "rows": 0}
-    for i, ts in enumerate(todo):
-        status, data, note = fetch_hour(ts)
-        if status == "skip404" and ts > time.time() - 48 * 3600:
-            status, note = "error", note + " (최근 시간대라 재시도 예정)"
-        rows = parse_markets(data) if status == "ok" and data else []
-        with con:
-            con.execute("INSERT OR REPLACE INTO hours VALUES(?,?,?,?)",
-                        (ts, status, note, int(time.time())))
-            if status == "ok":
-                con.execute("DELETE FROM prices WHERE ts=?", (ts,))
-            if rows:
-                con.executemany(
-                    "INSERT OR REPLACE INTO prices VALUES(?,?,?,?,?,?,?,?)",
-                    [(ts, *r) for r in rows])
-        stats[status] += 1
-        stats["rows"] += len(rows)
-        if (i + 1) % 20 == 0 or i + 1 == len(todo):
-            log(f"  {i+1}/{len(todo)} 시간 처리 (ok {stats['ok']}, "
-                f"404 {stats['skip404']}, 오류 {stats['error']})")
-        if i + 1 < len(todo):
-            time.sleep(SLEEP_SEC)
-    con.close()
+    total = len(todo)
+
+    def emit(done_n, current_ts, note):
+        if progress is not None:
+            progress({"done": done_n, "total": total, "ok": stats["ok"],
+                      "skip404": stats["skip404"], "error": stats["error"],
+                      "rows": stats["rows"], "current_ts": current_ts,
+                      "note": note})
+
+    emit(0, None, "")
+    try:
+        for i, ts in enumerate(todo):
+            emit(i, ts, "fetching")
+            status, data, note = fetch_hour(ts)
+            if status == "skip404" and ts > time.time() - 48 * 3600:
+                status, note = "error", note + " (최근 시간대라 재시도 예정)"
+            rows = parse_markets(data) if status == "ok" and data else []
+            with con:
+                con.execute("INSERT OR REPLACE INTO hours VALUES(?,?,?,?)",
+                            (ts, status, note, int(time.time())))
+                if status == "ok":
+                    con.execute("DELETE FROM prices WHERE ts=?", (ts,))
+                if rows:
+                    con.executemany(
+                        "INSERT OR REPLACE INTO prices VALUES(?,?,?,?,?,?,?,?)",
+                        [(ts, *r) for r in rows])
+            stats[status] += 1
+            stats["rows"] += len(rows)
+            emit(i + 1, ts, note or "")
+            if (i + 1) % 20 == 0 or i + 1 == len(todo):
+                log(f"  {i+1}/{len(todo)} 시간 처리 (ok {stats['ok']}, "
+                    f"404 {stats['skip404']}, 오류 {stats['error']})")
+            if i + 1 < len(todo):
+                time.sleep(SLEEP_SEC)
+    finally:
+        con.close()
     log(f"완료: ok {stats['ok']}시간, 404 skip {stats['skip404']}시간, "
         f"오류 {stats['error']}시간, 가격 행 {stats['rows']:,}개")
     return stats
@@ -769,11 +789,56 @@ $('chart').onmousemove=e=>{
   `1D→CH ${rate?fmt(rate.ch,1):'—'} · 골드 수수료 ${it&&it.fee!=null?it.fee.toLocaleString():'미확인'}`;
 };
 $('chart').onmouseleave=()=>$('tip').style.display='none';
+let collecting=false;
+const kstYmd=ts=>new Date(ts*1000+9*3600*1000).toISOString().slice(0,16).replace('T',' ');
+function collectMsgText(s){
+ const cur=s.current_ts?` (${kstYmd(s.current_ts)} KST)`:'';
+ let t=`수집 중… ${s.done||0}/${s.total||0}${cur} · ok ${s.ok||0} / 404 ${s.skip404||0} / 오류 ${s.error||0}`;
+ if(s.note&&s.note!=='fetching')t+=` · ${s.note}`;
+ return t;
+}
+function pollCollect(onFinish){
+ if(collecting)return;
+ collecting=true;
+ $('collectBtn').disabled=true;
+ const tick=async()=>{
+  let s;
+  try{
+   s=await(await fetch('/api/collect/status')).json();
+  }catch(e){
+   $('collectMsg').textContent='수집 상태 확인 실패: '+e;
+   setTimeout(tick,1500);
+   return;
+  }
+  if(s.running){
+   $('collectMsg').textContent=collectMsgText(s);
+   setTimeout(tick,600);
+   return;
+  }
+  collecting=false;
+  $('collectBtn').disabled=false;
+  if(!onFinish)return;
+  let msg=(s.total||0)===0?'추가할 새 시간대 없음':`완료: ok ${s.ok||0}시간, 404 ${s.skip404||0}, 오류 ${s.error||0}`;
+  if(s.error_msg)msg+=' · 오류: '+s.error_msg;
+  $('collectMsg').textContent=msg;
+  await Promise.all([loadItems(),loadSeries(),loadRanking()]);
+ };
+ tick();
+}
 $('collectBtn').onclick=async()=>{
- $('collectMsg').textContent='수집 중… (순차 요청, 시간당 약 0.35초+응답시간)';
- const r=await(await fetch('/api/collect',{method:'POST'})).json();
- $('collectMsg').textContent=r.busy?'이미 수집 중입니다.':`완료: ok ${r.ok}시간, 404 ${r.skip404}, 오류 ${r.error}`;
- await loadItems(); await loadSeries(); await loadRanking();
+ if(collecting)return;
+ $('collectMsg').textContent='수집 시작 중…';
+ $('collectBtn').disabled=true;
+ let r;
+ try{
+  r=await(await fetch('/api/collect',{method:'POST'})).json();
+ }catch(e){
+  $('collectBtn').disabled=false;
+  $('collectMsg').textContent='수집 요청 실패: '+e;
+  return;
+ }
+ if(r.state&&r.state.running)$('collectMsg').textContent=collectMsgText(r.state);
+ pollCollect(true);
 };
 let rk={days:7,minVol:10,bothUp:1,sort:'score',pullback:0}, rankData=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -853,11 +918,29 @@ $('fav').onclick=()=>{if(!picked.length)return;let f=favs();
 renderLegend();
 loadItems();
 loadRanking();
+(async()=>{
+ try{
+  const s=await(await fetch('/api/collect/status')).json();
+  if(s.running){$('collectMsg').textContent=collectMsgText(s);pollCollect(true);}
+ }catch(e){}
+})();
 </script></body></html>"""
 
 
 class Handler(BaseHTTPRequestHandler):
     dictionary = {}
+    collect_lock = threading.Lock()
+    collect_state_lock = threading.Lock()
+    collect_state = {
+        "running": False, "done": 0, "total": 0, "ok": 0, "skip404": 0,
+        "error": 0, "rows": 0, "current_ts": None, "note": "",
+        "started_at": None, "finished_at": None, "error_msg": "",
+    }
+
+    @classmethod
+    def _collect_snapshot(cls):
+        with cls.collect_state_lock:
+            return dict(cls.collect_state)
 
     def log_message(self, *a):
         pass
@@ -929,22 +1012,57 @@ class Handler(BaseHTTPRequestHandler):
             self._json(compute_ranking(
                 days=days, min_vol_d=min_vol, both_up=both_up, sort=sort,
                 limit=limit, pullback=pullback, dictionary=self.dictionary))
+        elif u.path == "/api/collect/status":
+            self._json(self._collect_snapshot())
         else:
             self.send_error(404)
-
-    collect_lock = threading.Lock()
 
     def do_POST(self):
         if urllib.parse.urlparse(self.path).path == "/api/collect":
             if not self.collect_lock.acquire(blocking=False):
-                self._json({"ok": 0, "skip404": 0, "error": 0, "rows": 0,
-                            "busy": True})
+                self._json({"started": False, "busy": True,
+                            "state": self._collect_snapshot()})
                 return
-            try:
-                stats = collect(log=lambda *a: None)
-            finally:
-                self.collect_lock.release()
-            self._json(stats)
+            cls = type(self)
+            with cls.collect_state_lock:
+                cls.collect_state.clear()
+                cls.collect_state.update({
+                    "running": True, "done": 0, "total": 0, "ok": 0,
+                    "skip404": 0, "error": 0, "rows": 0, "current_ts": None,
+                    "note": "", "started_at": int(time.time()),
+                    "finished_at": None, "error_msg": "",
+                })
+
+            def update_state(snap):
+                with cls.collect_state_lock:
+                    cls.collect_state.update({
+                        "done": snap.get("done", 0),
+                        "total": snap.get("total", 0),
+                        "ok": snap.get("ok", 0),
+                        "skip404": snap.get("skip404", 0),
+                        "error": snap.get("error", 0),
+                        "rows": snap.get("rows", 0),
+                        "current_ts": snap.get("current_ts"),
+                        "note": snap.get("note") or "",
+                    })
+
+            def runner():
+                try:
+                    collect(log=print, progress=update_state)
+                except Exception as e:  # noqa: BLE001 - 스레드 예외를 상태로 보존
+                    print(f"[collect] 오류: {type(e).__name__}: {e}", flush=True)
+                    with cls.collect_state_lock:
+                        cls.collect_state["error_msg"] = f"{type(e).__name__}: {e}"
+                finally:
+                    with cls.collect_state_lock:
+                        cls.collect_state["running"] = False
+                        cls.collect_state["finished_at"] = int(time.time())
+                    cls.collect_lock.release()
+
+            threading.Thread(target=runner, daemon=True,
+                             name="price-collect").start()
+            self._json({"started": True, "busy": False,
+                        "state": self._collect_snapshot()})
         else:
             self.send_error(404)
 
