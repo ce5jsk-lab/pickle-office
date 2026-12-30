@@ -13,6 +13,7 @@
 """
 import argparse
 import json
+import math
 import os
 import re
 import sqlite3
@@ -233,6 +234,235 @@ def status(db_path=DB_PATH):
     con.close()
 
 
+# ---------------------------------------------------------------- 우상향 랭킹 (로컬 DB 스캔)
+RANK_MIN_PTS = {1: 12, 3: 30, 7: 60, 0: 96}
+RANK_SORTS = ("score", "div_chg", "ch_chg", "r2", "mdd", "vol")
+_DICT_CACHE = None
+
+
+def _default_dictionary():
+    global _DICT_CACHE
+    if _DICT_CACHE is None:
+        _DICT_CACHE = load_dictionary()
+    return _DICT_CACHE
+
+
+def _sig(v, digits=4):
+    """표시용 유효숫자 반올림 (아주 싼 화폐도 0으로 뭉개지지 않게)."""
+    if v is None:
+        return None
+    try:
+        return float(f"{v:.{digits}g}")
+    except (TypeError, ValueError):
+        return v
+
+
+def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
+                    db_path=None, dictionary=None):
+    """로컬 SQLite만 읽어 기간별 '우상향 랭킹'을 계산한다 (네트워크 호출 없음).
+
+    - 기준 시각 end_ts = MAX(ts) (DB가 조금 오래돼 있어도 최근 구간 기준으로 동작)
+    - days>0: end_ts - days*86400 ~ end_ts, days==0: DB 전체
+    - 기준 화폐(DIVINE/CHAOS) 행은 제외
+    - 시작/끝 가격은 각 3개 관측의 중위값(관측 6개 미만이면 첫/끝 값)으로 이상치 완화
+    - 점수 = min(DIV 등락률, 500) * R2(로그가 선형회귀 결정계수) * max(0.2, 1-|MDD|/100)
+      (기울기 <= 0 또는 DIV 등락률 <= 0 이면 0점)
+    """
+    t0 = time.perf_counter()
+    try:
+        days = int(days)
+    except (TypeError, ValueError):
+        days = 7
+    if days not in (0, 1, 3, 7):
+        days = 7
+    try:
+        min_vol_d = max(0.0, float(min_vol_d))
+    except (TypeError, ValueError):
+        min_vol_d = 10.0
+    both_up = 0 if str(both_up).strip().lower() in ("0", "false", "") else 1
+    if sort not in RANK_SORTS:
+        sort = "score"
+    try:
+        limit = max(1, min(100, int(limit)))
+    except (TypeError, ValueError):
+        limit = 30
+
+    con = connect(db_path or DB_PATH)
+    try:
+        min_ts, end_ts, total_rows = con.execute(
+            "SELECT MIN(ts), MAX(ts), COUNT(*) FROM prices").fetchone()
+        out_meta = {
+            "days": days, "minVolD": min_vol_d, "bothUp": bool(both_up),
+            "sort": sort, "limit": limit,
+            "windowStart": None, "windowEnd": None,
+            "totalCandidates": 0, "matched": 0, "minPts": 0,
+            "spanDays": 0.0, "totalRows": total_rows or 0,
+        }
+        if not total_rows or end_ts is None:
+            out_meta["items"] = []
+            out_meta["elapsedMs"] = round((time.perf_counter() - t0) * 1000, 1)
+            return out_meta
+
+        start_ts = end_ts - days * 86400 if days > 0 else min_ts
+        win_start = max(start_ts, min_ts) if days > 0 else min_ts
+        distinct_hours = con.execute(
+            "SELECT COUNT(DISTINCT ts) FROM prices WHERE ts >= ? AND ts <= ?",
+            (win_start, end_ts)).fetchone()[0] or 0
+        if not distinct_hours:
+            out_meta["windowStart"], out_meta["windowEnd"] = win_start, end_ts
+            out_meta["items"] = []
+            out_meta["elapsedMs"] = round((time.perf_counter() - t0) * 1000, 1)
+            return out_meta
+
+        base_min = RANK_MIN_PTS.get(days, 12)
+        min_pts = max(3, min(base_min, int(distinct_hours * 0.5)))
+        span_days = max(1.0 / 24.0, (end_ts - win_start) / 86400.0)
+        log = math.log
+
+        def summarize(kind, tsl, avgl, vsum):
+            nn = len(tsl)
+            if nn >= 6:
+                start_med = sorted(avgl[:3])[1]
+                end_med = sorted(avgl[-3:])[1]
+            else:
+                start_med = avgl[0]
+                end_med = avgl[-1]
+            chg = (end_med / start_med - 1.0) * 100.0 if start_med > 0 else None
+            res = {"n": nn, "chg": chg, "vol": vsum, "last": avgl[-1]}
+            if kind != "DIV":
+                return res
+            sx = sy = sxx = sxy = syy = 0.0
+            peak = 0.0
+            dd_min = 0.0
+            for i in range(nn):
+                x = (tsl[i] - end_ts) / 3600.0
+                a = avgl[i]
+                y = log(a)
+                sx += x
+                sy += y
+                sxx += x * x
+                sxy += x * y
+                syy += y * y
+                if a > peak:
+                    peak = a
+                dd = (a / peak - 1.0) * 100.0
+                if dd < dd_min:
+                    dd_min = dd
+            denx = nn * sxx - sx * sx
+            deny = nn * syy - sy * sy
+            if denx > 1e-12 and deny > 1e-18:
+                cov = nn * sxy - sx * sy
+                slope = cov / denx
+                r2 = (cov * cov) / (denx * deny)
+                if r2 > 1.0:
+                    r2 = 1.0
+            else:
+                slope = 0.0
+                r2 = 0.0
+            res.update(r2=r2, slope=slope, mdd=dd_min)
+            return res
+
+        # item, cur, ts 순으로 정렬된 스트림을 (item, cur) 그룹 단위로 소비한다
+        # (idx_prices_item 을 그대로 타면 ORDER BY 임시 정렬(TEMP B-TREE) 없이 스트림된다)
+        cur = con.execute(
+            "SELECT item, cur, ts, avg, COALESCE(vol_cur, 0) FROM prices INDEXED BY idx_prices_item "
+            "WHERE ts >= ? AND ts <= ? AND item NOT IN (?, ?) AND avg > 0 "
+            "ORDER BY item, cur, ts",
+            (start_ts, end_ts, DIVINE, CHAOS))
+        groups = {}
+        g_item = None
+        g_cur = None
+        tsl = []
+        avgl = []
+        vsum = 0
+        for item, kind, ts, avg, vc in cur:
+            if item != g_item or kind != g_cur:
+                if g_item is not None:
+                    groups.setdefault(g_item, {})[g_cur] = summarize(
+                        g_cur, tsl, avgl, vsum)
+                g_item, g_cur = item, kind
+                tsl = []
+                avgl = []
+                vsum = 0
+            tsl.append(ts)
+            avgl.append(avg)
+            vsum += vc
+        if g_item is not None:
+            groups.setdefault(g_item, {})[g_cur] = summarize(
+                g_cur, tsl, avgl, vsum)
+    finally:
+        con.close()
+
+    dic = dictionary if dictionary is not None else _default_dictionary()
+    rows = []
+    total_candidates = 0
+    for item, g in groups.items():
+        d = g.get("DIV")
+        if not d or d["n"] < min_pts or d["chg"] is None:
+            continue
+        total_candidates += 1
+        ch = g.get("CH")
+        ch_chg = ch["chg"] if ch and ch["n"] >= min_pts else None
+        pts_ch = ch["n"] if ch else 0
+        vol_d = d["vol"] / span_days
+        if vol_d < min_vol_d:
+            continue
+        if d["chg"] <= 0:
+            continue
+        if both_up and not (ch_chg is not None and ch_chg > 0):
+            continue
+        if d["slope"] > 0 and d["chg"] > 0:
+            gain = min(d["chg"], 500.0)
+            hold = max(0.2, 1.0 - abs(d["mdd"]) / 100.0)
+            score = gain * d["r2"] * hold
+        else:
+            score = 0.0
+        sid = short_id(item)
+        e = dic.get(sid, {})
+        last_ch = ch["last"] if ch else None
+        vol_ch = (ch["vol"] / span_days) if ch else 0.0
+        rows.append({
+            "id": item, "sid": sid,
+            "ko": e.get("ko", sid), "en": e.get("en", sid), "fee": e.get("fee"),
+            "lastDiv": _sig(d["last"]),
+            "lastCh": _sig(last_ch) if last_ch is not None else None,
+            "divChg": round(d["chg"], 2),
+            "chChg": round(ch_chg, 2) if ch_chg is not None else None,
+            "r2": round(d["r2"], 3),
+            "slope": round(d["slope"], 5),
+            "mdd": round(d["mdd"], 2),
+            "volDPerDay": round(vol_d, 1),
+            "volChPerDay": round(vol_ch, 1),
+            "score": round(score, 2),
+            "ptsDiv": d["n"], "ptsCh": pts_ch,
+        })
+    matched = len(rows)
+
+    if sort == "div_chg":
+        rows.sort(key=lambda r: (r["divChg"], r["score"]), reverse=True)
+    elif sort == "ch_chg":
+        rows.sort(key=lambda r: (r["chChg"] is not None,
+                                 r["chChg"] if r["chChg"] is not None else -1e18,
+                                 r["score"]), reverse=True)
+    elif sort == "r2":
+        rows.sort(key=lambda r: (r["r2"], r["score"]), reverse=True)
+    elif sort == "mdd":
+        rows.sort(key=lambda r: (r["mdd"], r["score"]), reverse=True)
+    elif sort == "vol":
+        rows.sort(key=lambda r: (r["volDPerDay"], r["score"]), reverse=True)
+    else:
+        rows.sort(key=lambda r: (r["score"], r["divChg"], r["r2"]), reverse=True)
+
+    out_meta.update({
+        "items": rows[:limit],
+        "windowStart": win_start, "windowEnd": end_ts,
+        "totalCandidates": total_candidates, "matched": matched,
+        "minPts": min_pts, "spanDays": round(span_days, 3),
+        "elapsedMs": round((time.perf_counter() - t0) * 1000, 1),
+    })
+    return out_meta
+
+
 # ---------------------------------------------------------------- 웹 UI
 HTML = r"""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
@@ -250,6 +480,29 @@ button{cursor:pointer} button.on{background:#2d4a7a}
 #legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 #legend .sw{display:inline-block;width:20px;height:0;border-top:3px solid #fff}
 #legend .swb{display:inline-block;width:14px;height:10px;border-radius:2px}
+#rankWrap{margin-top:16px}
+#rankWrap h3{margin:18px 0 8px;font-size:17px}
+#rankWrap h3 .sub{color:#889;font-size:12px;font-weight:normal}
+.rlab{color:#889;font-size:12px;margin-left:6px}
+.rsep{display:inline-block;width:1px;height:20px;background:#333;margin:0 4px}
+#rankTable{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+#rankTable th{background:#1e2128;color:#9ab;text-align:left;padding:8px;border-bottom:1px solid #3a3f4a;white-space:nowrap;user-select:none}
+#rankTable th.num,#rankTable td.num{text-align:right;font-variant-numeric:tabular-nums}
+#rankTable th[data-sort]{cursor:pointer}
+#rankTable th[data-sort]:hover{color:#fff}
+#rankTable th.active{color:#fff;background:#24304a}
+#rankTable th.active::after{content:' ▼';font-size:10px}
+#rankTable td{padding:7px 8px;border-bottom:1px solid #23262d;white-space:nowrap}
+#rankTable tbody tr{cursor:pointer}
+#rankTable tbody tr:hover{background:#1e2430}
+#rankTable td.rk-no{color:#889}
+#rankTable .ko{font-weight:600}
+#rankTable .en{color:#889;font-size:11px}
+#rankTable .up{color:#7be495} #rankTable .dn{color:#ff8a8a} #rankTable .warn{color:#e8a33d} #rankTable .muted{color:#889}
+#rankTable .rk-score{font-weight:700;color:#ffd479}
+#rankTable .rk-empty{color:#889;text-align:center;padding:20px}
+#rankNote{color:#889;font-size:12px;line-height:1.55;margin-top:8px}
+#rkMeta{color:#889;font-size:12px}
 </style></head><body>
 <h2>PoE2 화폐 교환소 시간별 시세 (Conquerors of Wraeclast)</h2>
 <div class="row" style="position:relative">
@@ -276,6 +529,33 @@ button{cursor:pointer} button.on{background:#2d4a7a}
 <div id="tip"></div>
 <p style="color:#889">평균가 = 거래량 가중 체결 평균(volume_traded 비율). 저가/고가는 비율 극값이라 이상 거래 하나로 튈 수 있습니다.
 카오스 오브의 DIV가는 1D→CH 환율의 역수로 계산한 파생값입니다. 비교: 검색 결과에서 Alt+클릭하면 최대 3개까지 겹쳐 봅니다(비교선은 DIV가, 자체 축 정규화 없음).</p>
+<div id="rankWrap">
+<h3>📈 우상향 랭킹 <span class="sub">(로컬 DB 스캔 · 기간 안에 꾸준히 오르는 품목)</span></h3>
+<div class="row">
+ <span class="rlab">기간</span>
+ <button data-rkdays="1">24시간</button><button data-rkdays="3">3일</button><button data-rkdays="7" class="on">7일</button><button data-rkdays="0">시즌 전체</button>
+ <span class="rsep"></span>
+ <span class="rlab">일 거래량</span>
+ <button data-minvol="0">전체</button><button data-minvol="10" class="on">10D+/일</button><button data-minvol="50">50D+/일</button><button data-minvol="200">200D+/일</button>
+ <span class="rsep"></span>
+ <label><input type="checkbox" id="rkBoth" checked> DIV·CH 동반 상승만 (인플레 착시 제거)</label>
+ <button id="rkRefresh">↻ 새로고침</button>
+</div>
+<div class="row" style="margin-top:0"><span id="rkMeta"></span></div>
+<div style="overflow-x:auto">
+<table id="rankTable">
+ <thead><tr>
+  <th>#</th><th>아이템</th><th class="num">현재 DIV</th><th class="num">현재 CH</th>
+  <th class="num" data-sort="div_chg">DIV 등락</th><th class="num" data-sort="ch_chg">CH 등락</th>
+  <th class="num" data-sort="r2">꾸준함 R²</th><th class="num" data-sort="mdd">최대낙폭 MDD</th>
+  <th class="num" data-sort="vol">일거래량(DIV)</th><th class="num">수수료(골드)</th>
+  <th class="num" data-sort="score">점수</th>
+ </tr></thead>
+ <tbody></tbody>
+</table>
+</div>
+<div id="rankNote">점수 = min(DIV 등락률, 500%) × R²(로그가 선형회귀 결정계수: 우상향이 얼마나 곧은지) × 보유계수(1 − |MDD|/100, 최소 0.2). 기울기가 0 이하이거나 DIV 등락률이 0 이하면 0점. 시작·끝 가격은 각 3개 관측의 중위값으로 이상치를 완화하고, 기간 내 최소 관측 수(24시간 12·3일 30·7일 60·시즌 96개)를 못 채운 품목은 뺍니다.<br>※ 데이터는 왜 오르는지(패치·유행·너프)는 모르니, 상위 후보만 차트·호가창으로 직접 확인하세요. 기준 화폐(DIV/CH) 제외. 행 클릭 = 차트로 보기 · Alt+클릭 = 비교 추가.</div>
+</div>
 <script>
 let ITEMS=[], picked=[], series={}, rateSeries=[];
 const $=id=>document.getElementById(id);
@@ -329,10 +609,13 @@ async function pick(id,add){
  await loadSeries();
 }
 let range={from:0,to:9999999999};
+function applyChartDays(d){
+ document.querySelectorAll('[data-days]').forEach(x=>x.classList.toggle('on',+x.dataset.days===d));
+ const now=Math.floor(Date.now()/1000);
+ range=d?{from:now-d*86400,to:now}:{from:0,to:now};
+}
 document.querySelectorAll('[data-days]').forEach(b=>b.onclick=async()=>{
- document.querySelectorAll('[data-days]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
- const d=+b.dataset.days, now=Math.floor(Date.now()/1000);
- range=d?{from:now-d*86400,to:now}:{from:0,to:now}; await loadSeries();
+ applyChartDays(+b.dataset.days); await loadSeries();
 });
 $('custom').onclick=async()=>{
  const f=$('from').value,t=$('to').value; if(!f||!t)return;
@@ -385,7 +668,7 @@ function draw(){
  const c=$('chart'),ctx=c.getContext('2d'),W=c.width,H=c.height;
  ctx.clearRect(0,0,W,H); if(!picked.length)return;
  const main=series[picked[0]]||[]; if(!main.length)return;
- const L=80,R=80,T=20,B=90,PW=W-L-R,PH=H-T-B;
+ const L=80,R=80,T=32,B=90,PW=W-L-R,PH=H-T-B;
  const tsAll=picked.flatMap(id=>(series[id]||[]).map(r=>r.ts));
  const t0=Math.min(...tsAll),t1=Math.max(...tsAll);
  const X=ts=>L+(t1===t0?PW/2:(ts-t0)/(t1-t0)*PW);
@@ -401,7 +684,7 @@ function draw(){
  ctx.strokeStyle='#333';ctx.fillStyle='#9ab';ctx.font='12px sans-serif';
  for(let i=0;i<=4;i++){const y=T+PH*i/4;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+PW,y);ctx.stroke();
   ctx.fillText(fmt(dHi-(dHi-dLo)*i/4),8,y+4);ctx.fillText(fmt(cHi-(cHi-cLo)*i/4,2),L+PW+8,y+4);}
- ctx.fillText('DIV 평균가',8,T-6);ctx.fillText('CH 평균가',L+PW+8,T-6);
+ ctx.fillText('DIV 평균가',8,T-12);ctx.fillText('CH 평균가',L+PW+8,T-12);
  for(let i=0;i<=4;i++){const ts=t0+(t1-t0)*i/4;ctx.fillText(kst(ts).slice(5,16),X(ts)-30,H-B+18);}
  // 거래량 막대 (CH 시장 품목 개수, 없으면 DIV 시장)
  const vols=main.map(r=>r.volCh??r.volDiv??0),vMax=Math.max(...vols,1);
@@ -442,7 +725,73 @@ $('collectBtn').onclick=async()=>{
  $('collectMsg').textContent='수집 중… (순차 요청, 시간당 약 0.35초+응답시간)';
  const r=await(await fetch('/api/collect',{method:'POST'})).json();
  $('collectMsg').textContent=r.busy?'이미 수집 중입니다.':`완료: ok ${r.ok}시간, 404 ${r.skip404}, 오류 ${r.error}`;
- await loadItems(); await loadSeries();
+ await loadItems(); await loadSeries(); await loadRanking();
+};
+let rk={days:7,minVol:10,bothUp:1,sort:'score'}, rankData=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtP=v=>{if(v==null)return '—';const a=Math.abs(v);
+ if(a>=100)return (+v).toLocaleString('ko-KR',{maximumFractionDigits:2});
+ if(a>=0.01)return (+v).toLocaleString('ko-KR',{maximumFractionDigits:4});
+ return (+v).toPrecision(3);};
+const pct=(v,d=1)=>v==null?'—':(v>0?'+':'')+(+v).toFixed(d)+'%';
+async function loadRanking(){
+ const tb=$('rankTable').querySelector('tbody');
+ $('rkMeta').textContent='불러오는 중…';
+ const q=new URLSearchParams({days:rk.days,min_vol_d:rk.minVol,both_up:rk.bothUp,sort:rk.sort,limit:30});
+ try{
+  const d=await(await fetch('/api/ranking?'+q.toString())).json();
+  rankData=d; renderRanking(d);
+ }catch(e){
+  $('rkMeta').textContent='랭킹 불러오기 실패: '+e; tb.innerHTML='';
+ }
+}
+function renderRanking(d){
+ document.querySelectorAll('#rankTable th[data-sort]').forEach(th=>th.classList.toggle('active',th.dataset.sort===d.sort));
+ const fmtT=ts=>ts==null?'—':kst(ts).slice(0,16);
+ $('rkMeta').textContent=`조건 충족 ${d.matched}개 / 최소관측 통과 ${d.totalCandidates}개 (최소 ${d.minPts}관측) · ${fmtT(d.windowStart)} ~ ${fmtT(d.windowEnd)} · ${d.elapsedMs}ms`;
+ const tb=$('rankTable').querySelector('tbody');
+ if(!d.items||!d.items.length){
+  tb.innerHTML=`<tr><td colspan="11" class="rk-empty">조건에 맞는 후보가 없습니다. — 거래량 기준을 낮추거나 'DIV·CH 동반 상승만'을 풀어 보세요.</td></tr>`;
+  return;
+ }
+ tb.innerHTML=d.items.map((it,i)=>{
+  const dcls=it.divChg>0?'up':'dn', ccls=it.chChg==null?'muted':(it.chChg>0?'up':'dn');
+  const mcls=it.mdd<=-40?'dn':(it.mdd<0?'warn':'muted');
+  return `<tr data-id="${esc(it.id)}" data-days="${d.days}" data-ko="${esc(it.ko)}">
+   <td class="rk-no">${i+1}</td>
+   <td><div class="ko">${esc(it.ko)}</div><div class="en">${esc(it.en)}</div></td>
+   <td class="num">${fmtP(it.lastDiv)}</td>
+   <td class="num">${fmtP(it.lastCh)}</td>
+   <td class="num ${dcls}">${pct(it.divChg)}</td>
+   <td class="num ${ccls}">${pct(it.chChg)}</td>
+   <td class="num">${it.r2==null?'—':(+it.r2).toFixed(2)}</td>
+   <td class="num ${mcls}">${pct(it.mdd)}</td>
+   <td class="num">${it.volDPerDay==null?'—':Math.round(it.volDPerDay).toLocaleString('ko-KR')}</td>
+   <td class="num">${it.fee!=null?it.fee.toLocaleString('ko-KR'):'—'}</td>
+   <td class="num rk-score">${(+it.score).toFixed(1)}</td>
+  </tr>`;}).join('');
+}
+document.querySelectorAll('[data-rkdays]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-rkdays]').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+ rk.days=+b.dataset.rkdays; return loadRanking();
+});
+document.querySelectorAll('[data-minvol]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-minvol]').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+ rk.minVol=+b.dataset.minvol; return loadRanking();
+});
+$('rkBoth').onchange=()=>{rk.bothUp=$('rkBoth').checked?1:0; return loadRanking();};
+$('rkRefresh').onclick=loadRanking;
+document.querySelectorAll('#rankTable th[data-sort]').forEach(th=>th.onclick=()=>{
+ rk.sort=th.dataset.sort; return loadRanking();
+});
+$('rankTable').querySelector('tbody').onclick=ev=>{
+ const tr=ev.target.closest('tr'); if(!tr||!tr.dataset.id)return;
+ const add=!!ev.altKey, days=+(tr.dataset.days||0);
+ applyChartDays(days);
+ if(!add)$('search').value=tr.dataset.ko||'';
+ const p=pick(tr.dataset.id,add);
+ $('chart').scrollIntoView({behavior:'smooth',block:'start'});
+ return p;
 };
 function favs(){try{return JSON.parse(localStorage.getItem('poe2favs')||'[]')}catch{return[]}}
 function renderFavs(){$('favs').innerHTML=favs().map(id=>`<span class="chip" data-id="${id}">${nameOf(id)}</span>`).join(' ');
@@ -452,6 +801,7 @@ $('fav').onclick=()=>{if(!picked.length)return;let f=favs();
  localStorage.setItem('poe2favs',JSON.stringify(f));renderFavs();};
 renderLegend();
 loadItems();
+loadRanking();
 </script></body></html>"""
 
 
@@ -511,6 +861,21 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     r.update(ch=avg, volCh=vol)
             self._json([by_ts[k] for k in sorted(by_ts)])
+        elif u.path == "/api/ranking":
+            def _qi(key, default):
+                try:
+                    return int(float(q.get(key, [str(default)])[0]))
+                except (TypeError, ValueError):
+                    return default
+            days = _qi("days", 7)
+            min_vol = max(0, _qi("min_vol_d", 10))
+            both_up = 0 if q.get("both_up", ["1"])[0].strip().lower() in (
+                "0", "false", "") else 1
+            sort = q.get("sort", ["score"])[0]
+            limit = max(1, min(100, _qi("limit", 30)))
+            self._json(compute_ranking(
+                days=days, min_vol_d=min_vol, both_up=both_up, sort=sort,
+                limit=limit, dictionary=self.dictionary))
         else:
             self.send_error(404)
 
