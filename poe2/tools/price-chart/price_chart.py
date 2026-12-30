@@ -554,7 +554,7 @@ button{cursor:pointer} button.on{background:#2d4a7a}
  <tbody></tbody>
 </table>
 </div>
-<div id="rankNote">점수 = min(DIV 등락률, 500%) × R²(로그가 선형회귀 결정계수: 우상향이 얼마나 곧은지) × 보유계수(1 − |MDD|/100, 최소 0.2). 기울기가 0 이하이거나 DIV 등락률이 0 이하면 0점. 시작·끝 가격은 각 3개 관측의 중위값으로 이상치를 완화하고, 기간 내 최소 관측 수(24시간 12·3일 30·7일 60·시즌 96개)를 못 채운 품목은 뺍니다.<br>※ 데이터는 왜 오르는지(패치·유행·너프)는 모르니, 상위 후보만 차트·호가창으로 직접 확인하세요. 기준 화폐(DIV/CH) 제외. 행 클릭 = 차트로 보기 · Alt+클릭 = 비교 추가.</div>
+<div id="rankNote">점수 = min(DIV 등락률, 500%) × R²(로그가 선형회귀 결정계수: 우상향이 얼마나 곧은지) × 보유계수(1 − |MDD|/100, 최소 0.2). 기울기가 0 이하이거나 DIV 등락률이 0 이하면 0점. 시작·끝 가격은 각 3개 관측의 중위값으로 이상치를 완화하고, 기간 내 최소 관측 수(24시간 12·3일 30·7일 60·시즌 96개)를 못 채운 품목은 뺍니다.<br>※ 데이터는 왜 오르는지(패치·유행·너프)는 모르니, 상위 후보만 차트·호가창으로 직접 확인하세요. 기준 화폐(DIV/CH) 제외. 행 클릭 = 보던 차트 기간 그대로 두고 종목만 변경 · Alt+클릭 = 비교 추가.</div>
 </div>
 <script>
 let ITEMS=[], picked=[], series={}, rateSeries=[];
@@ -757,7 +757,7 @@ function renderRanking(d){
  tb.innerHTML=d.items.map((it,i)=>{
   const dcls=it.divChg>0?'up':'dn', ccls=it.chChg==null?'muted':(it.chChg>0?'up':'dn');
   const mcls=it.mdd<=-40?'dn':(it.mdd<0?'warn':'muted');
-  return `<tr data-id="${esc(it.id)}" data-days="${d.days}" data-ko="${esc(it.ko)}">
+  return `<tr data-id="${esc(it.id)}" data-ko="${esc(it.ko)}">
    <td class="rk-no">${i+1}</td>
    <td><div class="ko">${esc(it.ko)}</div><div class="en">${esc(it.en)}</div></td>
    <td class="num">${fmtP(it.lastDiv)}</td>
@@ -786,8 +786,7 @@ document.querySelectorAll('#rankTable th[data-sort]').forEach(th=>th.onclick=()=
 });
 $('rankTable').querySelector('tbody').onclick=ev=>{
  const tr=ev.target.closest('tr'); if(!tr||!tr.dataset.id)return;
- const add=!!ev.altKey, days=+(tr.dataset.days||0);
- applyChartDays(days);
+ const add=!!ev.altKey;
  if(!add)$('search').value=tr.dataset.ko||'';
  const p=pick(tr.dataset.id,add);
  $('chart').scrollIntoView({behavior:'smooth',block:'start'});
