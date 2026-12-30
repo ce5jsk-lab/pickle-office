@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-30T19:20:00+09:00",
+  "generated_at_kst": "2026-12-30 19:20 KST",
+  "count": 2,
+  "orderbooks": [
+    {
+      "index": 1,
+      "request_item": "테스트(샘플) 품목",
+      "hold_item": "신성한 오브",
+      "pair": "테스트(샘플) 품목 ← 신성한 오브",
+      "captured_at": "2026-12-30T19:18:00+09:00",
+      "captured_at_unix": 1798625880.0,
+      "asks": [
+        {
+          "ratio": "1:7.45",
+          "stock": 200
+        },
+        {
+          "ratio": "1:7.50",
+          "stock": 1136
+        },
+        {
+          "ratio": "1:7.57",
+          "stock": 21
+        }
+      ],
+      "bids": null,
+      "market_rates": "1디=13.62카 · 1디=12.5엑 · 1카=0.92엑",
+      "gold_fees": {
+        "item_name": "테스트(샘플) 품목",
+        "item_fee": null,
+        "currency_name": "신성한 오브",
+        "currency_fee": null
+      }
+    },
+    {
+      "index": 2,
+      "request_item": "신성한 오브",
+      "hold_item": "테스트(샘플) 품목2",
+      "pair": "신성한 오브 ← 테스트(샘플) 품목2",
+      "captured_at": "2026-12-30T19:19:00+09:00",
+      "captured_at_unix": 1798625940.0,
+      "asks": null,
+      "bids": [
+        {
+          "ratio": "1:7.40",
+          "stock": 592
+        },
+        {
+          "ratio": "1:7.35",
+          "stock": 397
+        }
+      ],
+      "market_rates": "1디=13.62카 · 1디=12.5엑 · 1카=0.92엑",
+      "gold_fees": {
+        "item_name": "테스트(샘플) 품목2",
+        "item_fee": null,
+        "currency_name": "신성한 오브",
+        "currency_fee": null
+      }
+    }
+  ]
+}
