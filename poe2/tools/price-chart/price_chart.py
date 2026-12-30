@@ -191,7 +191,7 @@ def collect(db_path=DB_PATH, start=START_TS, end=None, limit=None, log=print):
     stats = {"ok": 0, "skip404": 0, "error": 0, "rows": 0}
     for i, ts in enumerate(todo):
         status, data, note = fetch_hour(ts)
-        if status == "skip404" and ts > time.time() - 2 * 3600:
+        if status == "skip404" and ts > time.time() - 48 * 3600:
             status, note = "error", note + " (최근 시간대라 재시도 예정)"
         rows = parse_markets(data) if status == "ok" and data else []
         with con:
@@ -270,7 +270,7 @@ button{cursor:pointer} button.on{background:#2d4a7a}
 <canvas id="chart" width="1180" height="560" style="width:100%;background:#191c21;border:1px solid #333"></canvas>
 <div id="tip"></div>
 <p style="color:#889">평균가 = 거래량 가중 체결 평균(volume_traded 비율). 저가/고가는 비율 극값이라 이상 거래 하나로 튈 수 있습니다.
-비교: 검색 결과에서 Alt+클릭하면 최대 3개까지 겹쳐 봅니다(비교선은 DIV가, 자체 축 정규화 없음).</p>
+카오스 오브의 DIV가는 1D→CH 환율의 역수로 계산한 파생값입니다. 비교: 검색 결과에서 Alt+클릭하면 최대 3개까지 겹쳐 봅니다(비교선은 DIV가, 자체 축 정규화 없음).</p>
 <script>
 let ITEMS=[], picked=[], series={}, rateSeries=[];
 const $=id=>document.getElementById(id);
@@ -322,8 +322,9 @@ function summarize(){
   `최저 ${fmt(lo.div)} DIV (${kst(lo.ts)}) · 최고 ${fmt(hi.div)} DIV (${kst(hi.ts)}) | `+
   `고정 골드 수수료 ${it&&it.fee!=null?it.fee.toLocaleString()+'골드/개':'미확인'}`;
 }
-function ma(arr,k,hours){return arr.map(r=>{const w=arr.filter(x=>x[k]!=null&&x.ts<=r.ts&&x.ts>r.ts-hours*3600);
- return w.length?w.reduce((a,x)=>a+x[k],0)/w.length:null;});}
+function ma(arr,k,hours){let lo=0,sum=0,cnt=0;return arr.map(r=>{
+ while(arr[lo].ts<=r.ts-hours*3600){if(arr[lo][k]!=null){sum-=arr[lo][k];cnt--;}lo++;}
+ if(r[k]!=null){sum+=r[k];cnt++;}return cnt?sum/cnt:null;});}
 let geom=null;
 function draw(){
  const c=$('chart'),ctx=c.getContext('2d'),W=c.width,H=c.height;
@@ -385,7 +386,7 @@ $('chart').onmouseleave=()=>$('tip').style.display='none';
 $('collectBtn').onclick=async()=>{
  $('collectMsg').textContent='수집 중… (순차 요청, 시간당 약 0.35초+응답시간)';
  const r=await(await fetch('/api/collect',{method:'POST'})).json();
- $('collectMsg').textContent=`완료: ok ${r.ok}시간, 404 ${r.skip404}, 오류 ${r.error}`;
+ $('collectMsg').textContent=r.busy?'이미 수집 중입니다.':`완료: ok ${r.ok}시간, 404 ${r.skip404}, 오류 ${r.error}`;
  await loadItems(); await loadSeries();
 };
 function favs(){try{return JSON.parse(localStorage.getItem('poe2favs')||'[]')}catch{return[]}}
