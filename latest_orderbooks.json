@@ -1,75 +1,75 @@
 {
-  "generated_at": "2026-12-30T20:57:02+09:00",
-  "generated_at_kst": "2026-12-30 20:57 KST",
+  "generated_at": "2026-12-30T21:01:34+09:00",
+  "generated_at_kst": "2026-12-30 21:01 KST",
   "count": 1,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "육체 기폭제",
-      "hold_item": "카오스 오브",
-      "pair": "육체 기폭제 ← 카오스 오브",
-      "captured_at": "2026-12-30T20:57:00+09:00",
-      "captured_at_unix": 1798631820.2080452,
+      "request_item": "신성한 오브",
+      "hold_item": "육체 기폭제",
+      "pair": "신성한 오브 ← 육체 기폭제",
+      "captured_at": "2026-12-30T21:01:32+09:00",
+      "captured_at_unix": 1798632092.9933631,
       "asks": [
         {
-          "ratio": "1:1.25",
-          "stock": 65
+          "ratio": "1:11",
+          "stock": 3949
         },
         {
-          "ratio": "1:1.25",
-          "stock": 201
+          "ratio": "1:10.67",
+          "stock": 96
         },
         {
-          "ratio": "1:1.25",
-          "stock": 296
+          "ratio": "1:10.53",
+          "stock": 200
         },
         {
-          "ratio": "1:1.27",
-          "stock": 30
+          "ratio": "1:10.50",
+          "stock": 5271
         },
         {
-          "ratio": "1:1.29",
-          "stock": 7
+          "ratio": "1:10.25",
+          "stock": 451
         },
         {
-          "ratio": "1:1.29",
-          "stock": 16350,
-          "is_lt": true
+          "ratio": "1:10.25",
+          "stock": 9801,
+          "is_gt": true
         }
       ],
       "bids": [
         {
-          "ratio": "1:1.20",
-          "stock": 12
+          "ratio": "1:12",
+          "stock": 7
         },
         {
-          "ratio": "1:1.10",
-          "stock": 44
+          "ratio": "1:13",
+          "stock": 96
         },
         {
-          "ratio": "1:1.02",
-          "stock": 306
+          "ratio": "1:13.20",
+          "stock": 7
         },
         {
-          "ratio": "1:1",
-          "stock": 33336
+          "ratio": "1:13.33",
+          "stock": 3
         },
         {
-          "ratio": "1.07:1",
+          "ratio": "1:13.80",
           "stock": 100
         },
         {
-          "ratio": "1.07:1",
-          "stock": 6176,
-          "is_gt": true
+          "ratio": "1:13.80",
+          "stock": 373,
+          "is_lt": true
         }
       ],
-      "market_rates": "1디=348.4엑 · 1디=13카(수동) · 1카=27.35엑",
+      "market_rates": "1디=339.8엑 · 1디=13카(수동) · 1카=27.47엑",
       "gold_fees": {
         "item_name": "육체 기폭제",
         "item_fee": 100,
-        "currency_name": "카오스 오브",
-        "currency_fee": 160
+        "currency_name": "신성한 오브",
+        "currency_fee": 800
       }
     }
   ]
