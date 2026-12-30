@@ -557,7 +557,7 @@ class OrderbookQueue:
 
 def load_inbox_config(path: str = INBOX_CONFIG_PATH) -> dict:
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8-sig") as f:
             data = json.load(f)
         return data if isinstance(data, dict) else {}
     except Exception:
