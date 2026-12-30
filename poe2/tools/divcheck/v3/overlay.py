@@ -69,6 +69,7 @@ DEFAULT_SETTINGS = {
     "reset_hotkey": "f7",
     "exit_hotkey": "f10",
     "auto_hide_sec": 60,
+    "only_show_in_poe2": True,  # PoE2 창(또는 오버레이 자신)이 포그라운드일 때만 표시 — 다른 창(Alt+Tab)에선 자동 숨김
     "opacity": 0.94,
     "font_family": "Malgun Gothic",
     "font_size": 10,
@@ -149,6 +150,204 @@ def rate_refresh_due(rate_hour, tried_hour, tried_at, now: float, target: int) -
     except (TypeError, ValueError):
         last = 0.0
     return (now - last) >= RATE_RETRY_SEC
+
+
+# ---- PoE2 포커스 자동 숨김 · 자동 숨김 타이머 (Tk 없는 순수 로직) ----
+POE2_TITLE_MARKERS = ("path of exile 2", "path of exile ii", "패스 오브 엑자일 2")
+BROWSER_TITLE_HINTS = ("chrome", "edge", "firefox", "whale", "웨일", "safari", "opera")
+OVERLAY_WINDOW_TITLES = ("환차익 오버레이 v3", "환차익 오버레이 v3 설정")
+FOCUS_POLL_MS = 250   # 포커스·자동 숨김 마감 폴링 주기(ms)
+
+
+def is_poe2_foreground_title(title: str) -> bool:
+    """포그라운드 창 제목이 PoE2 본창인지 — 대소문자 무시 부분 일치. 빈 문자열·다른 프로그램은 False.
+
+    브라우저 탭 제목에 'Path of Exile 2'가 우연히 들어 있어도(위키 등) 브라우저 힌트가 있으면 False.
+    """
+    if not title or not isinstance(title, str):
+        return False
+    t = title.strip().lower()
+    if not t:
+        return False
+    if any(h in t for h in BROWSER_TITLE_HINTS):
+        return False
+    return any(m in t for m in POE2_TITLE_MARKERS)
+
+
+def is_overlay_own_title(title: str) -> bool:
+    """오버레이 본체·⚙ 설정창 제목인지."""
+    if not title or not isinstance(title, str):
+        return False
+    t = title.strip()
+    return any(w in t for w in OVERLAY_WINDOW_TITLES)
+
+
+def is_allowed_overlay_foreground(title: str, *, foreground_pid=None, own_pid=None) -> bool:
+    """포그라운드가 오버레이를 보여도 되는 창인지: 오버레이 자신(PID 일치) · PoE2 본창 · 오버레이 제목."""
+    if own_pid is not None and foreground_pid is not None:
+        try:
+            if int(foreground_pid) == int(own_pid):
+                return True
+        except (TypeError, ValueError):
+            pass
+    return is_poe2_foreground_title(title) or is_overlay_own_title(title)
+
+
+def should_show_overlay(*, only_show_in_poe2: bool = True, focus_allowed: bool = True,
+                        edit: bool = False, user_hidden: bool = False,
+                        auto_hidden_by_time: bool = False, auto_hide_sec: float = 0.0,
+                        hide_deadline: float | None = None, now: float = 0.0) -> bool:
+    """지금 오버레이를 보여야 하는지 판정하는 순수 함수 (Tk 없음).
+
+    우선순위: ① F8 편집 모드 = 항상 표시 ② 사용자 수동 숨김(F1/F6) = 표시 안 함
+    ③ 시간 만료 숨김 = 표시 안 함(F1으로 다시 열 때 해제·타이머 리셋) ④ only_show_in_poe2인데
+    포그라운드가 PoE2·오버레이 자신이 아니면 표시 안 함 ⑤ hide_deadline 경과 = 표시 안 함.
+    """
+    if edit:
+        return True
+    if user_hidden or auto_hidden_by_time:
+        return False
+    if only_show_in_poe2 and not focus_allowed:
+        return False
+    try:
+        ad = float(auto_hide_sec or 0.0)
+    except (TypeError, ValueError):
+        ad = 0.0
+    if ad > 0 and hide_deadline is not None and now >= float(hide_deadline):
+        return False
+    return True
+
+
+def windows_foreground_info():
+    """Windows 포그라운드 창 (hwnd, 제목, PID). 비-Windows·실패 시 None."""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        user32.GetForegroundWindow.restype = wintypes.HWND
+        user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
+        user32.GetWindowTextLengthW.restype = ctypes.c_int
+        user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+        user32.GetWindowTextW.restype = ctypes.c_int
+        kernel32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+        kernel32.GetWindowThreadProcessId.restype = wintypes.DWORD
+        hwnd = user32.GetForegroundWindow()
+        if not hwnd:
+            return None
+        n = user32.GetWindowTextLengthW(hwnd)
+        buf = ctypes.create_unicode_buffer(max(1, int(n or 0)) + 2)
+        user32.GetWindowTextW(hwnd, buf, len(buf))
+        pid = wintypes.DWORD(0)
+        kernel32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        return int(hwnd), buf.value, int(pid.value)
+    except Exception:
+        return None
+
+
+class OverlayVisibility:
+    """포커스(PoE2 전용 표시) · F1/F6 수동 토글 · 자동 숨김 타이머를 관리하는 Tk 없는 순수 상태 머신.
+
+    숨김 사유를 세 가지로 분리한다:
+      · user_hidden         — 사용자가 F1/F6으로 직접 숨김 (PoE2로 돌아와도 저절로 안 뜸)
+      · auto_hidden_by_time — auto_hide_sec 만료로 숨김 (F1으로 다시 열면 타이머를 현재+auto_hide_sec로 리셋)
+      · auto_hidden_by_focus — Alt+Tab 등 다른 창으로 이동해 숨김 (PoE2 복귀 시 자동 복귀)
+    """
+
+    def __init__(self, only_show_in_poe2: bool = True, auto_hide_sec: float = 60.0):
+        self.only_show_in_poe2 = bool(only_show_in_poe2)
+        try:
+            self.auto_hide_sec = float(auto_hide_sec or 0.0)
+        except (TypeError, ValueError):
+            self.auto_hide_sec = 0.0
+        self.user_hidden = False
+        self.auto_hidden_by_time = False
+        self.auto_hidden_by_focus = False
+        self.hide_deadline: float | None = None
+        self.shown = True
+
+    def configure(self, *, only_show_in_poe2: bool, auto_hide_sec: float, now: float) -> None:
+        """설정 변경 반영 — 자동 숨김 시간이 바뀌면 마감을 새로 계산한다."""
+        self.only_show_in_poe2 = bool(only_show_in_poe2)
+        try:
+            self.auto_hide_sec = float(auto_hide_sec or 0.0)
+        except (TypeError, ValueError):
+            self.auto_hide_sec = 0.0
+        if self.auto_hide_sec <= 0:
+            self.auto_hidden_by_time = False
+            self.hide_deadline = None
+        elif not self.user_hidden and not self.auto_hidden_by_time:
+            self.hide_deadline = now + self.auto_hide_sec
+
+    def reset_timer(self, now: float) -> None:
+        """자동 숨김 마감을 지금 + auto_hide_sec로 완전히 새로 시작 (0이면 끔)."""
+        self.hide_deadline = (now + self.auto_hide_sec) if self.auto_hide_sec > 0 else None
+
+    def touch(self, now: float) -> None:
+        """새 캡처: 시간 만료·포커스 숨김을 해제하고 타이머를 새로 시작 (수동 숨김은 존중)."""
+        if self.user_hidden:
+            return
+        self.auto_hidden_by_time = False
+        self.auto_hidden_by_focus = False
+        self.reset_timer(now)
+
+    def on_toggle(self, now: float, *, focus_allowed: bool, edit: bool = False) -> bool:
+        """F1/F6 토글. 표시 중이면 수동 숨김, 숨김 상태면 다시 표시하며 타이머를 새로 리셋."""
+        if self.shown:
+            self.user_hidden = True
+            self.auto_hidden_by_focus = False
+            return self.evaluate(now, focus_allowed, edit=edit)
+        # 숨겨진 상태에서 다시 열기 — PoE2 밖에서 눌렀으면(only_show_in_poe2) 숨김 유지
+        if self.only_show_in_poe2 and not (focus_allowed or edit):
+            return self.evaluate(now, focus_allowed, edit=edit)
+        self.user_hidden = False
+        self.auto_hidden_by_time = False
+        self.auto_hidden_by_focus = False
+        self.reset_timer(now)   # ← 예전처럼 옛 captured_at 기준으로 1초 뒤 꺼지지 않게
+        return self.evaluate(now, focus_allowed, edit=edit)
+
+    def set_edit(self, editing: bool, now: float, *, focus_allowed: bool = True) -> bool:
+        """F8 편집 모드 전환 — 편집 중엔 포커스·시간으로 숨지 않고, 나가면 타이머를 새로 시작."""
+        if editing:
+            self.user_hidden = False
+            self.auto_hidden_by_time = False
+            self.auto_hidden_by_focus = False
+            self.hide_deadline = None
+            return self.evaluate(now, focus_allowed, edit=True)
+        return self.evaluate(now, focus_allowed, edit=False)
+
+    def evaluate(self, now: float, focus_allowed: bool, *, edit: bool = False) -> bool:
+        """현재 시각·포그라운드 상태를 반영해 플래그를 갱신하고 표시 여부(shown)를 돌려준다."""
+        focus_ok = bool(edit or focus_allowed or not self.only_show_in_poe2)
+        if edit:
+            # 편집 중엔 시간 숨김을 멈춘다(마감이 남아 있으면 계속 뒤로 미룸)
+            self.auto_hidden_by_focus = False
+            if self.hide_deadline is not None:
+                self.hide_deadline = (now + self.auto_hide_sec) if self.auto_hide_sec > 0 else None
+        elif not focus_ok:
+            if not self.user_hidden and not self.auto_hidden_by_time:
+                self.auto_hidden_by_focus = True
+        else:
+            self.auto_hidden_by_focus = False
+
+        if (not edit and self.auto_hide_sec > 0 and self.hide_deadline is not None
+                and not self.user_hidden and not self.auto_hidden_by_time
+                and now >= self.hide_deadline):
+            self.auto_hidden_by_time = True
+
+        if (not edit and not self.user_hidden and not self.auto_hidden_by_time
+                and self.auto_hide_sec > 0 and self.hide_deadline is None):
+            self.hide_deadline = now + self.auto_hide_sec
+
+        self.shown = should_show_overlay(
+            only_show_in_poe2=self.only_show_in_poe2, focus_allowed=focus_allowed,
+            edit=edit, user_hidden=self.user_hidden,
+            auto_hidden_by_time=self.auto_hidden_by_time,
+            auto_hide_sec=self.auto_hide_sec, hide_deadline=self.hide_deadline, now=now,
+        )
+        return self.shown
 
 
 def load_settings(path: str = SETTINGS_PATH) -> dict:
@@ -907,6 +1106,10 @@ def main() -> None:
     state: dict = {
         "edit": False,
         "hidden": False,
+        "user_hidden": False,          # F1/F6로 사용자가 직접 숨김
+        "auto_hidden_by_time": False,  # auto_hide_sec 만료로 숨김
+        "auto_hidden_by_focus": False, # PoE2 포그라운드 이탈로 숨김
+        "hide_deadline": None,         # 자동 숨김 마감(epoch) — 표시할 때마다 now+auto_hide_sec로 리셋
         "mode": "scalp",     # 'scalp' = 환차익 스캘핑 모드 | 'maker' = [낚시] 모드
         "step": 0,           # 0=대기(매수 대기), 1=매수 완료(매도 대기), 2=결과 표시
         "buy_rows": None,
@@ -1269,28 +1472,104 @@ def main() -> None:
             _request_rate_refresh()
         root.after(RATE_REFRESH_POLL_MS, _rate_refresh_tick)
 
-    def set_hidden(hide: bool) -> None:
-        state["hidden"] = hide
-        if hide:
+    vis = OverlayVisibility(
+        only_show_in_poe2=bool(settings.get("only_show_in_poe2", True)),
+        auto_hide_sec=float(settings.get("auto_hide_sec") or 0),
+    )
+    own_hwnds: set = set()
+
+    def _own_overlay_hwnds() -> set:
+        """오버레이 Tk 창 핸들(자식·부모) — 이 창이 포그라운드면 표시 허용."""
+        if own_hwnds:
+            return own_hwnds
+        try:
+            import ctypes
+            user32 = ctypes.WinDLL("user32", use_last_error=True)
+            user32.GetParent.argtypes = [ctypes.c_void_p]
+            user32.GetParent.restype = ctypes.c_void_p
+            wid = int(root.winfo_id())
+            parent = int(user32.GetParent(ctypes.c_void_p(wid)) or 0)
+            own_hwnds.add(wid)
+            if parent:
+                own_hwnds.add(parent)
+        except Exception:
+            pass
+        return own_hwnds
+
+    def _foreground_allows_overlay() -> bool:
+        """지금 포그라운드가 PoE2 본창·오버레이 자신/설정창인지. 비-Windows·판정 불가는 True(숨기지 않음)."""
+        info = windows_foreground_info()
+        if info is None:
+            return True
+        hwnd, title, pid = info
+        if pid == os.getpid():
+            return True   # 오버레이 본체·⚙ 설정창(같은 프로세스)
+        if hwnd in _own_overlay_hwnds():
+            return True
+        return is_allowed_overlay_foreground(title, foreground_pid=pid, own_pid=os.getpid())
+
+    def _focus_allowed_now() -> bool:
+        if not settings.get("only_show_in_poe2", True):
+            return True
+        return _foreground_allows_overlay()
+
+    def _apply_visible(show: bool) -> None:
+        """vis.shown을 실제 Tk 창에 반영 — 상태가 바뀔 때만 withdraw/deiconify."""
+        was_hidden = bool(state["hidden"])
+        state["hidden"] = not show
+        state["user_hidden"] = vis.user_hidden
+        state["auto_hidden_by_time"] = vis.auto_hidden_by_time
+        state["auto_hidden_by_focus"] = vis.auto_hidden_by_focus
+        state["hide_deadline"] = vis.hide_deadline
+        if show:
+            if was_hidden:
+                root.deiconify()
+                try:
+                    root.attributes("-topmost", True)
+                except Exception:
+                    pass
+                root.lift()
+                root.update()
+                set_click_through(root, enabled=not state["edit"], opacity=float(settings["opacity"]))
+        elif not was_hidden:
             root.withdraw()
-        else:
-            root.deiconify()
-            root.lift()
-            root.update()
-            set_click_through(root, enabled=not state["edit"], opacity=float(settings["opacity"]))
+
+    def _sync_visibility(now=None) -> None:
+        now = time.time() if now is None else now
+        show = vis.evaluate(now, _focus_allowed_now(), edit=bool(state["edit"]))
+        _apply_visible(show)
 
     def toggle_visible() -> None:
-        set_hidden(not state["hidden"])
+        now = time.time()
+        show = vis.on_toggle(now, focus_allowed=_focus_allowed_now(), edit=bool(state["edit"]))
+        _apply_visible(show)
+
+    def reveal_for_capture() -> None:
+        """F2/F3: 캡처를 시작하면 사용자 숨김을 풀고 다시 보여 주며 자동 숨김 타이머를 새로 시작한다."""
+        now = time.time()
+        vis.user_hidden = False
+        vis.touch(now)
+        show = vis.evaluate(now, _focus_allowed_now(), edit=bool(state["edit"]))
+        _apply_visible(show)
+
+    def focus_sync() -> None:
+        """250ms 폴링: PoE2 포그라운드 여부·자동 숨김 마감을 반영해 표시/숨김."""
+        try:
+            _sync_visibility()
+        except Exception:
+            pass
+        root.after(FOCUS_POLL_MS, focus_sync)
 
     def set_edit_mode(on: bool) -> None:
-        if on and state["hidden"]:
-            set_hidden(False)
         state["edit"] = on
         edit_badge.config(text="편집 모드" if on else "", bg="#7c2d12" if on else BG)
         if on:
             age_lbl.pack_forget()      # 좁은 폭에서 배지와 겹치지 않게 경과시간은 잠시 숨김
         elif not age_lbl.winfo_manager():
             age_lbl.pack(side="right")
+        now = time.time()
+        show = vis.set_edit(on, now, focus_allowed=_focus_allowed_now())
+        _apply_visible(show)
         set_click_through(root, enabled=not on, opacity=float(settings["opacity"]))
 
     # ---- [낚시] (Maker sniper) 모드 ----
@@ -1537,8 +1816,7 @@ def main() -> None:
             return
         sell_key = settings["sell_hotkey"].upper()
         if state["buy_rows"] is None or state["buy_meta"] is None:
-            if state["hidden"]:
-                set_hidden(False)
+            reveal_for_capture()
             dot.config(fg="#eab308")
             apply_title(f"먼저 {settings['hotkey'].upper()}로 매수를 찍으세요", "#eab308")
             body.config(text=f"매수 고정({settings['hotkey'].upper()}) 없이 {sell_key} 매도 비교를 할 수 없어요.", fg=DETAIL_FG)
@@ -1556,8 +1834,7 @@ def main() -> None:
         _start_capture("buy")
 
     def _start_capture(mode: str) -> None:
-        if state["hidden"]:
-            set_hidden(False)
+        reveal_for_capture()
         if state["busy"]:
             return
         state["busy"] = True
@@ -1607,6 +1884,7 @@ def main() -> None:
                     state["sell_rows"] = None
                     state["sell_meta"] = None
                     state["captured_at"] = meta.captured_at
+                    vis.touch(time.time())   # 새 캡처 결과 → 자동 숨김 타이머 새로 시작
                     dot.config(fg="#38bdf8")
                     apply_title(f"매수 고정됨 · {sell_key} 매도 비교", "#38bdf8")
                     body.config(
@@ -1622,6 +1900,7 @@ def main() -> None:
                     state["sell_rows"] = rows
                     state["sell_meta"] = meta
                     state["captured_at"] = meta.captured_at
+                    vis.touch(time.time())   # 새 캡처 결과 → 자동 숨김 타이머 새로 시작
                     cfg = EngineConfig(
                         stock_unit_mode=settings["stock_unit_mode"],
                         trade_gold_per_cycle=int(settings["trade_gold_per_cycle"]),
@@ -1647,8 +1926,7 @@ def main() -> None:
 
     def _start_maker_capture(kind: str) -> None:
         """[낚시] 캡처: kind='div' (F2 · 매수 대기 창) / 'ch' (F3 · 즉각 매도벽 창)."""
-        if state["hidden"]:
-            set_hidden(False)
+        reveal_for_capture()
         if state["busy"]:
             return
         state["busy"] = True
@@ -1710,6 +1988,7 @@ def main() -> None:
             state["ch_meta"] = meta
             state["ch_inverted"] = bool(inverted)
         state["captured_at"] = meta.captured_at or time.time()
+        vis.touch(time.time())   # 새 캡처 결과 → 자동 숨김 타이머를 지금부터 새로 시작
         state["share_status"] = ""
         _set_share_text("")
         item_name = maker_item_name(meta)
@@ -1808,10 +2087,8 @@ def main() -> None:
                 text=(f"⚠ {age:.0f}초 전" if stale else f"{age:.0f}초 전"),
                 fg="#94a3b8" if stale else DETAIL_FG,
             )
-            # 사냥 방해 방지: 편집 모드가 아니고 auto_hide_sec 초과 시 자동 숨김 (Alt+1 / F6으로 즉시 복귀)
-            ah = float(settings.get("auto_hide_sec") or 0)
-            if ah > 0 and not state["edit"] and not state["hidden"] and age >= ah:
-                set_hidden(True)
+            # 사냥 방해 방지: 시간 만료 숨김은 focus_sync가 hide_deadline(표시 시각 + auto_hide_sec)으로
+            # 처리한다 — captured_at 경과로 판정하면 F1으로 다시 열어도 1초 안에 또 꺼지던 버그.
         root.after(1000, tick_age)
 
     def toggle_edit() -> None:
@@ -1914,7 +2191,7 @@ def main() -> None:
         win.title("환차익 오버레이 v3 설정")
         win.configure(bg=BG)
         win.attributes("-topmost", True)
-        win.geometry("390x455")
+        win.geometry("390x490")
         win.resizable(False, False)
 
         fields = [
@@ -1951,7 +2228,13 @@ def main() -> None:
                 row=i, column=1, padx=(0, 14), pady=(10 if i == 0 else 5, 4), sticky="e"
             )
 
-        msg_lbl.grid(row=len(fields), column=0, columnspan=2, padx=14, pady=(4, 2), sticky="w")
+        only_poe_var = tk.BooleanVar(value=bool(settings.get("only_show_in_poe2", True)))
+        tk.Checkbutton(win, text="PoE2 창에 있을 때만 표시 (다른 창에선 자동 숨김)", variable=only_poe_var,
+                       font=font, bg=BG, fg=FG, selectcolor="#1f2937", activebackground=BG,
+                       activeforeground=FG, highlightthickness=0, anchor="w").grid(
+            row=len(fields), column=0, columnspan=2, padx=10, pady=(6, 2), sticky="w"
+        )
+        msg_lbl.grid(row=len(fields) + 1, column=0, columnspan=2, padx=14, pady=(4, 2), sticky="w")
 
         def save_and_apply():
             for key in ("hotkey", "sell_hotkey", "toggle_hotkey", "edit_hotkey", "reset_hotkey", "exit_hotkey"):
@@ -2010,8 +2293,12 @@ def main() -> None:
                 msg_lbl.config(text="⚠ 낚시 예산 카는 쉼표로 구분한 양의 정수로 입력해 주세요(예: 100,200,400).", fg="#ef4444")
                 return
             settings["maker_budgets_ch"] = parsed_ch_budgets
+            settings["only_show_in_poe2"] = bool(only_poe_var.get())
             save_settings(settings)
             apply_hotkeys()
+            vis.configure(only_show_in_poe2=bool(settings.get("only_show_in_poe2", True)),
+                          auto_hide_sec=float(settings.get("auto_hide_sec") or 0), now=time.time())
+            _sync_visibility()
             _update_rate_label()
             if state.get("mode") == "maker":
                 if state.get("div_rows") and state.get("ch_rows"):
@@ -2023,7 +2310,7 @@ def main() -> None:
             msg_lbl.config(text="✅ 저장 & 즉시 적용 완료!", fg="#22c55e")
 
         btns = tk.Frame(win, bg=BG)
-        btns.grid(row=len(fields) + 1, column=0, columnspan=2, pady=(8, 12))
+        btns.grid(row=len(fields) + 2, column=0, columnspan=2, pady=(8, 12))
         tk.Button(btns, text="저장 & 적용", command=save_and_apply, font=font,
                   bg="#22c55e", fg="#052e16", relief="flat", padx=14, pady=4, cursor="hand2").pack(side="left", padx=6)
         tk.Button(btns, text="닫기", command=win.destroy, font=font,
@@ -2067,6 +2354,7 @@ def main() -> None:
     set_click_through(root, enabled=True, opacity=float(settings["opacity"]))
     print(f"[v3] 창 표시 완료 ({settings['window_x']}, {settings['window_y']}) · 단축키: {settings['hotkey'].upper()} 매수 / {settings['sell_hotkey'].upper()} 매도 / 편집 {settings['edit_hotkey'].upper()} / 종료 {settings['exit_hotkey'].upper()}", flush=True)
     tick_age()
+    focus_sync()
     _rate_refresh_tick()
     root.mainloop()
 

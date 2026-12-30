@@ -1712,5 +1712,173 @@ class TestSidebarBigFontUI(unittest.TestCase):
             self.assertIn(needle, src)
 
 
+class TestPoe2FocusAutoHide(unittest.TestCase):
+    """PoE2 포커스 자동 숨김 · F1 재표시 시 자동 숨김 타이머 리셋 (Tk 없는 순수 로직)."""
+
+    def test_is_poe2_foreground_title(self):
+        from overlay import is_poe2_foreground_title
+        self.assertTrue(is_poe2_foreground_title("Path of Exile 2"))
+        self.assertTrue(is_poe2_foreground_title("PATH OF EXILE 2 (KR)"))
+        self.assertTrue(is_poe2_foreground_title("패스 오브 엑자일 2"))
+        # 다른 프로그램·빈 문자열·1편은 False
+        self.assertFalse(is_poe2_foreground_title(""))
+        self.assertFalse(is_poe2_foreground_title("   "))
+        self.assertFalse(is_poe2_foreground_title(None))
+        self.assertFalse(is_poe2_foreground_title("Path of Exile"))
+        self.assertFalse(is_poe2_foreground_title("C:\\Windows\\explorer.exe"))
+        self.assertFalse(is_poe2_foreground_title("카카오톡"))
+        # 브라우저 탭 제목에 우연히 'Path of Exile 2'가 있어도 브라우저면 False
+        self.assertFalse(is_poe2_foreground_title("Path of Exile 2 Wiki - Google Chrome"))
+        self.assertFalse(is_poe2_foreground_title("Path of Exile 2 거래소 - Microsoft\u200b Edge"))
+        self.assertFalse(is_poe2_foreground_title("Path of Exile 2 — Mozilla Firefox"))
+
+    def test_is_allowed_overlay_foreground(self):
+        from overlay import is_allowed_overlay_foreground, is_overlay_own_title
+        self.assertTrue(is_overlay_own_title("환차익 오버레이 v3"))
+        self.assertTrue(is_overlay_own_title("환차익 오버레이 v3 설정"))
+        self.assertFalse(is_overlay_own_title("Path of Exile 2"))
+        # 오버레이 자신·설정창(같은 PID)은 제목이 뭐든 허용
+        self.assertTrue(is_allowed_overlay_foreground("아무 제목", foreground_pid=1234, own_pid=1234))
+        self.assertTrue(is_allowed_overlay_foreground("Path of Exile 2", foreground_pid=99, own_pid=1234))
+        self.assertTrue(is_allowed_overlay_foreground("환차익 오버레이 v3 설정", foreground_pid=99, own_pid=1234))
+        self.assertFalse(is_allowed_overlay_foreground("Chrome", foreground_pid=99, own_pid=1234))
+        self.assertFalse(is_allowed_overlay_foreground("", foreground_pid=None, own_pid=1234))
+
+    def test_should_show_overlay_pure_matrix(self):
+        from overlay import should_show_overlay
+        # 기본: PoE2 포커스 + 여유 있음 → 표시
+        self.assertTrue(should_show_overlay(only_show_in_poe2=True, focus_allowed=True,
+                                            hide_deadline=160.0, now=100.0, auto_hide_sec=60))
+        # Alt+Tab: 포커스 이탈 → 숨김
+        self.assertFalse(should_show_overlay(only_show_in_poe2=True, focus_allowed=False,
+                                             hide_deadline=160.0, now=100.0, auto_hide_sec=60))
+        # 설정을 끄면(only_show_in_poe2=False) 다른 창이어도 표시
+        self.assertTrue(should_show_overlay(only_show_in_poe2=False, focus_allowed=False,
+                                            hide_deadline=160.0, now=100.0, auto_hide_sec=60))
+        # 사용자 수동 숨김(F1) → 포커스가 돌아와도 숨김
+        self.assertFalse(should_show_overlay(focus_allowed=True, user_hidden=True,
+                                             hide_deadline=160.0, now=100.0, auto_hide_sec=60))
+        # 시간 만료 숨김 → 숨김
+        self.assertFalse(should_show_overlay(focus_allowed=True, auto_hidden_by_time=True,
+                                             hide_deadline=160.0, now=100.0, auto_hide_sec=60))
+        # 마감 경과 → 숨김, 마감 전이면 표시
+        self.assertFalse(should_show_overlay(focus_allowed=True, hide_deadline=160.0, now=160.0,
+                                             auto_hide_sec=60))
+        self.assertTrue(should_show_overlay(focus_allowed=True, hide_deadline=160.0, now=159.9,
+                                            auto_hide_sec=60))
+        # auto_hide_sec=0이면 시간으로 안 숨음
+        self.assertTrue(should_show_overlay(focus_allowed=True, hide_deadline=160.0, now=999.0,
+                                            auto_hide_sec=0))
+        # F8 편집 모드는 항상 표시
+        self.assertTrue(should_show_overlay(focus_allowed=False, edit=True, user_hidden=True,
+                                            auto_hidden_by_time=True, hide_deadline=1.0, now=999.0,
+                                            auto_hide_sec=60))
+
+    def test_alt_tab_hides_and_poe2_return_reshows(self):
+        from overlay import OverlayVisibility
+        v = OverlayVisibility(only_show_in_poe2=True, auto_hide_sec=60)
+        self.assertTrue(v.evaluate(0.0, focus_allowed=True))
+        # Alt+Tab → 자동 숨김
+        self.assertFalse(v.evaluate(1.0, focus_allowed=False))
+        self.assertTrue(v.auto_hidden_by_focus)
+        self.assertFalse(v.user_hidden or v.auto_hidden_by_time)
+        # PoE2 복귀 → 자동 재표시 (포커스 숨김 플래그 해제)
+        self.assertTrue(v.evaluate(2.0, focus_allowed=True))
+        self.assertFalse(v.auto_hidden_by_focus)
+        # 다른 창에서 F1을 눌러도(수동 숨김 아님) 뜨지 않고, 돌아오면 다시 뜬다
+        self.assertFalse(v.evaluate(3.0, focus_allowed=False))
+        self.assertFalse(v.on_toggle(4.0, focus_allowed=False))
+        self.assertFalse(v.user_hidden)
+        self.assertTrue(v.evaluate(5.0, focus_allowed=True))
+
+    def test_f1_manual_hide_stays_hidden_after_return_to_poe2(self):
+        from overlay import OverlayVisibility
+        v = OverlayVisibility(only_show_in_poe2=True, auto_hide_sec=60)
+        self.assertTrue(v.evaluate(0.0, focus_allowed=True))
+        self.assertFalse(v.on_toggle(10.0, focus_allowed=True))   # F1: 직접 숨김
+        self.assertTrue(v.user_hidden)
+        # PoE2에 그대로 있어도, 다른 창 갔다 돌아와도 저절로 안 뜸
+        self.assertFalse(v.evaluate(11.0, focus_allowed=True))
+        self.assertFalse(v.evaluate(12.0, focus_allowed=False))
+        self.assertFalse(v.evaluate(13.0, focus_allowed=True))
+        # 다시 F1 → 표시 + 타이머 리셋
+        self.assertTrue(v.on_toggle(20.0, focus_allowed=True))
+        self.assertFalse(v.user_hidden)
+        self.assertEqual(v.hide_deadline, 80.0)
+
+    def test_time_expired_then_f1_reshow_resets_timer_not_1sec_bug(self):
+        from overlay import OverlayVisibility
+        v = OverlayVisibility(only_show_in_poe2=True, auto_hide_sec=60)
+        self.assertTrue(v.evaluate(100.0, focus_allowed=True))
+        self.assertEqual(v.hide_deadline, 160.0)
+        # 60초 만료 → 시간 숨김
+        self.assertFalse(v.evaluate(160.0, focus_allowed=True))
+        self.assertTrue(v.auto_hidden_by_time)
+        # 2초 뒤 F1로 다시 열기 → 마감이 지금 + 60초로 완전히 새로 시작
+        self.assertTrue(v.on_toggle(162.0, focus_allowed=True))
+        self.assertFalse(v.auto_hidden_by_time)
+        self.assertEqual(v.hide_deadline, 222.0)
+        # 예전 버그(captured_at 경과로 1초 안에 또 꺼짐) 회귀 방지: 이후 1~2초 지나도 표시 유지
+        for t in (163.0, 164.0, 170.0, 221.9):
+            self.assertTrue(v.evaluate(t, focus_allowed=True), f"t={t}에서 재숨김(버그)")
+        # 그리고 새 마감에서 정확히 숨김
+        self.assertFalse(v.evaluate(222.0, focus_allowed=True))
+        self.assertTrue(v.auto_hidden_by_time)
+
+    def test_edit_mode_no_hide_and_timer_restarts_on_exit(self):
+        from overlay import OverlayVisibility
+        v = OverlayVisibility(only_show_in_poe2=True, auto_hide_sec=60)
+        self.assertTrue(v.evaluate(0.0, focus_allowed=True))
+        # F8 편집 진입 → 포커스 이탈·시간 경과에도 유지
+        self.assertTrue(v.set_edit(True, 10.0, focus_allowed=False))
+        self.assertTrue(v.evaluate(500.0, focus_allowed=False, edit=True))
+        # 편집 종료 → 타이머 새로 시작 (지금 + 60초)
+        self.assertTrue(v.set_edit(False, 510.0, focus_allowed=True))
+        self.assertEqual(v.hide_deadline, 570.0)
+        self.assertTrue(v.evaluate(560.0, focus_allowed=True))
+        self.assertFalse(v.evaluate(570.0, focus_allowed=True))
+
+    def test_new_capture_touch_restarts_timer_and_clears_time_hide(self):
+        from overlay import OverlayVisibility
+        v = OverlayVisibility(only_show_in_poe2=True, auto_hide_sec=60)
+        v.evaluate(0.0, focus_allowed=True)
+        self.assertFalse(v.evaluate(61.0, focus_allowed=True))
+        self.assertTrue(v.auto_hidden_by_time)
+        v.touch(70.0)
+        self.assertFalse(v.auto_hidden_by_time)
+        self.assertEqual(v.hide_deadline, 130.0)
+        self.assertTrue(v.evaluate(71.0, focus_allowed=True))
+
+    def test_only_show_in_poe2_default_and_old_settings_merge(self):
+        import json, os, tempfile
+        from overlay import DEFAULT_SETTINGS, load_settings
+        self.assertIs(DEFAULT_SETTINGS["only_show_in_poe2"], True)
+        with tempfile.TemporaryDirectory() as d:
+            sp = os.path.join(d, "settings.json")
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"hotkey": "f2", "toggle_hotkey": "f1", "auto_hide_sec": 60}, f)
+            s = load_settings(sp)
+            self.assertIs(s["only_show_in_poe2"], True)   # 기존 설정 파일에도 자동 병합
+            self.assertEqual(s["toggle_hotkey"], "f1")     # 사용자가 바꾼 키는 보존
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"only_show_in_poe2": False}, f)
+            self.assertIs(load_settings(sp)["only_show_in_poe2"], False)
+
+    def test_source_regressions_for_focus_poll_and_tick_age(self):
+        import inspect
+        import overlay
+        src = inspect.getsource(overlay.main)
+        # 250ms 포커스 폴링이 연결돼 있다
+        self.assertIn("def focus_sync()", src)
+        self.assertIn("root.after(FOCUS_POLL_MS, focus_sync)", src)
+        self.assertIn("focus_sync()", src)
+        # 예전 tick_age의 captured_at 경과 자동 숨김은 제거됐다 (F1 재표시 1초 버그 원인)
+        self.assertNotIn("age >= ah", src)
+        self.assertNotIn("if state[\"hidden\"]:\n                set_hidden(False)", src)
+        # 설정창 체크박스
+        self.assertIn("only_poe_var", src)
+        self.assertEqual(overlay.FOCUS_POLL_MS, 250)
+
+
 if __name__ == "__main__":
     unittest.main()
