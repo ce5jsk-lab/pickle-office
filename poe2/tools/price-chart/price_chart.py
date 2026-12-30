@@ -52,7 +52,7 @@ def load_dictionary():
             m = re.match(r"\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*`([^`]+)`", line)
             if m:
                 en, ko, short = m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
-                items[short] = {"en": en, "ko": ko, "fee": None}
+                items.setdefault(short, {"en": en, "ko": ko, "fee": None})
     # 기준 통화 자체는 이름 사전에 없어 여기서 보충 (수수료는 gold_fees.json에서)
     for short, en, ko in [("CurrencyModValues", "Divine Orb", "신성한 오브"),
                           ("CurrencyRerollRare", "Chaos Orb", "카오스 오브"),
@@ -127,7 +127,7 @@ def parse_markets(data):
             continue
         vol = m.get("volume_traded") or {}
         vi, vc = vol.get(item), vol.get(cur_path)
-        if not vi or vc is None:
+        if not vi or not vc:
             continue
         avg = vc / vi
         extremes = []
@@ -138,6 +138,10 @@ def parse_markets(data):
         low = min(extremes) if extremes else None
         high = max(extremes) if extremes else None
         rows.append((item, CUR_NAME[cur_path], avg, low, high, vi, vc))
+        if item == DIVINE and cur_path == CHAOS and avg:
+            rows.append((CHAOS, "DIV", 1 / avg,
+                         1 / high if high else None, 1 / low if low else None, vc, vi))
+            rows.append((DIVINE, "DIV", 1.0, 1.0, 1.0, vi, vi))
     return rows
 
 
@@ -174,8 +178,9 @@ def fetch_hour(ts, retries=5):
 
 def collect(db_path=DB_PATH, start=START_TS, end=None, limit=None, log=print):
     """증분 수집. 이미 ok/skip404로 기록된 시간대는 건너뛴다(error는 재시도)."""
-    if end is None:
-        end = (int(time.time()) // 3600) * 3600
+    # 다이제스트는 지난 완료 시간만 공개되므로 현재 정각은 아직 없다
+    latest = (int(time.time()) // 3600 - 1) * 3600
+    end = latest if end is None else min(end, latest)
     con = connect(db_path)
     done = {r[0] for r in con.execute(
         "SELECT ts FROM hours WHERE status IN ('ok','skip404')")}
@@ -186,10 +191,14 @@ def collect(db_path=DB_PATH, start=START_TS, end=None, limit=None, log=print):
     stats = {"ok": 0, "skip404": 0, "error": 0, "rows": 0}
     for i, ts in enumerate(todo):
         status, data, note = fetch_hour(ts)
+        if status == "skip404" and ts > time.time() - 2 * 3600:
+            status, note = "error", note + " (최근 시간대라 재시도 예정)"
         rows = parse_markets(data) if status == "ok" and data else []
         with con:
             con.execute("INSERT OR REPLACE INTO hours VALUES(?,?,?,?)",
                         (ts, status, note, int(time.time())))
+            if status == "ok":
+                con.execute("DELETE FROM prices WHERE ts=?", (ts,))
             if rows:
                 con.executemany(
                     "INSERT OR REPLACE INTO prices VALUES(?,?,?,?,?,?,?,?)",
@@ -306,14 +315,14 @@ function summarize(){
  if(!picked.length)return;
  const s=series[picked[0]]; if(!s||!s.length){$('summary').textContent='데이터 없음 — 먼저 수집하세요.';return;}
  const chg=(arr,k)=>{const v=arr.filter(r=>r[k]!=null);return v.length>1?(v[v.length-1][k]/v[0][k]-1)*100:null;};
- const ext=(k,fn)=>s.filter(r=>r[k]!=null).reduce((a,r)=>fn(r[k],a[k])===r[k]?r:a);
+ const ext=(k,fn)=>{const v=s.filter(r=>r[k]!=null);return v.length?v.reduce((a,r)=>fn(r[k],a[k])===r[k]?r:a):{div:null,ts:s[0].ts};};
  const lo=ext('div',Math.min),hi=ext('div',Math.max);
  const it=ITEMS.find(x=>x.id===picked[0]);
  $('summary').textContent=`기간 등락률 DIV ${fmt(chg(s,'div'),2)}% · CH ${fmt(chg(s,'ch'),2)}% | `+
   `최저 ${fmt(lo.div)} DIV (${kst(lo.ts)}) · 최고 ${fmt(hi.div)} DIV (${kst(hi.ts)}) | `+
   `고정 골드 수수료 ${it&&it.fee!=null?it.fee.toLocaleString()+'골드/개':'미확인'}`;
 }
-function ma(arr,k,n){return arr.map((r,i)=>{const w=arr.slice(Math.max(0,i-n+1),i+1).filter(x=>x[k]!=null);
+function ma(arr,k,hours){return arr.map(r=>{const w=arr.filter(x=>x[k]!=null&&x.ts<=r.ts&&x.ts>r.ts-hours*3600);
  return w.length?w.reduce((a,x)=>a+x[k],0)/w.length:null;});}
 let geom=null;
 function draw(){
@@ -321,13 +330,16 @@ function draw(){
  ctx.clearRect(0,0,W,H); if(!picked.length)return;
  const main=series[picked[0]]||[]; if(!main.length)return;
  const L=80,R=80,T=20,B=90,PW=W-L-R,PH=H-T-B;
- const tsAll=main.map(r=>r.ts),t0=Math.min(...tsAll),t1=Math.max(...tsAll);
+ const tsAll=picked.flatMap(id=>(series[id]||[]).map(r=>r.ts));
+ const t0=Math.min(...tsAll),t1=Math.max(...tsAll);
  const X=ts=>L+(t1===t0?PW/2:(ts-t0)/(t1-t0)*PW);
  const vals=(arr,k)=>arr.map(r=>r[k]).filter(v=>v!=null);
  const divV=picked.flatMap(id=>vals(series[id]||[],'div'));
  const chV=vals(main,'ch');
  if($('ovExt').checked){divV.push(...vals(main,'divLow'),...vals(main,'divHigh'));}
- const scale=v=>{let lo=Math.min(...v),hi=Math.max(...v);if(lo===hi){lo*=0.9;hi*=1.1;}const p=(hi-lo)*0.05;return[lo-p,hi+p];};
+ const scale=v=>{v=v.filter(x=>isFinite(x));if(!v.length)return[0,1];
+  let lo=Math.min(...v),hi=Math.max(...v);if(lo===hi){lo-=Math.abs(lo)*0.1||1;hi+=Math.abs(hi)*0.1||1;}
+  const p=(hi-lo)*0.05;return[lo-p,hi+p];};
  const [dLo,dHi]=scale(divV),[cLo,cHi]=chV.length?scale(chV):[0,1];
  const YD=v=>T+PH-(v-dLo)/(dHi-dLo)*PH, YC=v=>T+PH-(v-cLo)/(cHi-cLo)*PH;
  ctx.strokeStyle='#333';ctx.fillStyle='#9ab';ctx.font='12px sans-serif';
@@ -341,14 +353,14 @@ function draw(){
  main.forEach((r,i)=>{const v=vols[i],h=v/vMax*55;ctx.fillRect(X(r.ts)-1,H-30-h,2,h);});
  ctx.fillStyle='#9ab';ctx.fillText('거래량(개수)',L,H-8);
  const line=(arr,k,Y,color,dash=[])=>{ctx.strokeStyle=color;ctx.setLineDash(dash);ctx.beginPath();let pen=false;
-  arr.forEach(r=>{const v=typeof k==='function'?k(r):r[k];if(v==null){pen=false;return;}
+  arr.forEach((r,i)=>{const v=typeof k==='function'?k(r,i):r[k];if(v==null){pen=false;return;}
    const x=X(r.ts),y=Y(v);pen?ctx.lineTo(x,y):ctx.moveTo(x,y);pen=true;});ctx.stroke();ctx.setLineDash([]);};
  if($('ovExt').checked){line(main,'divLow',YD,'#c66',[4,4]);line(main,'divHigh',YD,'#6c6',[4,4]);
   ctx.fillStyle='#e99';ctx.fillText('저가/고가 점선 — 이상치 주의',L+10,T+14);}
  line(main,'ch',YC,'#e8a33d');
  const colors=['#4da3ff','#ff6b9d','#7be495'];
  picked.forEach((id,i)=>line(series[id]||[],'div',YD,colors[i]));
- if($('ovMa').checked){const m=ma(main,'div',24);line(main,(r,i)=>m[main.indexOf(r)],YD,'#fff');}
+ if($('ovMa').checked){const m=ma(main,'div',24);line(main,(r,i)=>m[i],YD,'#fff');}
  if($('ovRate').checked&&rateSeries.length){
   const rv=vals(rateSeries,'ch');const[rLo,rHi]=scale(rv);
   line(rateSeries,'ch',v=>T+PH-(v-rLo)/(rHi-rLo)*PH,'#b48cff',[2,3]);
@@ -360,7 +372,8 @@ $('chart').onmousemove=e=>{
  const x=(e.clientX-r.left)*e.target.width/r.width;
  const ts=geom.t0+(x-geom.L)/geom.PW*(geom.t1-geom.t0);
  const row=geom.main.reduce((a,b)=>Math.abs(b.ts-ts)<Math.abs(a.ts-ts)?b:a);
- const rate=rateSeries.reduce((a,b)=>!a||Math.abs(b.ts-row.ts)<Math.abs(a.ts-row.ts)?b:a,null);
+ let rate=rateSeries.reduce((a,b)=>!a||Math.abs(b.ts-row.ts)<Math.abs(a.ts-row.ts)?b:a,null);
+ if(rate&&Math.abs(rate.ts-row.ts)>3600)rate=null;
  const it=ITEMS.find(x=>x.id===picked[0]);
  const tip=$('tip');tip.style.display='block';
  tip.style.left=(e.pageX+14)+'px';tip.style.top=(e.pageY+10)+'px';
@@ -419,12 +432,6 @@ class Handler(BaseHTTPRequestHandler):
                 e = self.dictionary.get(short_id(full), {})
                 out.append({"id": full, "en": e.get("en", short_id(full)),
                             "ko": e.get("ko", short_id(full)), "fee": e.get("fee")})
-            # 아직 수집 안 된 사전 품목도 검색되게 포함
-            seen = {short_id(i) for i in ids}
-            for short, e in self.dictionary.items():
-                if short not in seen:
-                    out.append({"id": short, "en": e["en"], "ko": e["ko"],
-                                "fee": e["fee"]})
             self._json(out)
         elif u.path == "/api/series":
             item = q.get("item", [""])[0]
@@ -449,9 +456,18 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_error(404)
 
+    collect_lock = threading.Lock()
+
     def do_POST(self):
         if urllib.parse.urlparse(self.path).path == "/api/collect":
-            stats = collect(log=lambda *a: None)
+            if not self.collect_lock.acquire(blocking=False):
+                self._json({"ok": 0, "skip404": 0, "error": 0, "rows": 0,
+                            "busy": True})
+                return
+            try:
+                stats = collect(log=lambda *a: None)
+            finally:
+                self.collect_lock.release()
             self._json(stats)
         else:
             self.send_error(404)
