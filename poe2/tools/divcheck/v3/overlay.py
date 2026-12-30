@@ -226,14 +226,13 @@ def windows_foreground_info():
         import ctypes
         from ctypes import wintypes
         user32 = ctypes.WinDLL("user32", use_last_error=True)
-        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         user32.GetForegroundWindow.restype = wintypes.HWND
         user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
         user32.GetWindowTextLengthW.restype = ctypes.c_int
         user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
         user32.GetWindowTextW.restype = ctypes.c_int
-        kernel32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
-        kernel32.GetWindowThreadProcessId.restype = wintypes.DWORD
+        user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+        user32.GetWindowThreadProcessId.restype = wintypes.DWORD
         hwnd = user32.GetForegroundWindow()
         if not hwnd:
             return None
@@ -241,7 +240,7 @@ def windows_foreground_info():
         buf = ctypes.create_unicode_buffer(max(1, int(n or 0)) + 2)
         user32.GetWindowTextW(hwnd, buf, len(buf))
         pid = wintypes.DWORD(0)
-        kernel32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
         return int(hwnd), buf.value, int(pid.value)
     except Exception:
         return None
