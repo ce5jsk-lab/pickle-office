@@ -6,43 +6,54 @@
 화폐 교환 "시장 비율" 팝업의 각 행(left:right)은 어느 방향의 창이든
   "보유 아이템 1개당 요청 화폐 = left / right"
 로 읽는다 (요청 화폐 = 팝업 왼쪽 '요청 아이템', 보유 아이템 = 오른쪽 '보유 아이템').
-  - DIV 대기 창 (요청=신성한 오브, 보유=템): `1:5` → 1개=0.20디(1디=5개)
-    `1.50:1` → 1개=1.50디 (고가 템은 X:1 로 표시) — 두 표기 모두 left/right 로 통일된다.
-  - CH 매도 창 (요청=카오스 오브, 보유=템): `5:1` → 1개=5카, `17.67:1` → 1개=17.67카,
-    `1:5` → 1개=0.2카(=1카에 5개).
-
-[낚시] 방향 뒤집힘 (역방향 창)
-  사용자가 팝업을 반대 방향으로 캡처할 수 있다: `템 ← 신성한 오브`(요청=템, 보유=신성한 오브) 또는
-  `템 ← 카오스 오브`(요청=템, 보유=카오스 오브). 이때 원문 비율 left:right 는
-    - DIV 역방향: left = 아이템 개수, right = 디바인 개수 → `3.25:1` = 1디에 3.25개
-    - CH  역방향: left = 아이템 개수, right = 카오스 개수 → `4:1`   = 1카에 4개
+  - 정방향 창 (요청=화폐, 보유=템): `1:5` → 1개=0.20단위화폐(1단위=5개)
+    `1.50:1` → 1개=1.50단위화폐 (고가 템은 X:1 로 표시) — 두 표기 모두 left/right 로 통일.
+  - 역방향 창 (요청=템, 보유=화폐): `3.25:1` → 1화폐에 3.25개 (left=아이템, right=화폐)
   로 읽어야 한다. `div_inverted=True` / `ch_inverted=True` 로 표시하면
     - 정규화 가격: per_item(단위화폐/개) = right/left, items_per_unit(개/단위화폐) = left/right
     - 게임 창의 위→아래 정렬 기준은 언제나 원문 비율 left/right 높은 순(view_ratio)
     - 화면에 보이는 원문 ratio_text(`3.25:1`)는 그대로 유지한다.
 
+[낚시] 양방향 (2026-12-30 확장) — F2 = 매수 대기 창, F3 = 즉각 매도벽 창
+  - F2(`div_rows`)는 "내가 buy_cur 로 item 을 1틱 앞 1등에 걸어 사려는 호가 사다리",
+    F3(`ch_rows`)는 "사자마자 item 을 sell_cur 로 즉시 던질 매수벽".
+  - buy_cur / sell_cur 는 신성한 오브 · 카오스 오브 · 엑잘티드 오브 중 창 라벨(캡처 메타)에
+    등장하는 기축 화폐로 자동 판별한다. 메타가 없으면(직접 호출·구버전 호출) 기존 호환을 위해
+    F2=신성한 오브, F3=카오스 오브 로 본다.
+  - 네 방향 모두 지원: DIV→템→CH(기존), CH→템→DIV, CH→템→CH, DIV→템→DIV (EX 조합 포함).
+  - 품목(item)이 양쪽 캡처에서 불일치하거나 기축 화폐가 전혀 없으면 level='blocked' 로 막는다.
+  - 기존 DIV→템→CH 호출의 banner_lines[0..4]·notes·필드 이름·값은 100% 그대로 유지한다.
+
 [낚시] 계산 규칙
-1. CH 매도 호가에서 "콘크리트 벽"을 확정 매도가로 고른다:
-   카오스/개 가격이 높은 순으로 보며 재고가 CH_WALL_MIN_STOCK 이상인 첫 행.
-   그런 행이 없으면(전부 얇으면) 최고 호가를 쓰고 fallback=True 로 표시한다.
-   최고 호가(top)도 따로 남겨 "더 비싼 얇은 호가"를 투명하게 보여 준다.
-2. DIV 대기 호가 사다리에서 후보 벽을 고른다:
-   개당 가격(디/개) 높은 순(= 시장 위→아래)으로,
-   - primary : 재고가 DIV_WALL_MIN_STOCK 이상인 첫 행 (앞줄이 얇으면 건너뜀). 없으면 첫 행.
+1. F3 즉각 매도벽: sell_cur/개 가격이 높은 순(= 시장 위→아래)으로 보며 재고가
+   CH_WALL_MIN_STOCK(100) 이상인 첫 행 = "콘크리트 벽". 없으면(전부 얇으면) 최고 호가를
+   쓰고 fallback=True 로 표시한다. 최고 호가(top)도 따로 남겨 투명하게 보여 준다.
+2. F2 매수 대기 호가 사다리에서 후보 벽을 고른다:
+   - primary("콘크리트 벽 앞") : 재고가 DIV_WALL_MIN_STOCK(20) 이상인 첫 행
+     (앞줄이 얇으면 건너뜀). 없으면 첫 행.
    - secondary : primary 바로 아래 행 하나 (있으면).
-3. 각 후보 벽과 예산 D(디바인, 기본 5·10·20)에 대해 정수 아이템 조합 (items, D)을 만든다:
-   벽의 비율 W = items_per_div(= right/left).
-   n = floor(D*W) → n/D <= W (벽과 같거나 벽보다 앞 = 개당 가격이 아주 조금 더 비쌈).
-   D*W 가 정수면 n 은 벽과 정확히 동률(tie):
+   - beat_top("현재 1위 제치기") : 사다리 맨 위 1위 행(재고 무관)을 **엄격히 더 높은 단가**로
+     제치는 최소 정수 주문(strict_front_items). 얇은 앞줄을 건너뛴 "콘크리트 벽 앞"과
+     라벨을 분리하고, 적자면 "1위 제치면 적자(-X.X%)"로 정직하게 표시한다.
+3. 각 후보 벽과 예산 b(buy_cur 단위)에 대해 정수 아이템 조합 (items, b)을 만든다:
+   벽의 비율 W = items_per_unit(개/단위화폐).
+   n = floor(b*W) → n/b <= W (벽과 같거나 벽보다 앞 = 개당 가격이 아주 조금 더 비쌈).
+   b*W 가 정수면 n 은 벽과 정확히 동률(tie):
      - 한 개 줄인 n-1 이 벽 대비 TIE_STEP_MAX_REL(기본 5%) 이내로만 낮아지면
        엄격히 앞(n-1, tie_wall=False)을 고른다.  예: 벽 1:5, 5D → 24개 (4.80:1)
      - 소액 예산이라 n-1 이 너무 크게 떨어지면(예: 벽 1:1.20, 5D → 5개=1.00:1, -17%)
        억지로 낮추지 않고 벽 비율 그대로 동률(tie_wall=True)로 둔다. 예: 6개 (1.20:1)
-4. 각 옵션의 수익(환율 rate_chaos_per_div = 1디=카 기준):
-     chaos_per_item = rate * D / n
-     profit_chaos   = (sell_ch_per_item - chaos_per_item) * n
-     profit_div     = profit_chaos / rate
-     roi_pct        = profit_chaos / (D * rate) * 100
+   - beat_top 은 동률을 허용하지 않고 항상 n-1 (엄격히 앞)을 쓴다.
+4. 각 옵션의 수익:
+   - buy_cur == sell_cur (CH→템→CH 등): API 환율 없이 순수 매도총액 - 매수총액.
+   - buy_cur != sell_cur: 직접 시장 쌍 환율(1D=카 · 1D=엑 · 1카=엑)로 동일 단위 비교,
+     실질 환율(실질 1D=XX카)도 notes 에 표시.
+   - profit_buy  = 수취(buy_cur 환산) - 원가(buy_cur)
+   - profit_chaos = (개당 매도카오스 - 개당 원가카오스) × items
+   - profit_div   = DIV 기준 순수익 (DIV↔CH/EX 환율이 있으면)
+   - roi_pct      = profit_buy / 예산 × 100
+   - gold_est     = items×fee(item) + 예상매도수령×fee(sell_cur)
+   - profit_per_10k_gold = profit_buy / gold_est × 10000
 """
 from __future__ import annotations
 
@@ -59,52 +70,36 @@ from gold_fees import gold_fee, resolve_fees_arg
 
 BASE_CURRENCY_NAMES = (DIVINE_NAME, CHAOS_NAME, EXALTED_NAME)
 
+# 예산 프리셋 — buy_cur 에 따라 자동 선택한다.
+MAKER_DEFAULT_BUDGETS = (5, 10, 20)               # 신성한 오브 매수 (D)
+MAKER_DEFAULT_BUDGETS_CH = (100, 200, 400)        # 카오스 오브 매수 (카)
+MAKER_DEFAULT_BUDGETS_EX = (1000, 2000, 5000)     # 엑잘티드 오브 매수 (엑)
+MAKER_DEFAULT_BUDGETS_BY_CUR = {
+    DIVINE_NAME: MAKER_DEFAULT_BUDGETS,
+    CHAOS_NAME: MAKER_DEFAULT_BUDGETS_CH,
+    EXALTED_NAME: MAKER_DEFAULT_BUDGETS_EX,
+}
 
-def maker_capture_orientation(kind: str, meta) -> tuple[bool | None, str]:
-    """[낚시] 캡처 라벨의 팝업 방향 판정 → (inverted, 오류 안내문).
+# 화면 표기용 약어/단위 — DIV 는 기존 표기(D) 유지, CH=카, EX=엑
+CURRENCY_TAGS = {DIVINE_NAME: "DIV", CHAOS_NAME: "CH", EXALTED_NAME: "EX"}
+BUDGET_UNITS = {DIVINE_NAME: "D", CHAOS_NAME: "카", EXALTED_NAME: "엑"}
 
-    kind='div' 기대 창: '신성한 오브 ← 템'(정방향) 또는 '템 ← 신성한 오브'(역방향)
-    kind='ch'  기대 창: '카오스 오브 ← 템'(정방향) 또는 '템 ← 카오스 오브'(역방향)
-      - 정방향: 요청 아이템이 기대 화폐 → (False, "")
-      - 역방향: 보유 아이템이 기대 화폐이고 요청 아이템은 화폐가 아닌 일반 템 → (True, "")
-      - 그 외(다른 화폐·화폐끼리 교환·라벨 미판독)는 (None, 안내문) → 저장·계산하지 않는다.
-    """
-    expected = DIVINE_NAME if kind == "div" else CHAOS_NAME
-    req_raw = (getattr(meta, "request_item", "") or "").strip()
-    hold_raw = (getattr(meta, "hold_item", "") or "").strip()
-    req = canonical_currency(req_raw)
-    hold = canonical_currency(hold_raw)
-    if req == expected:
-        if hold in SUPPORTED_CURRENCIES:
-            return None, f"보유 아이템이 '{hold_raw}'로 읽혔어요. 화폐 교환이 아닌 템 창에서 눌러 주세요."
-        return False, ""
-    if hold == expected and req and req not in SUPPORTED_CURRENCIES:
-        return True, ""
-    if req in SUPPORTED_CURRENCIES:
-        return None, f"요청 아이템이 '{req_raw}'로 읽혔어요."
-    if hold in SUPPORTED_CURRENCIES:
-        return None, f"보유 아이템이 '{hold_raw}'로 읽혔어요."
-    return None, "요청·보유 아이템 라벨을 읽지 못했어요."
-
-
-def maker_item_name(meta) -> str:
-    """[낚시] 품목명 자동 채움 — 요청·보유 중 기준 화폐(신성한/카오스/엑잘티드 오브)가 아닌 쪽.
-
-    역방향 창('승리의 운명 ← 신성한 오브')이면 요청 아이템이 품목명이 된다.
-    """
-    for raw in (getattr(meta, "request_item", "") or "", getattr(meta, "hold_item", "") or ""):
-        s = raw.strip()
-        if s and canonical_currency(s) not in BASE_CURRENCY_NAMES:
-            return s
-    return ""
-
-MAKER_DEFAULT_BUDGETS = (5, 10, 20)
 CH_WALL_MIN_STOCK = 100     # CH 확정 벽으로 볼 최소 재고
-DIV_WALL_MIN_STOCK = 20     # DIV 벽으로 볼 최소 재고 (더 얇은 앞줄은 건너뜀)
+DIV_WALL_MIN_STOCK = 20     # 매수 대기 벽으로 볼 최소 재고 (더 얇은 앞줄은 건너뜀)
 TIE_STEP_MAX_REL = 0.05     # 동률 대신 1개 줄여 엄격히 앞설 수 있는 최대 비율 하락폭(5%)
 
 _RATIO_STR_RE = re.compile(r"(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)")
 _KST = timezone(timedelta(hours=9))
+
+
+def _cur_unit(cur: str | None) -> str:
+    """예산·수익 표시 단위: 신성한 오브→D · 카오스 오브→카 · 엑잘티드 오브→엑."""
+    return BUDGET_UNITS.get(cur or "", "D")
+
+
+def default_budgets_for(buy_cur: str | None) -> tuple[int, ...]:
+    """buy_cur 에 맞는 기본 예산 프리셋."""
+    return MAKER_DEFAULT_BUDGETS_BY_CUR.get(buy_cur or "", MAKER_DEFAULT_BUDGETS)
 
 
 @dataclass(frozen=True)
@@ -131,7 +126,7 @@ class MakerRow:
 
     @property
     def per_item(self) -> float:
-        """보유 아이템 1개당 요청 화폐(디/카) 가격. 정방향=left/right, 역방향=right/left."""
+        """보유 아이템 1개당 요청 화폐 가격. 정방향=left/right, 역방향=right/left."""
         if self.left <= 0 or self.right <= 0:
             return 0.0
         return (self.right / self.left) if self.inverted else (self.left / self.right)
@@ -142,6 +137,124 @@ class MakerRow:
         if self.left <= 0 or self.right <= 0:
             return 0.0
         return (self.left / self.right) if self.inverted else (self.right / self.left)
+
+
+# ---------------------------------------------------------------------------
+# 캡처 라벨 판별 (기축 화폐·방향·품목명)
+# ---------------------------------------------------------------------------
+
+def maker_capture_currency(meta) -> tuple[str | None, bool | None, str]:
+    """[낚시] 캡처 라벨에서 기축 화폐와 팝업 방향을 판별한다 (F2·F3 양방향 공용).
+
+    반환: (currency | None, inverted | None, 오류 안내문)
+      - 한쪽에만 기축 화폐(신성한/카오스/엑잘티드 오브)가 있고 다른 쪽이 템이면
+        (화폐 정식명, inverted, "") — 정방향(화폐가 요청=왼쪽)이면 False, 역방향(템←화폐)이면 True.
+      - 화폐가 전혀 없거나(기축 화폐 미검출), 양쪽 다 화폐이거나, 지원 밖 화폐만 있으면
+        (None, None, 안내문).
+    """
+    req_raw = (getattr(meta, "request_item", "") or "").strip()
+    hold_raw = (getattr(meta, "hold_item", "") or "").strip()
+    req = canonical_currency(req_raw)
+    hold = canonical_currency(hold_raw)
+    req_base = req if req in BASE_CURRENCY_NAMES else ""
+    hold_base = hold if hold in BASE_CURRENCY_NAMES else ""
+    req_cur = req in SUPPORTED_CURRENCIES
+    hold_cur = hold in SUPPORTED_CURRENCIES
+    if req_base and not hold_cur:
+        return req_base, False, ""
+    if hold_base and not req_cur:
+        return hold_base, True, ""
+    if req_cur or hold_cur:
+        return None, None, (
+            f"기축 화폐(신성한/카오스/엑잘티드 오브)와 템의 교환 창이 아니거나 지원하지 않는 화폐예요 "
+            f"(요청 '{req_raw}' · 보유 '{hold_raw}')."
+        )
+    return None, None, "기축 화폐(신성한/카오스/엑잘티드 오브)를 라벨에서 찾지 못했어요."
+
+
+def maker_capture_orientation(kind: str, meta) -> tuple[bool | None, str]:
+    """[낚시] 캡처 라벨의 팝업 방향 판정 → (inverted, 오류 안내문). (구버전 호환 · 고정 화폐)
+
+    kind='div' 기대 창: '신성한 오브 ← 템'(정방향) 또는 '템 ← 신성한 오브'(역방향)
+    kind='ch'  기대 창: '카오스 오브 ← 템'(정방향) 또는 '템 ← 카오스 오브'(역방향)
+      - 정방향: 요청 아이템이 기대 화폐 → (False, "")
+      - 역방향: 보유 아이템이 기대 화폐이고 요청 아이템은 화폐가 아닌 일반 템 → (True, "")
+      - 그 외(다른 화폐·화폐끼리 교환·라벨 미판독)는 (None, 안내문) → 저장·계산하지 않는다.
+    """
+    expected = DIVINE_NAME if kind == "div" else CHAOS_NAME
+    req_raw = (getattr(meta, "request_item", "") or "").strip()
+    hold_raw = (getattr(meta, "hold_item", "") or "").strip()
+    req = canonical_currency(req_raw)
+    hold = canonical_currency(hold_raw)
+    if req == expected:
+        if hold in SUPPORTED_CURRENCIES:
+            return None, f"보유 아이템이 '{hold_raw}'로 읽혔어요. 화폐 교환이 아닌 템 창에서 눌러 주세요."
+        return False, ""
+    if hold == expected and req and req not in SUPPORTED_CURRENCIES:
+        return True, ""
+    if req in SUPPORTED_CURRENCIES:
+        return None, f"요청 아이템이 '{req_raw}'로 읽혔어요."
+    if hold in SUPPORTED_CURRENCIES:
+        return None, f"보유 아이템이 '{hold_raw}'로 읽혔어요."
+    return None, "요청·보유 아이템 라벨을 읽지 못했어요."
+
+
+def maker_item_name(meta) -> str:
+    """[낚시] 품목명 자동 채움 — 요청·보유 중 화폐(신성한/카오스/엑잘티드 등)가 아닌 쪽.
+
+    역방향 창('승리의 운명 ← 신성한 오브')이면 요청 아이템이 품목명이 된다.
+    """
+    for raw in (getattr(meta, "request_item", "") or "", getattr(meta, "hold_item", "") or ""):
+        s = raw.strip()
+        if s and canonical_currency(s) not in SUPPORTED_CURRENCIES:
+            return s
+    return ""
+
+
+def _norm_item(name: str) -> str:
+    return re.sub(r"\s+", "", str(name or "")).casefold()
+
+
+# ---------------------------------------------------------------------------
+# 환율 (기축 화폐 3종 사이 · 직접 시장 쌍 우선, 없으면 DIV 기준 교차 유도)
+# ---------------------------------------------------------------------------
+
+def exchange_rate(from_cur: str | None, to_cur: str | None,
+                  rate_chaos_per_div: float | None = None,
+                  rate_div_ex: float | None = None,
+                  rate_chaos_per_ex: float | None = None) -> float | None:
+    """1 from_cur = N to_cur 환율. 같은 화폐면 1.0. 표에 없는 화폐·환율 없음이면 None.
+
+    직접 시장 쌍: 1D=카(rate_chaos_per_div) · 1D=엑(rate_div_ex) · 1카=엑(rate_chaos_per_ex).
+    직접 쌍이 없으면 1D=카 와 1D=엑(또는 1카=엑)으로 교차 유도한다.
+    """
+    if not from_cur or not to_cur:
+        return None
+    if from_cur == to_cur:
+        return 1.0
+    r = _to_positive_float(rate_chaos_per_div)
+    de = _to_positive_float(rate_div_ex)
+    ce = _to_positive_float(rate_chaos_per_ex)
+    pair = {
+        (DIVINE_NAME, CHAOS_NAME): r,
+        (CHAOS_NAME, DIVINE_NAME): (1.0 / r) if r else None,
+        (DIVINE_NAME, EXALTED_NAME): de,
+        (EXALTED_NAME, DIVINE_NAME): (1.0 / de) if de else None,
+        (CHAOS_NAME, EXALTED_NAME): ce,
+        (EXALTED_NAME, CHAOS_NAME): (1.0 / ce) if ce else None,
+    }
+    v = pair.get((from_cur, to_cur))
+    if v:
+        return v
+    # 교차 유도
+    if r and de and {from_cur, to_cur} == {CHAOS_NAME, EXALTED_NAME}:
+        return (de / r) if from_cur == CHAOS_NAME else (r / de)
+    if r and ce:
+        if from_cur == DIVINE_NAME and to_cur == EXALTED_NAME:
+            return r * ce
+        if from_cur == EXALTED_NAME and to_cur == DIVINE_NAME:
+            return 1.0 / (r * ce)
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -278,16 +391,21 @@ def serialize_rows(rows: Iterable[Any] | None) -> list[dict]:
 # 벽 선택
 # ---------------------------------------------------------------------------
 
+def _ladder(rows) -> list[MakerRow]:
+    """창 위→아래 순서(원문 비율 request/hold 높은 순) · 재고 > 0 인 행만."""
+    usable = [r for r in coerce_rows(rows) if r.stock is not None and r.stock > 0]
+    usable.sort(key=lambda r: (r.view_ratio, r.stock or 0), reverse=True)
+    return usable
+
+
 def select_ch_wall(rows, min_stock: int = CH_WALL_MIN_STOCK):
-    """CH 매도 호가에서 확정 벽과 최고 호가를 고른다.
+    """F3 즉각 매도 창 호가에서 확정 벽과 최고 호가를 고른다.
 
     반환: (wall | None, top | None, fallback: bool)
-      - wall: 카오스/개 높은 순으로 보며 재고 >= min_stock 인 첫 행.
+      - wall: sell_cur/개 높은 순(창 위→아래)으로 보며 재고 >= min_stock 인 첫 행.
       - 없으면 최고 호가 top 을 벽으로 쓰되 fallback=True.
     """
-    usable = [r for r in coerce_rows(rows) if r.stock is not None and r.stock > 0]
-    # 창 위→아래 = 원문 비율(request/hold) 높은 순 (역방향이어도 같은 기준)
-    usable.sort(key=lambda r: (r.view_ratio, r.stock or 0), reverse=True)
+    usable = _ladder(rows)
     if not usable:
         return None, None, False
     top = usable[0]
@@ -298,16 +416,14 @@ def select_ch_wall(rows, min_stock: int = CH_WALL_MIN_STOCK):
 
 
 def select_div_walls(rows, min_stock: int = DIV_WALL_MIN_STOCK):
-    """DIV 대기 호가에서 후보 벽 목록을 고른다.
+    """F2 매수 대기 호가 사다리에서 후보 벽 목록을 고른다.
 
     반환: (walls: list[MakerRow], skipped_front: list[MakerRow])
-      - 시장 위→아래 = 디/개 가격 높은 순으로 정렬.
+      - 창 위→아래 순서.
       - primary: 재고 >= min_stock 인 첫 행 (얇은 앞줄은 건너뜀). 없으면 첫 행.
       - secondary: primary 바로 아래 행 하나 (있으면).
     """
-    usable = [r for r in coerce_rows(rows) if r.stock is not None and r.stock > 0]
-    # 창 위→아래 = 원문 비율(request/hold) 높은 순 (역방향이어도 같은 기준)
-    usable.sort(key=lambda r: (r.view_ratio, r.stock or 0), reverse=True)
+    usable = _ladder(rows)
     if not usable:
         return [], []
     idx = next((i for i, r in enumerate(usable) if (r.stock or 0) >= min_stock), 0)
@@ -323,10 +439,10 @@ def select_div_walls(rows, min_stock: int = DIV_WALL_MIN_STOCK):
 
 def front_items(div_cost: int, wall_items_per_div: float,
                 tie_step_max_rel: float = TIE_STEP_MAX_REL) -> tuple[int | None, bool]:
-    """벽 비율(items_per_div) 바로 앞(또는 동률) 정수 아이템 수와 tie 여부.
+    """벽 비율(items_per_unit) 바로 앞(또는 동률) 정수 아이템 수와 tie 여부.
 
-    - n = floor(D*W) → n/D <= W (벽과 같거나 벽보다 앞 = 개당 가격이 아주 조금 비쌈).
-    - D*W 가 정수면 n 은 벽과 정확히 동률: n-1 이 벽 대비 tie_step_max_rel 이내면 엄격히 앞(n-1).
+    - n = floor(b*W) → n/b <= W (벽과 같거나 벽보다 앞 = 개당 가격이 아주 조금 비쌈).
+    - b*W 가 정수면 n 은 벽과 정확히 동률: n-1 이 벽 대비 tie_step_max_rel 이내면 엄격히 앞(n-1).
       너무 크게 떨어지면(소액 예산) 벽 비율 그대로 동률(tie=True).
     반환: (items | None, tie_wall)
     """
@@ -350,11 +466,32 @@ def front_items(div_cost: int, wall_items_per_div: float,
     return n_floor, False
 
 
+def strict_front_items(budget: int, wall_items_per_unit: float) -> int | None:
+    """'현재 1위 제치기' — 1위 벽을 **엄격히 더 높은 단가**로 제치는 최소 정수 아이템 수.
+
+    동률(tie)을 허용하지 않는다: b*W 가 정수면 무조건 1개 줄인다(n-1).
+    n/b < W  ⇔  개당 가격 b/n > 벽의 per_item (더 비싸게 불러 앞자리 1등을 먹는다).
+    예산이 너무 작아 n>=1 이 안 되면 None.
+    """
+    try:
+        b = float(budget)
+        w = float(wall_items_per_unit)
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(b) and math.isfinite(w)) or b <= 0 or w <= 0:
+        return None
+    exact = b * w
+    n = int(math.floor(exact + 1e-9))
+    if abs(exact - round(exact)) <= 1e-6:
+        n = int(round(exact)) - 1
+    return n if n >= 1 else None
+
+
 def ratio_label(items: int, div_cost: int, wall_div_per_item: float | None = None) -> str:
     """주문 비율 라벨 — 시장 호가 방향을 따른다.
 
-    - 벽이 '1:X' (개당 1디 미만)이면 아이템/디 표기: 24←5D → '4.80:1'
-    - 벽이 'X:1' (개당 1디 이상)이면 디/개 표기: 3←5D → '1.67:1'
+    - 벽이 '1:X' (개당 1단위화폐 미만)이면 아이템/단위화폐 표기: 24←5D → '4.80:1'
+    - 벽이 'X:1' (개당 1단위화폐 이상)이면 단위화폐/개 표기: 3←5D → '1.67:1'
     """
     if items <= 0 or div_cost <= 0:
         return "—"
@@ -363,43 +500,93 @@ def ratio_label(items: int, div_cost: int, wall_div_per_item: float | None = Non
     return f"{items / div_cost:.2f}:1"
 
 
-def _make_option(wall: MakerRow, div_cost: int, items: int, tie_wall: bool,
-                 rate: float | None, sell_ch_per_item: float | None, role: str) -> dict:
-    ipd = items / div_cost
-    dpi = div_cost / items
+def _make_option(wall: MakerRow, budget: int, items: int, tie_wall: bool,
+                 *,
+                 sell_price: float | None,
+                 buy_cur: str,
+                 sell_cur: str,
+                 rate_chaos_per_div: float | None = None,
+                 rate_div_ex: float | None = None,
+                 rate_chaos_per_ex: float | None = None,
+                 fee_item: int | None = None,
+                 fee_sell: int | None = None,
+                 role: str = "primary") -> dict:
+    """예산 1개에 대한 옵션 dict. (필드 이름은 구버전 DIV→템→CH 호환을 위해 유지)"""
+    bu = _cur_unit(buy_cur)
+    ipd = items / budget
+    dpi = budget / items
     opt = {
         "role": role,
         "wall_ratio": wall.ratio_text,
-        "wall_items_per_div": round(wall.items_per_unit, 6),
-        "wall_div_per_item": round(wall.per_item, 6),
+        "wall_items_per_div": round(wall.items_per_unit, 6),   # items per buy_cur (구버전 필드명)
+        "wall_div_per_item": round(wall.per_item, 6),          # buy_cur per item (구버전 필드명)
         "wall_stock": int(wall.stock or 0),
-        "budget_div": int(div_cost),
-        "div_cost": int(div_cost),
+        "budget_div": int(budget),
+        "div_cost": int(budget),
+        "budget_cur": buy_cur,
+        "budget_unit": bu,
+        "buy_cur": buy_cur,
+        "sell_cur": sell_cur,
         "items": int(items),
         "items_per_div": round(ipd, 6),
         "div_per_item": round(dpi, 6),
-        "ratio_label": ratio_label(items, div_cost, wall.per_item),
+        "ratio_label": ratio_label(items, budget, wall.per_item),
         "tie_wall": bool(tie_wall),
         "strict_front": not bool(tie_wall),
         "chaos_per_item": None,
         "sell_ch_per_item": None,
+        "sell_per_item": round(sell_price, 4) if sell_price is not None else None,
         "profit_chaos": None,
         "profit_div": None,
+        "profit_buy": None,
+        "profit_sell": None,
         "roi_pct": None,
-        "gold_est": None,              # 예상 환전 골드 = items×fee(item) + 수취 카오스×fee(카오스 오브)
-        "profit_per_10k_gold": None,  # 1만골드당 수익(D) = profit_div / gold_est × 10000
+        "effective_rate_chaos_per_div": None,
+        "gold_est": None,              # 예상 환전 골드 = items×fee(item) + 예상매도수령×fee(sell_cur)
+        "profit_per_10k_gold": None,   # 1만골드당 수익(buy_cur) = profit_buy / gold_est × 10000
     }
-    if rate and rate > 0:
-        cpi = dpi * rate
-        opt["chaos_per_item"] = round(cpi, 4)
-        if sell_ch_per_item is not None and sell_ch_per_item > 0:
-            profit_ch = (sell_ch_per_item - cpi) * items
-            profit_div = profit_ch / rate
-            roi = profit_ch / (div_cost * rate) * 100.0
-            opt["sell_ch_per_item"] = round(sell_ch_per_item, 4)
+    buy_to_sell = exchange_rate(buy_cur, sell_cur, rate_chaos_per_div, rate_div_ex, rate_chaos_per_ex)
+    buy_chaos = exchange_rate(buy_cur, CHAOS_NAME, rate_chaos_per_div, rate_div_ex, rate_chaos_per_ex)
+    sell_chaos = exchange_rate(sell_cur, CHAOS_NAME, rate_chaos_per_div, rate_div_ex, rate_chaos_per_ex)
+    rate_r = _to_positive_float(rate_chaos_per_div)
+
+    if sell_price is not None and sell_price > 0:
+        # --- 같은/다른 화폐 공통: buy_cur 기준 순수익 ---
+        if buy_to_sell is not None and buy_to_sell > 0:
+            revenue_buy = items * sell_price / buy_to_sell
+            profit_buy = revenue_buy - budget
+            profit_sell = items * sell_price - budget * buy_to_sell
+            opt["profit_buy"] = round(profit_buy, 4)
+            opt["profit_sell"] = round(profit_sell, 4)
+            opt["roi_pct"] = round(profit_buy / budget * 100.0, 2)
+        # --- 카오스·디바인 기준 병기 (구버전 필드) ---
+        cpi = (dpi * buy_chaos) if buy_chaos is not None else None
+        spi = (sell_price * sell_chaos) if sell_chaos is not None else None
+        if cpi is not None:
+            opt["chaos_per_item"] = round(cpi, 4)
+        if spi is not None:
+            opt["sell_ch_per_item"] = round(spi, 4)
+        if cpi is not None and spi is not None:
+            profit_ch = (spi - cpi) * items
             opt["profit_chaos"] = round(profit_ch, 4)
-            opt["profit_div"] = round(profit_div, 4)
-            opt["roi_pct"] = round(roi, 2)
+            if rate_r is not None:
+                opt["profit_div"] = round(profit_ch / rate_r, 4)
+        if opt["profit_div"] is None:
+            if buy_cur == DIVINE_NAME and opt["profit_buy"] is not None:
+                opt["profit_div"] = opt["profit_buy"]
+            elif sell_cur == DIVINE_NAME and opt["profit_sell"] is not None:
+                opt["profit_div"] = opt["profit_sell"]
+        # --- 실질 환율 (DIV↔CH 경로) ---
+        if buy_cur == DIVINE_NAME and sell_cur == CHAOS_NAME:
+            opt["effective_rate_chaos_per_div"] = round((items * sell_price) / budget, 4)
+        elif buy_cur == CHAOS_NAME and sell_cur == DIVINE_NAME:
+            opt["effective_rate_chaos_per_div"] = round(budget / (items * sell_price), 4)
+    # --- 골드 수수료 (받는 1개당 고정) ---
+    if fee_item is not None and fee_sell is not None and sell_price is not None:
+        gold_est = items * fee_item + items * sell_price * fee_sell
+        opt["gold_est"] = int(round(gold_est))
+        if opt.get("profit_buy") is not None and gold_est > 0:
+            opt["profit_per_10k_gold"] = round(opt["profit_buy"] / gold_est * 10000.0, 3)
     return opt
 
 
@@ -418,26 +605,106 @@ def _fmt_rate(v: float) -> str:
     return f"{float(v):.2f}"
 
 
+def _profit_tail(opt: dict, u: str) -> str:
+    """' / +1.99D' 같은 수익 꼬리 — DIV 매수는 기존 그대로, 다른 화폐는 DIV 병기."""
+    p = opt.get("profit_buy")
+    if p is None:
+        p = opt.get("profit_div")
+    roi = opt.get("roi_pct")
+    if roi is None or p is None:
+        return ""
+    s = f", {roi:+.1f}% / {p:+.2f}{u}"
+    pd = opt.get("profit_div")
+    if u != "D" and pd is not None and opt.get("buy_cur") != opt.get("sell_cur"):
+        s += f" · {pd:+.2f}D"
+    return s
+
+
 def format_option_line(opt: dict | None, budget: int | None = None) -> str:
-    """'5D: 24←5D (4.80:1, +39.9% / +1.99D)' 형식 한 줄. 수익 정보가 없으면 괄호를 짧게."""
+    """예산 행 한 줄: '5D: 24←5D (4.80:1, +39.9% / +1.99D)' · '100카: 9←100카 (11.11:1, +32.4% / +32.36카 · +2.42D)'"""
     b = int(budget if budget is not None else ((opt or {}).get("div_cost") or 0))
+    u = (opt or {}).get("budget_unit") or "D"
     if not opt:
-        return f"{b}D: —"
-    txt = f"{b}D: {opt['items']}←{opt['div_cost']}D ({opt['ratio_label']}"
-    if opt.get("roi_pct") is not None and opt.get("profit_div") is not None:
-        txt += f", {opt['roi_pct']:+.1f}% / {opt['profit_div']:+.2f}D"
+        return f"{b}{u}: —"
+    txt = f"{b}{u}: {opt['items']}←{opt['div_cost']}{u} ({opt['ratio_label']}"
+    txt += _profit_tail(opt, u)
     return txt + ")"
+
+
+def format_beat_line(opt: dict | None, budget: int, top_row: MakerRow, buy_cur: str) -> str:
+    """'현재 1위 제치기' 예산 행 한 줄.
+
+    - 정상: '1위(11.1카) 제치기 100카: 9개←100카 (11.11:1, +32.4% / +32.36카 · +2.42D)'
+    - 적자: '1위(0.91D) 제치면 적자(-7.8%) 5D: 5개←5D (1.00:1, -7.8% / -0.39D)'
+    - 수익 미상: '1위(0.20D) 제치기 5D: 24개←5D (4.80:1)'
+    - 예산 부족: '1위(11.1카) 제치기 100카: 불가(예산 부족)'
+    """
+    u = _cur_unit(buy_cur)
+    b = int(budget)
+    price = f"{_fmt_price(top_row.per_item)}{u}"
+    head = f"1위({price})"
+    if not opt:
+        return f"{head} 제치기 {b}{u}: 불가(예산 부족)"
+    roi = opt.get("roi_pct")
+    if roi is not None and roi < 0:
+        head += f" 제치면 적자({roi:+.1f}%)"
+    else:
+        head += " 제치기"
+    body = f"{b}{u}: {opt['items']}개←{b}{u} ({opt['ratio_label']}"
+    body += _profit_tail(opt, u)
+    return f"{head} {body})"
+
+
+def _has_negative_roi(by_budget: dict, b_list: list[int]) -> bool:
+    for b in b_list:
+        ob = by_budget.get(b)
+        if ob is None:
+            ob = by_budget.get(str(b))
+        if isinstance(ob, dict) and ob.get("roi_pct") is not None and ob["roi_pct"] < 0:
+            return True
+    return False
 
 
 # ---------------------------------------------------------------------------
 # 메인 분석
 # ---------------------------------------------------------------------------
 
+def _parse_budget_list(budgets, buy_cur: str) -> list[int]:
+    defaults = list(default_budgets_for(buy_cur))
+    if budgets is None:
+        return defaults
+    b_list: list[int] = []
+    try:
+        raw_budgets = list(budgets)
+    except TypeError:
+        raw_budgets = defaults
+    for b in raw_budgets:
+        try:
+            bi = int(b)
+        except (TypeError, ValueError):
+            continue
+        if bi > 0 and bi not in b_list:
+            b_list.append(bi)
+    b_list.sort()
+    return b_list or defaults
+
+
+def _pair_rate_label(buy_cur: str, sell_cur: str) -> str:
+    pair = {buy_cur, sell_cur}
+    if pair == {DIVINE_NAME, CHAOS_NAME}:
+        return "1디=카"
+    if pair == {DIVINE_NAME, EXALTED_NAME}:
+        return "1디=엑"
+    if pair == {CHAOS_NAME, EXALTED_NAME}:
+        return "1카=엑"
+    return f"{_cur_unit(buy_cur)}↔{_cur_unit(sell_cur)}"
+
+
 def analyze_maker(
     div_rows: Iterable[Any] | None,
     ch_rows: Iterable[Any] | None,
     rate_chaos_per_div: float | None = None,
-    budgets: Iterable[int] | None = MAKER_DEFAULT_BUDGETS,
+    budgets: Iterable[int] | None = None,
     item_note: str = "",
     ch_min_stock: int = CH_WALL_MIN_STOCK,
     div_min_stock: int = DIV_WALL_MIN_STOCK,
@@ -447,115 +714,171 @@ def analyze_maker(
     div_meta: Any = None,
     ch_meta: Any = None,
     gold_fees: Any = None,
+    buy_cur: str | None = None,
+    sell_cur: str | None = None,
+    rate_div_ex: float | None = None,
+    rate_chaos_per_ex: float | None = None,
 ) -> dict:
     """[낚시] 분석 전체. 어떤 입력에도 예외를 던지지 않고 level/ok/warnings 로 상태를 알린다.
 
-    div_inverted / ch_inverted: 팝업을 반대 방향('템 ← 신성한 오브' / '템 ← 카오스 오브')으로 캡처했을 때 True.
-    원문 ratio_text 는 그대로 두고, 단위화폐/개 ↔ 개/단위화폐 해석만 뒤집는다 (기본값 False = 기존 동작).
-    div_meta / ch_meta: 캡처 라벨(CaptureMeta)이 있으면 방향을 다시 판정하고, 기대 화폐(신성한/카오스 오브)가
-    어느 쪽에도 없는 캡처는 level='blocked' 로 막는다 (예: F3를 DIV 역방향 창에서 누른 경우).
-    gold_fees: None 이면 poe2/dicts/gold_fees.json 자동 로드, dict 면 그 표를 쓴다 ({} 면 연동 끔).
-      품목명(item_note 또는 캡처 라벨의 비화폐 쪽)과 카오스 오브의 받는 1개당 골드가 있으면
-      옵션마다 gold_est = items×fee(item) + (items×매도카오스)×fee(카오스 오브) 를 붙인다.
-    level: 'ok' (DIV 벽·CH 벽·환율 모두 있음) | 'warn' (일부 누락, 부분 결과)
-           | 'blocked' (DIV 대기 호가 없음·캡처 방향/화폐 오류 — 계산 불가)
+    F2(div_rows) = 매수 대기 창(내가 buy_cur 로 item 을 1틱 앞 1위에 걸어 사려는 사다리)
+    F3(ch_rows)  = 즉각 매도 창(사자마자 item 을 sell_cur 로 즉시 던질 벽)
+
+    - buy_cur / sell_cur: 캡처 라벨 메타(div_meta/ch_meta)에서 기축 화폐(신성한/카오스/엑잘티드 오브)를
+      자동 판별한다. 메타가 없는 구버전 호출은 F2=신성한 오브 · F3=카오스 오브 로 본다(기존 호환).
+      명시 인자(buy_cur/sell_cur)가 주어지면 그것이 우선한다.
+    - div_meta / ch_meta: 캡처 라벨(CaptureMeta)이 있으면 방향(inverted)을 다시 판정하고,
+      품목 불일치·기축 화폐 미검출 캡처는 level='blocked' 로 막는다.
+    - budgets: None 이면 buy_cur 프리셋(DIV [5,10,20] · CH [100,200,400] · EX [1000,2000,5000]).
+    - rate_chaos_per_div = 1디=카, rate_div_ex = 1디=엑, rate_chaos_per_ex = 1카=엑.
+      buy_cur == sell_cur 이면 환율 없이 순수 차익으로 계산한다.
+    - gold_fees: None 이면 poe2/dicts/gold_fees.json 자동 로드, dict 면 그 표를 쓴다 ({} 면 연동 끔).
+      gold_est = items×fee(item) + (items×매도단가)×fee(sell_cur).
+    - level: 'ok' (F2 후보 벽·F3 벽·필요 환율 모두 있음) | 'warn' (일부 누락, 부분 결과)
+           | 'blocked' (F2 호가 없음·캡처 방향/화폐/품목 오류 — 계산 불가)
     """
     rate = _to_positive_float(rate_chaos_per_div)
+    rate_de = _to_positive_float(rate_div_ex)
+    rate_ce = _to_positive_float(rate_chaos_per_ex)
     div_inv = bool(div_inverted)
     ch_inv = bool(ch_inverted)
+    div_item = maker_item_name(div_meta) if div_meta is not None else ""
+    ch_item = maker_item_name(ch_meta) if ch_meta is not None else ""
 
-    b_list: list[int] = []
-    try:
-        raw_budgets = list(budgets) if budgets is not None else list(MAKER_DEFAULT_BUDGETS)
-    except TypeError:
-        raw_budgets = list(MAKER_DEFAULT_BUDGETS)
-    for b in raw_budgets:
-        try:
-            bi = int(b)
-        except (TypeError, ValueError):
-            continue
-        if bi > 0 and bi not in b_list:
-            b_list.append(bi)
-    b_list.sort()
-    if not b_list:
-        b_list = list(MAKER_DEFAULT_BUDGETS)
-
-    # 라벨 메타가 주어지면 방향·화폐를 다시 검증한다 (잘못된 창을 캡처했으면 계산을 막는다)
+    # ---- 1) 기축 화폐·방향 자동 판별 ----
     if div_meta is not None:
-        inv, err = maker_capture_orientation("div", div_meta)
-        if inv is None:
-            return _blocked_orientation_result(
-                "div", err, rate=rate, budgets=b_list, item_note=item_note,
-                div_rows=div_rows, ch_rows=ch_rows, div_inv=div_inv, ch_inv=ch_inv)
-        div_inv = inv
+        cur, inv, err = maker_capture_currency(div_meta)
+        if cur is None:
+            return _blocked_result(
+                f"매수 대기(F2) 캡처 확인 필요 — {err} F2는 기축 화폐 ↔ 템 창에서 눌러 주세요.",
+                rate=rate, budgets=budgets, item_note=item_note, div_rows=div_rows, ch_rows=ch_rows,
+                div_inv=div_inv, ch_inv=ch_inv, sell_cur_hint=None)
+        div_inv = bool(inv)
+        buy_c = cur
+    else:
+        buy_c = DIVINE_NAME
     if ch_meta is not None:
-        inv, err = maker_capture_orientation("ch", ch_meta)
-        if inv is None:
-            return _blocked_orientation_result(
-                "ch", err, rate=rate, budgets=b_list, item_note=item_note,
-                div_rows=div_rows, ch_rows=ch_rows, div_inv=div_inv, ch_inv=ch_inv)
-        ch_inv = inv
+        cur, inv, err = maker_capture_currency(ch_meta)
+        if cur is None:
+            return _blocked_result(
+                f"즉각 매도(F3) 캡처 확인 필요 — {err} F3는 기축 화폐 ↔ 템 창에서 눌러 주세요.",
+                rate=rate, budgets=budgets, item_note=item_note, div_rows=div_rows, ch_rows=ch_rows,
+                div_inv=div_inv, ch_inv=ch_inv, buy_cur_hint=buy_c)
+        ch_inv = bool(inv)
+        sell_c = cur
+    else:
+        sell_c = CHAOS_NAME
+    if buy_cur is not None:
+        bc = canonical_currency(str(buy_cur))
+        if bc not in BASE_CURRENCY_NAMES:
+            return _blocked_result(
+                f"매수 화폐 확인 필요 — '{buy_cur}'는 기축 화폐(신성한/카오스/엑잘티드 오브)가 아니에요.",
+                rate=rate, budgets=budgets, item_note=item_note, div_rows=div_rows, ch_rows=ch_rows,
+                div_inv=div_inv, ch_inv=ch_inv, buy_cur_hint="", sell_cur_hint=sell_c)
+        buy_c = bc
+    if sell_cur is not None:
+        sc = canonical_currency(str(sell_cur))
+        if sc not in BASE_CURRENCY_NAMES:
+            return _blocked_result(
+                f"매도 화폐 확인 필요 — '{sell_cur}'는 기축 화폐(신성한/카오스/엑잘티드 오브)가 아니에요.",
+                rate=rate, budgets=budgets, item_note=item_note, div_rows=div_rows, ch_rows=ch_rows,
+                div_inv=div_inv, ch_inv=ch_inv, buy_cur_hint=buy_c, sell_cur_hint="")
+        sell_c = sc
+    # ---- 2) 품목 불일치 ----
+    if div_item and ch_item and _norm_item(div_item) != _norm_item(ch_item):
+        return _blocked_result(
+            f"품목 불일치 — F2 '{div_item}' ↔ F3 '{ch_item}' 가 서로 다른 품목이에요. 같은 품목의 두 창을 캡처해 주세요.",
+            rate=rate, budgets=budgets, item_note=item_note, div_rows=div_rows, ch_rows=ch_rows,
+            div_inv=div_inv, ch_inv=ch_inv, buy_cur_hint=buy_c, sell_cur_hint=sell_c)
 
+    b_list = _parse_budget_list(budgets, buy_c)
     div_all = coerce_rows(div_rows, include_lt=True, inverted=div_inv)
     ch_all = coerce_rows(ch_rows, include_lt=True, inverted=ch_inv)
 
-    ch_wall_row, ch_top_row, ch_fallback = select_ch_wall(ch_all, ch_min_stock)
+    usable = _ladder(div_all)
+    top_row = usable[0] if usable else None
     wall_rows, skipped = select_div_walls(div_all, div_min_stock)
-    sell_ch = ch_wall_row.per_item if ch_wall_row is not None else None
+    ch_wall_row, ch_top_row, ch_fallback = select_ch_wall(ch_all, ch_min_stock)
+    sell_price = ch_wall_row.per_item if ch_wall_row is not None else None
+
+    buy_tag = CURRENCY_TAGS.get(buy_c, "DIV")
+    sell_tag = CURRENCY_TAGS.get(sell_c, "CH")
+    buy_u = _cur_unit(buy_c)
+    sell_u = _cur_unit(sell_c)
+
+    buy_to_sell = exchange_rate(buy_c, sell_c, rate, rate_de, rate_ce)
+    buy_chaos = exchange_rate(buy_c, CHAOS_NAME, rate, rate_de, rate_ce)
 
     # 골드 수수료 표: 받는 1개당 고정 골드. 품목명은 입력칸(item_note) → 캡처 라벨의 비화폐 쪽 순으로 쓴다.
     fees = resolve_fees_arg(gold_fees)
-    fee_item_name = (item_note or "").strip()
-    if not fee_item_name:
-        for _meta in (div_meta, ch_meta):
-            if _meta is not None:
-                fee_item_name = maker_item_name(_meta)
-                if fee_item_name:
-                    break
+    fee_item_name = (item_note or "").strip() or div_item or ch_item
     fee_item = gold_fee(fee_item_name, fees) if fees and fee_item_name else None
-    fee_chaos = gold_fee(CHAOS_NAME, fees) if fees else None
+    fee_sell = gold_fee(sell_c, fees) if fees else None
 
     warnings: list[str] = []
     notes: list[str] = []
     if not wall_rows:
-        warnings.append("DIV 대기 호가 없음 — '신성한 오브 ← 템' 또는 '템 ← 신성한 오브' 창을 F2로 캡처")
+        if buy_c == DIVINE_NAME:
+            warnings.append("DIV 대기 호가 없음 — '신성한 오브 ← 템' 또는 '템 ← 신성한 오브' 창을 F2로 캡처")
+        else:
+            warnings.append(f"{buy_tag} 매수 대기 호가 없음 — '{buy_c} ← 템' 또는 '템 ← {buy_c}' 창을 F2로 캡처")
     if ch_wall_row is None:
-        warnings.append("CH 매도 벽 미확인 — '카오스 오브 ← 템' 또는 '템 ← 카오스 오브' 창을 F3로 캡처")
+        if sell_c == CHAOS_NAME:
+            warnings.append("CH 매도 벽 미확인 — '카오스 오브 ← 템' 또는 '템 ← 카오스 오브' 창을 F3로 캡처")
+        else:
+            warnings.append(f"{sell_tag} 즉각 매도벽 미확인 — '{sell_c} ← 템' 또는 '템 ← {sell_c}' 창을 F3로 캡처")
     elif ch_fallback:
-        warnings.append(f"CH 벽 재고가 모두 얇음({int(ch_wall_row.stock or 0):,}개) — 최고 호가 기준")
+        warnings.append(f"{sell_tag} 벽 재고가 모두 얇음({int(ch_wall_row.stock or 0):,}개) — 최고 호가 기준")
     if (ch_wall_row is not None and ch_top_row is not None
             and ch_top_row is not ch_wall_row
             and abs(ch_top_row.per_item - ch_wall_row.per_item) > 1e-9):
         top_label = "최저호가" if ch_inv else "최고호가"
         notes.append(
-            f"CH {top_label} {_fmt_price(ch_top_row.per_item)}카 ({int(ch_top_row.stock or 0):,}개) "
-            f"→ 콘크리트 벽 {_fmt_price(ch_wall_row.per_item)}카 기준"
+            f"{sell_tag} {top_label} {_fmt_price(ch_top_row.per_item)}{sell_u} ({int(ch_top_row.stock or 0):,}개) "
+            f"→ 콘크리트 벽 {_fmt_price(ch_wall_row.per_item)}{sell_u} 기준"
         )
-    if rate is None and wall_rows:
-        warnings.append("1디=카 환율 미확정 — ⚙ 설정 또는 ↻ 새로고침")
+    if wall_rows and buy_to_sell is None:
+        warnings.append(f"{_pair_rate_label(buy_c, sell_c)} 환율 미확정 — ⚙ 설정 또는 ↻ 새로고침")
     if skipped:
         notes.append("앞줄 얇아 건너뜀: " + " · ".join(
             f"{r.ratio_text} ({int(r.stock or 0)}개)" for r in skipped))
+    # 실질 환율 (DIV↔CH 경로일 때만) — 원가·매도 벽 단가 기준(정수 반올림 전)
+    if wall_rows and sell_price is not None and buy_to_sell is not None and rate is not None:
+        wp = wall_rows[0].per_item
+        if wp > 0 and sell_price > 0:
+            if buy_c == DIVINE_NAME and sell_c == CHAOS_NAME:
+                eff = sell_price / wp
+                notes.append(f"실질 1D={eff:.2f}카 (시장 {rate:.2f}카)")
+            elif buy_c == CHAOS_NAME and sell_c == DIVINE_NAME:
+                eff = wp / sell_price
+                notes.append(f"실질 1D={eff:.2f}카 (시장 {rate:.2f}카)")
+
+    def _build_options(wr: MakerRow, role: str, strict: bool = False):
+        opts: list[dict] = []
+        by_b: dict[int, dict | None] = {}
+        for b in b_list:
+            if strict:
+                n = strict_front_items(b, wr.items_per_unit)
+                tie = False
+            else:
+                n, tie = front_items(b, wr.items_per_unit, tie_step_max_rel)
+            if n is None:
+                by_b[b] = None
+                continue
+            opt = _make_option(
+                wr, b, n, tie,
+                sell_price=sell_price, buy_cur=buy_c, sell_cur=sell_c,
+                rate_chaos_per_div=rate, rate_div_ex=rate_de, rate_chaos_per_ex=rate_ce,
+                fee_item=fee_item, fee_sell=fee_sell, role=role,
+            )
+            opts.append(opt)
+            by_b[b] = opt
+        return opts, by_b
 
     wall_entries: list[dict] = []
     for wi, wr in enumerate(wall_rows):
         role = "primary" if wi == 0 else "secondary"
-        opts: list[dict] = []
-        by_b: dict[int, dict | None] = {}
-        for b in b_list:
-            n, tie = front_items(b, wr.items_per_unit, tie_step_max_rel)
-            if n is None:
-                by_b[b] = None
-                opts.append(None)  # type: ignore[arg-type]
-                continue
-            opt = _make_option(wr, b, n, tie, rate, sell_ch, role)
-            if fee_item is not None and fee_chaos is not None and sell_ch is not None:
-                gold_est = n * fee_item + n * sell_ch * fee_chaos
-                opt["gold_est"] = int(round(gold_est))
-                if opt.get("profit_div") is not None and gold_est > 0:
-                    opt["profit_per_10k_gold"] = round(opt["profit_div"] / gold_est * 10000.0, 3)
-            opts.append(opt)
-            by_b[b] = opt
+        opts, by_b = _build_options(wr, role)
         wall_entries.append({
             "role": role,
             "wall_ratio": wr.ratio_text,
@@ -567,11 +890,50 @@ def analyze_maker(
             "by_budget": by_b,
         })
 
-    # --- 골드 수수료 한 줄 (품목명이 있는데 표에 없으면 '미확인'으로 정직 표시) ---
     primary = wall_entries[0] if wall_entries else None
+
+    # ---- 현재 1위 제치기 (strict front of top row) ----
+    beat_entry: dict | None = None
+    beat_by_b: dict[int, dict | None] = {}
+    beat_matches_primary = False
+    if top_row is not None:
+        beat_opts, beat_by_b = _build_options(top_row, "beat_top", strict=True)
+        if primary is not None:
+            beat_matches_primary = (
+                primary["wall_ratio"] == top_row.ratio_text
+                and int(primary["wall_stock"]) == int(top_row.stock or 0)
+            )
+            if beat_matches_primary:
+                for b in b_list:
+                    po = _by_budget(primary, b)
+                    bo = beat_by_b.get(b)
+                    if bo is None and po is None:
+                        continue
+                    if bo is None or po is None or int(bo["items"]) != int(po["items"]):
+                        beat_matches_primary = False
+                        break
+        beat_entry = {
+            "wall_ratio": top_row.ratio_text,
+            "wall_price": round(top_row.per_item, 6),
+            "wall_items_per_unit": round(top_row.items_per_unit, 6),
+            "wall_stock": int(top_row.stock or 0),
+            "is_skipped_thin": bool(skipped) and any(
+                s.ratio_text == top_row.ratio_text and int(s.stock or 0) == int(top_row.stock or 0)
+                for s in skipped),
+            "same_as_primary": bool(
+                primary is not None
+                and primary["wall_ratio"] == top_row.ratio_text
+                and int(primary["wall_stock"]) == int(top_row.stock or 0)
+            ),
+            "matches_primary": bool(beat_matches_primary),
+            "by_budget": beat_by_b,
+            "options": [o for o in beat_opts if o is not None],
+        }
+
+    # ---- 골드 수수료 한 줄 (품목명이 있는데 표에 없으면 '미확인'으로 정직 표시) ----
     gold_note = None
     if primary is not None and fee_item_name and fees:
-        if fee_item is None or fee_chaos is None:
+        if fee_item is None or fee_sell is None:
             gold_note = f"환전 골드 미확인 — gold_fees.json에 수록되지 않은 품목/화폐 ({fee_item_name})"
         else:
             segs = []
@@ -580,31 +942,77 @@ def analyze_maker(
                 if not isinstance(ob, dict) or ob.get("gold_est") is None:
                     continue
                 p10k = ob.get("profit_per_10k_gold")
-                segs.append(f"{b}D {ob['gold_est']:,}" + (f" ({p10k:+.2f}D)" if p10k is not None else ""))
+                segs.append(f"{b}{buy_u} {ob['gold_est']:,}" + (f" ({p10k:+.2f}{buy_u})" if p10k is not None else ""))
             if segs:
                 gold_note = "환전 골드 " + " · ".join(segs) + " · 괄호=1만골드당 수익"
     if gold_note:
         notes.insert(0, gold_note)
 
-    # --- 배너 문구 ---
-    ch_txt = (f"{_fmt_price(ch_wall_row.per_item)}카 (벽 {int(ch_wall_row.stock or 0):,}개)"
-              if ch_wall_row is not None else "—")
-    rate_txt = f"{_fmt_rate(rate)}카" if rate is not None else "—카"
-    banner: list[str] = [f"CH 확정: {ch_txt} | 1D={rate_txt}"]
+    # ---- 배너·박스 문구 ----
+    if ch_wall_row is not None:
+        ch_txt = f"{_fmt_price(ch_wall_row.per_item)}{sell_u} (벽 {int(ch_wall_row.stock or 0):,}개)"
+    else:
+        ch_txt = "—"
+    if buy_c == sell_c:
+        rate_txt = f"동일 화폐({buy_u}) — 환율 불필요"
+    elif {buy_c, sell_c} == {DIVINE_NAME, CHAOS_NAME}:
+        rate_txt = f"1D={_fmt_rate(rate)}카" if rate is not None else "1D=—카"
+    elif {buy_c, sell_c} == {DIVINE_NAME, EXALTED_NAME}:
+        rate_txt = f"1D={_fmt_rate(rate_de)}엑" if rate_de is not None else "1D=—엑"
+    else:
+        rate_txt = f"1카={_fmt_rate(rate_ce)}엑" if rate_ce is not None else "1카=—엑"
+    banner: list[str] = [f"{sell_tag} 확정: {ch_txt} | {rate_txt}"]
+
+    budget_lines: list[str] = []
+    next_line: str | None = None
     if primary is not None:
         for b in b_list:
-            banner.append(format_option_line(_by_budget(primary, b), b))
+            line = format_option_line(_by_budget(primary, b), b)
+            budget_lines.append(line)
+            banner.append(line)
         if len(wall_entries) > 1:
             sec = wall_entries[1]
             first_b = b_list[0]
-            banner.append(f"다음 벽 {sec['wall_ratio']} · "
-                          + format_option_line(_by_budget(sec, first_b), first_b))
+            next_line = f"다음 벽 {sec['wall_ratio']} · " + format_option_line(_by_budget(sec, first_b), first_b)
+            banner.append(next_line)
     else:
         banner.append("⚠ " + (warnings[0] if warnings else "분석 불가"))
 
+    # 1위 제치기 줄 — 콘크리트 벽 앞과 라벨로 분리한다
+    beat_lines: list[str] = []
+    if beat_entry is not None and top_row is not None:
+        compact_ok = (beat_matches_primary and not _has_negative_roi(beat_by_b, b_list)
+                      and not any(beat_by_b.get(b) is None for b in b_list))
+        if compact_ok:
+            segs = []
+            for b in b_list:
+                ob = beat_by_b.get(b)
+                seg = f"{b}{buy_u} {ob['items']}개←{b}{buy_u} ({ob['ratio_label']}"
+                if ob.get("roi_pct") is not None:
+                    seg += f", {ob['roi_pct']:+.1f}%"
+                segs.append(seg + ")")
+            beat_lines.append(
+                f"1위({_fmt_price(top_row.per_item)}{buy_u}) 제치기 = 콘크리트 벽 {primary['wall_ratio']} 앞: "
+                + " · ".join(segs))
+        else:
+            for b in b_list:
+                beat_lines.append(format_beat_line(beat_by_b.get(b), b, top_row, buy_c))
+
+    if beat_lines:
+        banner.extend(beat_lines)
+
+    # UI 박스용 줄 — 콘크리트 벽 앞 섹션 라벨을 붙여 1위 제치기와 헷갈리지 않게 한다
+    box_lines: list[str] = []
+    if primary is not None:
+        box_lines.append(f"콘크리트 벽 {primary['wall_ratio']} ({primary['wall_stock']:,}개) 앞")
+        box_lines.extend(budget_lines)
+        if next_line:
+            box_lines.append(next_line)
+    box_lines.extend(beat_lines)
+
     if not wall_rows:
         level, ok = "blocked", False
-    elif ch_wall_row is None or rate is None:
+    elif ch_wall_row is None or buy_to_sell is None:
         level, ok = "warn", True
     else:
         level, ok = "ok", True
@@ -614,8 +1022,16 @@ def analyze_maker(
         "level": level,
         "mode": "maker",
         "item_note": (item_note or "").strip(),
+        "buy_cur": buy_c,
+        "sell_cur": sell_c,
+        "buy_unit": buy_u,
+        "sell_unit": sell_u,
+        "direction": f"{buy_tag} → 템 → {sell_tag}",
+        "same_currency": buy_c == sell_c,
         "rate_chaos_per_div": rate,
-        "rate_ok": rate is not None,
+        "rate_div_ex": rate_de,
+        "rate_chaos_per_ex": rate_ce,
+        "rate_ok": buy_to_sell is not None,
         "budgets": b_list,
         "div_inverted": div_inv,
         "ch_inverted": ch_inv,
@@ -628,11 +1044,13 @@ def analyze_maker(
             "top_ratio": ch_top_row.ratio_text if ch_top_row is not None else "",
             "fallback": bool(ch_fallback),
             "inverted": ch_inv,
+            "cur": sell_c,
             "rows": serialize_rows(ch_all),
         },
         "div": {
             "rows": serialize_rows(div_all),
             "inverted": div_inv,
+            "cur": buy_c,
             "primary_wall": wall_entries[0] if wall_entries else None,
             "secondary_wall": wall_entries[1] if len(wall_entries) > 1 else None,
             "skipped_front": [
@@ -643,48 +1061,78 @@ def analyze_maker(
         "walls": wall_entries,
         "primary_by_budget": (dict(primary["by_budget"]) if primary else {}),
         "options": [o for w in wall_entries for o in w["options"]],
+        "beat_top": beat_entry,
         "warnings": warnings,
         "notes": notes,
         "gold_note": gold_note,
         "banner_lines": banner,
+        "box_lines": box_lines,
     }
 
 
-def _blocked_orientation_result(kind: str, err: str, *, rate, budgets, item_note,
-                                div_rows, ch_rows, div_inv: bool, ch_inv: bool) -> dict:
-    """[낚시] 캡처 방향/화폐 오류 — 계산 불가(blocked) 결과를 표준 구조로 돌려준다."""
-    side = "DIV" if kind == "div" else "CH"
-    expect = DIVINE_NAME if kind == "div" else CHAOS_NAME
-    hk = "F2" if kind == "div" else "F3"
-    msg = (f"{side} 캡처 확인 필요 — {err} {hk}는 '{expect} ← 템' 또는 '템 ← {expect}' "
-           f"창에서 눌러 주세요.")
+def _blocked_result(msg: str, *, rate, budgets, item_note, div_rows, ch_rows,
+                    div_inv: bool, ch_inv: bool,
+                    buy_cur_hint: str | None = None, sell_cur_hint: str | None = None) -> dict:
+    """[낚시] 캡처 방향·화폐·품목 오류 — 계산 불가(blocked) 결과를 표준 구조로 돌려준다."""
     div_c = coerce_rows(div_rows, include_lt=True, inverted=bool(div_inv))
     ch_c = coerce_rows(ch_rows, include_lt=True, inverted=bool(ch_inv))
+    buy_c = buy_cur_hint if buy_cur_hint in BASE_CURRENCY_NAMES else None
+    sell_c = sell_cur_hint if sell_cur_hint in BASE_CURRENCY_NAMES else None
+    b_list: list[int] = []
+    if budgets is not None:
+        try:
+            raw_budgets = list(budgets)
+        except TypeError:
+            raw_budgets = []
+        for b in raw_budgets:
+            try:
+                bi = int(b)
+            except (TypeError, ValueError):
+                continue
+            if bi > 0 and bi not in b_list:
+                b_list.append(bi)
+        b_list.sort()
+    buy_u = _cur_unit(buy_c)
+    sell_u = _cur_unit(sell_c)
+    direction = (f"{CURRENCY_TAGS.get(buy_c, '?')} → 템 → {CURRENCY_TAGS.get(sell_c, '?')}"
+                 if buy_c and sell_c else "")
     return {
         "ok": False,
         "level": "blocked",
         "mode": "maker",
         "item_note": (item_note or "").strip(),
+        "buy_cur": buy_c,
+        "sell_cur": sell_c,
+        "buy_unit": buy_u,
+        "sell_unit": sell_u,
+        "direction": direction,
+        "same_currency": bool(buy_c and sell_c and buy_c == sell_c),
         "rate_chaos_per_div": rate,
-        "rate_ok": rate is not None,
-        "budgets": budgets,
+        "rate_div_ex": None,
+        "rate_chaos_per_ex": None,
+        "rate_ok": False,
+        "budgets": b_list,
         "div_inverted": bool(div_inv),
         "ch_inverted": bool(ch_inv),
         "ch": {
             "wall_ch_per_item": None, "wall_stock": None, "wall_ratio": "",
             "top_ch_per_item": None, "top_stock": None, "top_ratio": "",
-            "fallback": False, "inverted": bool(ch_inv), "rows": serialize_rows(ch_c),
+            "fallback": False, "inverted": bool(ch_inv), "cur": sell_c,
+            "rows": serialize_rows(ch_c),
         },
         "div": {
-            "rows": serialize_rows(div_c), "inverted": bool(div_inv),
+            "rows": serialize_rows(div_c), "inverted": bool(div_inv), "cur": buy_c,
             "primary_wall": None, "secondary_wall": None, "skipped_front": [],
         },
         "walls": [],
         "primary_by_budget": {},
         "options": [],
+        "beat_top": None,
         "warnings": [msg],
         "notes": [],
+        "gold_note": None,
         "banner_lines": [f"⚠ {msg}"],
+        "box_lines": [],
     }
 
 
@@ -709,7 +1157,13 @@ _OPTION_KEYS = (
     "budget_div", "items", "div_cost", "ratio_label", "items_per_div", "div_per_item",
     "tie_wall", "chaos_per_item", "sell_ch_per_item", "profit_chaos", "profit_div", "roi_pct",
     "gold_est", "profit_per_10k_gold",
+    "budget_cur", "budget_unit", "buy_cur", "sell_cur", "sell_per_item",
+    "profit_buy", "profit_sell", "effective_rate_chaos_per_div",
 )
+
+
+def _record_option(o: dict) -> dict:
+    return {k: o.get(k) for k in _OPTION_KEYS}
 
 
 def build_capture_record(analysis: dict | None, item_note: str | None = None,
@@ -725,17 +1179,27 @@ def build_capture_record(analysis: dict | None, item_note: str | None = None,
             "wall_items_per_div": w.get("wall_items_per_div"),
             "wall_div_per_item": w.get("wall_div_per_item"),
             "wall_stock": w.get("wall_stock"),
-            "options": [
-                {k: o.get(k) for k in _OPTION_KEYS}
-                for o in (w.get("options") or [])
-                if isinstance(o, dict)
-            ],
+            "options": [_record_option(o) for o in (w.get("options") or []) if isinstance(o, dict)],
         })
+    bt = a.get("beat_top")
+    beat_rec = None
+    if isinstance(bt, dict):
+        beat_rec = {
+            "wall_ratio": bt.get("wall_ratio"),
+            "wall_price": bt.get("wall_price"),
+            "wall_stock": bt.get("wall_stock"),
+            "is_skipped_thin": bt.get("is_skipped_thin"),
+            "matches_primary": bt.get("matches_primary"),
+            "options": [_record_option(o) for o in (bt.get("options") or []) if isinstance(o, dict)],
+        }
     note = item_note if item_note is not None else (a.get("item_note") or "")
     return {
         "timestamp": timestamp or kst_iso_now(),
         "mode": "maker",
         "item_note": str(note or "").strip(),
+        "buy_cur": a.get("buy_cur"),
+        "sell_cur": a.get("sell_cur"),
+        "direction": a.get("direction"),
         "rate_chaos_per_div": a.get("rate_chaos_per_div"),
         "div_inverted": bool(a.get("div_inverted", False)),
         "ch_inverted": bool(a.get("ch_inverted", False)),
@@ -752,6 +1216,7 @@ def build_capture_record(analysis: dict | None, item_note: str | None = None,
             "ratio": ch.get("top_ratio"),
         },
         "recommendations": walls,
+        "beat_top": beat_rec,
         "banner_lines": a.get("banner_lines") or [],
         "warnings": a.get("warnings") or [],
     }

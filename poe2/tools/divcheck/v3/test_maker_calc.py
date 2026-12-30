@@ -476,29 +476,36 @@ class TestReversedOrientation(unittest.TestCase):
         self.assertEqual(a["primary_by_budget"][5]["items"], 15)
         self.assertEqual(a["banner_lines"][1], "5D: 15←5D (3.00:1, -27.8% / -1.39D)")
 
-    def test_wrong_currency_capture_blocks_analysis(self):
-        # 2026-12-29 두 번째 실전 스샷: DIV 역방향 창에서 F3를 잘못 눌러 CH가 '템 ← 신성한 오브'가 된 경우
+    def test_same_currency_double_capture_now_calculates_round_trip(self):
+        # 2026-12-30 양방향 확장: "F3는 반드시 카오스 오브" 제한이 없어졌다.
+        # 같은 라벨의 두 캡처(예: 템 ← 신성한 오브 둘 다)는 이제 DIV → 템 → DIV 같은 화폐 왕복으로 계산된다.
         ch_meta = CaptureMeta("그루스트의 우상", "신성한 오브")
         a = mc.analyze_maker(self.SCREEN_DIV, [(4.5, 1, 3)], self.RATE,
                              div_meta=CaptureMeta("그루스트의 우상", "신성한 오브"), ch_meta=ch_meta)
-        self.assertFalse(a["ok"])
-        self.assertEqual(a["level"], "blocked")
-        self.assertEqual(a["walls"], [])
-        self.assertEqual(a["primary_by_budget"], {})
-        self.assertTrue(any("CH 캡처 확인 필요" in w and "카오스 오브" in w for w in a["warnings"]))
-        self.assertIn("CH 캡처 확인 필요", a["banner_lines"][0])
-        # F2를 CH 창에서 잘못 눌러 DIV에 '카오스 오브'만 나온 경우도 막힌다
+        self.assertTrue(a["ok"])
+        self.assertEqual(a["level"], "ok")     # 같은 화폐(DIV→템→DIV)라 환율 필요 없음
+        self.assertEqual(a["buy_cur"], "신성한 오브")
+        self.assertEqual(a["sell_cur"], "신성한 오브")
+        self.assertTrue(a["same_currency"])
+        self.assertEqual(a["direction"], "DIV → 템 → DIV")
+        # F2를 CH 창에서 눌러 DIV에 '카오스 오브'만 나온 경우도 이제 CH → 템 → CH 로 계산된다
         b = mc.analyze_maker(self.SCREEN_DIV, self.SCREEN_CH, self.RATE,
                              div_meta=CaptureMeta("그루스트의 우상", "카오스 오브"))
-        self.assertEqual(b["level"], "blocked")
-        self.assertFalse(b["ok"])
-        self.assertTrue(any("DIV 캡처 확인 필요" in w and "신성한 오브" in w for w in b["warnings"]))
-        # 정상 캡처면 같은 데이터로 정상 계산된다
+        self.assertEqual(b["level"], "ok")
+        self.assertTrue(b["ok"])
+        self.assertEqual(b["buy_cur"], "카오스 오브")
+        self.assertEqual(b["sell_cur"], "카오스 오브")
+        self.assertEqual(b["budgets"], list(mc.MAKER_DEFAULT_BUDGETS_CH))   # 카오스 프리셋 자동
+        # 정상 캡처면 같은 데이터로 정상 계산된다 (기존 회귀 유지)
         ok = mc.analyze_maker(self.SCREEN_DIV, self.SCREEN_CH, self.RATE,
                               div_meta=CaptureMeta("승리의 운명", "신성한 오브"),
                               ch_meta=CaptureMeta("카오스 오브", "승리의 운명"))
         self.assertEqual(ok["level"], "ok")
         self.assertTrue(ok["ok"])
+        # 구버전 고정 화폐 판정 함수(maker_capture_orientation)는 그대로 남아 있다
+        inv, msg = maker_capture_orientation("ch", CaptureMeta("그루스트의 우상", "신성한 오브"))
+        self.assertIsNone(inv)
+        self.assertIn("신성한 오브", msg)
 
 
 class TestOverlayOrientationHelpers(unittest.TestCase):
@@ -603,6 +610,24 @@ class TestShareRecordAndOverlayHelpers(unittest.TestCase):
         self.assertEqual(parse_budgets("abc"), [5, 10, 20])
         self.assertEqual(DEFAULT_SETTINGS["maker_budgets"], [5, 10, 20])
         self.assertEqual(CAPTURES_REL_PATH, "poe2/tools/divcheck/v3/captures.jsonl")
+
+    def test_maker_budget_presets_and_settings_wiring(self):
+        self.assertEqual(mc.MAKER_DEFAULT_BUDGETS_CH, (100, 200, 400))
+        self.assertEqual(mc.MAKER_DEFAULT_BUDGETS_EX, (1000, 2000, 5000))
+        self.assertEqual(DEFAULT_SETTINGS["maker_budgets_ch"], [100, 200, 400])
+        self.assertEqual(DEFAULT_SETTINGS["maker_budgets_ex"], [1000, 2000, 5000])
+        self.assertEqual(mc.default_budgets_for("신성한 오브"), (5, 10, 20))
+        self.assertEqual(mc.default_budgets_for("카오스 오브"), (100, 200, 400))
+        self.assertEqual(mc.default_budgets_for("엑잘티드 오브"), (1000, 2000, 5000))
+        # 오버레이 본문이 새 설정 열·박스 줄·회차별 단위 앞붙임을 쓰는지 (Tk 없이 소스 검사)
+        import inspect
+        import overlay
+        src = inspect.getsource(overlay.main)
+        self.assertIn("maker_budgets_ch", src)
+        self.assertIn("maker_budgets_ex", src)
+        self.assertIn("box_lines", src)
+        self.assertIn("회차별({unit})", src)
+        self.assertNotIn('회차별  " + cyc_rows[0] + f"  ({unit})', src)
 
     def test_append_and_rollback_capture_line(self):
         rec = {"timestamp": "2026-12-29T18:52:31+09:00", "mode": "maker", "item_note": "테스트"}
@@ -776,6 +801,235 @@ class TestMakerGoldBox(unittest.TestCase):
         self.assertEqual(box["kind"], "unknown")
         self.assertEqual(box["head"], "골드  — (미추정)")
         self.assertEqual(box["subs"], ["gold_fees.json에 수록되지 않은 품목/화폐 (사전에 없는 품목)"])
+
+
+class TestBidirectionalDirections(unittest.TestCase):
+    """2026-12-30 양방향 확장 — CH→템→DIV · CH→템→CH · EX · blocked."""
+
+    SIRIUS_DIV = [("11.10:1", 250), ("11.00:1", 500)]   # 매수 대기: 카오스 오브 ← 시리우스의 우상
+    SIRIUS_CH = [("1.10:1", 300), ("1.05:1", 50)]        # 즉각 매도벽: 신성한 오브 ← 시리우스의 우상
+    SIRIUS_RATE = 13.37
+
+    def test_ch_to_sirius_idol_to_div(self):
+        from overlay import format_maker_gold_box
+        a = mc.analyze_maker(
+            self.SIRIUS_DIV, self.SIRIUS_CH, self.SIRIUS_RATE,
+            div_meta=CaptureMeta("카오스 오브", "시리우스의 우상"),
+            ch_meta=CaptureMeta("신성한 오브", "시리우스의 우상"))
+        self.assertTrue(a["ok"])
+        self.assertEqual(a["level"], "ok")
+        self.assertEqual(a["buy_cur"], "카오스 오브")
+        self.assertEqual(a["sell_cur"], "신성한 오브")
+        self.assertEqual(a["direction"], "CH → 템 → DIV")
+        self.assertFalse(a["same_currency"])
+        self.assertEqual(a["budgets"], [100, 200, 400])       # 카오스 프리셋 자동
+        self.assertEqual(a["ch"]["wall_ch_per_item"], 1.1)
+        self.assertEqual(a["ch"]["wall_stock"], 300)
+        # 11.10카 1위 벽 앞 1틱: 100카 → 9개 (100/9 = 11.11카 > 11.10카)
+        o = a["primary_by_budget"][100]
+        self.assertEqual((o["items"], o["div_cost"]), (9, 100))
+        self.assertEqual(o["budget_cur"], "카오스 오브")
+        self.assertEqual(o["budget_unit"], "카")
+        self.assertEqual(o["ratio_label"], "11.11:1")
+        self.assertAlmostEqual(o["sell_per_item"], 1.10, places=6)
+        self.assertAlmostEqual(o["chaos_per_item"], 100 / 9, places=3)
+        self.assertAlmostEqual(o["profit_buy"], 32.363, places=3)
+        self.assertAlmostEqual(o["profit_div"], 2.4206, places=3)
+        self.assertAlmostEqual(o["profit_sell"], 2.4206, places=3)
+        self.assertAlmostEqual(o["roi_pct"], 32.36, places=2)
+        self.assertAlmostEqual(o["effective_rate_chaos_per_div"], 10.101, places=2)
+        # 골드: 9개×시리우스의 우상(1,000) + 9×1.10D×신성한 오브(800) = 16,920
+        self.assertEqual(o["gold_est"], 9 * 1000 + int(round(9 * 1.10 * 800)))
+        self.assertAlmostEqual(o["profit_per_10k_gold"], 19.127, places=2)
+        self.assertEqual(a["gold_note"],
+                         "환전 골드 100카 16,920 (+19.13카) · 200카 33,840 (+19.13카) · "
+                         "400카 67,680 (+19.13카) · 괄호=1만골드당 수익")
+        self.assertIn("실질 1D=10.09카 (시장 13.37카)", a["notes"])
+        self.assertEqual(a["banner_lines"][0], "DIV 확정: 1.1D (벽 300개) | 1D=13.37카")
+        self.assertEqual(a["banner_lines"][1],
+                         "100카: 9←100카 (11.11:1, +32.4% / +32.36카 · +2.42D)")
+        # 1위 제치기 요약 — 1위 벽(11.10카)이 곧 콘크리트 벽이라 라벨과 함께 압축 요약
+        self.assertEqual(a["beat_top"]["wall_ratio"], "11.1:1")
+        self.assertTrue(a["beat_top"]["matches_primary"])
+        self.assertEqual(a["banner_lines"][-1],
+                         "1위(11.1카) 제치기 = 콘크리트 벽 11.1:1 앞: 100카 9개←100카 (11.11:1, +32.4%) · "
+                         "200카 18개←200카 (11.11:1, +32.4%) · 400카 36개←400카 (11.11:1, +32.4%)")
+        self.assertEqual(a["box_lines"][0], "콘크리트 벽 11.1:1 (250개) 앞")
+        # 골드 강조 박스도 카오스 단위로
+        gb = format_maker_gold_box(a)
+        self.assertEqual(gb["head"], "골드  100카 16,920 (+19.13카)")
+        self.assertEqual(gb["subs"], ["200카 33,840 (+19.13카)", "400카 67,680 (+19.13카)",
+                                        "괄호 = 1만골드당 수익"])
+
+    def test_ch_to_jeolsa_omen_to_ch_same_currency_no_rate(self):
+        div = [("84.50:1", 120)]   # 매수 대기: 카오스 오브 ← 절사의 징조 (84.50카/개)
+        ch = [("94.50:1", 500)]    # 즉각 매도벽: 카오스 오브 ← 절사의 징조 (94.50카/개)
+        a = mc.analyze_maker(div, ch, None, budgets=(1000, 2000),
+                             div_meta=CaptureMeta("카오스 오브", "절사의 징조"),
+                             ch_meta=CaptureMeta("카오스 오브", "절사의 징조"))
+        self.assertTrue(a["ok"])
+        self.assertEqual(a["level"], "ok")            # 같은 화폐 → 환율 없이도 ok
+        self.assertTrue(a["rate_ok"])
+        self.assertTrue(a["same_currency"])
+        self.assertEqual(a["direction"], "CH → 템 → CH")
+        self.assertEqual(a["warnings"], [])
+        o = a["primary_by_budget"][1000]
+        self.assertEqual((o["items"], o["div_cost"]), (11, 1000))   # floor(1000/84.5)=11
+        self.assertEqual(o["ratio_label"], "90.91:1")
+        # 환율 무관 순수 차익: 11×94.5 - 1000 = 39.5카
+        self.assertAlmostEqual(o["profit_buy"], 39.5, places=4)
+        self.assertAlmostEqual(o["profit_chaos"], 39.5, places=4)
+        self.assertIsNone(o["profit_div"])                           # 환율 없이 DIV 환산 없음
+        self.assertAlmostEqual(o["roi_pct"], 3.95, places=2)
+        self.assertEqual(o["gold_est"], 11 * 800 + int(round(11 * 94.50 * 160)))   # 175,120
+        self.assertAlmostEqual(o["profit_per_10k_gold"], 2.256, places=2)
+        self.assertEqual(a["banner_lines"][0],
+                         "CH 확정: 94.5카 (벽 500개) | 동일 화폐(카) — 환율 불필요")
+        self.assertEqual(a["banner_lines"][1],
+                         "1000카: 11←1000카 (90.91:1, +4.0% / +39.50카)")
+        # budgets=None 이면 카오스 프리셋 자동 · F3 메타가 없으면 기존 호환 기본 CH
+        b = mc.analyze_maker(div, ch, None, div_meta=CaptureMeta("카오스 오브", "절사의 징조"))
+        self.assertEqual(b["budgets"], [100, 200, 400])
+        self.assertEqual(b["sell_cur"], "카오스 오브")
+        self.assertTrue(b["same_currency"])
+
+    def test_exalted_buy_default_budget_and_div_ex_rate(self):
+        div = [("10:1", 500)]      # 엑잘티드 오브 ← 시리우스의 우상 : 10엑/개
+        ch = [("0.10:1", 300)]     # 신성한 오브 ← 시리우스의 우상 : 0.10D/개
+        a = mc.analyze_maker(div, ch, None,
+                             div_meta=CaptureMeta("엑잘티드 오브", "시리우스의 우상"),
+                             ch_meta=CaptureMeta("신성한 오브", "시리우스의 우상"),
+                             rate_div_ex=190)
+        self.assertEqual(a["level"], "ok")
+        self.assertEqual(a["direction"], "EX → 템 → DIV")
+        self.assertEqual(a["budgets"], [1000, 2000, 5000])   # 엑잘티드 폴백 프리셋
+        o = a["primary_by_budget"][1000]
+        self.assertEqual((o["items"], o["ratio_label"], o["budget_unit"]), (99, "10.10:1", "엑"))
+        self.assertAlmostEqual(o["profit_buy"], 881.0, places=2)   # 99×(19엑-1000/99엑)
+        self.assertAlmostEqual(o["profit_div"], 4.6368, places=3)  # 881엑 ÷ 190엑/D
+        self.assertAlmostEqual(o["roi_pct"], 88.1, places=1)
+        self.assertEqual(a["banner_lines"][0], "DIV 확정: 0.1D (벽 300개) | 1D=190.00엑")
+
+    def test_item_mismatch_and_missing_base_currency_blocked(self):
+        # 품목 불일치
+        a = mc.analyze_maker([("11.10:1", 250)], [("1.10:1", 300)], 13.37,
+                             div_meta=CaptureMeta("카오스 오브", "시리우스의 우상"),
+                             ch_meta=CaptureMeta("신성한 오브", "절사의 징조"))
+        self.assertFalse(a["ok"])
+        self.assertEqual(a["level"], "blocked")
+        self.assertEqual(a["walls"], [])
+        self.assertEqual(a["primary_by_budget"], {})
+        self.assertIn("품목 불일치", a["warnings"][0])
+        self.assertIn("시리우스의 우상", a["warnings"][0])
+        self.assertIn("절사의 징조", a["warnings"][0])
+        self.assertTrue(a["banner_lines"][0].startswith("⚠"))
+        # 기축 화폐 미검출 (라벨 양쪽 모두 일반 템)
+        b = mc.analyze_maker([("11.10:1", 250)], [("1.10:1", 300)], 13.37,
+                             div_meta=CaptureMeta("그루스트의 우상", "승리의 운명"))
+        self.assertEqual(b["level"], "blocked")
+        self.assertFalse(b["ok"])
+        self.assertIn("매수 대기(F2)", b["warnings"][0])
+        self.assertIn("기축 화폐", b["warnings"][0])
+        # 화폐끼리 교환 창(F3 라벨 양쪽 다 화폐)
+        c = mc.analyze_maker([("11.10:1", 250)], [("1.10:1", 300)], 13.37,
+                             div_meta=CaptureMeta("카오스 오브", "시리우스의 우상"),
+                             ch_meta=CaptureMeta("신성한 오브", "카오스 오브"))
+        self.assertEqual(c["level"], "blocked")
+        self.assertIn("즉각 매도(F3)", c["warnings"][0])
+        # 명시 화폐 인자 검증
+        d = mc.analyze_maker([("11.10:1", 250)], [("1.10:1", 300)], 13.37, buy_cur="그루스트의 우상")
+        self.assertEqual(d["level"], "blocked")
+        self.assertIn("매수 화폐 확인 필요", d["warnings"][0])
+        # blocked 경로에서도 불량 budgets 에 예외를 던지지 않는다
+        e = mc.analyze_maker([], [], "abc", budgets="abc",
+                             div_meta=CaptureMeta("그루스트의 우상", "승리의 운명"))
+        self.assertEqual(e["level"], "blocked")
+        self.assertEqual(e["budgets"], [])
+
+
+class TestBeatCurrentTop(unittest.TestCase):
+    """주인님 추가 요청 — '현재 1위를 제치려면 얼마에 걸어야 하는지' (엄격 제치기)."""
+
+    def test_strict_front_items_never_ties(self):
+        self.assertEqual(mc.strict_front_items(5, 5.0), 24)          # 25 동률 → 24
+        self.assertEqual(mc.strict_front_items(5, 1.2), 5)           # front_items 는 6 동률이지만 엄격 제치기는 5
+        self.assertEqual(mc.front_items(5, 1.2), (6, True))
+        self.assertEqual(mc.strict_front_items(5, 1.1), 5)           # 5.5 → floor 5
+        self.assertEqual(mc.strict_front_items(100, 1 / 11.10), 9)   # 9.009 → 9
+        self.assertIsNone(mc.strict_front_items(1, 0.5))
+        self.assertIsNone(mc.strict_front_items(5, 0))
+
+    def test_beat_top_skips_thin_and_labels_vs_concrete_wall(self):
+        # 승리의 운명: 맨 위 1:4.5 (2개, 얇음) = 현재 1위 / 콘크리트 벽은 1:5 (84개)
+        a = mc.analyze_maker(VICTORY_FATE_DIV, VICTORY_FATE_CH, VICTORY_FATE_RATE)
+        bt = a["beat_top"]
+        self.assertEqual(bt["wall_ratio"], "1:4.5")
+        self.assertEqual(bt["wall_stock"], 2)
+        self.assertTrue(bt["is_skipped_thin"])
+        self.assertFalse(bt["same_as_primary"])
+        self.assertFalse(bt["matches_primary"])
+        b5 = bt["by_budget"][5]
+        self.assertEqual(b5["items"], 22)              # floor(5×4.5)=22 → 4.40:1 (1:4.5 보다 엄격히 높은 단가)
+        self.assertEqual(b5["ratio_label"], "4.40:1")
+        self.assertAlmostEqual(b5["roi_pct"], 25.93, places=1)
+        self.assertEqual(a["primary_by_budget"][5]["items"], 24)    # 콘크리트 벽 앞은 다른 숫자
+        self.assertEqual(a["box_lines"][0], "콘크리트 벽 1:5 (84개) 앞")
+        self.assertEqual(a["box_lines"][4],
+                         "1위(0.22D) 제치기 5D: 22개←5D (4.40:1, +25.9% / +1.30D)")
+        self.assertEqual(a["banner_lines"][1], "5D: 24←5D (4.80:1, +37.4% / +1.87D)")
+        self.assertIn("1위(0.22D) 제치기 5D: 22개←5D (4.40:1, +25.9% / +1.30D)", a["banner_lines"])
+
+    def test_beat_top_deficit_wording(self):
+        # 코마키의 피 약병: 1위 1:1.1(10개, 얇음) 제치기 5D = 5←5D (1.00:1) → 이미 적자
+        a = mc.analyze_maker(KOMAKI_DIV, KOMAKI_CH, KOMAKI_RATE)
+        bt = a["beat_top"]
+        self.assertEqual(bt["wall_ratio"], "1:1.1")
+        b5 = bt["by_budget"][5]
+        self.assertEqual((b5["items"], b5["ratio_label"]), (5, "1.00:1"))
+        self.assertAlmostEqual(b5["roi_pct"], -7.78, places=1)
+        self.assertIn("1위(0.91D) 제치면 적자(-7.8%) 5D: 5개←5D (1.00:1, -7.8% / -0.39D)",
+                      a["banner_lines"])
+        # 콘크리트 벽 앞(1:1.2)은 흑자 — 두 숫자가 섞이지 않는다
+        self.assertEqual(a["primary_by_budget"][5]["items"], 6)
+        self.assertGreater(a["primary_by_budget"][5]["roi_pct"], 0)
+
+    def test_beat_top_strict_differs_from_tie_tolerant_wall(self):
+        # 1위 = 콘크리트 벽 1:1.2 (252개) 이고 앞줄이 없는 경우: 동률 허용 벽은 6←5D(1.20:1),
+        # 1위 엄격 제치기는 5←5D(1.00:1) → 라벨과 숫자를 분리하고 5D 는 적자로 표시한다
+        a = mc.analyze_maker([(1, 1.20, 252)], [(16, 1, 1000)], 17.35)
+        self.assertTrue(a["beat_top"]["same_as_primary"])
+        self.assertFalse(a["beat_top"]["matches_primary"])
+        self.assertEqual(a["primary_by_budget"][5]["items"], 6)
+        self.assertTrue(a["primary_by_budget"][5]["tie_wall"])
+        self.assertEqual(a["beat_top"]["by_budget"][5]["items"], 5)
+        self.assertEqual(a["beat_top"]["by_budget"][10]["items"], 11)
+        self.assertIn("1위(0.83D) 제치면 적자(-7.8%) 5D: 5개←5D (1.00:1, -7.8% / -0.39D)",
+                      a["banner_lines"])
+        self.assertIn("1위(0.83D) 제치기 10D: 11개←10D (1.10:1, +1.4% / +0.14D)",
+                      a["banner_lines"])
+        self.assertEqual(a["box_lines"][0], "콘크리트 벽 1:1.2 (252개) 앞")
+
+    def test_beat_top_compact_when_identical_to_concrete_wall(self):
+        # 치명적인 운명: 1위 1:5 == 콘크리트 벽 → 숫자가 같으므로 라벨 붙인 압축 요약 한 줄
+        a = mc.analyze_maker(FATAL_FATE_DIV, FATAL_FATE_CH, FATAL_FATE_RATE)
+        self.assertTrue(a["beat_top"]["matches_primary"])
+        self.assertEqual(a["banner_lines"][-1],
+                         "1위(0.2D) 제치기 = 콘크리트 벽 1:5 앞: 5D 24개←5D (4.80:1, +39.9%) · "
+                         "10D 49개←10D (4.90:1, +42.8%) · 20D 99개←20D (4.95:1, +44.2%)")
+        self.assertEqual(a["box_lines"][0], "콘크리트 벽 1:5 (141개) 앞")
+        # 레거시 예산 행은 그대로
+        self.assertEqual(a["banner_lines"][1], "5D: 24←5D (4.80:1, +39.9% / +1.99D)")
+
+    def test_capture_record_carries_beat_top(self):
+        a = mc.analyze_maker(VICTORY_FATE_DIV, VICTORY_FATE_CH, VICTORY_FATE_RATE, item_note="승리의 운명")
+        rec = mc.build_capture_record(a, timestamp="2026-12-30T10:00:00+09:00")
+        self.assertEqual(rec["direction"], "DIV → 템 → CH")
+        self.assertEqual(rec["beat_top"]["wall_ratio"], "1:4.5")
+        self.assertTrue(rec["beat_top"]["is_skipped_thin"])
+        opt5 = rec["beat_top"]["options"][0]
+        self.assertEqual((opt5["items"], opt5["ratio_label"], opt5["budget_unit"]), (22, "4.40:1", "D"))
+        line = json.dumps(rec, ensure_ascii=False, separators=(",", ":"))
+        self.assertNotIn("\n", line)
 
 
 if __name__ == "__main__":

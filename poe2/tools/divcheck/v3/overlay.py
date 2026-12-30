@@ -13,11 +13,13 @@
   F10          종료
 
 [낚시] 모드 (편집 모드에서 하단 상시 바의 [낚시] 버튼으로 전환):
-  F2           DIV 대기 캡처 (신성한 오브 ↔ 템 · 정방향/역방향 모두) · 시장 비율 호가 사다리
-  F3           CH 매도 캡처 (카오스 오브 ↔ 템 · 정방향/역방향 모두) · 즉시 팔릴 카오스 벽
-  두 캡처가 모두 있으면 maker_calc.analyze_maker 로 벽 앞 정수 조합(5D·10D·20D)을 자동 계산.
-  '템 ← 신성한 오브' / '템 ← 카오스 오브' 역방향 창도 라벨로 자동 판별하고,
-  기대 화폐(신성한/카오스 오브)가 없는 캡처는 방향 확인 필요로 막는다.
+  F2           매수 대기 창 캡처 (기축 화폐 ↔ 템 · 정방향/역방향 모두) · 내가 1틱 앞 1위로 걸 호가 사다리
+  F3           즉각 매도벽 캡처 (기축 화폐 ↔ 템 · 정방향/역방향 모두) · 사자마자 즉시 던질 매수벽
+  두 캡처가 모두 있으면 maker_calc.analyze_maker 로 네 방향(CH→템→DIV · DIV→템→CH ·
+  CH→템→CH · DIV→템→DIV)을 자동 판별해 '콘크리트 벽 앞' 정수 조합과 '현재 1위 제치기'
+  최소 정수 주문을 예산별로 계산한다(예산은 매수 화폐별 D·카·엑 프리셋 자동 선택).
+  '템 ← 화폐' 역방향 창도 라벨로 자동 판별하고, 품목 불일치·기축 화폐 미검출 캡처는
+  방향 확인 필요로 막는다.
   버튼줄([낚시][공유][↻][⚙] · 편집 모드 배지)은 창 맨 밑 하단 상시 바에 고정.
   [공유] 버튼: 현재 분석 1줄을 captures.jsonl 에 JSONL 로 추가하고 백그라운드로 커밋·푸시.
 """
@@ -31,9 +33,9 @@ import threading
 import time
 
 import maker_calc
-from maker_calc import maker_capture_orientation, maker_item_name
+from maker_calc import maker_capture_currency, maker_capture_orientation, maker_item_name
 from engine import (
-    CHAOS_NAME, DIVINE_NAME, SUPPORTED_CURRENCIES, CaptureMeta, EngineConfig, Row,
+    CHAOS_NAME, DIVINE_NAME, EXALTED_NAME, SUPPORTED_CURRENCIES, CaptureMeta, EngineConfig, Row,
     canonical_currency, currency_unit, evaluate,
 )
 from ocr_bridge import capture_once, fetch_currency_rates, latest_digest_hour
@@ -79,7 +81,9 @@ DEFAULT_SETTINGS = {
     "stale_after_sec": 60.0,
     "rate_ex_per_div": None,   # 1디=엑 수동값(직접 지정할 때만 override). None이면 자동 환율(3쌍) 사용, 실패 시 경고 표시
     "rate_chaos_per_div": None,  # 1디=카 수동값(직접 지정할 때만 override). None이면 자동 환율 사용
-    "maker_budgets": [5, 10, 20],  # [낚시] 벽 앞 정수 추천 예산(디바인, 쉼표 목록)
+    "maker_budgets": [5, 10, 20],  # [낚시] 매수 화폐=신성한 오브일 때 추천 예산(디바인, 쉼표 목록)
+    "maker_budgets_ch": [100, 200, 400],  # [낚시] 매수 화폐=카오스 오브일 때 추천 예산(카오스)
+    "maker_budgets_ex": [1000, 2000, 5000],  # [낚시] 매수 화폐=엑잘티드 오브일 때 추천 예산(엑잘티드)
 }
 
 
@@ -515,6 +519,7 @@ def format_maker_gold_box(analysis: dict | None) -> dict | None:
 
     gold_note 가 없으면 None(표 파일 없음 등 — 기존처럼 골드 박스 숨김, 안전 폴백).
       · 예산별: head="골드  5D 27,600 (+0.72D)", subs=["10D 56,350 (+0.76D)", ..., "괄호 = 1만골드당 수익"]
+        (매수 화폐 단위 자동 — D · 카 · 엑: 예) head="골드  100카 16,920 (+19.13카)")
       · 표에 없는 품목/화폐: head="골드  — (미추정)", subs=[사유]
     """
     if not isinstance(analysis, dict):
@@ -534,8 +539,9 @@ def format_maker_gold_box(analysis: dict | None) -> dict | None:
             ob = primary.get(str(b))
         if not isinstance(ob, dict) or ob.get("gold_est") is None:
             continue
+        u = ob.get("budget_unit") or "D"
         p10k = ob.get("profit_per_10k_gold")
-        rows.append(f"{b}D {ob['gold_est']:,}" + (f" ({p10k:+.2f}D)" if p10k is not None else ""))
+        rows.append(f"{b}{u} {ob['gold_est']:,}" + (f" ({p10k:+.2f}{u})" if p10k is not None else ""))
     if not rows:
         return None
     return {"kind": "fees", "head": f"골드  {rows[0]}",
@@ -707,7 +713,7 @@ def main() -> None:
 
     def _idle_title() -> str:
         if state.get("mode") == "maker":
-            return f"낚시 대기 ({settings['hotkey'].upper()} DIV · {settings['sell_hotkey'].upper()} CH)"
+            return f"낚시 대기 ({settings['hotkey'].upper()} 매수 대기 1등 · {settings['sell_hotkey'].upper()} 즉각 매도벽)"
         return f"대기 중 ({settings['hotkey'].upper()} 매수 · {settings['sell_hotkey'].upper()} 매도)"
 
     def _idle_body() -> str:
@@ -718,8 +724,8 @@ def main() -> None:
         xk = settings["exit_hotkey"].upper()
         if state.get("mode") == "maker":
             return "\n".join([
-                f"[낚시] {hk} 신성한 오브 ↔ 템 (DIV 대기)",
-                f"{sk} 카오스 오브 ↔ 템 (CH 매도)",
+                f"[낚시] {hk} 매수 대기 창 (1위 제치기 계산)",
+                f"{sk} 즉각 매도벽 창 (사자마자 던질 가격)",
                 f"공유 [공유] · 편집 {ek} · 초기화 {rk} · 종료 {xk}",
             ])
         return "\n".join([
@@ -758,12 +764,12 @@ def main() -> None:
         "buy_meta": None,
         "sell_rows": None,
         "sell_meta": None,
-        "div_rows": None,    # [낚시] F2: 신성한 오브 ↔ 템 (DIV 대기 호가)
+        "div_rows": None,    # [낚시] F2: 매수 대기 창 호가 사다리 (기축 화폐 ↔ 템)
         "div_meta": None,
-        "div_inverted": False,  # [낚시] F2 창이 '템 ← 신성한 오브' 역방향인지
-        "ch_rows": None,     # [낚시] F3: 카오스 오브 ↔ 템 (CH 매도 호가)
+        "div_inverted": False,  # [낚시] F2 창이 '템 ← 화폐' 역방향인지
+        "ch_rows": None,     # [낚시] F3: 즉각 매도벽 창 호가 (기축 화폐 ↔ 템)
         "ch_meta": None,
-        "ch_inverted": False,   # [낚시] F3 창이 '템 ← 카오스 오브' 역방향인지
+        "ch_inverted": False,   # [낚시] F3 창이 '템 ← 화폐' 역방향인지
         "maker_analysis": None,
         "share_busy": False,
         "share_status": "",
@@ -1155,12 +1161,15 @@ def main() -> None:
         div_tag = " (역방향)" if analysis.get("div_inverted") else ""
         ch_tag = " (역방향)" if analysis.get("ch_inverted") else ""
         if dm:
-            lines.append(f"DIV  {dm.request_item or '?'} ← {dm.hold_item or '?'}{div_tag}")
+            lines.append(f"매수  {dm.request_item or '?'} ← {dm.hold_item or '?'}{div_tag}")
         if cm:
-            lines.append(f"CH   {cm.request_item or '?'} ← {cm.hold_item or '?'}{ch_tag}")
-        rate, src = _effective_chaos_rate()
-        if rate and analysis.get("rate_ok"):
-            lines.append(f"환율  1디 = {rate:.2f}카 ({src})")
+            lines.append(f"매도  {cm.request_item or '?'} ← {cm.hold_item or '?'}{ch_tag}")
+        if analysis.get("same_currency"):
+            lines.append(f"같은 화폐({analysis.get('buy_unit') or analysis.get('buy_cur') or '?'}) 왕복 — 환율 불필요")
+        else:
+            rate, src = _effective_chaos_rate()
+            if rate and analysis.get("rate_ok"):
+                lines.append(f"환율  1디 = {rate:.2f}카 ({src})")
         for n in analysis.get("notes") or []:
             if str(n).startswith("환전 골드"):
                 continue      # 골드 강조 박스로 승격해서 본문에서는 뺀다
@@ -1183,12 +1192,17 @@ def main() -> None:
         wrap = max(120, int(settings["window_w"]) - 20 - 16 - 4)
         for line in lines:
             is_warn = line.startswith("⚠")
-            is_secondary = line.startswith("다음 벽") or is_warn
-            lbl = tk.Label(inner, text=line,
-                           font=((fam, _fs["body"], "bold") if is_warn
-                                 else (font_body if is_secondary else font_act)),
-                           bg="#1e293b",
-                           fg=("#fbbf24" if is_warn else (DETAIL_FG if is_secondary else "#fde047")),
+            is_section = (not is_warn) and (line.startswith("콘크리트 벽") or line.startswith("다음 벽"))
+            is_deficit = "제치면 적자(" in line
+            if is_warn:
+                fnt, fg = (fam, _fs["body"], "bold"), "#fbbf24"
+            elif is_section:
+                fnt, fg = font_body, DETAIL_FG
+            elif is_deficit:
+                fnt, fg = font_act, "#fbbf24"
+            else:
+                fnt, fg = font_act, "#fde047"
+            lbl = tk.Label(inner, text=line, font=fnt, bg="#1e293b", fg=fg,
                            anchor="w", justify="left", wraplength=wrap)
             lbl.pack(fill="x")
             bind_drag(lbl)
@@ -1204,16 +1218,31 @@ def main() -> None:
         head_line = blines[0] if blines else "낚시 분석"
         # "CH 확정: 5.0카 (벽 3,530개) | 1D=17.16카" → 제목과 둘째 줄로 나눠 좁은 폭에서도 깔끔하게
         apply_title(head_line.replace(" | ", "\n", 1), color)
-        _render_maker_box(blines[1:], color)
+        box_lines = analysis.get("box_lines")
+        _render_maker_box(box_lines if box_lines is not None else blines[1:], color)
         render_gold_box(format_maker_gold_box(analysis))
         body.config(text=_maker_body_text(analysis), fg=FG)
         fit_window()
+
+    def _maker_budgets_for(buy_cur: str | None):
+        """매수 화폐에 맞는 예산 프리셋 — D는 maker_budgets · 카는 maker_budgets_ch · 엑은 maker_budgets_ex."""
+        if buy_cur == CHAOS_NAME:
+            return parse_budgets(settings.get("maker_budgets_ch"), maker_calc.MAKER_DEFAULT_BUDGETS_CH)
+        if buy_cur == EXALTED_NAME:
+            return parse_budgets(settings.get("maker_budgets_ex"), maker_calc.MAKER_DEFAULT_BUDGETS_EX)
+        return parse_budgets(settings.get("maker_budgets"), maker_calc.MAKER_DEFAULT_BUDGETS)
 
     def _compute_maker() -> dict | None:
         if not (state.get("div_rows") or state.get("ch_rows")):
             return None
         rate, _src = _effective_chaos_rate()
-        budgets = parse_budgets(settings.get("maker_budgets"), maker_calc.MAKER_DEFAULT_BUDGETS)
+        rates = state.get("rates") or {}
+        manual_ex = state.get("manual_rate")
+        rate_div_ex = float(manual_ex) if _pos_number(manual_ex) else rates.get("div_ex")
+        rate_chaos_ex = rates.get("chaos_ex")   # 1카 = N엑
+        dm = state.get("div_meta")
+        buy_cur = maker_calc.maker_capture_currency(dm)[0] if dm is not None else None
+        budgets = _maker_budgets_for(buy_cur)
         analysis = maker_calc.analyze_maker(
             state.get("div_rows") or [], state.get("ch_rows") or [],
             rate_chaos_per_div=rate, budgets=budgets,
@@ -1222,6 +1251,8 @@ def main() -> None:
             ch_inverted=bool(state.get("ch_inverted")),
             div_meta=state.get("div_meta"),
             ch_meta=state.get("ch_meta"),
+            rate_div_ex=rate_div_ex,
+            rate_chaos_per_ex=rate_chaos_ex,
         )
         _render_maker(analysis)
         return analysis
@@ -1280,9 +1311,10 @@ def main() -> None:
                 return f"{c['cycle']}회 {_fmt_signed(p)}"
 
             # 회차별 요약은 항목 단위로 줄바꿈 — 좁은 폭에서 "+0.504(+5%)" 같은 항목이 중간에 찍어지지 않게
+            # 단위는 줄 앞 라벨에 붙인다(줄 끝 ' (디)' 만 다음 줄로 떨어지는 현상 방지)
             cyc_items = [_fmt_cycle_pct(c) for c in result["cycles"][:5]]
             cyc_rows = _pack_join(cyc_items, "  ·  ", max(120, int(settings["window_w"]) - 20), font_body)
-            lines.append("회차별  " + cyc_rows[0] + f"  ({unit})")
+            lines.append(f"회차별({unit})  " + cyc_rows[0])
             lines.extend(cyc_rows[1:])
         for r in result.get("repaired_rows", []):
             lines.append(f"⚠ OCR 보정 행 {r.ratio_text} ({r.repair_kind or '보정'}) — 눈으로 확인")
@@ -1433,13 +1465,13 @@ def main() -> None:
         threading.Thread(target=worker, daemon=True).start()
 
     def _start_maker_capture(kind: str) -> None:
-        """[낚시] 캡처: kind='div' (F2 · 신성한 오브 ↔ 템) / 'ch' (F3 · 카오스 오브 ↔ 템)."""
+        """[낚시] 캡처: kind='div' (F2 · 매수 대기 창) / 'ch' (F3 · 즉각 매도벽 창)."""
         if state["hidden"]:
             set_hidden(False)
         if state["busy"]:
             return
         state["busy"] = True
-        apply_title(("DIV 대기 캡처 읽는 중..." if kind == "div" else "CH 매도 캡처 읽는 중..."), "#eab308")
+        apply_title(("매수 대기(F2) 캡처 읽는 중..." if kind == "div" else "즉각 매도벽(F3) 캡처 읽는 중..."), "#eab308")
         dot.config(fg="#eab308")
         _render_maker_box([], MUTED)
         render_gold_box(None)
@@ -1477,14 +1509,13 @@ def main() -> None:
             render_gold_box(None)
             fit_window()
             return
-        inverted, orient_err = maker_capture_orientation(kind, meta)
-        want = "신성한 오브 ↔ 템 (DIV 대기)" if kind == "div" else "카오스 오브 ↔ 템 (CH 매도)"
-        if inverted is None:
-            # 방향을 확정할 수 없거나 다른 화폐가 읽혔으면 저장하지 않는다 (인게임 확인)
+        cur, inverted, orient_err = maker_capture_currency(meta)
+        if cur is None or inverted is None:
+            # 기축 화폐를 못 찾았거나 화폐끼리 교환 창이면 저장하지 않는다 (인게임 확인)
             state["maker_analysis"] = None   # 직전 분석을 이 오캡처의 결과처럼 공유하지 않는다
             dot.config(fg="#eab308")
-            apply_title(f"방향 확인 필요 — {hk}는 {want}", "#eab308")
-            body.config(text=f"{orient_err} {hk}는 {want} 창에서 눌러 주세요.", fg=DETAIL_FG)
+            apply_title(f"방향 확인 필요 — {hk}", "#eab308")
+            body.config(text=f"{orient_err} {hk}는 기축 화폐(신성한/카오스/엑잘티드 오브) ↔ 템 창에서 눌러 주세요.", fg=DETAIL_FG)
             _render_maker_box([], MUTED)
             render_gold_box(None)
             fit_window()
@@ -1509,11 +1540,11 @@ def main() -> None:
         dot.config(fg="#38bdf8")
         orient_txt = " (역방향)" if inverted else ""
         if kind == "div":
-            apply_title(f"DIV 대기 고정됨 · {settings['sell_hotkey'].upper()} CH 매도 캡처", "#38bdf8")
-            body.config(text=f"DIV 대기 고정: {meta.request_item or '?'} ← {meta.hold_item or '?'}{orient_txt} · {settings['sell_hotkey'].upper()}로 CH 매도(카오스 오브 ↔ 템) 캡처", fg=FG)
+            apply_title(f"F2 매수 대기 고정됨({cur}) · {settings['sell_hotkey'].upper()} 즉각 매도벽 캡처", "#38bdf8")
+            body.config(text=f"매수 대기: {meta.request_item or '?'} ← {meta.hold_item or '?'}{orient_txt} · {settings['sell_hotkey'].upper()}로 즉각 매도벽(화폐 ↔ 템) 캡처", fg=FG)
         else:
-            apply_title(f"CH 매도 고정됨 · {settings['hotkey'].upper()} DIV 대기 캡처", "#38bdf8")
-            body.config(text=f"CH 매도 고정: {meta.request_item or '?'} ← {meta.hold_item or '?'}{orient_txt} · {settings['hotkey'].upper()}로 DIV 대기(신성한 오브 ↔ 템) 캡처", fg=FG)
+            apply_title(f"F3 즉각 매도벽 고정됨({cur}) · {settings['hotkey'].upper()} 매수 대기 캡처", "#38bdf8")
+            body.config(text=f"즉각 매도벽: {meta.request_item or '?'} ← {meta.hold_item or '?'}{orient_txt} · {settings['hotkey'].upper()}로 매수 대기(화폐 ↔ 템) 캡처", fg=FG)
         render_order_box(None)
         render_gold_box(None)
         fit_window()
@@ -1702,7 +1733,7 @@ def main() -> None:
         win.title("환차익 오버레이 v3 설정")
         win.configure(bg=BG)
         win.attributes("-topmost", True)
-        win.geometry("390x412")
+        win.geometry("390x455")
         win.resizable(False, False)
 
         fields = [
@@ -1716,6 +1747,7 @@ def main() -> None:
             ("1디=엑 수동(비우면 자동)", "rate_ex_per_div"),
             ("1디=카 수동(비우면 자동)", "rate_chaos_per_div"),
             ("낚시 예산 D(쉼표, 예: 5,10,20)", "maker_budgets"),
+            ("낚시 예산 카(쉼표, 예: 100,200,400)", "maker_budgets_ch"),
         ]
         vars_map: dict[str, tk.StringVar] = {}
         msg_lbl = tk.Label(win, text="", font=font, bg=BG, fg="#eab308")
@@ -1724,8 +1756,11 @@ def main() -> None:
             tk.Label(win, text=label, font=font, bg=BG, fg=FG, anchor="w").grid(
                 row=i, column=0, padx=(14, 8), pady=(10 if i == 0 else 5, 4), sticky="w"
             )
-            if key == "maker_budgets":
-                val = ",".join(str(x) for x in (settings.get(key) or []))
+            if key in ("maker_budgets", "maker_budgets_ch"):
+                raw_list = settings.get(key)
+                if not isinstance(raw_list, list):
+                    raw_list = DEFAULT_SETTINGS.get(key) or []
+                val = ",".join(str(x) for x in raw_list)
             else:
                 val = "" if settings.get(key) is None else str(settings.get(key))
             var = tk.StringVar(value=val)
@@ -1788,6 +1823,12 @@ def main() -> None:
                 msg_lbl.config(text="⚠ 낚시 예산은 쉼표로 구분한 양의 정수로 입력해 주세요(예: 5,10,20).", fg="#ef4444")
                 return
             settings["maker_budgets"] = parsed_budgets
+            mbc_raw = vars_map["maker_budgets_ch"].get().strip()
+            parsed_ch_budgets = parse_budgets(mbc_raw, default=[])
+            if not parsed_ch_budgets:
+                msg_lbl.config(text="⚠ 낚시 예산 카는 쉼표로 구분한 양의 정수로 입력해 주세요(예: 100,200,400).", fg="#ef4444")
+                return
+            settings["maker_budgets_ch"] = parsed_ch_budgets
             save_settings(settings)
             apply_hotkeys()
             _update_rate_label()
