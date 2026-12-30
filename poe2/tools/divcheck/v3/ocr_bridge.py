@@ -40,6 +40,12 @@ OFF_NAME_REGION = {"left": 0.422, "top": 0.218, "width": 0.115, "height": 0.036}
 REQ_NAME_REGION_2LINE = {"left": 0.160, "top": 0.212, "width": 0.130, "height": 0.052}
 OFF_NAME_REGION_2LINE = {"left": 0.422, "top": 0.212, "width": 0.115, "height": 0.052}
 
+# 전체 호가창 호버 팝업(체결 가능 거래 + 경쟁 거래 위아래 두 표) 캡처 영역 — Alt+1 [담기] 전용.
+# 2026-12-30 실사용 스크린샷(2048x1152 = 2560x1440 의 0.8배) 실측:
+#   팝업 내부 x 0.2813~0.3862 · 두 표 행 y 0.204~0.503 → 테두리 안쪽으로 크롭해 배경 숫자 유입 차단.
+#   2560x1440 에서는 x 720..976 · y 201..755 (256x554px) — glyph_ocr 이중 표 인식기의 기준 폭(256)과 같다.
+DUAL_POPUP_REGION = {"left": 0.2815, "top": 0.140, "width": 0.100, "height": 0.385}
+
 DIVINE_ID = "Metadata/Items/Currency/CurrencyModValues"
 EXALT_ID = "Metadata/Items/Currency/CurrencyAddModToRare"
 CHAOS_ID = "Metadata/Items/Currency/CurrencyRerollRare"
@@ -70,14 +76,24 @@ _CURRENCY_PAIR_SPECS = tuple(
 def _grab_box_png(sct, mon: dict, region: dict) -> bytes:
     import mss.tools
 
-    box = {
+    box = region_box(mon, region)
+    shot = sct.grab(box)
+    return mss.tools.to_png(shot.rgb, shot.size)
+
+
+def region_box(mon: dict, region: dict) -> dict:
+    """모니터 사각형(mon) + 비율 영역(region) → mss grab 픽셀 박스 (순수 함수, 테스트용)."""
+    return {
         "left": mon["left"] + int(mon["width"] * region["left"]),
         "top": mon["top"] + int(mon["height"] * region["top"]),
         "width": int(mon["width"] * region["width"]),
         "height": int(mon["height"] * region["height"]),
     }
-    shot = sct.grab(box)
-    return mss.tools.to_png(shot.rgb, shot.size)
+
+
+def dual_capture_box(mon: dict) -> dict:
+    """Alt+1 이중 표 캡처의 픽셀 박스 (DUAL_POPUP_REGION 기준). 2560x1440 → 256x554."""
+    return region_box(mon, DUAL_POPUP_REGION)
 
 
 # ---------------------------------------------------------------------------
@@ -504,6 +520,60 @@ def capture_once(save_png_fn: Callable[[bytes], None] | None = None) -> tuple[li
         "ratios": [str(r.get("ratio", "")) for r in parsed] + [str(r.get("ratio", "")) for r in lt_rows],
     }
     return rows, meta, info
+
+
+def capture_dual_once(save_png_fn: Callable[[bytes], None] | None = None) -> tuple[list[dict], list[dict], CaptureMeta, dict]:
+    """Alt+1 [담기] 1회 → 화폐 교환 호버 팝업 **전체**(체결 가능 거래 + 경쟁 거래 두 표) 캡처·OCR.
+
+    반환: (feasible_rows, competing_rows, meta, info)
+      - feasible_rows  : 위 표 '체결 가능 거래' 행 dict (glyph_ocr.parse_dual_popup_image 스키마)
+      - competing_rows : 아래 표 '경쟁 거래' 행 dict (표가 안 보이거나 판독 실패면 [])
+    비Windows · mss 없음 · 화면 접근 불가면 예외를 그대로 올린다 — 호출부(overlay)가 직전
+    F2/F3 OCR 스냅샷(last_ocr_snap)으로 폴백한다. 자동 반복 캡처 없음.
+    """
+    import mss
+
+    now = time.time()
+    with mss.mss() as sct:
+        mon = sct.monitors[1]
+
+        def grab(region: dict) -> bytes:
+            return _grab_box_png(sct, mon, region)
+
+        raw_dual = grab(DUAL_POPUP_REGION)
+        req_match, req_region = _read_name(grab, REQ_NAME_REGION, REQ_NAME_REGION_2LINE)
+        off_match, off_region = _read_name(grab, OFF_NAME_REGION, OFF_NAME_REGION_2LINE)
+
+    if save_png_fn is not None:
+        save_png_fn(raw_dual)
+
+    import glyph_ocr
+    parsed = glyph_ocr.parse_dual_popup_image(raw_dual)
+    feasible = list(parsed.get("feasible") or [])
+    competing = list(parsed.get("competing") or [])
+    print(f"[v3/dual] 체결 가능 {len(feasible)}행 · 경쟁 거래 {len(competing)}행 "
+          f"(임계값 {parsed.get('threshold')}, 점수 {parsed.get('score')})", flush=True)
+
+    meta = CaptureMeta(request_item=req_match.canonical, hold_item=off_match.canonical, captured_at=now)
+    info = {
+        "reader": "glyph_dual",
+        "dual": True,
+        "req_name": req_match.canonical,
+        "off_name": off_match.canonical,
+        "req_name_raw": req_match.raw,
+        "off_name_raw": off_match.raw,
+        "req_match": req_match.kind,
+        "off_match": off_match.kind,
+        "req_score": req_match.score,
+        "off_score": off_match.score,
+        "req_region": req_region,
+        "off_region": off_region,
+        "feasible_count": len(feasible),
+        "competing_count": len(competing),
+        "threshold": parsed.get("threshold"),
+        "score": parsed.get("score"),
+    }
+    return feasible, competing, meta, info
 
 
 _LEGACY_RATE_DECIMALS = {"div_ex": 1, "div_chaos": 2, "chaos_ex": 2}

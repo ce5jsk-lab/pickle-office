@@ -1,20 +1,51 @@
 """호가창 인박스(orderbook_inbox) 검수 — 큐 담기/중복 교체/상한 15/비우기 · Markdown·JSON 포맷 ·
-orderbook-inbox 브랜치 업로드(모의 HTTP) · 토큰 조회 · overlay 배선.
+orderbook-inbox 브랜치 업로드(모의 HTTP) · 토큰 조회 · overlay 배선 · Alt+1 이중 표(체결 가능 거래 +
+경쟁 거래) 픽셀 OCR 회귀(실사용 스크린샷).
 
 실행: python -m unittest test_orderbook_inbox -v
 """
 import base64
 import inspect
+import io
 import json
 import os
+import sys
 import tempfile
+import types
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
 
 import orderbook_inbox as oi
 from engine import CaptureMeta, Row
 
 KST = timezone(timedelta(hours=9))
+
+# Alt+1 이중 표 OCR 회귀용 실사용 스크린샷 (2026-12-30 19:18 · 2048x1152 = 2560x1440 의 0.8배)
+# — git 에는 커밋하지 않는다. 워크스페이스에 있으면 그대로 쓰고, 없으면 그 테스트만 건너뜀.
+USER_SCREENSHOT_NAME = "photo-a6bad0bd2cba4366a7ae29b0a19f7b4c.jpg"
+
+
+def _find_user_screenshot():
+    cands = []
+    env = os.environ.get("DIVCHECK_DUAL_SCREENSHOT")
+    if env:
+        cands.append(Path(env))
+    here = Path(__file__).resolve()
+    if len(here.parents) > 5:
+        cands.append(here.parents[5] / "attachments" / "2026-12-30" / USER_SCREENSHOT_NAME)
+    for p in cands:
+        if p.is_file():
+            return p
+    return None
+
+
+# 사용자 스크린샷 실제 값 (픽셀에서 직접 확인: 첨부 사진 2048x1152)
+USER_FEASIBLE = [("1:10", 131), ("1:10.50", 2), ("1:11", 77), ("1:12", 103),
+                 ("1:12.50", 4), ("<1:12.50", 496)]
+USER_COMPETING = [("1:9", 432), ("1:7", 623), ("1:6", 414), ("1:5", 505),
+                  ("1:4.50", 81), (">1:4.50", 288)]
 
 
 def ts(y, m, d, H, M):
@@ -566,6 +597,242 @@ class TestOverlayWiring(unittest.TestCase):
         with open(path, encoding="utf-8") as f:
             gj = f.read()
         self.assertIn(".inbox_config.json", gj.splitlines())
+
+
+class TestDualTableCapture(unittest.TestCase):
+    """Alt+1: 팝업 전체(체결 가능 거래 + 경쟁 거래 두 표) 캡처·OCR."""
+
+    def test_dual_capture_box_matches_screenshot_geometry(self):
+        import ocr_bridge
+        self.assertEqual(ocr_bridge.DUAL_POPUP_REGION,
+                         {"left": 0.2815, "top": 0.140, "width": 0.100, "height": 0.385})
+        # 2560x1440 실사용 해상도 → 256x554 (glyph_ocr 이중 표 기준 폭 256과 일치)
+        self.assertEqual(ocr_bridge.dual_capture_box({"left": 0, "top": 0, "width": 2560, "height": 1440}),
+                         {"left": 720, "top": 201, "width": 256, "height": 554})
+        # 첨부 스크린샷(2048x1152)에서도 팝업 내부만 잘라낸다
+        self.assertEqual(ocr_bridge.dual_capture_box({"left": 0, "top": 0, "width": 2048, "height": 1152}),
+                         {"left": 576, "top": 161, "width": 204, "height": 443})
+
+    def test_gt_glyph_template_is_mirror_of_lt(self):
+        import glyph_ocr
+        g = glyph_ocr.load_glyphs()
+        self.assertIn(">", g)
+        self.assertEqual((g[">"]["w"], g[">"]["h"]), (g["<"]["w"], g["<"]["h"]))
+        # 좌우 반전 확인 — '<' 왼쪽 끝 행의 1이 '>' 오른쪽 끝으로 간다
+        lt, gt = g["<"]["data"], g[">"]["data"]
+        for r in range(len(lt)):
+            self.assertEqual(gt[r], list(reversed(lt[r])))
+
+    def _capture_from_screenshot(self):
+        path = _find_user_screenshot()
+        if path is None:
+            self.skipTest(f"실사용 스크린샷 없음: {USER_SCREENSHOT_NAME} (env DIVCHECK_DUAL_SCREENSHOT 로 지정)")
+        from PIL import Image
+        import ocr_bridge
+        im = Image.open(path).convert("RGB")
+        mon = {"left": 0, "top": 0, "width": im.width, "height": im.height}
+        box = ocr_bridge.dual_capture_box(mon)
+        crop = im.crop((box["left"], box["top"], box["left"] + box["width"], box["top"] + box["height"]))
+        buf = io.BytesIO()
+        crop.save(buf, format="PNG")
+        return buf.getvalue()
+
+    def test_user_screenshot_both_tables_exact(self):
+        """사용자 실사용 스크린샷(발작의 에센스 ← 카오스 오브) — 두 표 12행 전부 정확히."""
+        import glyph_ocr
+        png = self._capture_from_screenshot()
+        res = glyph_ocr.parse_dual_popup_image(png)
+        self.assertEqual(len(res["feasible"]), 6)
+        self.assertEqual(len(res["competing"]), 6)
+
+        def _fmt(rows):
+            return [(r["prefix"] + r["ratio"], r["stock_units"]) for r in rows]
+
+        self.assertEqual(_fmt(res["feasible"]), USER_FEASIBLE)
+        self.assertEqual(_fmt(res["competing"]), USER_COMPETING)
+        # '<' 누적 행 · '>' 누적 행 플래그
+        self.assertTrue(res["feasible"][-1]["is_lt"])
+        self.assertFalse(res["feasible"][-1]["is_gt"])
+        self.assertTrue(res["competing"][-1]["is_gt"])
+        self.assertFalse(res["competing"][-1]["is_lt"])
+        self.assertFalse(any(r["is_lt"] or r["is_gt"] for r in res["feasible"][:-1]))
+        self.assertFalse(any(r["is_lt"] or r["is_gt"] for r in res["competing"][:-1]))
+        # 값 검증 (숫자)
+        self.assertEqual(res["feasible"][1]["left"], 1.0)
+        self.assertEqual(res["feasible"][1]["right"], 10.5)
+        self.assertEqual(res["competing"][5]["right"], 4.5)
+        self.assertGreater(res["score"], 15.0)   # 12행 × (비율+재고) 일치점수 합
+
+    def test_user_screenshot_renders_both_markdown_lines(self):
+        import glyph_ocr
+        png = self._capture_from_screenshot()
+        res = glyph_ocr.parse_dual_popup_image(png)
+        meta_u = CaptureMeta(request_item="발작의 에센스", hold_item="카오스 오브", captured_at=CAP1)
+        snap = oi.build_dual_snapshot(res["feasible"], res["competing"], meta_u,
+                                      market_rates="1디=13.62카 · 1디=12.5엑 · 1카=0.92엑",
+                                      fees_table={})
+        self.assertEqual(snap.side, "both")
+        md = oi.format_markdown([snap], generated_at=NOW)
+        lines = md.splitlines()
+        self.assertEqual(lines[2], "## 1. [발작의 에센스 ← 카오스 오브] (19:18 KST)")
+        self.assertEqual(
+            lines[3],
+            "- 체결 가능(매도벽): 1:10 (131) / 1:10.50 (2) / 1:11 (77) / 1:12 (103) / 1:12.50 (4) / <1:12.50 (496)")
+        self.assertEqual(
+            lines[4],
+            "- 경쟁 거래(매수벽): 1:9 (432) / 1:7 (623) / 1:6 (414) / 1:5 (505) / 1:4.50 (81) / >1:4.50 (288)")
+        self.assertEqual(lines[5], "- 시장 비율: 1디=13.62카 · 1디=12.5엑 · 1카=0.92엑 / 골드 수수료: 미확인")
+        # JSON 에도 is_lt / is_gt 가 남는다
+        obj = json.loads(oi.format_json([snap], generated_at=NOW))
+        ob = obj["orderbooks"][0]
+        self.assertEqual(ob["asks"][-1], {"ratio": "1:12.50", "stock": 496, "is_lt": True})
+        self.assertEqual(ob["bids"][-1], {"ratio": "1:4.50", "stock": 288, "is_gt": True})
+        self.assertEqual(len(ob["asks"]), 6)
+        self.assertEqual(len(ob["bids"]), 6)
+
+    def test_user_screenshot_reversed_label_swaps_walls(self):
+        import glyph_ocr
+        png = self._capture_from_screenshot()
+        res = glyph_ocr.parse_dual_popup_image(png)
+        meta_rev = CaptureMeta(request_item="카오스 오브", hold_item="발작의 에센스", captured_at=CAP1)
+        snap = oi.build_dual_snapshot(res["feasible"], res["competing"], meta_rev, fees_table={})
+        # 화폐 ← 템: 체결 가능 거래 = 매수벽(bids), 경쟁 거래 = 매도벽(asks)
+        self.assertEqual(snap.ask_rows[0]["ratio"], "1:9")
+        self.assertEqual(snap.bid_rows[0]["ratio"], "1:10")
+        self.assertIn(">1:4.50 (288)", oi.rows_text(snap.ask_rows))
+        self.assertIn("<1:12.50 (496)", oi.rows_text(snap.bid_rows))
+
+    def test_build_dual_snapshot_missing_table_is_unknown_only_for_that_line(self):
+        meta_u = meta("발작의 에센스", "카오스 오브")
+        feasible = [{"ratio": "1:10", "stock_units": 131}, {"ratio": "1:12.50", "stock_units": 496, "is_lt": True}]
+        # 아래 표를 못 읽은 경우 → 경쟁 거래 줄만 미확인
+        s1 = oi.build_dual_snapshot(feasible, [], meta_u, fees_table={})
+        self.assertEqual(s1.side, "ask")
+        self.assertIsNone(s1.bid_rows)
+        lines = oi.format_snapshot_entry(1, s1).splitlines()
+        self.assertEqual(lines[1], "- 체결 가능(매도벽): 1:10 (131) / <1:12.50 (496)")
+        self.assertEqual(lines[2], "- 경쟁 거래(매수벽): 미확인")
+        # 위 표를 못 읽은 경우 → 체결 가능 줄만 미확인 (남은 경쟁 거래 행만 bid_rows 에 있다)
+        s2 = oi.build_dual_snapshot([], [{"ratio": "1:9", "stock_units": 432}], meta_u, fees_table={})
+        self.assertEqual(s2.side, "bid")
+        self.assertIsNone(s2.ask_rows)
+        lines2 = oi.format_snapshot_entry(1, s2).splitlines()
+        self.assertEqual(lines2[1], "- 체결 가능(매도벽): 미확인")
+        self.assertEqual(lines2[2], "- 경쟁 거래(매수벽): 1:9 (432)")
+        # 방향을 판별 못 하면 어느 줄에도 넣지 않는다 → 담기 거부 (추정 금지)
+        s3 = oi.build_dual_snapshot(feasible, [{"ratio": "1:9", "stock_units": 432}],
+                                    meta("카오스 오브", "신성한 오브"), fees_table={})
+        self.assertIsNone(s3.side)
+        self.assertFalse(s3.has_rows)
+        q = oi.OrderbookQueue()
+        r = q.add(s3)
+        self.assertFalse(r.ok)
+        self.assertIn("방향을 판별할 수 없어요", r.reason)
+        self.assertEqual(len(q), 0)
+
+    def test_gt_prefix_roundtrip(self):
+        d = oi.row_to_dict({"ratio": ">1:4.50", "stock_units": 288, "is_gt": True})
+        self.assertEqual(d, {"ratio": "1:4.50", "stock": 288, "is_lt": False, "is_gt": True})
+        self.assertEqual(oi.format_row_text(d), ">1:4.50 (288)")
+        self.assertEqual(oi.format_row_text({"ratio": "1:12.50", "stock": 496, "is_lt": True}),
+                         "<1:12.50 (496)")
+        self.assertEqual(oi.format_row_text({"ratio": "1:4.50", "stock": None, "is_gt": True}),
+                         ">1:4.50 (미확인)")
+        # 일반 행에는 is_gt 키가 붙지 않는다 (기존 스키마 보존)
+        self.assertEqual(oi.row_to_dict({"ratio": "1:10", "stock_units": 131}),
+                         {"ratio": "1:10", "stock": 131, "is_lt": False})
+        snap = oi.build_dual_snapshot([{"ratio": "1:10", "stock_units": 1}],
+                                      [{"ratio": ">1:4.50", "stock_units": 288, "is_gt": True}],
+                                      meta("발작의 에센스", "카오스 오브"), fees_table={})
+        ob = json.loads(oi.format_json([snap], generated_at=NOW))["orderbooks"][0]
+        self.assertEqual(ob["bids"][0], {"ratio": "1:4.50", "stock": 288, "is_gt": True})
+
+    def test_split_dual_tables_by_gap(self):
+        import glyph_ocr
+        rows = [{"y": 92.5}, {"y": 123.0}, {"y": 153.5}, {"y": 184.0}, {"y": 214.5}, {"y": 245.0},
+                {"y": 353.0}, {"y": 383.5}, {"y": 414.0}, {"y": 444.5}, {"y": 475.0}, {"y": 505.5}]
+        up, down = glyph_ocr.split_dual_tables(rows)
+        self.assertEqual(len(up), 6)
+        self.assertEqual(len(down), 6)
+        # 한 표만 보이면 모두 위 표 (아래 표는 빈 목록 → 미확인)
+        up2, down2 = glyph_ocr.split_dual_tables(rows[:6])
+        self.assertEqual(len(up2), 6)
+        self.assertEqual(down2, [])
+        # 중간에 한 행이 빠져 간격이 2배가 되어도 표 경계로 보지 않는다 (경계 ≈ 3배)
+        gapped = [{"y": y} for y in (92.5, 123.0, 184.0, 214.5, 245.0, 353.0, 383.5)]
+        up3, down3 = glyph_ocr.split_dual_tables(gapped)
+        self.assertEqual(len(up3), 5)
+        self.assertEqual(len(down3), 2)
+        self.assertEqual(glyph_ocr.split_dual_tables([]), ([], []))
+
+    def test_capture_dual_once_flow_with_fake_screen(self):
+        """capture_dual_once: 스크린샷을 화면처럼 grab 해 두 표 + 라벨을 읽어 돌려준다."""
+        path = _find_user_screenshot()
+        if path is None:
+            self.skipTest(f"실사용 스크린샷 없음: {USER_SCREENSHOT_NAME}")
+        from PIL import Image
+        import ocr_bridge
+        im = Image.open(path).convert("RGB")
+        mon = {"left": 0, "top": 0, "width": im.width, "height": im.height}
+
+        def fake_grab(sct, m, region):
+            box = ocr_bridge.region_box(m, region)
+            crop = im.crop((box["left"], box["top"], box["left"] + box["width"], box["top"] + box["height"]))
+            buf = io.BytesIO()
+            crop.save(buf, format="PNG")
+            return buf.getvalue()
+
+        class FakeSct:
+            monitors = [None, mon]
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        fake_mss = types.ModuleType("mss")
+        fake_mss.mss = FakeSct
+
+        names = iter([ocr_bridge.NameMatch(raw="발작의 에센스", canonical="발작의 에센스", matched=True,
+                                          kind="exact", score=1.0),
+                      ocr_bridge.NameMatch(raw="카오스 오브", canonical="카오스 오브", matched=True,
+                                          kind="exact", score=1.0)])
+        with mock.patch.dict(sys.modules, {"mss": fake_mss}), \
+                mock.patch.object(ocr_bridge, "_grab_box_png", side_effect=fake_grab), \
+                mock.patch.object(ocr_bridge, "_read_name", side_effect=lambda *a, **k: (next(names), "1line")):
+            feasible, competing, cm, info = ocr_bridge.capture_dual_once()
+        self.assertEqual([(r["prefix"] + r["ratio"], r["stock_units"]) for r in feasible], USER_FEASIBLE)
+        self.assertEqual([(r["prefix"] + r["ratio"], r["stock_units"]) for r in competing], USER_COMPETING)
+        self.assertEqual(cm.request_item, "발작의 에센스")
+        self.assertEqual(cm.hold_item, "카오스 오브")
+        self.assertGreater(cm.captured_at, 0)
+        self.assertEqual(info["reader"], "glyph_dual")
+        self.assertEqual((info["feasible_count"], info["competing_count"]), (6, 6))
+        # 이 결과를 그대로 스냅샷 → 큐 담기까지
+        snap = oi.build_dual_snapshot(feasible, competing, cm, fees_table={})
+        q = oi.OrderbookQueue()
+        r = q.add(snap)
+        self.assertTrue(r.ok)
+        self.assertEqual(r.message, "담김 (현재 1건)")
+        self.assertEqual(q.items()[0].side, "both")
+
+    def test_overlay_wiring_dual_capture_and_fallback(self):
+        import overlay
+        import ocr_bridge
+        src = inspect.getsource(overlay.main)
+        full = inspect.getsource(overlay)
+        # Alt+1 [담기] 는 라이브 이중 표 캡처 우선 · 실패/빈 결과면 last_ocr_snap 폴백
+        self.assertIn("capture_dual_once", full)
+        self.assertIn("def _inbox_add_source", src)
+        self.assertIn("build_dual_snapshot", src)
+        self.assertIn("inbox_add_busy", src)
+        self.assertIn("_snapshot_from_last_ocr()", src)
+        self.assertIn("두 표", src)
+        # ocr_bridge 쪽 진입점
+        self.assertTrue(callable(ocr_bridge.capture_dual_once))
+        sig = inspect.signature(ocr_bridge.capture_dual_once)
+        self.assertEqual(list(sig.parameters), ["save_png_fn"])
 
 
 if __name__ == "__main__":

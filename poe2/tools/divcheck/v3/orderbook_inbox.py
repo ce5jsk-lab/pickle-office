@@ -8,7 +8,9 @@
    `orderbook-inbox` 브랜치 push 는 Pages 배포·Actions 를 깨우지 않는다.)
 
 조작 (오버레이 [낚시]/[스캘핑] 공통 · 알트탭 0번)
-  단축키 A (기본 Alt+1) / [담기]   : 직전 OCR 호가창(F2·F3 캡처) 1건을 큐에 추가 → "담김 (현재 N건)"
+  단축키 A (기본 Alt+1) / [담기]   : 화면의 화폐 교환 호버 팝업(체결 가능 거래 + 경쟁 거래 위아래 두 표)을
+                                   **직접 캡처·OCR** 해 1건으로 큐에 추가 → "담김 (현재 N건)"
+                                   (화면 캡처 불가·빈 결과면 직전 F2/F3 OCR 1건으로 폴백)
                                    같은 종목+통화쌍은 최신 캡처로 교체(같은 자리 유지), 최대 15건
                                    16번째 새 쌍은 가장 오래된 1건을 밀어내고 추가(queue eviction)
   단축키 B (기본 Alt+2) / [올리기] : 큐 N건을 latest_orderbooks.md(+ .json) 로 묶어 orderbook-inbox 에
@@ -22,14 +24,15 @@
 
   ## 1. [절사의 징조 ← 신성한 오브] (19:18 KST)
   - 체결 가능(매도벽): 1:7.45 (200) / 1:7.50 (1,136) / 1:7.57 (21)
-  - 경쟁 거래(매수벽): 미확인
+  - 경쟁 거래(매수벽): 1:7.40 (592) / 1:7.35 (397) / 1:7.33 (5,786)
   - 시장 비율: 1디=13.62카 · 1디=12.5엑 · 1카=0.92엑 / 골드 수수료: 받는 1개당 절사의 징조 800골드 · 신성한 오브 800골드
 
-  · 시각은 전부 KST(UTC+9) · 재고는 콤마 포맷(1,136) · '<' 미공개 행은 `<1:12.50 (496)` 처럼 그대로 보존
-  · OCR 은 팝업의 '체결 가능 거래' 표(REGION)만 읽는다. 팝업 방향으로 어느 벽인지 판별한다:
-      - 요청=템, 보유=화폐 (템 ← 화폐) → 체결 가능 = 매도벽(asks) → `체결 가능(매도벽)` 줄
-      - 요청=화폐, 보유=템 (화폐 ← 템) → 체결 가능 = 매수벽(bids) → `경쟁 거래(매수벽)` 줄
-    한 번의 캡처로 읽지 못한 반대쪽 줄은 정직하게 `미확인`.
+  · 시각은 전부 KST(UTC+9) · 재고는 콤마 포맷(1,136) · '<'·'>' 누적 행은 `<1:12.50 (496)` · `>1:4.50 (288)` 처럼 그대로 보존
+  · Alt+1 [담기] 는 팝업의 **두 표를 한 번에** 읽는다(`ocr_bridge.capture_dual_once` → `glyph_ocr.parse_dual_popup_image`):
+      - 위 표 '체결 가능 거래' → 팝업 방향이 템 ← 화폐면 매도벽(asks), 화폐 ← 템이면 매수벽(bids)
+      - 아래 표 '경쟁 거래' → 그 반대쪽 벽
+      - 한 표를 못 읽었으면 그 줄만 `미확인`. 팝업 방향을 판별 못 하면 담지 않는다(추정 금지).
+      - 라이브 화면 캡처가 안 되는 환경(비Windows·시험)에서는 직전 F2/F3 캡처 1건을 담는다(기존 동작).
 
 토큰 (코드·git 에 절대 저장하지 않는다)
   조회 순서: env GITHUB_TOKEN → env GH_TOKEN → gitignore 된 v3/.inbox_config.json
@@ -129,10 +132,11 @@ def _fmt_ratio_num(v: Any) -> str:
 
 
 def row_to_dict(row: Any, ratio_hint: str | None = None) -> dict:
-    """engine.Row · dict(파서 원본) → 인박스 행 dict {ratio, stock, is_lt}.
+    """engine.Row · dict(파서 원본) → 인박스 행 dict {ratio, stock, is_lt[, is_gt]}.
 
     OCR 원문 비율 문자열(ratio_hint, 예 '1:10.50')이 있으면 그대로 보존한다.
     재고를 읽지 못했으면 stock=None → 표기 시 `미확인`.
+    `<`·`>` 누적 행은 ratio 에서 접두를 떼고 is_lt / is_gt 로 표시한다(is_gt 키는 참일 때만 넣는다).
     """
     if isinstance(row, dict):
         ratio = str(row.get("ratio") or "").strip()
@@ -140,12 +144,14 @@ def row_to_dict(row: Any, ratio_hint: str | None = None) -> dict:
         right = row.get("right")
         stock = row.get("stock", row.get("stock_units"))
         is_lt = bool(row.get("is_lt", False))
+        is_gt = bool(row.get("is_gt", False))
     else:
         ratio = (ratio_hint or "").strip() or str(getattr(row, "ratio_text", "") or "").strip()
         left = getattr(row, "left", None)
         right = getattr(row, "right", None)
         stock = getattr(row, "stock", None)
         is_lt = bool(getattr(row, "is_lt", False))
+        is_gt = bool(getattr(row, "is_gt", False))
     if not ratio or ":" not in ratio:
         l_txt, r_txt = _fmt_ratio_num(left), _fmt_ratio_num(right)
         if l_txt != UNKNOWN and r_txt != UNKNOWN:
@@ -153,19 +159,27 @@ def row_to_dict(row: Any, ratio_hint: str | None = None) -> dict:
     if ratio.startswith("<"):
         is_lt = True
         ratio = ratio[1:].strip()
+    elif ratio.startswith(">"):
+        is_gt = True
+        ratio = ratio[1:].strip()
     stock_i: int | None
     try:
         stock_i = int(stock) if stock is not None else None
     except (TypeError, ValueError):
         stock_i = None
-    return {"ratio": ratio or UNKNOWN, "stock": stock_i, "is_lt": is_lt}
+    out = {"ratio": ratio or UNKNOWN, "stock": stock_i, "is_lt": is_lt}
+    if is_gt and not is_lt:
+        out["is_gt"] = True
+    return out
 
 
 def format_row_text(row: dict) -> str:
-    """한 호가 행 → '1:7.45 (200)' · '<1:12.50 (496)' · '1:8 (미확인)'."""
+    """한 호가 행 → '1:7.45 (200)' · '<1:12.50 (496)' · '>1:4.50 (288)' · '1:8 (미확인)'."""
     ratio = str(row.get("ratio") or UNKNOWN)
     if row.get("is_lt") and not ratio.startswith("<"):
         ratio = "<" + ratio
+    elif row.get("is_gt") and not ratio.startswith(">"):
+        ratio = ">" + ratio
     stock = row.get("stock")
     try:
         stock_txt = f"{int(stock):,}" if stock is not None else UNKNOWN
@@ -181,9 +195,9 @@ def rows_text(rows: Iterable[dict] | None) -> str:
 
 
 def classify_pair(request_item: str, hold_item: str) -> tuple[str | None, str, str]:
-    """팝업 라벨(요청 ← 보유) → (읽은 표의 경제적 면, 품목명, 화폐명).
+    """팝업 라벨(요청 ← 보유) → (팝업 방향이 정하는 벽, 품목명, 화폐명).
 
-    OCR 은 팝업의 '체결 가능 거래' 표만 읽는다. 그 표가 어느 벽인지는 팝업 방향이 정한다:
+    팝업 위 표 '체결 가능 거래' 가 어느 벽인지는 팝업 방향이 정한다(아래 표 '경쟁 거래' 는 반대쪽):
       - 요청=템, 보유=화폐 (템 ← 화폐): 체결 가능 = 매도벽 → side='ask'
       - 요청=화폐, 보유=템 (화폐 ← 템): 체결 가능 = 매수벽 → side='bid'
       - 그 밖(라벨 못 읽음·화폐끼리 교환 등): side=None (추정하지 않는다)
@@ -363,6 +377,42 @@ def build_snapshot(rows: Iterable[Any] | None, meta: Any, *, ratio_hints: list[s
     return snap
 
 
+def build_dual_snapshot(feasible_rows: Iterable[Any] | None, competing_rows: Iterable[Any] | None,
+                        meta: Any, *, market_rates: str | None = None, gold_fees: dict | None = None,
+                        fees_table: dict | None = None, captured_at: Any = None) -> OrderbookSnapshot:
+    """Alt+1 이중 표 캡처 → OrderbookSnapshot (체결 가능 거래·경쟁 거래 **둘 다**).
+
+    feasible_rows  = 팝업 위 표 '체결 가능 거래', competing_rows = 아래 표 '경쟁 거래' (파서 dict·engine.Row).
+    팝업 방향(classify_pair)으로 어느 쪽이 매도벽인지 정한다:
+      - 템 ← 화폐(ask): 체결 가능 → ask_rows, 경쟁 거래 → bid_rows
+      - 화폐 ← 템(bid): 체결 가능 → bid_rows, 경쟁 거래 → ask_rows
+    한 표를 못 읽었으면 그쪽은 None → Markdown 에 리터럴 `미확인` (추정 금지).
+    방향을 판별 못 하면(라벨 미확인·화폐끼리) 어느 줄에도 넣지 않는다(unclassified_rows, 담기 거부).
+    """
+    req = str(getattr(meta, "request_item", "") or "").strip()
+    hold = str(getattr(meta, "hold_item", "") or "").strip()
+    ts = _to_epoch(getattr(meta, "captured_at", 0))
+    if ts <= 0:
+        ts = _to_epoch(captured_at)
+    side, _item, _cur = classify_pair(req, hold)
+    feasible = [row_to_dict(r) for r in (feasible_rows or [])]
+    competing = [row_to_dict(r) for r in (competing_rows or [])]
+    gf = gold_fees if gold_fees is not None else gold_fees_for_pair(req, hold, fees=fees_table)
+    snap = OrderbookSnapshot(
+        request_item=req, hold_item=hold, captured_at=ts,
+        market_rates=market_rates, gold_fees=gf,
+    )
+    if side == "ask":
+        snap.ask_rows = feasible or None
+        snap.bid_rows = competing or None
+    elif side == "bid":
+        snap.ask_rows = competing or None
+        snap.bid_rows = feasible or None
+    else:
+        snap.unclassified_rows = (feasible + competing) or None
+    return snap
+
+
 def snapshot_to_json_dict(index: int, snap: OrderbookSnapshot, tz: timezone = KST) -> dict:
     """JSON 1건 — 읽지 못한 값은 null (추정 금지)."""
     def _rows(rows):
@@ -373,6 +423,8 @@ def snapshot_to_json_dict(index: int, snap: OrderbookSnapshot, tz: timezone = KS
             d = {"ratio": r.get("ratio"), "stock": r.get("stock")}
             if r.get("is_lt"):
                 d["is_lt"] = True
+            if r.get("is_gt"):
+                d["is_gt"] = True
             out.append(d)
         return out
 

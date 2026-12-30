@@ -11,7 +11,9 @@
   F8           편집 모드 전환 (기본 클릭 통과)
   F7           초기화
   F10          종료
-  Alt+1        호가창 큐에 담기 ([담기]) — 직전 OCR 호가창 1건, 같은 종목+통화쌍은 최신으로 교체, 최대 15건
+  Alt+1        호가창 큐에 담기 ([담기]) — 화면의 화폐 교환 호버 팝업(체결 가능 거래 + 경쟁 거래 두 표)을
+               직접 캡처·OCR 해 1건으로 담는다(캡처 불가 시 직전 F2/F3 OCR 1건 폴백). 같은 종목+통화쌍은
+               최신으로 교체, 최대 15건
   Alt+2        호가창 묶음 올리기 ([올리기]) — orderbook-inbox 브랜치 latest_orderbooks.md 덮어쓰기, 성공 시 큐 비움
   Alt+3        호가창 큐 비우기 ([비우기])
   (호가창 인박스 상세·파일 포맷·토큰 설정은 orderbook_inbox.py · README.md 참고)
@@ -44,7 +46,7 @@ from engine import (
     CHAOS_NAME, DIVINE_NAME, EXALTED_NAME, SUPPORTED_CURRENCIES, CaptureMeta, EngineConfig, Row,
     canonical_currency, currency_unit, evaluate,
 )
-from ocr_bridge import capture_once, fetch_currency_rates, latest_digest_hour
+from ocr_bridge import capture_dual_once, capture_once, fetch_currency_rates, latest_digest_hour
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
@@ -1242,7 +1244,8 @@ def main() -> None:
         "div_item_name": "",        # [낚시] 직전 F2 품목명 — 품목이 바뀌면 내 단가 자동 초기화
         "share_busy": False,
         "share_status": "",
-        "last_ocr_snap": None,   # 직전 OCR 호가창 원본 {rows, meta, info} — [담기]용
+        "last_ocr_snap": None,   # 직전 OCR 호가창 원본 {rows, meta, info} — [담기] 폴백용
+        "inbox_add_busy": False,  # [담기] 화면 캡처·OCR 진행 중
         "inbox_busy": False,     # [올리기] 백그라운드 업로드 진행 중
         "captured_at": None,
         "rates": {},         # API 자동 환율 직접 시장 쌍 (engine.RATE_PAIRS 키)
@@ -2298,16 +2301,59 @@ def main() -> None:
             market_rates=_current_market_rates_text(),
         )
 
+    def _inbox_add_source(dual) -> tuple[object, bool, str]:
+        """[담기] 재료 결정 — 라이브 이중 표 캡처 우선, 없으면 직전 F2/F3 OCR 스냅샷 폴백.
+
+        반환: (snapshot 또는 None, 두 표 모두 읽었는지, 출처 'dual'|"last_ocr"|"")
+        """
+        if dual is not None:
+            feasible, competing, meta, _info = dual
+            if feasible or competing:
+                snap = orderbook_inbox.build_dual_snapshot(
+                    feasible, competing, meta,
+                    market_rates=_current_market_rates_text(),
+                )
+                return snap, bool(feasible and competing), "dual"
+        snap = _snapshot_from_last_ocr()
+        if snap is not None:
+            return snap, False, "last_ocr"
+        return None, False, ""
+
     def on_inbox_add() -> None:
-        """[담기]: 직전 OCR 호가창 1건을 큐에 추가 — 같은 종목+통화쌍은 최신으로 교체, 최대 15건."""
-        if not state.get("last_ocr_snap"):
-            _set_inbox_status("담을 호가창 없음 — 먼저 F2/F3로 캡처", "#eab308", ttl_ms=5000)
+        """[담기] (Alt+1): 화면의 호가창 호버 팝업에서 **두 표**(체결 가능 거래 + 경쟁 거래)를 직접 캡처·OCR 해 담는다.
+
+        라이브 캡처가 안 되거나(비Windows·시험) 빈 결과면 직전 F2/F3 OCR 한 표(last_ocr_snap)로 폴백.
+        같은 종목+통화쌍은 최신으로 교체, 최대 15건. 캡처·OCR 은 백그라운드 스레드(창 안 멈춤).
+        """
+        if state.get("inbox_add_busy"):
             return
-        res = inbox_queue.add(_snapshot_from_last_ocr())
-        if res.ok:
-            _set_inbox_status(res.message, "#22c55e", ttl_ms=2500)
-        else:
-            _set_inbox_status(f"⚠ {res.reason}", "#ef4444", ttl_ms=5000)
+        state["inbox_add_busy"] = True
+        _set_inbox_status("호가창 두 표 읽는 중...", "#eab308")
+
+        def worker():
+            dual = None
+            try:
+                dual = capture_dual_once(save_png_fn=lambda b: maybe_save_capture(b, settings))
+            except Exception as err:
+                print(f"[v3/dual] 라이브 캡처 불가 → 직전 캡처 폴백: {type(err).__name__}: {err}", flush=True)
+
+            def done():
+                state["inbox_add_busy"] = False
+                snap, both, source = _inbox_add_source(dual)
+                if snap is None:
+                    _set_inbox_status("담을 호가창 없음 — 화폐 교환 팝업 열고 Alt+1 (또는 F2/F3 캡처 후 담기)",
+                                      "#eab308", ttl_ms=5000)
+                    return
+                res = inbox_queue.add(snap)
+                if res.ok:
+                    suffix = " · 두 표" if both else (" · 직전 캡처" if source != "dual" else "")
+                    _set_inbox_status(res.message + suffix, "#22c55e", ttl_ms=2500)
+                else:
+                    _set_inbox_status(f"⚠ {res.reason}", "#ef4444", ttl_ms=5000)
+
+            root.after(0, done)
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def on_inbox_clear() -> None:
         """[비우기]: 호가창 큐 초기화."""
