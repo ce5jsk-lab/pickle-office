@@ -804,7 +804,7 @@ function pollCollect(onFinish){
  const tick=async()=>{
   let s;
   try{
-   s=await(await fetch('/api/collect/status')).json();
+   s=await(await fetch('/api/sync-hours/status',{cache:'no-store'})).json();
   }catch(e){
    $('collectMsg').textContent='수집 상태 확인 실패: '+e;
    setTimeout(tick,1500);
@@ -831,7 +831,7 @@ $('collectBtn').onclick=async()=>{
  $('collectBtn').disabled=true;
  let r;
  try{
-  r=await(await fetch('/api/collect',{method:'POST'})).json();
+  r=await(await fetch('/api/sync-hours',{method:'POST',cache:'no-store',body:''})).json();
  }catch(e){
   $('collectBtn').disabled=false;
   $('collectMsg').textContent='수집 요청 실패: '+e;
@@ -920,7 +920,7 @@ loadItems();
 loadRanking();
 (async()=>{
  try{
-  const s=await(await fetch('/api/collect/status')).json();
+  const s=await(await fetch('/api/sync-hours/status',{cache:'no-store'})).json();
   if(s.running){$('collectMsg').textContent=collectMsgText(s);pollCollect(true);}
  }catch(e){}
 })();
@@ -928,6 +928,7 @@ loadRanking();
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
     dictionary = {}
     collect_lock = threading.Lock()
     collect_state_lock = threading.Lock()
@@ -950,8 +951,28 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
         self.end_headers()
+        self.close_connection = True
         self.wfile.write(body)
+
+    def _drain_body(self):
+        """Content-Length만큼 요청 본문을 읽어 버린다.
+
+        본문을 남긴 채 소켓을 닫으면 Windows 루프백에서 TCP RST
+        (WSAECONNRESET)가 생겨 Chrome이 POST를 'Failed to fetch'로 실패시킬 수 있다.
+        """
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            n = 0
+        if n <= 0:
+            return
+        try:
+            self.rfile.read(min(n, 65536))
+        except Exception:  # noqa: BLE001 - 본문 소거 실패가 응답을 막지 않게
+            pass
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
@@ -961,7 +982,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
             self.end_headers()
+            self.close_connection = True
             self.wfile.write(body)
         elif u.path == "/api/items":
             con = connect()
@@ -1012,14 +1036,18 @@ class Handler(BaseHTTPRequestHandler):
             self._json(compute_ranking(
                 days=days, min_vol_d=min_vol, both_up=both_up, sort=sort,
                 limit=limit, pullback=pullback, dictionary=self.dictionary))
-        elif u.path == "/api/collect/status":
+        elif u.path == "/api/sync-hours/status":
             self._json(self._collect_snapshot())
         else:
             self.send_error(404)
 
     def do_POST(self):
-        if urllib.parse.urlparse(self.path).path == "/api/collect":
+        self._drain_body()
+        if urllib.parse.urlparse(self.path).path == "/api/sync-hours":
+            print(f"[collect] {time.strftime('%H:%M:%S')} POST /api/sync-hours 수신",
+                  flush=True)
             if not self.collect_lock.acquire(blocking=False):
+                print("[collect] 이미 수집 중 — busy 응답", flush=True)
                 self._json({"started": False, "busy": True,
                             "state": self._collect_snapshot()})
                 return
@@ -1058,9 +1086,11 @@ class Handler(BaseHTTPRequestHandler):
                         cls.collect_state["running"] = False
                         cls.collect_state["finished_at"] = int(time.time())
                     cls.collect_lock.release()
+                    print(f"[collect] {time.strftime('%H:%M:%S')} 완료", flush=True)
 
             threading.Thread(target=runner, daemon=True,
                              name="price-collect").start()
+            print("[collect] 수집 시작", flush=True)
             self._json({"started": True, "busy": False,
                         "state": self._collect_snapshot()})
         else:
