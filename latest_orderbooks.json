@@ -1,132 +1,72 @@
 {
-  "generated_at": "2026-12-30T21:09:28+09:00",
-  "generated_at_kst": "2026-12-30 21:09 KST",
-  "count": 2,
+  "generated_at": "2026-12-30T22:37:34+09:00",
+  "generated_at_kst": "2026-12-30 22:37 KST",
+  "count": 1,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "시리우스의 우상",
-      "hold_item": "카오스 오브",
-      "pair": "시리우스의 우상 ← 카오스 오브",
-      "captured_at": "2026-12-30T21:09:20+09:00",
-      "captured_at_unix": 1798632560.3721702,
+      "request_item": "신성한 오브",
+      "hold_item": "라키아타의 흐름",
+      "pair": "신성한 오브 ← 라키아타의 흐름",
+      "captured_at": "2026-12-30T22:37:32+09:00",
+      "captured_at_unix": 1798637852.6141517,
       "asks": [
         {
-          "ratio": "1:17.50",
-          "stock": 6
+          "ratio": "33:1",
+          "stock": 192
         },
         {
-          "ratio": "1:18",
-          "stock": 137
+          "ratio": "34:1",
+          "stock": 21
         },
         {
-          "ratio": "1:18.50",
-          "stock": 2
+          "ratio": "35:1",
+          "stock": 26
         },
         {
-          "ratio": "1:19",
-          "stock": 80
+          "ratio": "36:1",
+          "stock": 12
         },
         {
-          "ratio": "1:20",
-          "stock": 11
+          "ratio": "37:1",
+          "stock": 7
         },
         {
-          "ratio": "1:20",
-          "stock": 448,
-          "is_lt": true
-        }
-      ],
-      "bids": [
-        {
-          "ratio": "1:15",
-          "stock": 1185
-        },
-        {
-          "ratio": "1:14",
-          "stock": 448
-        },
-        {
-          "ratio": "1:13",
-          "stock": 429
-        },
-        {
-          "ratio": "1:11",
-          "stock": 11
-        },
-        {
-          "ratio": "1:10",
-          "stock": 30
-        },
-        {
-          "ratio": "1:10",
-          "stock": 41,
+          "ratio": "37:1",
+          "stock": 196,
           "is_gt": true
         }
       ],
-      "market_rates": "1디=339.8엑 · 1디=13카(수동) · 1카=27.47엑",
-      "gold_fees": {
-        "item_name": "시리우스의 우상",
-        "item_fee": 1000,
-        "currency_name": "카오스 오브",
-        "currency_fee": 160
-      }
-    },
-    {
-      "index": 2,
-      "request_item": "시리우스의 우상",
-      "hold_item": "신성한 오브",
-      "pair": "시리우스의 우상 ← 신성한 오브",
-      "captured_at": "2026-12-30T21:09:25+09:00",
-      "captured_at_unix": 1798632565.3098354,
-      "asks": [
+      "bids": [
         {
-          "ratio": "1:1.40",
-          "stock": 10
+          "ratio": "32:1",
+          "stock": 3584
         },
         {
-          "ratio": "1:1.50",
-          "stock": 188
+          "ratio": "31:1",
+          "stock": 155
         },
         {
-          "ratio": "1:1.60",
-          "stock": 320
+          "ratio": "30.50:1",
+          "stock": 61
         },
         {
-          "ratio": "1:1.88",
-          "stock": 24
+          "ratio": "30:1",
+          "stock": 1230
         },
         {
-          "ratio": "1:2",
-          "stock": 1232
+          "ratio": "29:1",
+          "stock": 116
         },
         {
-          "ratio": "1:2",
-          "stock": 36,
+          "ratio": "29:1",
+          "stock": 1741,
           "is_lt": true
         }
       ],
-      "bids": [
-        {
-          "ratio": "1:1.10",
-          "stock": 154
-        },
-        {
-          "ratio": "1:1",
-          "stock": 1598
-        },
-        {
-          "ratio": "1.50:1",
-          "stock": 2
-        },
-        {
-          "ratio": "2:1",
-          "stock": 1
-        }
-      ],
-      "market_rates": "1디=339.8엑 · 1디=13카(수동) · 1카=27.47엑",
+      "market_rates": "1디=340.2엑 · 1디=13.42카 · 1카=27.02엑",
       "gold_fees": {
-        "item_name": "시리우스의 우상",
+        "item_name": "라키아타의 흐름",
         "item_fee": 1000,
         "currency_name": "신성한 오브",
         "currency_fee": 800
