@@ -1,62 +1,143 @@
 {
-  "generated_at": "2026-12-30T19:20:00+09:00",
-  "generated_at_kst": "2026-12-30 19:20 KST",
+  "generated_at": "2026-12-30T20:23:33+09:00",
+  "generated_at_kst": "2026-12-30 20:23 KST",
   "count": 2,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "테스트(샘플) 품목",
-      "hold_item": "신성한 오브",
-      "pair": "테스트(샘플) 품목 ← 신성한 오브",
-      "captured_at": "2026-12-30T19:18:00+09:00",
-      "captured_at_unix": 1798625880.0,
+      "request_item": "신성한 오브",
+      "hold_item": "균열석",
+      "pair": "신성한 오브 ← 균열석",
+      "captured_at": "2026-12-30T20:23:28+09:00",
+      "captured_at_unix": 1798629808.0389428,
       "asks": [
         {
-          "ratio": "1:7.45",
-          "stock": 200
+          "ratio": "1:1.12",
+          "stock": 56
         },
         {
-          "ratio": "1:7.50",
-          "stock": 1136
+          "ratio": "1:1.10",
+          "stock": 33
         },
         {
-          "ratio": "1:7.57",
-          "stock": 21
+          "ratio": "1:1.07",
+          "stock": 15
+        },
+        {
+          "ratio": "1:1.02",
+          "stock": 50
         }
       ],
-      "bids": null,
-      "market_rates": "1디=13.62카 · 1디=12.5엑 · 1카=0.92엑",
+      "bids": [
+        {
+          "ratio": "1:1.20",
+          "stock": null
+        },
+        {
+          "ratio": "1:1.20",
+          "stock": 239
+        },
+        {
+          "ratio": "1:1.25",
+          "stock": 4
+        },
+        {
+          "ratio": "1:1.50",
+          "stock": 258
+        },
+        {
+          "ratio": "1:1.90",
+          "stock": 10
+        },
+        {
+          "ratio": "1:2",
+          "stock": 351
+        },
+        {
+          "ratio": "1:2",
+          "stock": 2,
+          "is_lt": true
+        }
+      ],
+      "market_rates": "1디=348.4엑 · 1디=13카(수동) · 1카=27.35엑",
       "gold_fees": {
-        "item_name": "테스트(샘플) 품목",
-        "item_fee": null,
+        "item_name": "균열석",
+        "item_fee": 1500,
         "currency_name": "신성한 오브",
-        "currency_fee": null
+        "currency_fee": 800
       }
     },
     {
       "index": 2,
-      "request_item": "신성한 오브",
-      "hold_item": "테스트(샘플) 품목2",
-      "pair": "신성한 오브 ← 테스트(샘플) 품목2",
-      "captured_at": "2026-12-30T19:19:00+09:00",
-      "captured_at_unix": 1798625940.0,
-      "asks": null,
-      "bids": [
+      "request_item": "카오스 오브",
+      "hold_item": "균열석",
+      "pair": "카오스 오브 ← 균열석",
+      "captured_at": "2026-12-30T20:23:31+09:00",
+      "captured_at_unix": 1798629811.8637888,
+      "asks": [
         {
-          "ratio": "1:7.40",
-          "stock": 592
+          "ratio": "12.90:1",
+          "stock": 300
         },
         {
-          "ratio": "1:7.35",
-          "stock": 397
+          "ratio": "18:1",
+          "stock": 279
+        },
+        {
+          "ratio": "18.88:1",
+          "stock": 8
+        },
+        {
+          "ratio": "18.40:1",
+          "stock": 70
+        },
+        {
+          "ratio": "18.50:1",
+          "stock": 116
+        },
+        {
+          "ratio": "18.50:1",
+          "stock": 1185,
+          "is_gt": true
         }
       ],
-      "market_rates": "1디=13.62카 · 1디=12.5엑 · 1카=0.92엑",
+      "bids": [
+        {
+          "ratio": "4:4",
+          "stock": null
+        },
+        {
+          "ratio": "12:1",
+          "stock": 120
+        },
+        {
+          "ratio": "11.50:1",
+          "stock": 46
+        },
+        {
+          "ratio": "11.25:1",
+          "stock": 450
+        },
+        {
+          "ratio": "11:1",
+          "stock": 2211
+        },
+        {
+          "ratio": "10:1",
+          "stock": 240
+        },
+        {
+          "ratio": "10:1",
+          "stock": 1558,
+          "is_lt": true
+        }
+      ],
+      "market_rates": "1디=348.4엑 · 1디=13카(수동) · 1카=27.35엑",
       "gold_fees": {
-        "item_name": "테스트(샘플) 품목2",
-        "item_fee": null,
-        "currency_name": "신성한 오브",
-        "currency_fee": null
+        "item_name": "균열석",
+        "item_fee": 1500,
+        "currency_name": "카오스 오브",
+        "currency_fee": 160
       }
     }
   ]
