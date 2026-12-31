@@ -1,75 +1,144 @@
 {
-  "generated_at": "2026-12-31T14:04:10+09:00",
-  "generated_at_kst": "2026-12-31 14:04 KST",
-  "count": 1,
+  "generated_at": "2026-12-31T14:08:40+09:00",
+  "generated_at_kst": "2026-12-31 14:08 KST",
+  "count": 2,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "카오스 오브",
-      "hold_item": "엘드라의 피 약병",
-      "pair": "카오스 오브 ← 엘드라의 피 약병",
-      "captured_at": "2026-12-31T14:04:09+09:00",
-      "captured_at_unix": 1798693449.5342624,
+      "request_item": "경악의 에센스",
+      "hold_item": "카오스 오브",
+      "pair": "경악의 에센스 ← 카오스 오브",
+      "captured_at": "2026-12-31T14:08:33+09:00",
+      "captured_at_unix": 1798693713.5467112,
       "asks": [
         {
-          "ratio": "13:1",
-          "stock": 3
+          "ratio": "1:20",
+          "stock": 59
         },
         {
-          "ratio": "16:1",
-          "stock": 217
+          "ratio": "1:20.50",
+          "stock": 100
         },
         {
-          "ratio": "16.50:1",
-          "stock": 18
+          "ratio": "1:21",
+          "stock": 35
         },
         {
-          "ratio": "17:1",
-          "stock": 103
+          "ratio": "1:21.50",
+          "stock": 4
         },
         {
-          "ratio": "17.09:1",
-          "stock": 11
+          "ratio": "1:22",
+          "stock": 40
         },
         {
-          "ratio": "17.09:1",
-          "stock": 335,
-          "is_gt": true
+          "ratio": "1:22",
+          "stock": 63,
+          "is_lt": true
         }
       ],
       "bids": [
         {
-          "ratio": "12:1",
-          "stock": 972
+          "ratio": "1:18",
+          "stock": 463
         },
         {
-          "ratio": "11.50:1",
-          "stock": 23
+          "ratio": "1:17",
+          "stock": 425
         },
         {
-          "ratio": "11:1",
-          "stock": 176
+          "ratio": "1:16",
+          "stock": 43
         },
         {
-          "ratio": "10.50:1",
-          "stock": 1596
+          "ratio": "1:15",
+          "stock": 930
         },
         {
-          "ratio": "10:1",
-          "stock": 8460
+          "ratio": "1:12",
+          "stock": 130
         },
         {
-          "ratio": "10:1",
-          "stock": 11972,
-          "is_lt": true
+          "ratio": "1:12",
+          "stock": 35,
+          "is_gt": true
         }
       ],
       "market_rates": "1디=315.1엑 · 1디=16.39카 · 1카=20.8엑",
       "gold_fees": {
-        "item_name": "엘드라의 피 약병",
-        "item_fee": 1500,
+        "item_name": "경악의 에센스",
+        "item_fee": 1000,
         "currency_name": "카오스 오브",
         "currency_fee": 160
+      }
+    },
+    {
+      "index": 2,
+      "request_item": "경악의 에센스",
+      "hold_item": "신성한 오브",
+      "pair": "경악의 에센스 ← 신성한 오브",
+      "captured_at": "2026-12-31T14:08:38+09:00",
+      "captured_at_unix": 1798693718.6102314,
+      "asks": [
+        {
+          "ratio": "1:1.50",
+          "stock": 368
+        },
+        {
+          "ratio": "1:1.60",
+          "stock": 160
+        },
+        {
+          "ratio": "1:1.62",
+          "stock": 8
+        },
+        {
+          "ratio": "1:1.67",
+          "stock": 36
+        },
+        {
+          "ratio": "1:1.92",
+          "stock": 37
+        },
+        {
+          "ratio": "1:1.92",
+          "stock": 417,
+          "is_lt": true
+        }
+      ],
+      "bids": [
+        {
+          "ratio": "1:1.40",
+          "stock": 7
+        },
+        {
+          "ratio": "1:1.20",
+          "stock": 12
+        },
+        {
+          "ratio": "1:1.18",
+          "stock": 13
+        },
+        {
+          "ratio": "1:1.10",
+          "stock": 11
+        },
+        {
+          "ratio": "1:1",
+          "stock": 3937
+        },
+        {
+          "ratio": "1:1",
+          "stock": 212,
+          "is_gt": true
+        }
+      ],
+      "market_rates": "1디=315.1엑 · 1디=16.39카 · 1카=20.8엑",
+      "gold_fees": {
+        "item_name": "경악의 에센스",
+        "item_fee": 1000,
+        "currency_name": "신성한 오브",
+        "currency_fee": 800
       }
     }
   ]
