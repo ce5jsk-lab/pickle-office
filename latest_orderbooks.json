@@ -1,19 +1,23 @@
 {
-  "generated_at": "2026-12-31T14:08:40+09:00",
-  "generated_at_kst": "2026-12-31 14:08 KST",
-  "count": 2,
+  "generated_at": "2026-12-31T14:12:22+09:00",
+  "generated_at_kst": "2026-12-31 14:12 KST",
+  "count": 1,
   "orderbooks": [
     {
       "index": 1,
       "request_item": "경악의 에센스",
       "hold_item": "카오스 오브",
       "pair": "경악의 에센스 ← 카오스 오브",
-      "captured_at": "2026-12-31T14:08:33+09:00",
-      "captured_at_unix": 1798693713.5467112,
+      "captured_at": "2026-12-31T14:12:21+09:00",
+      "captured_at_unix": 1798693941.870761,
       "asks": [
         {
+          "ratio": "1:19",
+          "stock": 19
+        },
+        {
           "ratio": "1:20",
-          "stock": 59
+          "stock": 26
         },
         {
           "ratio": "1:20.50",
@@ -28,27 +32,19 @@
           "stock": 4
         },
         {
-          "ratio": "1:22",
-          "stock": 40
-        },
-        {
-          "ratio": "1:22",
-          "stock": 63,
+          "ratio": "1:21.50",
+          "stock": 103,
           "is_lt": true
         }
       ],
       "bids": [
         {
-          "ratio": "1:18",
-          "stock": 463
-        },
-        {
           "ratio": "1:17",
-          "stock": 425
+          "stock": 408
         },
         {
           "ratio": "1:16",
-          "stock": 43
+          "stock": 48
         },
         {
           "ratio": "1:15",
@@ -56,11 +52,15 @@
         },
         {
           "ratio": "1:12",
-          "stock": 130
+          "stock": 180
         },
         {
-          "ratio": "1:12",
-          "stock": 35,
+          "ratio": "1:6.67",
+          "stock": 20
+        },
+        {
+          "ratio": "1:6.67",
+          "stock": 15,
           "is_gt": true
         }
       ],
@@ -70,75 +70,6 @@
         "item_fee": 1000,
         "currency_name": "카오스 오브",
         "currency_fee": 160
-      }
-    },
-    {
-      "index": 2,
-      "request_item": "경악의 에센스",
-      "hold_item": "신성한 오브",
-      "pair": "경악의 에센스 ← 신성한 오브",
-      "captured_at": "2026-12-31T14:08:38+09:00",
-      "captured_at_unix": 1798693718.6102314,
-      "asks": [
-        {
-          "ratio": "1:1.50",
-          "stock": 368
-        },
-        {
-          "ratio": "1:1.60",
-          "stock": 160
-        },
-        {
-          "ratio": "1:1.62",
-          "stock": 8
-        },
-        {
-          "ratio": "1:1.67",
-          "stock": 36
-        },
-        {
-          "ratio": "1:1.92",
-          "stock": 37
-        },
-        {
-          "ratio": "1:1.92",
-          "stock": 417,
-          "is_lt": true
-        }
-      ],
-      "bids": [
-        {
-          "ratio": "1:1.40",
-          "stock": 7
-        },
-        {
-          "ratio": "1:1.20",
-          "stock": 12
-        },
-        {
-          "ratio": "1:1.18",
-          "stock": 13
-        },
-        {
-          "ratio": "1:1.10",
-          "stock": 11
-        },
-        {
-          "ratio": "1:1",
-          "stock": 3937
-        },
-        {
-          "ratio": "1:1",
-          "stock": 212,
-          "is_gt": true
-        }
-      ],
-      "market_rates": "1디=315.1엑 · 1디=16.39카 · 1카=20.8엑",
-      "gold_fees": {
-        "item_name": "경악의 에센스",
-        "item_fee": 1000,
-        "currency_name": "신성한 오브",
-        "currency_fee": 800
       }
     }
   ]
