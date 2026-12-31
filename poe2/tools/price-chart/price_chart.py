@@ -37,6 +37,8 @@ DICTS = HERE.parent.parent / "dicts"  # poe2/dicts
 DIVINE = "Metadata/Items/Currency/CurrencyModValues"
 CHAOS = "Metadata/Items/Currency/CurrencyRerollRare"
 CUR_NAME = {DIVINE: "DIV", CHAOS: "CH"}
+CAT_OTHER = "기타"
+_CAT_CACHE = None
 
 
 # ---------------------------------------------------------------- 사전
@@ -69,6 +71,36 @@ def load_dictionary():
         except (ValueError, OSError):
             pass
     return items
+
+
+def load_categories():
+    """poe2db 화폐 거래소 15개 카테고리 분류(exchange_categories.json) → (order, by_id).
+
+    order: 인게임 거래소 탭 순서의 카테고리 이름 목록
+    by_id: {short_id: 카테고리 이름}. 파일이 없으면 ([], {}) — 모든 품목이 '기타'가 된다.
+    """
+    global _CAT_CACHE
+    if _CAT_CACHE is None:
+        order, by_id = [], {}
+        path = DICTS / "exchange_categories.json"
+        if path.exists():
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                raw = data.get("by_id") if isinstance(data, dict) else None
+                if isinstance(raw, dict):
+                    by_id = {str(k): str(v) for k, v in raw.items() if str(v).strip()}
+                meta = data.get("meta") if isinstance(data, dict) else None
+                if isinstance(meta, dict):
+                    order = [str(x) for x in (meta.get("order") or []) if str(x).strip()]
+            except (ValueError, OSError, AttributeError, TypeError):
+                order, by_id = [], {}
+        _CAT_CACHE = (order, by_id)
+    return _CAT_CACHE
+
+
+def category_of(short):
+    """short_id → 거래소 카테고리 이름. 분류 파일에 없으면 '기타'."""
+    return load_categories()[1].get(short, CAT_OTHER)
 
 
 # ---------------------------------------------------------------- DB
@@ -288,7 +320,8 @@ def _pullback_pct(last, peak):
 
 
 def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
-                    pullback=0, pb_base="div", db_path=None, dictionary=None):
+                    pullback=0, pb_base="div", db_path=None, dictionary=None,
+                    cat=None, categories=None):
     """로컬 SQLite만 읽어 기간별 '우상향 랭킹'을 계산한다 (네트워크 호출 없음).
 
     - 기준 시각 end_ts = MAX(ts) (DB가 조금 오래돼 있어도 최근 구간 기준으로 동작)
@@ -304,6 +337,8 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
     - pb_base="div"(기본) 또는 "ch": 어느 통화 기준 pb72 를 pb72 필드·pullback 필터·
       sort="pb72" 정렬에 쓸지 고른다. 행에는 pb72Div·pb72Ch 를 둘 다 담고
       pb72 는 선택한 기준 값을 가리킨다.
+    - cat: 거래소 카테고리 이름(예: "에센스"). 비우면 전체. categories 로 {short_id: 카테고리}
+      맵을 주입할 수 있고, 없으면 poe2/dicts/exchange_categories.json 을 읽는다.
     """
     t0 = time.perf_counter()
     try:
@@ -319,6 +354,10 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
     both_up = 0 if str(both_up).strip().lower() in ("0", "false", "") else 1
     pullback = 0 if str(pullback).strip().lower() in ("0", "false", "") else 1
     pb_base = "ch" if str(pb_base).strip().lower() == "ch" else "div"
+    # 거래소 카테고리 필터: 빈 값/전체면 필터 없음(기존과 동일), 모르는 이름이면 결과 0개
+    cat = str(cat or "").strip()
+    if cat in ("전체", "all", "ALL", "*"):
+        cat = ""
     if sort not in RANK_SORTS:
         sort = "score"
     try:
@@ -333,6 +372,7 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
         out_meta = {
             "days": days, "minVolD": min_vol_d, "bothUp": bool(both_up),
             "pullback": bool(pullback), "pbBase": pb_base.upper(),
+            "cat": cat,
             "sort": sort, "limit": limit,
             "windowStart": None, "windowEnd": None,
             "totalCandidates": 0, "matched": 0, "minPts": 0,
@@ -457,9 +497,14 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
         con.close()
 
     dic = dictionary if dictionary is not None else _default_dictionary()
+    cat_map = None
+    if cat:
+        cat_map = categories if categories is not None else load_categories()[1]
     rows = []
     total_candidates = 0
     for item, g in groups.items():
+        if cat and cat_map.get(short_id(item), CAT_OTHER) != cat:
+            continue
         d = g.get("DIV")
         if not d or d["n"] < min_pts or d["chg"] is None:
             continue
@@ -591,11 +636,25 @@ button{cursor:pointer} button.on{background:#2d4a7a}
 #rankTable .rk-empty{color:#889;text-align:center;padding:20px}
 #rankNote{color:#889;font-size:12px;line-height:1.55;margin-top:8px}
 #rkMeta{color:#889;font-size:12px}
+#catRow{margin-top:6px;align-items:flex-start}
+#catTabs{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+#catTabs button{padding:4px 11px;border-radius:14px;font-size:13px;border:1px solid #3a3f4a;background:#1a1d24;color:#cbd5e1}
+#catTabs button:hover{background:#24304a;color:#fff}
+#catTabs button.on{background:#2d4a7a;border-color:#5c8ae0;color:#fff;font-weight:700}
+#catTabs button .cnt{font-size:11px;color:#8fa3c4;margin-left:5px;font-weight:400}
+#catTabs button.on .cnt{color:#dbe7ff}
+#catTabs button.zero{opacity:.45}
+#catItems{max-width:320px}
 </style></head><body>
 <h2>PoE2 화폐 교환소 시간별 시세 (Conquerors of Wraeclast)</h2>
+<div class="row" id="catRow">
+ <span class="rlab">카테고리</span>
+ <div id="catTabs" role="tablist" aria-label="거래소 카테고리"></div>
+</div>
 <div class="row" style="position:relative">
  <input id="search" placeholder="아이템 한글/영문 부분 검색" autocomplete="off">
  <div id="results" style="display:none;top:38px"></div>
+ <select id="catItems" title="선택한 카테고리의 품목 목록"><option value="">품목 선택…</option></select>
  <span id="picked"></span>
  <button id="fav">☆ 즐겨찾기</button><span id="favs"></span>
 </div>
@@ -651,11 +710,43 @@ button{cursor:pointer} button.on{background:#2d4a7a}
 </div>
 <script>
 let ITEMS=[], picked=[], series={}, rateSeries=[];
+let CATS=[], catSel='';
 const $=id=>document.getElementById(id);
 const fmt=(v,d=4)=>v==null?'—':(+v).toLocaleString('ko-KR',{maximumFractionDigits:d});
 const kst=ts=>new Date(ts*1000).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false});
-async function loadItems(){ITEMS=await(await fetch('/api/items')).json();renderFavs();}
+async function loadItems(){ITEMS=await(await fetch('/api/items')).json();renderFavs();renderCatTabs();populateCatItems();}
 function nameOf(id){const it=ITEMS.find(x=>x.id===id);return it?it.ko+' ('+it.en+')':id.split('/').pop();}
+async function loadCats(){
+ try{const d=await(await fetch('/api/categories')).json();CATS=(d&&Array.isArray(d.order))?d.order:[];}
+ catch(e){CATS=[];}
+ renderCatTabs();
+}
+function catCount(c){let n=0;for(const x of ITEMS)if(x.cat===c)n++;return n;}
+function renderCatTabs(){
+ const box=$('catTabs'); if(!box)return;
+ let html=`<button data-cat="" class="${catSel===''?'on':''}">전체<span class="cnt">${ITEMS.length}</span></button>`;
+ CATS.forEach(c=>{const n=catCount(c);
+  html+=`<button data-cat="${esc(c)}" class="${catSel===c?'on':''}${(!n&&catSel!==c)?' zero':''}">${esc(c)}<span class="cnt">${n}</span></button>`;});
+ const other=catCount('기타');
+ if(other)html+=`<button data-cat="기타" class="${catSel==='기타'?'on':''}">기타<span class="cnt">${other}</span></button>`;
+ box.innerHTML=html;
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>setCat(b.dataset.cat));
+}
+function catPool(){return catSel?ITEMS.filter(x=>x.cat===catSel):ITEMS;}
+function populateCatItems(){
+ const sel=$('catItems'); if(!sel)return;
+ const cur=picked[0]||'';
+ const list=catPool().slice().sort((a,b)=>String(a.ko).localeCompare(String(b.ko),'ko'));
+ sel.innerHTML=`<option value="">품목 선택… (${list.length})</option>`+
+  list.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.ko)} (${esc(x.en)})</option>`).join('');
+}
+function setCat(c){
+ catSel=c||'';
+ renderCatTabs(); populateCatItems(); closeHits(); $('results').innerHTML='';
+ if($('search').value.trim())searchNow();
+ rk.cat=catSel;
+ loadRanking();
+}
 let currentHits=[], activeIdx=-1;
 function setActive(i,scroll=true){
  const rows=$('results').querySelectorAll('div'); if(!rows.length)return;
@@ -670,11 +761,12 @@ function chooseHit(i,add){
  closeHits();
  pick(it.id,!!add);
 }
-$('search').oninput=e=>{
- const q=e.target.value.trim().toLowerCase(), box=$('results');
+$('search').oninput=searchNow;
+function searchNow(){
+ const q=$('search').value.trim().toLowerCase(), box=$('results');
  currentHits=[]; activeIdx=-1;
  if(!q){box.innerHTML='';box.style.display='none';return;}
- currentHits=ITEMS.filter(x=>x.ko.toLowerCase().includes(q)||x.en.toLowerCase().includes(q)||x.id.toLowerCase().includes(q)).slice(0,30);
+ currentHits=catPool().filter(x=>x.ko.toLowerCase().includes(q)||x.en.toLowerCase().includes(q)||x.id.toLowerCase().includes(q)).slice(0,30);
  box.innerHTML=currentHits.map((x,i)=>`<div data-id="${x.id}" data-i="${i}">${x.ko} · ${x.en}${x.fee!=null?' · 골드 '+x.fee.toLocaleString():''}</div>`).join('');
  box.style.display=currentHits.length?'block':'none';
  box.querySelectorAll('div').forEach((d,i)=>{
@@ -682,6 +774,12 @@ $('search').oninput=e=>{
   d.onclick=ev=>chooseHit(i,ev.altKey);
  });
  if(currentHits.length)setActive(0,false);
+}
+$('catItems').onchange=e=>{
+ const id=e.target.value; if(!id)return;
+ const it=ITEMS.find(x=>x.id===id);
+ if(it)$('search').value=it.ko;
+ closeHits(); return pick(id,false);
 };
 $('search').onkeydown=e=>{
  if(e.isComposing||e.keyCode===229)return;
@@ -699,6 +797,7 @@ async function pick(id,add){
  if(add){if(!picked.includes(id)&&picked.length<3)picked.push(id);}
  else picked=[id];
  $('picked').textContent=picked.map(nameOf).join('  vs  ');
+ populateCatItems();
  await loadSeries();
 }
 let range={from:0,to:9999999999};
@@ -894,7 +993,7 @@ $('collectBtn').onclick=async()=>{
  if(r.state&&r.state.running)$('collectMsg').textContent=collectMsgText(r.state);
  pollCollect(true);
 };
-let rk={days:7,minVol:10,bothUp:1,sort:'score',pullback:0,pbBase:'div'}, rankData=null;
+let rk={days:7,minVol:10,bothUp:1,sort:'score',pullback:0,pbBase:'div',cat:''}, rankData=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtP=v=>{if(v==null)return '—';const a=Math.abs(v);
  if(a>=100)return (+v).toLocaleString('ko-KR',{maximumFractionDigits:2});
@@ -905,6 +1004,7 @@ async function loadRanking(){
  const tb=$('rankTable').querySelector('tbody');
  $('rkMeta').textContent='불러오는 중…';
  const q=new URLSearchParams({days:rk.days,min_vol_d:rk.minVol,both_up:rk.bothUp,pullback:rk.pullback,pb_base:rk.pbBase,sort:rk.sort,limit:30});
+ if(rk.cat)q.set('cat',rk.cat);
  try{
   const d=await(await fetch('/api/ranking?'+q.toString())).json();
   rankData=d; renderRanking(d);
@@ -920,7 +1020,7 @@ function renderRanking(d){
  $('pbTh').title=`최근 72시간 ${bb} 고점 대비 현재가 위치 (클릭 시 깊게 눌린 순)`;
  $('pbNote').textContent=bb;
  const fmtT=ts=>ts==null?'—':kst(ts).slice(0,16);
- $('rkMeta').textContent=`조건 충족 ${d.matched}개 / 최소관측 통과 ${d.totalCandidates}개 (최소 ${d.minPts}관측)${d.pullback?` · 눌림목 -7~-35%만 (${bb})`:''} · 72h 기준 ${bb} · ${fmtT(d.windowStart)} ~ ${fmtT(d.windowEnd)} · ${d.elapsedMs}ms`;
+ $('rkMeta').textContent=`${d.cat?`카테고리 ${d.cat} · `:''}조건 충족 ${d.matched}개 / 최소관측 통과 ${d.totalCandidates}개 (최소 ${d.minPts}관측)${d.pullback?` · 눌림목 -7~-35%만 (${bb})`:''} · 72h 기준 ${bb} · ${fmtT(d.windowStart)} ~ ${fmtT(d.windowEnd)} · ${d.elapsedMs}ms`;
  const tb=$('rankTable').querySelector('tbody');
  if(!d.items||!d.items.length){
   tb.innerHTML=`<tr><td colspan="12" class="rk-empty">조건에 맞는 후보가 없습니다. — 거래량 기준을 낮추거나 'DIV·CH 동반 상승만'·'눌림목만' 체크를 풀어 보세요.</td></tr>`;
@@ -981,6 +1081,7 @@ $('fav').onclick=()=>{if(!picked.length)return;let f=favs();
  f=f.includes(picked[0])?f.filter(x=>x!==picked[0]):[...f,picked[0]];
  localStorage.setItem('poe2favs',JSON.stringify(f));renderFavs();};
 renderLegend();
+loadCats();
 loadItems();
 loadRanking();
 (async()=>{
@@ -995,6 +1096,7 @@ loadRanking();
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     dictionary = {}
+    categories = None  # None이면 poe2/dicts/exchange_categories.json을 읽는다(테스트에서는 dict로 바꿔 꽂을 수 있음)
     collect_lock = threading.Lock()
     collect_state_lock = threading.Lock()
     collect_state = {
@@ -1057,12 +1159,23 @@ class Handler(BaseHTTPRequestHandler):
             ids = [r[0] for r in con.execute(
                 "SELECT DISTINCT item FROM prices ORDER BY item")]
             con.close()
+            cmap = self.categories if isinstance(self.categories, dict) else load_categories()[1]
             out = []
             for full in ids:
                 e = self.dictionary.get(short_id(full), {})
                 out.append({"id": full, "en": e.get("en", short_id(full)),
-                            "ko": e.get("ko", short_id(full)), "fee": e.get("fee")})
+                            "ko": e.get("ko", short_id(full)), "fee": e.get("fee"),
+                            "cat": cmap.get(short_id(full), CAT_OTHER)})
             self._json(out)
+        elif u.path == "/api/categories":
+            cmap = self.categories if isinstance(self.categories, dict) else load_categories()[1]
+            order = load_categories()[0]
+            if not order:
+                order = sorted(set(cmap.values()))
+            counts = {c: 0 for c in order}
+            for v in cmap.values():
+                counts[v] = counts.get(v, 0) + 1
+            self._json({"order": order, "counts": counts, "total": len(cmap)})
         elif u.path == "/api/series":
             item = q.get("item", [""])[0]
             frm = int(q.get("from", ["0"])[0] or 0)
@@ -1097,12 +1210,13 @@ class Handler(BaseHTTPRequestHandler):
             pullback = 0 if q.get("pullback", ["0"])[0].strip().lower() in (
                 "0", "false", "") else 1
             pb_base = "ch" if q.get("pb_base", ["div"])[0].strip().lower() == "ch" else "div"
+            cat = q.get("cat", [""])[0].strip()
             sort = q.get("sort", ["score"])[0]
             limit = max(1, min(100, _qi("limit", 30)))
             self._json(compute_ranking(
                 days=days, min_vol_d=min_vol, both_up=both_up, sort=sort,
                 limit=limit, pullback=pullback, pb_base=pb_base,
-                dictionary=self.dictionary))
+                dictionary=self.dictionary, cat=cat, categories=self.categories))
         elif u.path == "/api/sync-hours/status":
             self._json(self._collect_snapshot())
         else:

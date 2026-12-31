@@ -61,6 +61,16 @@ fee_out = gold_by_id.get("CurrencyModValues")   # 신성한 오브 800
 - pending JSON 최상위 `gold_fees` 블록에 출처·`fetched_at`·계산식·`unknown_in_output`(출력 중 미확인 수)을 남긴다.
 - `gold_fees.json`이 없거나 해당 품목이 없으면 숫자를 지어내지 않고 `null` / `골드 미확인`으로 표시한다.
 
+## `exchange_categories.json` — 화폐 거래소 15개 카테고리 분류 (차트 탭용)
+
+- **경로**: `poe2/dicts/exchange_categories.json`
+- **출처**: poe2db.tw `Currency_Exchange` 본문의 h5 카테고리 15개(인게임 거래소 탭 순서) · 2027-01-01 재확인(페이지 내용 2026-12-30 스냅샷과 100% 동일)
+- **수록 수**: `by_id` 728종 전부 카테고리 1개씩 — 미분류 0
+- `meta.order` = `화폐 · 에센스 · 환영 · 균열 · 심연 · 앗지리의 사원 · 조각 · 룬 · 의식 · 영혼 핵 · 우상 · 미가공 젬 · 탐험 · 젬 · 정복자`
+- `by_id` 키는 `gold_fees.json`과 같은 내부 ID(경로 마지막 조각). 카테고리별 종목 수는 `meta.counts`.
+- 분류 근거: 페이지 h5 아래 각 품목의 한글명·수수료를 728종 전수 추출 → `gold_fees.json`의 ID↔영문명과 대조(영문명 중복 0, 한글명은 `name-dictionary-currency.md` 702종과 100% 일치).
+- 이 파일에 없는 ID는 `price_chart.py`가 `기타`로 묶는다(임의 추정 없음).
+
 ## 다른 사전 파일
 
 - `name-dictionary-currency.md` — 화폐·징조·룬·에센스 등 702종 영문/한글/내부 ID 사전
