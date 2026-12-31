@@ -1,75 +1,75 @@
 {
-  "generated_at": "2026-12-31T23:55:28+09:00",
+  "generated_at": "2026-12-31T23:55:41+09:00",
   "generated_at_kst": "2026-12-31 23:55 KST",
   "count": 2,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "고대 위력적인 액체 경멸",
-      "hold_item": "신성한 오브",
-      "pair": "고대 위력적인 액체 경멸 ← 신성한 오브",
-      "captured_at": "2026-12-31T23:55:26+09:00",
-      "captured_at_unix": 1798728926.8552759,
+      "request_item": "발작의 에센스",
+      "hold_item": "카오스 오브",
+      "pair": "발작의 에센스 ← 카오스 오브",
+      "captured_at": "2026-12-31T23:55:37+09:00",
+      "captured_at_unix": 1798728937.993079,
       "asks": [
         {
-          "ratio": "1:2.75",
-          "stock": 16
+          "ratio": "1:11.50",
+          "stock": 76
         },
         {
-          "ratio": "1:2.83",
-          "stock": 90
+          "ratio": "1:12",
+          "stock": 160
         },
         {
-          "ratio": "1:3",
-          "stock": 200
+          "ratio": "1:12.67",
+          "stock": 30
         },
         {
-          "ratio": "1:3.25",
-          "stock": 8
+          "ratio": "1:13",
+          "stock": 624
         },
         {
-          "ratio": "1:3.33",
-          "stock": 3
+          "ratio": "1:13.80",
+          "stock": 5
         },
         {
-          "ratio": "1:3.33",
-          "stock": 74,
+          "ratio": "1:13.80",
+          "stock": 280,
           "is_lt": true
         }
       ],
       "bids": [
         {
-          "ratio": "1:2.67",
-          "stock": 8
+          "ratio": "1:10.10",
+          "stock": 202
         },
         {
-          "ratio": "1:2.60",
-          "stock": 195
+          "ratio": "1:10",
+          "stock": 1800
         },
         {
-          "ratio": "1:2.50",
-          "stock": 410
+          "ratio": "1:9.50",
+          "stock": 228
         },
         {
-          "ratio": "1:2.40",
-          "stock": 24
+          "ratio": "1:9",
+          "stock": 54
         },
         {
-          "ratio": "1:2.25",
-          "stock": 18
+          "ratio": "1:8",
+          "stock": 416
         },
         {
-          "ratio": "1:2.25",
-          "stock": 1984,
+          "ratio": "1:8",
+          "stock": 723,
           "is_gt": true
         }
       ],
       "market_rates": "1디=329.5엑 · 1디=18.66카 · 1카=19.78엑",
       "gold_fees": {
-        "item_name": "고대 위력적인 액체 경멸",
-        "item_fee": 1500,
-        "currency_name": "신성한 오브",
-        "currency_fee": 800
+        "item_name": "발작의 에센스",
+        "item_fee": 1000,
+        "currency_name": "카오스 오브",
+        "currency_fee": 160
       }
     },
     {
@@ -77,8 +77,8 @@
       "request_item": "고대 위력적인 액체 경멸",
       "hold_item": "카오스 오브",
       "pair": "고대 위력적인 액체 경멸 ← 카오스 오브",
-      "captured_at": "2026-12-31T23:55:18+09:00",
-      "captured_at_unix": 1798728918.3087373,
+      "captured_at": "2026-12-31T23:55:40+09:00",
+      "captured_at_unix": 1798728940.5532613,
       "asks": [
         {
           "ratio": "1:43",
