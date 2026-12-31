@@ -1,144 +1,144 @@
 {
-  "generated_at": "2026-12-31T14:40:35+09:00",
-  "generated_at_kst": "2026-12-31 14:40 KST",
+  "generated_at": "2026-12-31T14:44:46+09:00",
+  "generated_at_kst": "2026-12-31 14:44 KST",
   "count": 2,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "보라나의 공성",
-      "hold_item": "신성한 오브",
-      "pair": "보라나의 공성 ← 신성한 오브",
-      "captured_at": "2026-12-31T14:40:24+09:00",
-      "captured_at_unix": 1798695624.0462625,
+      "request_item": "카오스 오브",
+      "hold_item": "보라나의 공성",
+      "pair": "카오스 오브 ← 보라나의 공성",
+      "captured_at": "2026-12-31T14:44:37+09:00",
+      "captured_at_unix": 1798695877.1015012,
       "asks": [
         {
-          "ratio": "1:32",
-          "stock": 1311
+          "ratio": "500:1",
+          "stock": 1
         },
         {
-          "ratio": "1:33",
-          "stock": 612
+          "ratio": "508:1",
+          "stock": 1
         },
         {
-          "ratio": "1:33.50",
-          "stock": 8
+          "ratio": "509:1",
+          "stock": 1
         },
         {
-          "ratio": "1:33.60",
-          "stock": 5
+          "ratio": "510:1",
+          "stock": 1
         },
         {
-          "ratio": "1:33.67",
+          "ratio": "515:1",
           "stock": 3
         },
         {
-          "ratio": "1:33.67",
-          "stock": 509,
-          "is_lt": true
+          "ratio": "515:1",
+          "stock": 15,
+          "is_gt": true
         }
       ],
       "bids": [
         {
-          "ratio": "1:31",
-          "stock": 10044
+          "ratio": "300:1",
+          "stock": 900
         },
         {
-          "ratio": "1:30",
-          "stock": 16680
+          "ratio": "290:1",
+          "stock": 290
         },
         {
-          "ratio": "1:29",
-          "stock": 232
+          "ratio": "250:1",
+          "stock": 250
         },
         {
-          "ratio": "1:28",
-          "stock": 308
+          "ratio": "150:1",
+          "stock": 150
         },
         {
-          "ratio": "1:27",
-          "stock": 108
+          "ratio": "70:1",
+          "stock": 70
         },
         {
-          "ratio": "1:27",
-          "stock": 1282,
-          "is_gt": true
+          "ratio": "70:1",
+          "stock": 850,
+          "is_lt": true
         }
       ],
       "market_rates": "1디=315.1엑 · 1디=16.39카 · 1카=20.8엑",
       "gold_fees": {
         "item_name": "보라나의 공성",
         "item_fee": 1000,
-        "currency_name": "신성한 오브",
-        "currency_fee": 800
+        "currency_name": "카오스 오브",
+        "currency_fee": 160
       }
     },
     {
       "index": 2,
-      "request_item": "라키아타의 흐름",
-      "hold_item": "신성한 오브",
-      "pair": "라키아타의 흐름 ← 신성한 오브",
-      "captured_at": "2026-12-31T14:40:34+09:00",
-      "captured_at_unix": 1798695634.0673873,
+      "request_item": "카오스 오브",
+      "hold_item": "라키아타의 흐름",
+      "pair": "카오스 오브 ← 라키아타의 흐름",
+      "captured_at": "2026-12-31T14:44:45+09:00",
+      "captured_at_unix": 1798695885.2447252,
       "asks": [
         {
-          "ratio": "1:28",
+          "ratio": "459:1",
           "stock": 1
         },
         {
-          "ratio": "1:28.50",
+          "ratio": "460:1",
+          "stock": 1
+        },
+        {
+          "ratio": "465:1",
+          "stock": 1
+        },
+        {
+          "ratio": "471:1",
           "stock": 2
         },
         {
-          "ratio": "1:29",
-          "stock": 375
+          "ratio": "472:1",
+          "stock": 1
         },
         {
-          "ratio": "1:30",
-          "stock": 65
-        },
-        {
-          "ratio": "1:31",
-          "stock": 13
-        },
-        {
-          "ratio": "1:31",
-          "stock": 305,
-          "is_lt": true
+          "ratio": "472:1",
+          "stock": 14,
+          "is_gt": true
         }
       ],
       "bids": [
         {
-          "ratio": "1:27",
-          "stock": 9801
+          "ratio": "429:1",
+          "stock": 429
         },
         {
-          "ratio": "1:26",
-          "stock": 52
+          "ratio": "422:1",
+          "stock": 422
         },
         {
-          "ratio": "1:25",
-          "stock": 675
+          "ratio": "417:1",
+          "stock": 417
         },
         {
-          "ratio": "1:24",
-          "stock": 72
+          "ratio": "380:1",
+          "stock": 380
         },
         {
-          "ratio": "1:23",
-          "stock": 69
+          "ratio": "138:1",
+          "stock": 138
         },
         {
-          "ratio": "1:23",
-          "stock": 1006,
-          "is_gt": true
+          "ratio": "138:1",
+          "stock": 685,
+          "is_lt": true
         }
       ],
       "market_rates": "1디=315.1엑 · 1디=16.39카 · 1카=20.8엑",
       "gold_fees": {
         "item_name": "라키아타의 흐름",
         "item_fee": 1000,
-        "currency_name": "신성한 오브",
-        "currency_fee": 800
+        "currency_name": "카오스 오브",
+        "currency_fee": 160
       }
     }
   ]
