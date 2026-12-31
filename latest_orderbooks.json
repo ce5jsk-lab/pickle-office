@@ -1,75 +1,70 @@
 {
-  "generated_at": "2026-12-31T14:15:54+09:00",
-  "generated_at_kst": "2026-12-31 14:15 KST",
+  "generated_at": "2026-12-31T14:27:21+09:00",
+  "generated_at_kst": "2026-12-31 14:27 KST",
   "count": 1,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "엘드라의 피 약병",
-      "hold_item": "카오스 오브",
-      "pair": "엘드라의 피 약병 ← 카오스 오브",
-      "captured_at": "2026-12-31T14:15:53+09:00",
-      "captured_at_unix": 1798694153.4090736,
+      "request_item": "신성한 오브",
+      "hold_item": "바알 대장장이의 주입기",
+      "pair": "신성한 오브 ← 바알 대장장이의 주입기",
+      "captured_at": "2026-12-31T14:27:20+09:00",
+      "captured_at_unix": 1798694840.0502763,
       "asks": [
         {
-          "ratio": "1:13",
-          "stock": 1
+          "ratio": "1.17:1",
+          "stock": 12
         },
         {
-          "ratio": "1:15.85",
-          "stock": 13
+          "ratio": "1.20:1",
+          "stock": 765
         },
         {
-          "ratio": "1:16",
-          "stock": 171
+          "ratio": "1.21:1",
+          "stock": 34
         },
         {
-          "ratio": "1:16.50",
-          "stock": 18
-        },
-        {
-          "ratio": "1:17",
-          "stock": 103
-        },
-        {
-          "ratio": "1:17",
-          "stock": 346,
-          "is_lt": true
+          "ratio": "1.21:1",
+          "stock": 28
         }
       ],
       "bids": [
         {
-          "ratio": "1:12",
-          "stock": 1224
+          "ratio": "1.05:1",
+          "stock": null
         },
         {
-          "ratio": "1:11.50",
-          "stock": 23
+          "ratio": "1.05:1",
+          "stock": 240
         },
         {
-          "ratio": "1:11",
-          "stock": 176
+          "ratio": "1.02:1",
+          "stock": 48
         },
         {
-          "ratio": "1:10.50",
-          "stock": 1596
+          "ratio": "1.01:1",
+          "stock": 202
         },
         {
-          "ratio": "1:10",
-          "stock": 8460
+          "ratio": "1:1",
+          "stock": 3272
         },
         {
-          "ratio": "1:10",
-          "stock": 11972,
-          "is_gt": true
+          "ratio": "1:1.10",
+          "stock": 280
+        },
+        {
+          "ratio": "1:1.10",
+          "stock": 428,
+          "is_lt": true
         }
       ],
       "market_rates": "1디=315.1엑 · 1디=16.39카 · 1카=20.8엑",
       "gold_fees": {
-        "item_name": "엘드라의 피 약병",
-        "item_fee": 1500,
-        "currency_name": "카오스 오브",
-        "currency_fee": 160
+        "item_name": "바알 대장장이의 주입기",
+        "item_fee": 250,
+        "currency_name": "신성한 오브",
+        "currency_fee": 800
       }
     }
   ]
