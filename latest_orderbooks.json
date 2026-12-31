@@ -1,73 +1,142 @@
 {
-  "generated_at": "2026-12-31T14:27:45+09:00",
-  "generated_at_kst": "2026-12-31 14:27 KST",
-  "count": 1,
+  "generated_at": "2026-12-31T14:40:35+09:00",
+  "generated_at_kst": "2026-12-31 14:40 KST",
+  "count": 2,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "신성한 오브",
-      "hold_item": "엘드라의 피 약병",
-      "pair": "신성한 오브 ← 엘드라의 피 약병",
-      "captured_at": "2026-12-31T14:27:44+09:00",
-      "captured_at_unix": 1798694864.71647,
+      "request_item": "보라나의 공성",
+      "hold_item": "신성한 오브",
+      "pair": "보라나의 공성 ← 신성한 오브",
+      "captured_at": "2026-12-31T14:40:24+09:00",
+      "captured_at_unix": 1798695624.0462625,
       "asks": [
         {
-          "ratio": "1:1",
-          "stock": 38
+          "ratio": "1:32",
+          "stock": 1311
         },
         {
-          "ratio": "1.12:1",
-          "stock": 16
+          "ratio": "1:33",
+          "stock": 612
         },
         {
-          "ratio": "1.14:1",
-          "stock": 7
+          "ratio": "1:33.50",
+          "stock": 8
         },
         {
-          "ratio": "1.17:1",
-          "stock": 18
+          "ratio": "1:33.60",
+          "stock": 5
         },
         {
-          "ratio": "1.20:1",
-          "stock": 15
+          "ratio": "1:33.67",
+          "stock": 3
         },
         {
-          "ratio": "1.20:1",
-          "stock": 293,
-          "is_gt": true
+          "ratio": "1:33.67",
+          "stock": 509,
+          "is_lt": true
         }
       ],
       "bids": [
         {
-          "ratio": "1:1.20",
-          "stock": 20
+          "ratio": "1:31",
+          "stock": 10044
         },
         {
-          "ratio": "1:1.30",
-          "stock": 10
+          "ratio": "1:30",
+          "stock": 16680
         },
         {
-          "ratio": "1:1.33",
-          "stock": 39
+          "ratio": "1:29",
+          "stock": 232
         },
         {
-          "ratio": "1:1.40",
-          "stock": 10
+          "ratio": "1:28",
+          "stock": 308
         },
         {
-          "ratio": "1:1.50",
-          "stock": 208
+          "ratio": "1:27",
+          "stock": 108
         },
         {
-          "ratio": "1:1.50",
+          "ratio": "1:27",
           "stock": 1282,
-          "is_lt": true
+          "is_gt": true
         }
       ],
       "market_rates": "1디=315.1엑 · 1디=16.39카 · 1카=20.8엑",
       "gold_fees": {
-        "item_name": "엘드라의 피 약병",
-        "item_fee": 1500,
+        "item_name": "보라나의 공성",
+        "item_fee": 1000,
+        "currency_name": "신성한 오브",
+        "currency_fee": 800
+      }
+    },
+    {
+      "index": 2,
+      "request_item": "라키아타의 흐름",
+      "hold_item": "신성한 오브",
+      "pair": "라키아타의 흐름 ← 신성한 오브",
+      "captured_at": "2026-12-31T14:40:34+09:00",
+      "captured_at_unix": 1798695634.0673873,
+      "asks": [
+        {
+          "ratio": "1:28",
+          "stock": 1
+        },
+        {
+          "ratio": "1:28.50",
+          "stock": 2
+        },
+        {
+          "ratio": "1:29",
+          "stock": 375
+        },
+        {
+          "ratio": "1:30",
+          "stock": 65
+        },
+        {
+          "ratio": "1:31",
+          "stock": 13
+        },
+        {
+          "ratio": "1:31",
+          "stock": 305,
+          "is_lt": true
+        }
+      ],
+      "bids": [
+        {
+          "ratio": "1:27",
+          "stock": 9801
+        },
+        {
+          "ratio": "1:26",
+          "stock": 52
+        },
+        {
+          "ratio": "1:25",
+          "stock": 675
+        },
+        {
+          "ratio": "1:24",
+          "stock": 72
+        },
+        {
+          "ratio": "1:23",
+          "stock": 69
+        },
+        {
+          "ratio": "1:23",
+          "stock": 1006,
+          "is_gt": true
+        }
+      ],
+      "market_rates": "1디=315.1엑 · 1디=16.39카 · 1카=20.8엑",
+      "gold_fees": {
+        "item_name": "라키아타의 흐름",
+        "item_fee": 1000,
         "currency_name": "신성한 오브",
         "currency_fee": 800
       }
