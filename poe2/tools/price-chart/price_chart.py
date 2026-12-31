@@ -321,7 +321,7 @@ def _pullback_pct(last, peak):
 
 def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
                     pullback=0, pb_base="div", db_path=None, dictionary=None,
-                    cat=None, categories=None):
+                    cat=None, categories=None, show_all=0):
     """로컬 SQLite만 읽어 기간별 '우상향 랭킹'을 계산한다 (네트워크 호출 없음).
 
     - 기준 시각 end_ts = MAX(ts) (DB가 조금 오래돼 있어도 최근 구간 기준으로 동작)
@@ -339,6 +339,10 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
       pb72 는 선택한 기준 값을 가리킨다.
     - cat: 거래소 카테고리 이름(예: "에센스"). 비우면 전체. categories 로 {short_id: 카테고리}
       맵을 주입할 수 있고, 없으면 poe2/dicts/exchange_categories.json 을 읽는다.
+    - show_all=1: 카테고리 전량 표시 모드. DB에 등장한 해당 카테고리 품목 전부를 후보로 두고
+      관측 부족·CH 전용·기간 내 무거래 품목도 행으로 낸다(없는 수치는 null). 이때도
+      min_vol_d>0 / both_up=1 / pullback=1 을 주면 그 필터는 그대로 적용된다.
+      limit<=0 은 무제한.
     """
     t0 = time.perf_counter()
     try:
@@ -353,6 +357,7 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
         min_vol_d = 10.0
     both_up = 0 if str(both_up).strip().lower() in ("0", "false", "") else 1
     pullback = 0 if str(pullback).strip().lower() in ("0", "false", "") else 1
+    show_all = 0 if str(show_all).strip().lower() in ("0", "false", "") else 1
     pb_base = "ch" if str(pb_base).strip().lower() == "ch" else "div"
     # 거래소 카테고리 필터: 빈 값/전체면 필터 없음(기존과 동일), 모르는 이름이면 결과 0개
     cat = str(cat or "").strip()
@@ -361,9 +366,11 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
     if sort not in RANK_SORTS:
         sort = "score"
     try:
-        limit = max(1, min(100, int(limit)))
+        limit = int(limit)
     except (TypeError, ValueError):
         limit = 30
+    # limit<=0 은 무제한(카테고리 전량 표시용), 그 외에는 최대 5000까지
+    limit = 0 if limit <= 0 else min(5000, max(1, limit))
 
     con = connect(db_path or DB_PATH)
     try:
@@ -374,6 +381,7 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
             "pullback": bool(pullback), "pbBase": pb_base.upper(),
             "cat": cat,
             "sort": sort, "limit": limit,
+            "showAll": bool(show_all), "catTotal": 0,
             "windowStart": None, "windowEnd": None,
             "totalCandidates": 0, "matched": 0, "minPts": 0,
             "spanDays": 0.0, "totalRows": total_rows or 0,
@@ -493,6 +501,12 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
         if g_item is not None:
             groups.setdefault(g_item, {})[g_cur] = summarize(
                 g_cur, tsl, avgl, vll)
+        # 전량 표시 모드: 랭킹 루프의 후보를 기간 내 관측이 있는 품목이 아니라
+        # DB에 등장한 전체 품목으로 잡는다(관측 0인 품목도 null 행으로).
+        universe = None
+        if show_all:
+            universe = [r[0] for r in con.execute(
+                "SELECT DISTINCT item FROM prices ORDER BY item")]
     finally:
         con.close()
 
@@ -502,7 +516,78 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
         cat_map = categories if categories is not None else load_categories()[1]
     rows = []
     total_candidates = 0
-    for item, g in groups.items():
+    if show_all:
+        # 카테고리 전량 표시: DB에 등장한 품목을 전부 후보로 두고(관측 0·CH 전용·저거래량·
+        # 최소관측 미달 포함) 수치가 없는 값만 null 로 둔다.
+        candidates = list(universe or [])
+        if cat:
+            candidates = [it for it in candidates
+                          if cat_map.get(short_id(it), CAT_OTHER) == cat]
+    else:
+        candidates = list(groups.keys())
+
+    for item in candidates:
+        g = groups.get(item) or {}
+        if show_all:
+            d = g.get("DIV")
+            ch = g.get("CH")
+            has_d = bool(d and d.get("n", 0) > 0)
+            has_ch = bool(ch and ch.get("n", 0) > 0)
+            total_candidates += 1
+            pts_div = d["n"] if d else 0
+            pts_ch = ch["n"] if ch else 0
+            div_chg = d["chg"] if has_d else None
+            ch_chg = ch["chg"] if has_ch else None
+            vol_d = (d["vol"] / span_days) if has_d else 0.0
+            # 수동으로 켠 필터는 전량 표시 모드에서도 그대로 작동한다
+            if min_vol_d > 0 and (not has_d or vol_d < min_vol_d):
+                continue
+            if both_up and not ((div_chg is not None and div_chg > 0) and
+                                (ch_chg is not None and ch_chg > 0)):
+                continue
+            peak72_div = d.get("peak72") if has_d else None
+            peak72_ch = ch.get("peak72") if has_ch else None
+            pb72_div = _pullback_pct(d["last"], peak72_div) if has_d else None
+            pb72_ch = _pullback_pct(ch["last"], peak72_ch) if has_ch else None
+            if pb_base == "ch":
+                pb72, peak72 = pb72_ch, peak72_ch
+            else:
+                pb72, peak72 = pb72_div, peak72_div
+            if pullback and (pb72 is None or pb72 < -35.0 or pb72 > -7.0):
+                continue
+            if has_d and d["slope"] > 0 and d["chg"] > 0:
+                gain = min(d["chg"], 500.0)
+                hold = max(0.2, 1.0 - abs(d["mdd"]) / 100.0)
+                score = gain * d["r2"] * hold
+            elif has_d:
+                score = 0.0
+            else:
+                score = None
+            sid = short_id(item)
+            e = dic.get(sid, {})
+            rows.append({
+                "id": item, "sid": sid,
+                "ko": e.get("ko", sid), "en": e.get("en", sid), "fee": e.get("fee"),
+                "lastDiv": _sig(d["last"]) if has_d else None,
+                "lastCh": _sig(ch["last"]) if has_ch else None,
+                "divChg": round(div_chg, 2) if div_chg is not None else None,
+                "chChg": round(ch_chg, 2) if ch_chg is not None else None,
+                "r2": round(d["r2"], 3) if has_d else None,
+                "slope": round(d["slope"], 5) if has_d else None,
+                "mdd": round(d["mdd"], 2) if has_d else None,
+                "pb72": pb72,
+                "pb72Div": pb72_div, "pb72Ch": pb72_ch,
+                "pb72Base": pb_base.upper(),
+                "peak72": _sig(peak72) if peak72 is not None else None,
+                "peak72Div": _sig(peak72_div) if peak72_div is not None else None,
+                "peak72Ch": _sig(peak72_ch) if peak72_ch is not None else None,
+                "volDPerDay": round(vol_d, 1) if has_d else None,
+                "volChPerDay": round(ch["vol"] / span_days, 1) if has_ch else None,
+                "score": round(score, 2) if score is not None else None,
+                "ptsDiv": pts_div, "ptsCh": pts_ch,
+            })
+            continue
+        # ---------------- 기존 랭킹 경로 (전체 탭 기본값)
         if cat and cat_map.get(short_id(item), CAT_OTHER) != cat:
             continue
         d = g.get("DIV")
@@ -562,31 +647,44 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
         })
     matched = len(rows)
 
+    # 정렬: null(계산 불가)은 항상 맨 뒤로
+    def _big(v, default=-1e18):
+        return v if v is not None else default
+
     if sort == "div_chg":
-        rows.sort(key=lambda r: (r["divChg"], r["score"]), reverse=True)
+        rows.sort(key=lambda r: (r["divChg"] is not None, _big(r["divChg"]),
+                                 _big(r["score"]), _big(r["r2"])), reverse=True)
     elif sort == "ch_chg":
         rows.sort(key=lambda r: (r["chChg"] is not None,
-                                 r["chChg"] if r["chChg"] is not None else -1e18,
-                                 r["score"]), reverse=True)
+                                 _big(r["chChg"]),
+                                 _big(r["score"])), reverse=True)
     elif sort == "r2":
-        rows.sort(key=lambda r: (r["r2"], r["score"]), reverse=True)
+        rows.sort(key=lambda r: (r["r2"] is not None, _big(r["r2"]),
+                                 _big(r["score"])), reverse=True)
     elif sort == "mdd":
-        rows.sort(key=lambda r: (r["mdd"], r["score"]), reverse=True)
+        rows.sort(key=lambda r: (r["mdd"] is not None, _big(r["mdd"]),
+                                 _big(r["score"])), reverse=True)
     elif sort == "pb72":
         # 눌림이 깊은 순(오름차순: -32% → -8% → 0%), 계산 불가(None)는 맨 뒤
         rows.sort(key=lambda r: (r["pb72"] is None,
                                  r["pb72"] if r["pb72"] is not None else 0.0,
-                                 -r["score"]))
+                                 r["score"] is None,
+                                 -(r["score"] if r["score"] is not None else 0.0)))
     elif sort == "vol":
-        rows.sort(key=lambda r: (r["volDPerDay"], r["score"]), reverse=True)
+        rows.sort(key=lambda r: (r["volDPerDay"] is not None, _big(r["volDPerDay"]),
+                                 _big(r["score"])), reverse=True)
     else:
-        rows.sort(key=lambda r: (r["score"], r["divChg"], r["r2"]), reverse=True)
+        rows.sort(key=lambda r: (r["score"] is not None, _big(r["score"]),
+                                 r["divChg"] is not None, _big(r["divChg"]),
+                                 r["r2"] is not None, _big(r["r2"])), reverse=True)
 
     out_meta.update({
-        "items": rows[:limit],
+        "items": rows[:limit] if limit > 0 else rows,
         "windowStart": win_start, "windowEnd": end_ts,
         "totalCandidates": total_candidates, "matched": matched,
         "minPts": min_pts, "spanDays": round(span_days, 3),
+        "showAll": bool(show_all),
+        "catTotal": len(candidates) if show_all else 0,
         "elapsedMs": round((time.perf_counter() - t0) * 1000, 1),
     })
     return out_meta
@@ -706,7 +804,7 @@ button{cursor:pointer} button.on{background:#2d4a7a}
  <tbody></tbody>
 </table>
 </div>
-<div id="rankNote">점수 = min(DIV 등락률, 500%) × R²(로그가 선형회귀 결정계수: 우상향이 얼마나 곧은지) × 보유계수(1 − |MDD|/100, 최소 0.2). 기울기가 0 이하이거나 DIV 등락률이 0 이하면 0점. 시작·끝 가격은 각 3개 관측의 중위값으로 이상치를 완화하고, 기간 내 최소 관측 수(24시간 12·3일 30·7일 60·시즌 96개)를 못 채운 품목은 뺍니다. 72h 눌림 = 최근 72시간 <span id="pbNote">DIV</span> 고점 대비 현재가 (0%면 고점, -7~-35%가 눌림목 구간, 머리글 클릭 시 깊게 눌린 순, 셀 아래 작은 글씨는 다른 통화 기준 값).<br>※ 데이터는 왜 오르는지(패치·유행·너프)는 모르니, 상위 후보만 차트·호가창으로 직접 확인하세요. 기준 화폐(DIV/CH) 제외. 행 클릭 = 보던 차트 기간 그대로 두고 종목만 변경 · Alt+클릭 = 비교 추가.</div>
+<div id="rankNote">점수 = min(DIV 등락률, 500%) × R²(로그가 선형회귀 결정계수: 우상향이 얼마나 곧은지) × 보유계수(1 − |MDD|/100, 최소 0.2). 기울기가 0 이하이거나 DIV 등락률이 0 이하면 0점. 시작·끝 가격은 각 3개 관측의 중위값으로 이상치를 완화하고, 기간 내 최소 관측 수(24시간 12·3일 30·7일 60·시즌 96개)를 못 채운 품목은 뺍니다. 72h 눌림 = 최근 72시간 <span id="pbNote">DIV</span> 고점 대비 현재가 (0%면 고점, -7~-35%가 눌림목 구간, 머리글 클릭 시 깊게 눌린 순, 셀 아래 작은 글씨는 다른 통화 기준 값).<br>※ 데이터는 왜 오르는지(패치·유행·너프)는 모르니, 상위 후보만 차트·호가창으로 직접 확인하세요. 전체 랭킹에서는 기준 화폐(DIV/CH) 제외. 카테고리 탭은 조건 없이 해당 카테고리 품목을 전량 표시합니다(관측 부족·CH 전용은 —, 정렬 시 하단). 행 클릭 = 보던 차트 기간 그대로 두고 종목만 변경 · Alt+클릭 = 비교 추가.</div>
 </div>
 <script>
 let ITEMS=[], picked=[], series={}, rateSeries=[];
@@ -740,11 +838,24 @@ function populateCatItems(){
  sel.innerHTML=`<option value="">품목 선택… (${list.length})</option>`+
   list.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.ko)} (${esc(x.en)})</option>`).join('');
 }
+function syncRankControls(){
+ document.querySelectorAll('[data-minvol]').forEach(x=>x.classList.toggle('on',+x.dataset.minvol===rk.minVol));
+ const b=$('rkBoth'); if(b)b.checked=!!rk.bothUp;
+ const p=$('rPull'); if(p)p.checked=!!rk.pullback;
+}
 function setCat(c){
  catSel=c||'';
  renderCatTabs(); populateCatItems(); closeHits(); $('results').innerHTML='';
  if($('search').value.trim())searchNow();
  rk.cat=catSel;
+ if(catSel){
+  // 카테고리 탭 = 무조건 전량 표시: 동반상승·최소 거래량·눌림목 해제, limit 무제한, 데이터 부족·CH 전용도 행으로
+  rk.minVol=0; rk.bothUp=0; rk.pullback=0; rk.limit=0; rk.showAll=1;
+ }else{
+  // 전체 탭 = 우상향 랭킹 기본값 복원
+  rk.minVol=10; rk.bothUp=1; rk.pullback=0; rk.limit=30; rk.showAll=0;
+ }
+ syncRankControls();
  loadRanking();
 }
 let currentHits=[], activeIdx=-1;
@@ -993,7 +1104,7 @@ $('collectBtn').onclick=async()=>{
  if(r.state&&r.state.running)$('collectMsg').textContent=collectMsgText(r.state);
  pollCollect(true);
 };
-let rk={days:7,minVol:10,bothUp:1,sort:'score',pullback:0,pbBase:'div',cat:''}, rankData=null;
+let rk={days:7,minVol:10,bothUp:1,sort:'score',pullback:0,pbBase:'div',cat:'',limit:30,showAll:0}, rankData=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtP=v=>{if(v==null)return '—';const a=Math.abs(v);
  if(a>=100)return (+v).toLocaleString('ko-KR',{maximumFractionDigits:2});
@@ -1003,7 +1114,7 @@ const pct=(v,d=1)=>v==null?'—':(v>0?'+':'')+(+v).toFixed(d)+'%';
 async function loadRanking(){
  const tb=$('rankTable').querySelector('tbody');
  $('rkMeta').textContent='불러오는 중…';
- const q=new URLSearchParams({days:rk.days,min_vol_d:rk.minVol,both_up:rk.bothUp,pullback:rk.pullback,pb_base:rk.pbBase,sort:rk.sort,limit:30});
+ const q=new URLSearchParams({days:rk.days,min_vol_d:rk.minVol,both_up:rk.bothUp,pullback:rk.pullback,pb_base:rk.pbBase,sort:rk.sort,limit:rk.limit,show_all:rk.showAll});
  if(rk.cat)q.set('cat',rk.cat);
  try{
   const d=await(await fetch('/api/ranking?'+q.toString())).json();
@@ -1020,7 +1131,15 @@ function renderRanking(d){
  $('pbTh').title=`최근 72시간 ${bb} 고점 대비 현재가 위치 (클릭 시 깊게 눌린 순)`;
  $('pbNote').textContent=bb;
  const fmtT=ts=>ts==null?'—':kst(ts).slice(0,16);
- $('rkMeta').textContent=`${d.cat?`카테고리 ${d.cat} · `:''}조건 충족 ${d.matched}개 / 최소관측 통과 ${d.totalCandidates}개 (최소 ${d.minPts}관측)${d.pullback?` · 눌림목 -7~-35%만 (${bb})`:''} · 72h 기준 ${bb} · ${fmtT(d.windowStart)} ~ ${fmtT(d.windowEnd)} · ${d.elapsedMs}ms`;
+ const shown=(d.items||[]).length;
+ const tail=`${d.pullback?` · 눌림목 -7~-35%만 (${bb})`:''} · 72h 기준 ${bb} · ${fmtT(d.windowStart)} ~ ${fmtT(d.windowEnd)} · ${d.elapsedMs}ms`;
+ if(d.cat){
+  const total=(d.catTotal!=null)?d.catTotal:(d.showAll?d.matched:d.totalCandidates);
+  $('rkMeta').textContent=`카테고리 ${d.cat} · ${shown}/${total}개 표시`+
+   (d.showAll?'':` · 조건 충족 ${d.matched}개 / 최소관측 통과 ${d.totalCandidates}개 (최소 ${d.minPts}관측)`)+tail;
+ }else{
+  $('rkMeta').textContent=`조건 충족 ${d.matched}개 / 최소관측 통과 ${d.totalCandidates}개 (최소 ${d.minPts}관측)`+tail;
+ }
  const tb=$('rankTable').querySelector('tbody');
  if(!d.items||!d.items.length){
   tb.innerHTML=`<tr><td colspan="12" class="rk-empty">조건에 맞는 후보가 없습니다. — 거래량 기준을 낮추거나 'DIV·CH 동반 상승만'·'눌림목만' 체크를 풀어 보세요.</td></tr>`;
@@ -1028,8 +1147,8 @@ function renderRanking(d){
  }
  const ob=bb==='DIV'?'CH':'DIV';
  tb.innerHTML=d.items.map((it,i)=>{
-  const dcls=it.divChg>0?'up':'dn', ccls=it.chChg==null?'muted':(it.chChg>0?'up':'dn');
-  const mcls=it.mdd<=-40?'dn':(it.mdd<0?'warn':'muted');
+  const dcls=it.divChg==null?'muted':(it.divChg>0?'up':'dn'), ccls=it.chChg==null?'muted':(it.chChg>0?'up':'dn');
+  const mcls=it.mdd==null?'muted':(it.mdd<=-40?'dn':(it.mdd<0?'warn':'muted'));
   const pb72=it.pb72, pbsweet=pb72!=null&&pb72>=-35&&pb72<=-7;
   const pbcls=pbsweet?'num pb-sweet':(pb72==null?'num pb-none':'num');
   const pbOther=ob==='CH'?it.pb72Ch:it.pb72Div;
@@ -1046,7 +1165,7 @@ function renderRanking(d){
    <td class="${pbcls}" title="${esc(pbTitle)}"><div>${pct(pb72)}</div><div class="pb-alt">${ob} ${pct(pbOther)}</div></td>
    <td class="num">${it.volDPerDay==null?'—':Math.round(it.volDPerDay).toLocaleString('ko-KR')}</td>
    <td class="num">${it.fee!=null?it.fee.toLocaleString('ko-KR'):'—'}</td>
-   <td class="num rk-score">${(+it.score).toFixed(1)}</td>
+   <td class="num rk-score">${it.score==null?'—':(+it.score).toFixed(1)}</td>
   </tr>`;}).join('');
 }
 document.querySelectorAll('[data-rkdays]').forEach(b=>b.onclick=()=>{
@@ -1212,11 +1331,15 @@ class Handler(BaseHTTPRequestHandler):
             pb_base = "ch" if q.get("pb_base", ["div"])[0].strip().lower() == "ch" else "div"
             cat = q.get("cat", [""])[0].strip()
             sort = q.get("sort", ["score"])[0]
-            limit = max(1, min(100, _qi("limit", 30)))
+            limit = _qi("limit", 30)
+            limit = 0 if limit <= 0 else max(1, min(5000, limit))
+            show_all = 0 if q.get("show_all", ["0"])[0].strip().lower() in (
+                "0", "false", "") else 1
             self._json(compute_ranking(
                 days=days, min_vol_d=min_vol, both_up=both_up, sort=sort,
                 limit=limit, pullback=pullback, pb_base=pb_base,
-                dictionary=self.dictionary, cat=cat, categories=self.categories))
+                dictionary=self.dictionary, cat=cat, categories=self.categories,
+                show_all=show_all))
         elif u.path == "/api/sync-hours/status":
             self._json(self._collect_snapshot())
         else:
