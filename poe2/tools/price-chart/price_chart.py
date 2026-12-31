@@ -558,7 +558,7 @@ button{cursor:pointer} button.on{background:#2d4a7a}
 #search{width:340px} #results{position:absolute;background:#1e2128;border:1px solid #3a3f4a;max-height:300px;min-width:340px;overflow:auto;z-index:9}
 #results div{padding:6px 10px;cursor:pointer} #results div:hover{background:#2d4a7a} #results div.active{background:#2d4a7a;outline:1px solid #5c8ae0}
 .row{margin:8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#summary{color:#bcd} #tip{position:absolute;background:#000d;border:1px solid #555;padding:8px;border-radius:6px;pointer-events:none;display:none;font-size:13px;white-space:pre}
+#summary{color:#bcd} #tip{position:fixed;background:#000d;border:1px solid #555;padding:8px;border-radius:6px;pointer-events:none;display:none;font-size:13px;white-space:pre;z-index:20}
 .chip{background:#24304a;border-radius:12px;padding:3px 10px;cursor:pointer}
 #legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#cbd5e1;margin:4px 0 6px}
 #legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -770,15 +770,22 @@ function draw(){
  const chV=vals(main,'ch');
  if($('ovExt').checked){divV.push(...vals(main,'divLow'),...vals(main,'divHigh'));}
  const scale=v=>{v=v.filter(x=>isFinite(x));if(!v.length)return[0,1];
-  let lo=Math.min(...v),hi=Math.max(...v);if(lo===hi){lo-=Math.abs(lo)*0.1||1;hi+=Math.abs(hi)*0.1||1;}
-  const p=(hi-lo)*0.05;return[lo-p,hi+p];};
+  let lo=Math.min(...v),hi=Math.max(...v);const nonneg=lo>=0;
+  if(lo===hi){lo-=Math.abs(lo)*0.1||1;hi+=Math.abs(hi)*0.1||1;}
+  const p=(hi-lo)*0.05;return[nonneg?Math.max(0,lo-p):lo-p,hi+p];};
  const [dLo,dHi]=scale(divV),[cLo,cHi]=chV.length?scale(chV):[0,1];
  const YD=v=>T+PH-(v-dLo)/(dHi-dLo)*PH, YC=v=>T+PH-(v-cLo)/(cHi-cLo)*PH;
  ctx.strokeStyle='#333';ctx.fillStyle='#9ab';ctx.font='12px sans-serif';
  for(let i=0;i<=4;i++){const y=T+PH*i/4;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+PW,y);ctx.stroke();
   ctx.fillText(fmt(dHi-(dHi-dLo)*i/4),8,y+4);ctx.fillText(fmt(cHi-(cHi-cLo)*i/4,2),L+PW+8,y+4);}
  ctx.fillText('DIV 평균가',8,T-12);ctx.fillText('CH 평균가',L+PW+8,T-12);
- for(let i=0;i<=4;i++){const ts=t0+(t1-t0)*i/4;ctx.fillText(kst(ts).slice(5,16),X(ts)-30,H-B+18);}
+ // X축 시각 라벨: 양 끝은 플롯 안쪽에 맞춰 정렬(마지막 라벨이 우측 Y축 눈금과 겹치지 않게), 우측 Y축 최하단 눈금과도 줄을 분리
+ for(let i=0;i<=4;i++){const ts=t0+(t1-t0)*i/4,lbl=kst(ts).slice(5,16);
+  if(i===0){ctx.textAlign='left';ctx.fillText(lbl,L,H-B+22);}
+  else if(i===4){ctx.textAlign='right';ctx.fillText(lbl,L+PW,H-B+22);}
+  else{ctx.textAlign='center';ctx.fillText(lbl,X(ts),H-B+22);}
+ }
+ ctx.textAlign='left';
  // 거래량 막대 (CH 시장 품목 개수, 없으면 DIV 시장)
  const vols=main.map(r=>r.volCh??r.volDiv??0),vMax=Math.max(...vols,1);
  ctx.fillStyle='#3a5a8a';
@@ -799,6 +806,27 @@ function draw(){
   ctx.fillStyle='#b48cff';ctx.fillText('1D→CH '+fmt(rv[rv.length-1],1),L+10,T+30);}
  geom={main,X,t0,t1,L,PW};
 }
+// 툴팁을 커서 오른쪽/아래에 두되, 뷰포트·차트 영역 끝을 넘으면 왼쪽/위로 뒤집고 경계 안으로 고정한다.
+// #tip은 position:fixed이므로 좌표는 clientX/clientY(뷰포트 기준)를 쓴다.
+function placeTip(tip,cx,cy,rect){
+ const pad=8,ox=14,oy=10;
+ const vw=document.documentElement.clientWidth||window.innerWidth||0;
+ const vh=document.documentElement.clientHeight||window.innerHeight||0;
+ const tw=tip.offsetWidth,th=tip.offsetHeight;
+ let minX=pad,maxX=vw-pad-tw,minY=pad,maxY=vh-pad-th;
+ if(rect){
+  minX=Math.max(minX,rect.left+pad);maxX=Math.min(maxX,rect.right-pad-tw);
+  minY=Math.max(minY,rect.top+pad);maxY=Math.min(maxY,rect.bottom-pad-th);
+ }
+ let x=cx+ox,y=cy+oy;
+ if(x>maxX)x=cx-tw-ox;
+ if(y>maxY)y=cy-th-oy;
+ x=Math.min(Math.max(x,minX),Math.max(minX,maxX));
+ y=Math.min(Math.max(y,minY),Math.max(minY,maxY));
+ x=Math.min(Math.max(x,pad),Math.max(pad,vw-pad-tw));
+ y=Math.min(Math.max(y,pad),Math.max(pad,vh-pad-th));
+ tip.style.left=Math.round(x)+'px';tip.style.top=Math.round(y)+'px';
+}
 $('chart').onmousemove=e=>{
  if(!geom)return;const r=e.target.getBoundingClientRect();
  const x=(e.clientX-r.left)*e.target.width/r.width;
@@ -807,11 +835,12 @@ $('chart').onmousemove=e=>{
  let rate=rateSeries.reduce((a,b)=>!a||Math.abs(b.ts-row.ts)<Math.abs(a.ts-row.ts)?b:a,null);
  if(rate&&Math.abs(rate.ts-row.ts)>3600)rate=null;
  const it=ITEMS.find(x=>x.id===picked[0]);
- const tip=$('tip');tip.style.display='block';
- tip.style.left=(e.pageX+14)+'px';tip.style.top=(e.pageY+10)+'px';
+ const tip=$('tip');
  tip.textContent=`${kst(row.ts)}\nCH가 ${fmt(row.ch,2)} · DIV가 ${fmt(row.div)}\n`+
   `거래량 CH ${fmt(row.volCh,0)}개 · DIV ${fmt(row.volDiv,0)}개\n`+
   `1D→CH ${rate?fmt(rate.ch,1):'—'} · 골드 수수료 ${it&&it.fee!=null?it.fee.toLocaleString():'미확인'}`;
+ tip.style.display='block';
+ placeTip(tip,e.clientX,e.clientY,r);
 };
 $('chart').onmouseleave=()=>$('tip').style.display='none';
 let collecting=false;
