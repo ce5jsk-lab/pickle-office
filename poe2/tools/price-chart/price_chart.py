@@ -277,8 +277,18 @@ def _sig(v, digits=4):
         return v
 
 
+def _pullback_pct(last, peak):
+    """72h 고점 대비 현재가 위치(%): 0=고점, 음수=눌림, 계산 불가면 None."""
+    if last is None or not peak or peak <= 0 or last <= 0:
+        return None
+    v = (last / peak - 1.0) * 100.0
+    if v > 0.0:
+        v = 0.0
+    return round(v, 2)
+
+
 def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
-                    pullback=0, db_path=None, dictionary=None):
+                    pullback=0, pb_base="div", db_path=None, dictionary=None):
     """로컬 SQLite만 읽어 기간별 '우상향 랭킹'을 계산한다 (네트워크 호출 없음).
 
     - 기준 시각 end_ts = MAX(ts) (DB가 조금 오래돼 있어도 최근 구간 기준으로 동작)
@@ -287,8 +297,13 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
     - 시작/끝 가격은 각 3개 관측의 중위값(관측 6개 미만이면 첫/끝 값)으로 이상치 완화
     - 점수 = min(DIV 등락률, 500) * R2(로그가 선형회귀 결정계수) * max(0.2, 1-|MDD|/100)
       (기울기 <= 0 또는 DIV 등락률 <= 0 이면 0점)
-    - pb72 = (마지막 DIV가 / 최근 72시간 DIV 고점 - 1) * 100 (<= 0, 기간과 무관하게
-      end_ts 기준 최근 72시간 고점 사용). pullback=1 이면 -35 <= pb72 <= -7 만 남긴다.
+    - pb72_div = (마지막 DIV가 / 최근 72시간 DIV 고점 - 1) * 100 (<= 0)
+      pb72_ch  = (마지막 CH가  / 최근 72시간 CH 고점  - 1) * 100 (<= 0)
+      각자 자기 통화의 market_pair 평균가로 계산하고, 기간과 무관하게 end_ts 기준
+      최근 72시간 고점을 쓴다.
+    - pb_base="div"(기본) 또는 "ch": 어느 통화 기준 pb72 를 pb72 필드·pullback 필터·
+      sort="pb72" 정렬에 쓸지 고른다. 행에는 pb72Div·pb72Ch 를 둘 다 담고
+      pb72 는 선택한 기준 값을 가리킨다.
     """
     t0 = time.perf_counter()
     try:
@@ -303,6 +318,7 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
         min_vol_d = 10.0
     both_up = 0 if str(both_up).strip().lower() in ("0", "false", "") else 1
     pullback = 0 if str(pullback).strip().lower() in ("0", "false", "") else 1
+    pb_base = "ch" if str(pb_base).strip().lower() == "ch" else "div"
     if sort not in RANK_SORTS:
         sort = "score"
     try:
@@ -316,7 +332,8 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
             "SELECT MIN(ts), MAX(ts), COUNT(*) FROM prices").fetchone()
         out_meta = {
             "days": days, "minVolD": min_vol_d, "bothUp": bool(both_up),
-            "pullback": bool(pullback), "sort": sort, "limit": limit,
+            "pullback": bool(pullback), "pbBase": pb_base.upper(),
+            "sort": sort, "limit": limit,
             "windowStart": None, "windowEnd": None,
             "totalCandidates": 0, "matched": 0, "minPts": 0,
             "spanDays": 0.0, "totalRows": total_rows or 0,
@@ -347,14 +364,12 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
         log = math.log
 
         def summarize(kind, tsl, avgl, vll):
-            # 72h 고점(peak72)은 조회 구간 전체에서, 랭킹 지표는 win_start 이후만 쓴다
-            peak72 = None
-            if kind == "DIV":
-                p = 0.0
-                for i in range(len(tsl)):
-                    if tsl[i] >= pb_cut and avgl[i] > p:
-                        p = avgl[i]
-                peak72 = p if p > 0 else None
+            # 72h 고점(peak72)은 DIV/CH 각각 조회 구간 전체에서, 랭킹 지표는 win_start 이후만 쓴다
+            p = 0.0
+            for i in range(len(tsl)):
+                if tsl[i] >= pb_cut and avgl[i] > p:
+                    p = avgl[i]
+            peak72 = p if p > 0 else None
             i0 = 0
             nall = len(tsl)
             while i0 < nall and tsl[i0] < win_start:
@@ -375,7 +390,8 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
                 start_med = avgl[0]
                 end_med = avgl[-1]
             chg = (end_med / start_med - 1.0) * 100.0 if start_med > 0 else None
-            res = {"n": nn, "chg": chg, "vol": vsum, "last": avgl[-1]}
+            res = {"n": nn, "chg": chg, "vol": vsum, "last": avgl[-1],
+                   "peak72": peak72}
             if kind != "DIV":
                 return res
             sx = sy = sxx = sxy = syy = 0.0
@@ -458,13 +474,14 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
             continue
         if both_up and not (ch_chg is not None and ch_chg > 0):
             continue
-        peak72 = d.get("peak72")
-        pb72 = None
-        if peak72:
-            pb72 = (d["last"] / peak72 - 1.0) * 100.0
-            if pb72 > 0.0:
-                pb72 = 0.0
-            pb72 = round(pb72, 2)
+        peak72_div = d.get("peak72")
+        peak72_ch = ch.get("peak72") if ch else None
+        pb72_div = _pullback_pct(d["last"], peak72_div)
+        pb72_ch = _pullback_pct(ch["last"], peak72_ch) if ch else None
+        if pb_base == "ch":
+            pb72, peak72 = pb72_ch, peak72_ch
+        else:
+            pb72, peak72 = pb72_div, peak72_div
         if pullback and (pb72 is None or pb72 < -35.0 or pb72 > -7.0):
             continue
         if d["slope"] > 0 and d["chg"] > 0:
@@ -488,7 +505,11 @@ def compute_ranking(days=7, min_vol_d=10, both_up=1, sort="score", limit=30,
             "slope": round(d["slope"], 5),
             "mdd": round(d["mdd"], 2),
             "pb72": pb72,
+            "pb72Div": pb72_div, "pb72Ch": pb72_ch,
+            "pb72Base": pb_base.upper(),
             "peak72": _sig(peak72) if peak72 is not None else None,
+            "peak72Div": _sig(peak72_div) if peak72_div is not None else None,
+            "peak72Ch": _sig(peak72_ch) if peak72_ch is not None else None,
             "volDPerDay": round(vol_d, 1),
             "volChPerDay": round(vol_ch, 1),
             "score": round(score, 2),
@@ -558,6 +579,7 @@ button{cursor:pointer} button.on{background:#2d4a7a}
 #rankTable th[data-sort="pb72"].active::after{content:' ▲';font-size:10px}
 #rankTable td.pb-sweet{color:#5eead4;font-weight:700;background:#173b3a}
 #rankTable td.pb-none{color:#889}
+#rankTable td .pb-alt{color:#889;font-size:11px;font-weight:400}
 #rankTable td{padding:7px 8px;border-bottom:1px solid #23262d;white-space:nowrap}
 #rankTable tbody tr{cursor:pointer}
 #rankTable tbody tr:hover{background:#1e2430}
@@ -606,6 +628,9 @@ button{cursor:pointer} button.on{background:#2d4a7a}
  <span class="rsep"></span>
  <label><input type="checkbox" id="rkBoth" checked> DIV·CH 동반 상승만 (인플레 착시 제거)</label>
  <label><input type="checkbox" id="rPull"> 눌림목만 (-7~-35%)</label>
+ <span class="rsep"></span>
+ <span class="rlab">72h 눌림 기준</span>
+ <button data-pbbase="div" class="on" title="DIV 가격 기준 최근 72시간 고점 대비 현재가">DIV</button><button data-pbbase="ch" title="CH 가격 기준 최근 72시간 고점 대비 현재가">CH</button>
  <button id="rkRefresh">↻ 새로고침</button>
 </div>
 <div class="row" style="margin-top:0"><span id="rkMeta"></span></div>
@@ -615,14 +640,14 @@ button{cursor:pointer} button.on{background:#2d4a7a}
   <th>#</th><th>아이템</th><th class="num">현재 DIV</th><th class="num">현재 CH</th>
   <th class="num" data-sort="div_chg">DIV 등락</th><th class="num" data-sort="ch_chg">CH 등락</th>
   <th class="num" data-sort="r2">꾸준함 R²</th><th class="num" data-sort="mdd">최대낙폭 MDD</th>
-  <th class="num" data-sort="pb72" title="최근 72시간 DIV 고점 대비 현재가 위치 (클릭 시 깊게 눌린 순)">72h 눌림</th>
+  <th class="num" data-sort="pb72" id="pbTh" title="최근 72시간 DIV 고점 대비 현재가 위치 (클릭 시 깊게 눌린 순)">72h 눌림 (DIV)</th>
   <th class="num" data-sort="vol">일거래량(DIV)</th><th class="num">수수료(골드)</th>
   <th class="num" data-sort="score">점수</th>
  </tr></thead>
  <tbody></tbody>
 </table>
 </div>
-<div id="rankNote">점수 = min(DIV 등락률, 500%) × R²(로그가 선형회귀 결정계수: 우상향이 얼마나 곧은지) × 보유계수(1 − |MDD|/100, 최소 0.2). 기울기가 0 이하이거나 DIV 등락률이 0 이하면 0점. 시작·끝 가격은 각 3개 관측의 중위값으로 이상치를 완화하고, 기간 내 최소 관측 수(24시간 12·3일 30·7일 60·시즌 96개)를 못 채운 품목은 뺍니다. 72h 눌림 = 최근 72시간 DIV 고점 대비 현재가 (0%면 고점, -7~-35%가 눌림목 구간, 머리글 클릭 시 깊게 눌린 순).<br>※ 데이터는 왜 오르는지(패치·유행·너프)는 모르니, 상위 후보만 차트·호가창으로 직접 확인하세요. 기준 화폐(DIV/CH) 제외. 행 클릭 = 보던 차트 기간 그대로 두고 종목만 변경 · Alt+클릭 = 비교 추가.</div>
+<div id="rankNote">점수 = min(DIV 등락률, 500%) × R²(로그가 선형회귀 결정계수: 우상향이 얼마나 곧은지) × 보유계수(1 − |MDD|/100, 최소 0.2). 기울기가 0 이하이거나 DIV 등락률이 0 이하면 0점. 시작·끝 가격은 각 3개 관측의 중위값으로 이상치를 완화하고, 기간 내 최소 관측 수(24시간 12·3일 30·7일 60·시즌 96개)를 못 채운 품목은 뺍니다. 72h 눌림 = 최근 72시간 <span id="pbNote">DIV</span> 고점 대비 현재가 (0%면 고점, -7~-35%가 눌림목 구간, 머리글 클릭 시 깊게 눌린 순, 셀 아래 작은 글씨는 다른 통화 기준 값).<br>※ 데이터는 왜 오르는지(패치·유행·너프)는 모르니, 상위 후보만 차트·호가창으로 직접 확인하세요. 기준 화폐(DIV/CH) 제외. 행 클릭 = 보던 차트 기간 그대로 두고 종목만 변경 · Alt+클릭 = 비교 추가.</div>
 </div>
 <script>
 let ITEMS=[], picked=[], series={}, rateSeries=[];
@@ -840,7 +865,7 @@ $('collectBtn').onclick=async()=>{
  if(r.state&&r.state.running)$('collectMsg').textContent=collectMsgText(r.state);
  pollCollect(true);
 };
-let rk={days:7,minVol:10,bothUp:1,sort:'score',pullback:0}, rankData=null;
+let rk={days:7,minVol:10,bothUp:1,sort:'score',pullback:0,pbBase:'div'}, rankData=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtP=v=>{if(v==null)return '—';const a=Math.abs(v);
  if(a>=100)return (+v).toLocaleString('ko-KR',{maximumFractionDigits:2});
@@ -850,7 +875,7 @@ const pct=(v,d=1)=>v==null?'—':(v>0?'+':'')+(+v).toFixed(d)+'%';
 async function loadRanking(){
  const tb=$('rankTable').querySelector('tbody');
  $('rkMeta').textContent='불러오는 중…';
- const q=new URLSearchParams({days:rk.days,min_vol_d:rk.minVol,both_up:rk.bothUp,pullback:rk.pullback,sort:rk.sort,limit:30});
+ const q=new URLSearchParams({days:rk.days,min_vol_d:rk.minVol,both_up:rk.bothUp,pullback:rk.pullback,pb_base:rk.pbBase,sort:rk.sort,limit:30});
  try{
   const d=await(await fetch('/api/ranking?'+q.toString())).json();
   rankData=d; renderRanking(d);
@@ -860,18 +885,26 @@ async function loadRanking(){
 }
 function renderRanking(d){
  document.querySelectorAll('#rankTable th[data-sort]').forEach(th=>th.classList.toggle('active',th.dataset.sort===d.sort));
+ document.querySelectorAll('[data-pbbase]').forEach(b=>b.classList.toggle('on',b.dataset.pbbase===rk.pbBase));
+ const bb=(d.pbBase||'DIV').toUpperCase();
+ $('pbTh').textContent='72h 눌림 ('+bb+')';
+ $('pbTh').title=`최근 72시간 ${bb} 고점 대비 현재가 위치 (클릭 시 깊게 눌린 순)`;
+ $('pbNote').textContent=bb;
  const fmtT=ts=>ts==null?'—':kst(ts).slice(0,16);
- $('rkMeta').textContent=`조건 충족 ${d.matched}개 / 최소관측 통과 ${d.totalCandidates}개 (최소 ${d.minPts}관측)${d.pullback?' · 눌림목 -7~-35%만':''} · ${fmtT(d.windowStart)} ~ ${fmtT(d.windowEnd)} · ${d.elapsedMs}ms`;
+ $('rkMeta').textContent=`조건 충족 ${d.matched}개 / 최소관측 통과 ${d.totalCandidates}개 (최소 ${d.minPts}관측)${d.pullback?` · 눌림목 -7~-35%만 (${bb})`:''} · 72h 기준 ${bb} · ${fmtT(d.windowStart)} ~ ${fmtT(d.windowEnd)} · ${d.elapsedMs}ms`;
  const tb=$('rankTable').querySelector('tbody');
  if(!d.items||!d.items.length){
   tb.innerHTML=`<tr><td colspan="12" class="rk-empty">조건에 맞는 후보가 없습니다. — 거래량 기준을 낮추거나 'DIV·CH 동반 상승만'·'눌림목만' 체크를 풀어 보세요.</td></tr>`;
   return;
  }
+ const ob=bb==='DIV'?'CH':'DIV';
  tb.innerHTML=d.items.map((it,i)=>{
   const dcls=it.divChg>0?'up':'dn', ccls=it.chChg==null?'muted':(it.chChg>0?'up':'dn');
   const mcls=it.mdd<=-40?'dn':(it.mdd<0?'warn':'muted');
   const pb72=it.pb72, pbsweet=pb72!=null&&pb72>=-35&&pb72<=-7;
   const pbcls=pbsweet?'num pb-sweet':(pb72==null?'num pb-none':'num');
+  const pbOther=ob==='CH'?it.pb72Ch:it.pb72Div;
+  const pbTitle=`${bb} 기준 ${pct(pb72,2)} · ${ob} 기준 ${pct(pbOther,2)}`;
   return `<tr data-id="${esc(it.id)}" data-ko="${esc(it.ko)}">
    <td class="rk-no">${i+1}</td>
    <td><div class="ko">${esc(it.ko)}</div><div class="en">${esc(it.en)}</div></td>
@@ -881,7 +914,7 @@ function renderRanking(d){
    <td class="num ${ccls}">${pct(it.chChg)}</td>
    <td class="num">${it.r2==null?'—':(+it.r2).toFixed(2)}</td>
    <td class="num ${mcls}">${pct(it.mdd)}</td>
-   <td class="${pbcls}">${pct(pb72)}</td>
+   <td class="${pbcls}" title="${esc(pbTitle)}"><div>${pct(pb72)}</div><div class="pb-alt">${ob} ${pct(pbOther)}</div></td>
    <td class="num">${it.volDPerDay==null?'—':Math.round(it.volDPerDay).toLocaleString('ko-KR')}</td>
    <td class="num">${it.fee!=null?it.fee.toLocaleString('ko-KR'):'—'}</td>
    <td class="num rk-score">${(+it.score).toFixed(1)}</td>
@@ -897,6 +930,9 @@ document.querySelectorAll('[data-minvol]').forEach(b=>b.onclick=()=>{
 });
 $('rkBoth').onchange=()=>{rk.bothUp=$('rkBoth').checked?1:0; return loadRanking();};
 $('rPull').onchange=()=>{rk.pullback=$('rPull').checked?1:0; return loadRanking();};
+document.querySelectorAll('[data-pbbase]').forEach(b=>b.onclick=()=>{
+ rk.pbBase=b.dataset.pbbase; return loadRanking();
+});
 $('rkRefresh').onclick=loadRanking;
 document.querySelectorAll('#rankTable th[data-sort]').forEach(th=>th.onclick=()=>{
  rk.sort=th.dataset.sort; return loadRanking();
@@ -1031,11 +1067,13 @@ class Handler(BaseHTTPRequestHandler):
                 "0", "false", "") else 1
             pullback = 0 if q.get("pullback", ["0"])[0].strip().lower() in (
                 "0", "false", "") else 1
+            pb_base = "ch" if q.get("pb_base", ["div"])[0].strip().lower() == "ch" else "div"
             sort = q.get("sort", ["score"])[0]
             limit = max(1, min(100, _qi("limit", 30)))
             self._json(compute_ranking(
                 days=days, min_vol_d=min_vol, both_up=both_up, sort=sort,
-                limit=limit, pullback=pullback, dictionary=self.dictionary))
+                limit=limit, pullback=pullback, pb_base=pb_base,
+                dictionary=self.dictionary))
         elif u.path == "/api/sync-hours/status":
             self._json(self._collect_snapshot())
         else:
