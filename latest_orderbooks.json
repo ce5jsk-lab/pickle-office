@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T14:04:01+09:00",
+  "generated_at": "2026-12-31T14:04:10+09:00",
   "generated_at_kst": "2026-12-31 14:04 KST",
   "count": 1,
   "orderbooks": [
@@ -8,9 +8,13 @@
       "request_item": "카오스 오브",
       "hold_item": "엘드라의 피 약병",
       "pair": "카오스 오브 ← 엘드라의 피 약병",
-      "captured_at": "2026-12-31T14:03:58+09:00",
-      "captured_at_unix": 1798693438.307591,
+      "captured_at": "2026-12-31T14:04:09+09:00",
+      "captured_at_unix": 1798693449.5342624,
       "asks": [
+        {
+          "ratio": "13:1",
+          "stock": 3
+        },
         {
           "ratio": "16:1",
           "stock": 217
@@ -28,20 +32,12 @@
           "stock": 11
         },
         {
-          "ratio": "17.50:1",
-          "stock": 2
-        },
-        {
-          "ratio": "17.50:1",
-          "stock": 333,
+          "ratio": "17.09:1",
+          "stock": 335,
           "is_gt": true
         }
       ],
       "bids": [
-        {
-          "ratio": "13:1",
-          "stock": 13
-        },
         {
           "ratio": "12:1",
           "stock": 972
@@ -59,8 +55,12 @@
           "stock": 1596
         },
         {
-          "ratio": "10.50:1",
-          "stock": 20432,
+          "ratio": "10:1",
+          "stock": 8460
+        },
+        {
+          "ratio": "10:1",
+          "stock": 11972,
           "is_lt": true
         }
       ],
