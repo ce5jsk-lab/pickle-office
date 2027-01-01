@@ -16,6 +16,9 @@
                최신으로 교체, 최대 15건
   Alt+2        호가창 묶음 올리기 ([올리기]) — orderbook-inbox 브랜치 latest_orderbooks.md 덮어쓰기, 성공 시 큐 비움
   Alt+3        호가창 큐 비우기 ([비우기])
+  Alt+4        경로석(Waystone) 0.1초 가치 판독 — 누른 순간 클립보드를 딱 1회만 읽어
+               waystone_grader 로 실측 72규칙 판정 → 오버레이에 초슬림 2줄(배지+위험 키워드 · 5대 수치)만,
+               아이템명·매칭 규칙·주의 옵션 전체는 콘솔 로그에 출력 (백그라운드 클립보드 감시 없음)
   (호가창 인박스 상세·파일 포맷·토큰 설정은 orderbook_inbox.py · README.md 참고)
 
 [낚시] 모드 (편집 모드에서 하단 상시 바의 [낚시] 버튼으로 전환):
@@ -41,6 +44,7 @@ import time
 
 import maker_calc
 import orderbook_inbox
+import waystone_grader
 from maker_calc import maker_capture_currency, maker_capture_orientation, maker_item_name
 from engine import (
     CHAOS_NAME, DIVINE_NAME, EXALTED_NAME, SUPPORTED_CURRENCIES, CaptureMeta, EngineConfig, Row,
@@ -80,6 +84,7 @@ DEFAULT_SETTINGS = {
     "inbox_add_hotkey": "alt+1",     # 호가창 큐에 담기 ([담기]) — Alt+1 (MOD_ALT + VK_1 0x31)
     "inbox_upload_hotkey": "alt+2",  # 호가창 묶음 올리기 ([올리기] → orderbook-inbox 브랜치) — Alt+2 (VK_2 0x32)
     "inbox_clear_hotkey": "alt+3",   # 호가창 큐 비우기 ([비우기]) — Alt+3 (VK_3 0x33)
+    "waystone_hotkey": "alt+4",      # 경로석 0.1초 가치 판독 (클립보드 1회 읽기) — Alt+4 (VK_4 0x34)
     "inbox_hotkey_layout": INBOX_HOTKEY_LAYOUT,  # 인박스 키 기본값 세대 (구버전 F4/F5/F9 → Alt+1/2/3 1회 이전용)
     "auto_hide_sec": 60,
     "only_show_in_poe2": True,  # PoE2 창(또는 오버레이 자신)이 포그라운드일 때만 표시 — 다른 창(Alt+Tab)에선 자동 숨김
@@ -104,9 +109,11 @@ DEFAULT_SETTINGS = {
 # 단축키 설정 키 목록 (모두 서로 다른 키여야 한다 — 충돌 시 뒤쪽 키를 빈 펑션키로 자동 이동)
 HOTKEY_KEYS = (
     "hotkey", "sell_hotkey", "toggle_hotkey", "edit_hotkey", "reset_hotkey", "exit_hotkey",
-    "inbox_add_hotkey", "inbox_upload_hotkey", "inbox_clear_hotkey",
+    "inbox_add_hotkey", "inbox_upload_hotkey", "inbox_clear_hotkey", "waystone_hotkey",
 )
 INBOX_HOTKEY_KEYS = ("inbox_add_hotkey", "inbox_upload_hotkey", "inbox_clear_hotkey")
+WAYSTONE_DEFAULT_KEY = "alt+4"
+WAYSTONE_FALLBACK_KEYS = ("alt+4", "alt+5", "alt+6", "alt+7", "alt+8", "alt+9", "alt+0", "f11", "f12")
 INBOX_LEGACY_DEFAULTS = {             # 구버전 기본값 — 이 값 그대로인 설정만 새 기본값 Alt+1/2/3 으로 이전한다
     "inbox_add_hotkey": "f4",
     "inbox_upload_hotkey": "f5",
@@ -122,6 +129,23 @@ def normalize_hotkey(hotkey) -> str:
     모두 같은 소문자 형태를 쓰도록 통일한다.
     """
     return re.sub(r"\s*\+\s*", "+", str(hotkey or "").strip().lower())
+
+
+def _ensure_unique_waystone_hotkey(settings: dict) -> dict:
+    """경로석 판독 키(기본 Alt+4)가 다른 단축키와 겹치면 빈 인접 키로 자동 이동.
+
+    기존 사용자 키는 절대 건드리지 않고 경로석 키만 Alt+4→Alt+5→…→F11/F12 순으로 옮긴다.
+    """
+    other = {normalize_hotkey(settings.get(k)) for k in HOTKEY_KEYS if k != "waystone_hotkey"}
+    v = normalize_hotkey(settings.get("waystone_hotkey"))
+    if v and v not in other:
+        settings["waystone_hotkey"] = v
+        return settings
+    for cand in WAYSTONE_FALLBACK_KEYS:
+        if cand not in other:
+            settings["waystone_hotkey"] = cand
+            break
+    return settings
 
 
 def _ensure_unique_inbox_hotkeys(settings: dict) -> dict:
@@ -448,6 +472,8 @@ def load_settings(path: str = SETTINGS_PATH) -> dict:
         s[k] = normalize_hotkey(s.get(k))
     # 새 호가창 인박스 단축키(Alt+1/Alt+2/Alt+3)가 구버전 settings.json 의 사용자 키와 겹치지 않게 정리
     s = _ensure_unique_inbox_hotkeys(s)
+    # 경로석 판독 키(Alt+4)도 기존 사용자 키와 겹치면 빈 인접 키로 자동 이동
+    s = _ensure_unique_waystone_hotkey(s)
     return s
 
 
@@ -573,7 +599,7 @@ def validate_hotkey(hotkey: str) -> str | None:
     if len(h) == 1 and h.isalnum():
         return "단독 글자 키는 게임 중 입력을 가로챌 수 있어요. 조합키를 권해요."
     if parse_win_hotkey(h) is None:
-        return "해석할 수 없는 단축키예요. 예: alt+1 · alt+2 · alt+3 · ctrl+s · f2"
+        return "해석할 수 없는 단축키예요. 예: alt+1 · alt+2 · alt+3 · alt+4 · ctrl+s · f2"
     return None
 
 
@@ -1185,16 +1211,19 @@ def main() -> None:
         ak = settings["inbox_add_hotkey"].upper()
         uk = settings["inbox_upload_hotkey"].upper()
         ck = settings["inbox_clear_hotkey"].upper()
+        wk = settings["waystone_hotkey"].upper()
         if state.get("mode") == "maker":
             return "\n".join([
                 f"[낚시] {hk} 매수 대기 창 (1위 제치기 계산)",
                 f"{sk} 즉각 매도벽 창 (사자마자 던질 가격)",
                 f"호가창 담기 {ak} · 올리기 {uk} · 비우기 {ck}",
+                f"경로석 판독 {wk} (경로석 위 Ctrl+C → {wk})",
                 f"공유 [공유] · 편집 {ek} · 초기화 {rk} · 종료 {xk}",
             ])
         return "\n".join([
             f"{hk} 매수 · {sk} 매도",
             f"호가창 담기 {ak} · 올리기 {uk} · 비우기 {ck}",
+            f"경로석 판독 {wk} (경로석 위 Ctrl+C → {wk})",
             f"숨김 {settings['toggle_hotkey'].upper()} · 편집 {ek} · 초기화 {rk} · 종료 {xk}",
         ])
 
@@ -1240,6 +1269,7 @@ def main() -> None:
         "ch_meta": None,
         "ch_inverted": False,   # [낚시] F3 창이 '템 ← 화폐' 역방향인지
         "maker_analysis": None,
+        "waystone_result": None,    # Alt+4 경로석 판독 결과 (초슬림 2줄 표시용)
         "manual_buy_price": None,   # [낚시] 내 단가(수동 매수 체결 단가) — 메모리 1회성
         "div_item_name": "",        # [낚시] 직전 F2 품목명 — 품목이 바뀌면 내 단가 자동 초기화
         "share_busy": False,
@@ -1994,6 +2024,7 @@ def main() -> None:
         state["ch_meta"] = None
         state["ch_inverted"] = False
         state["maker_analysis"] = None
+        state["waystone_result"] = None
         state["manual_buy_price"] = None
         state["div_item_name"] = ""
         state["share_status"] = ""
@@ -2420,6 +2451,49 @@ def main() -> None:
 
         threading.Thread(target=worker, daemon=True).start()
 
+    # ---- 경로석 0.1초 판독 (Alt+4 · 클립보드 1회 읽기 · 백그라운드 감시 없음) ----
+    def _waystone_color(heat: str) -> str:
+        if heat == "error":
+            return "#ef4444"
+        if heat == "zero":
+            return "#94a3b8"
+        if heat == "hot":
+            return "#f59e0b"
+        return "#22c55e"
+
+    def render_waystone_result(res: dict) -> None:
+        """Alt+4 경로석 판독 — 오버레이는 초슬림 2줄만, 상세(아이템명·규칙·주의)는 콘솔 전용."""
+        lines = waystone_grader.format_overlay_compact(res)
+        color = _waystone_color(res.get("heat") or "error")
+        state["waystone_result"] = res
+        state["captured_at"] = time.time()
+        dot.config(fg=color)
+        apply_title("\n".join(lines), color)
+        body.config(text="", fg=DETAIL_FG)
+        render_order_box(None)
+        render_gold_box(None)
+        _render_maker_box([], MUTED)
+        fit_window()
+
+    def on_waystone_hotkey() -> None:
+        """Alt+4: 누른 이 순간 클립보드를 딱 1회만 읽어 경로석 가치를 판정한다.
+
+        GGG 약관 준수 — 백그라운드 클립보드 폴링/감시 없음. 유저가 Alt+4를 누른 1회만 읽는다.
+        상세는 콘솔 로그로, 오버레이에는 2줄 압축만 표시한다.
+        """
+        try:
+            text = root.clipboard_get()
+        except Exception:
+            text = ""
+        res = waystone_grader.analyze_clipboard(text)
+        try:
+            print(waystone_grader.format_console_detail(res), flush=True)
+        except Exception:
+            pass
+        reveal_for_capture()
+        vis.touch(time.time())
+        render_waystone_result(res)
+
     def set_mode(mode: str) -> None:
         """[낚시] 토글: scalp ↔ maker. 모드를 바꾸면 캡처·결과를 초기화한다."""
         mode = "maker" if mode == "maker" else "scalp"
@@ -2537,6 +2611,7 @@ def main() -> None:
                     (7, settings["inbox_add_hotkey"], on_inbox_add),        # Alt+1 호가창 담기 (MOD_ALT + VK_1 0x31)
                     (8, settings["inbox_upload_hotkey"], on_inbox_upload),  # Alt+2 호가창 묶음 올리기 (VK_2 0x32)
                     (9, settings["inbox_clear_hotkey"], on_inbox_clear),    # Alt+3 호가창 큐 비우기 (VK_3 0x33)
+                    (10, settings["waystone_hotkey"], on_waystone_hotkey),  # Alt+4 경로석 판독 (VK_4 0x34)
                 ])
                 if failed:
                     # 등록 실패해도 크래시 없이 계속 — 기존 [v3] 로그 패턴으로 안내
@@ -2557,18 +2632,19 @@ def main() -> None:
                 kb.add_hotkey(normalize_hotkey(settings["inbox_add_hotkey"]), lambda: root.after(0, on_inbox_add), suppress=False)
                 kb.add_hotkey(normalize_hotkey(settings["inbox_upload_hotkey"]), lambda: root.after(0, on_inbox_upload), suppress=False)
                 kb.add_hotkey(normalize_hotkey(settings["inbox_clear_hotkey"]), lambda: root.after(0, on_inbox_clear), suppress=False)
+                kb.add_hotkey(normalize_hotkey(settings["waystone_hotkey"]), lambda: root.after(0, on_waystone_hotkey), suppress=False)
             except Exception:
                 pass
 
     apply_hotkeys()
 
     def open_settings() -> None:
-        """심플 설정창: 단축키 9개 + 수동 환율(선택) + 낚시 예산 + 저장 즉시 적용."""
+        """심플 설정창: 단축키 10개 + 수동 환율(선택) + 낚시 예산 + 저장 즉시 적용."""
         win = tk.Toplevel(root)
         win.title("환차익 오버레이 v3 설정")
         win.configure(bg=BG)
         win.attributes("-topmost", True)
-        win.geometry("390x590")
+        win.geometry("390x620")
         win.resizable(False, False)
 
         fields = [
@@ -2581,6 +2657,7 @@ def main() -> None:
             ("호가창 담기 키 (Alt+1)", "inbox_add_hotkey"),
             ("호가창 올리기 키 (Alt+2)", "inbox_upload_hotkey"),
             ("호가창 비우기 키 (Alt+3)", "inbox_clear_hotkey"),
+            ("경로석 판독 키 (Alt+4)", "waystone_hotkey"),
             ("자동 숨김(초, 0=끔)", "auto_hide_sec"),
             ("1디=엑 수동(비우면 자동)", "rate_ex_per_div"),
             ("1디=카 수동(비우면 자동)", "rate_chaos_per_div"),
@@ -2738,7 +2815,7 @@ def main() -> None:
     root.update()
     # 창이 확실히 표시된 뒤 클릭 통과 적용 (LWA_ALPHA 유지)
     set_click_through(root, enabled=True, opacity=float(settings["opacity"]))
-    print(f"[v3] 창 표시 완료 ({settings['window_x']}, {settings['window_y']}) · 단축키: {settings['hotkey'].upper()} 매수 / {settings['sell_hotkey'].upper()} 매도 / 편집 {settings['edit_hotkey'].upper()} / 종료 {settings['exit_hotkey'].upper()}", flush=True)
+    print(f"[v3] 창 표시 완료 ({settings['window_x']}, {settings['window_y']}) · 단축키: {settings['hotkey'].upper()} 매수 / {settings['sell_hotkey'].upper()} 매도 / 호가창 {settings['inbox_add_hotkey'].upper()}/{settings['inbox_upload_hotkey'].upper()}/{settings['inbox_clear_hotkey'].upper()} / 경로석 {settings['waystone_hotkey'].upper()} / 편집 {settings['edit_hotkey'].upper()} / 종료 {settings['exit_hotkey'].upper()}", flush=True)
     tick_age()
     focus_sync()
     _rate_refresh_tick()
