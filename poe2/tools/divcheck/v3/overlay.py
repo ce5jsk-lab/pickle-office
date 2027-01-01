@@ -16,9 +16,11 @@
                최신으로 교체, 최대 15건
   Alt+2        호가창 묶음 올리기 ([올리기]) — orderbook-inbox 브랜치 latest_orderbooks.md 덮어쓰기, 성공 시 큐 비움
   Alt+3        호가창 큐 비우기 ([비우기])
-  Alt+4        경로석(Waystone) 0.1초 가치 판독 — 누른 순간 클립보드를 딱 1회만 읽어
-               waystone_grader 로 실측 72규칙 판정 → 오버레이에 초슬림 2줄(배지+위험 키워드 · 5대 수치)만,
-               아이템명·매칭 규칙·주의 옵션 전체는 콘솔 로그에 출력 (백그라운드 클립보드 감시 없음)
+  Alt+4        경로석(Waystone) 0.1초 가치 판독 — 게임에서 경로석 위에 마우스만 올리고 Alt+4 1번:
+               수식어(Alt) 해제 대기 → 자동 Ctrl+C 1회 전송 → 클립보드 시퀀스 변경 감지(최대 ~0.26초,
+               변경 없으면 현재 클립보드 폴백) → 클립보드를 딱 1회만 읽어 waystone_grader 로 실측 72규칙 판정
+               → 오버레이에 초슬림 2줄(배지+위험 키워드 · 5대 수치)만, 아이템명·매칭 규칙·주의 옵션 전체는
+               콘솔 로그에 출력 (백그라운드 클립보드 감시 없음)
   (호가창 인박스 상세·파일 포맷·토큰 설정은 orderbook_inbox.py · README.md 참고)
 
 [낚시] 모드 (편집 모드에서 하단 상시 바의 [낚시] 버튼으로 전환):
@@ -84,7 +86,7 @@ DEFAULT_SETTINGS = {
     "inbox_add_hotkey": "alt+1",     # 호가창 큐에 담기 ([담기]) — Alt+1 (MOD_ALT + VK_1 0x31)
     "inbox_upload_hotkey": "alt+2",  # 호가창 묶음 올리기 ([올리기] → orderbook-inbox 브랜치) — Alt+2 (VK_2 0x32)
     "inbox_clear_hotkey": "alt+3",   # 호가창 큐 비우기 ([비우기]) — Alt+3 (VK_3 0x33)
-    "waystone_hotkey": "alt+4",      # 경로석 0.1초 가치 판독 (클립보드 1회 읽기) — Alt+4 (VK_4 0x34)
+    "waystone_hotkey": "alt+4",      # 경로석 0.1초 가치 판독 (자동 Ctrl+C 1회 → 클립보드 1회 읽기) — Alt+4 (VK_4 0x34)
     "inbox_hotkey_layout": INBOX_HOTKEY_LAYOUT,  # 인박스 키 기본값 세대 (구버전 F4/F5/F9 → Alt+1/2/3 1회 이전용)
     "auto_hide_sec": 60,
     "only_show_in_poe2": True,  # PoE2 창(또는 오버레이 자신)이 포그라운드일 때만 표시 — 다른 창(Alt+Tab)에선 자동 숨김
@@ -630,6 +632,225 @@ def parse_win_hotkey(hk: str) -> tuple[int, int] | None:
             if 1 <= fn <= 12:
                 vk = 0x6F + fn  # VK_F1 = 0x70 (F3 = 0x72)
     return (mods, vk) if vk is not None else None
+
+
+# ---- Alt+4 자동 Ctrl+C 1회 (경로석 판독 전용 · 백그라운드 감시 없음) ----
+# 흐름: 클립보드 시퀀스 기록 → Alt 등 수식어 해제 대기 → Win32 SendInput Ctrl+C 딱 1회
+#       → 시퀀스 번호 변경 대기(최대 ~0.26초) → 클립보드 1회 읽기 → waystone_grader.analyze_clipboard.
+# 상시 폴링/타이머 감시 없음 — Alt+4 핸들러가 실행되는 동안에만 짧게 확인한다.
+WAYSTONE_MOD_RELEASE_WAIT = 0.15    # Alt 등 수식어가 떼질 때까지 최대 대기(초)
+WAYSTONE_MOD_POLL_INTERVAL = 0.005
+WAYSTONE_CLIP_POLL_INTERVAL = 0.02  # 20ms 간격
+WAYSTONE_CLIP_POLL_ATTEMPTS = 14    # 최대 14회 ≈ 0.26초
+VK_MODIFIER_DOWN = (0xA4, 0xA5, 0xA2, 0xA3, 0xA0, 0xA1, 0x5B, 0x5C)  # L/R Alt·Ctrl·Shift·Win
+VK_LCONTROL, VK_C = 0xA2, 0x43
+
+
+def _win_key_down(vk: int) -> bool:
+    """GetAsyncKeyState — 그 키가 지금 물리적으로 눌려 있으면 True (비Windows·실패 False)."""
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        return bool(ctypes.windll.user32.GetAsyncKeyState(int(vk)) & 0x8000)
+    except Exception:
+        return False
+
+
+def clipboard_sequence_number() -> int | None:
+    """Windows GetClipboardSequenceNumber() — 클립보드 내용이 바뀔 때마다 증가. 비Windows/실패 None."""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        return int(ctypes.windll.user32.GetClipboardSequenceNumber())
+    except Exception:
+        return None
+
+
+def wait_modifiers_released(*, is_down=None, max_wait: float = WAYSTONE_MOD_RELEASE_WAIT,
+                            interval: float = WAYSTONE_MOD_POLL_INTERVAL,
+                            now=time.monotonic, sleep=time.sleep,
+                            vks=VK_MODIFIER_DOWN) -> bool:
+    """Alt/Ctrl/Shift/Win 수식어가 실제로 떼질 때까지 아주 짧게 대기한다.
+
+    Alt가 눌린 채 Ctrl+C를 보내면 게임에 Ctrl+Alt+C로 들어가 씹힐 수 있어서다.
+    모두 떼면 True, max_wait 초과면 False (호출부가 강제 key-up을 먼저 보내고 진행).
+    """
+    if is_down is None:
+        if os.name != "nt":
+            return True
+        is_down = _win_key_down
+    deadline = now() + float(max_wait)
+    while True:
+        try:
+            if not any(is_down(vk) for vk in vks):
+                return True
+        except Exception:
+            return True
+        remaining = deadline - now()
+        if remaining <= 0:
+            return False
+        sleep(min(float(interval), remaining))
+
+
+def send_ctrl_c_once(*, release_modifiers: bool = False, sender=None,
+                     is_windows: bool | None = None) -> bool:
+    """Ctrl+C 키 이벤트를 딱 1회 전송한다 (Windows SendInput · 비Windows는 안전하게 False).
+
+    release_modifiers=True면 아직 눌려 있는 Alt/Shift/Win/Ctrl의 key-up을 먼저 보내
+    Ctrl+Alt+C로 잘못 들어가지 않게 한다. 1회 호출 = Ctrl down → C down → C up → Ctrl up.
+    """
+    if sender is not None:
+        return bool(sender(release_modifiers=release_modifiers))
+    if is_windows is None:
+        is_windows = os.name == "nt"
+    if not is_windows:
+        return False
+    return _send_ctrl_c_win32(release_modifiers=release_modifiers)
+
+
+def _send_ctrl_c_win32(*, release_modifiers: bool = False) -> bool:
+    """Win32 SendInput 으로 Ctrl+C 1회 전송. 구조체 크기는 Windows 헤더와 동일해야 한다."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        user32 = ctypes.windll.user32
+        ULONG_PTR = ctypes.c_size_t
+
+        class KEYBDINPUT(ctypes.Structure):
+            _fields_ = [
+                ("wVk", wintypes.WORD), ("wScan", wintypes.WORD),
+                ("dwFlags", wintypes.DWORD), ("time", wintypes.DWORD),
+                ("dwExtraInfo", ULONG_PTR),
+            ]
+
+        class MOUSEINPUT(ctypes.Structure):
+            _fields_ = [
+                ("dx", wintypes.LONG), ("dy", wintypes.LONG),
+                ("mouseData", wintypes.DWORD), ("dwFlags", wintypes.DWORD),
+                ("time", wintypes.DWORD), ("dwExtraInfo", ULONG_PTR),
+            ]
+
+        class HARDWAREINPUT(ctypes.Structure):
+            _fields_ = [
+                ("uMsg", wintypes.DWORD), ("wParamL", wintypes.WORD),
+                ("wParamH", wintypes.WORD),
+            ]
+
+        class _INPUTUNION(ctypes.Union):
+            _fields_ = [("mi", MOUSEINPUT), ("ki", KEYBDINPUT), ("hi", HARDWAREINPUT)]
+
+        class INPUT(ctypes.Structure):
+            _fields_ = [("type", wintypes.DWORD), ("u", _INPUTUNION)]
+
+        INPUT_KEYBOARD = 1
+        KEYEVENTF_KEYUP = 0x0002
+
+        def _vsc(vk: int) -> int:
+            try:
+                return int(user32.MapVirtualKeyW(int(vk), 0)) & 0xFF
+            except Exception:
+                return 0
+
+        events: list[tuple[int, int]] = []  # (vk, flags)
+        if release_modifiers:
+            for vk in VK_MODIFIER_DOWN:
+                if _win_key_down(vk):
+                    events.append((vk, KEYEVENTF_KEYUP))
+        events.extend([
+            (VK_LCONTROL, 0),
+            (VK_C, 0),
+            (VK_C, KEYEVENTF_KEYUP),
+            (VK_LCONTROL, KEYEVENTF_KEYUP),
+        ])
+        arr = (INPUT * len(events))()
+        for i, (vk, flags) in enumerate(events):
+            arr[i].type = INPUT_KEYBOARD
+            arr[i].u.ki = KEYBDINPUT(vk, _vsc(vk), flags, 0, 0)
+        sent = user32.SendInput(len(events), ctypes.byref(arr), ctypes.sizeof(INPUT))
+        return int(sent) == len(events)
+    except Exception:
+        return False
+
+
+def wait_for_clipboard_change(before, *, seq_getter=None,
+                              interval: float = WAYSTONE_CLIP_POLL_INTERVAL,
+                              attempts: int = WAYSTONE_CLIP_POLL_ATTEMPTS,
+                              now=time.monotonic, sleep=time.sleep) -> dict:
+    """Ctrl+C 1회 후 클립보드 시퀀스 번호가 바뀔 때까지 짧게 확인한다 (최대 attempts회 · 검사 사이 interval초).
+
+    before/seq가 None(비Windows·조회 실패)이면 감지 불가 → 변경 없음으로 즉시 반환
+    (호출부가 현재 클립보드 그대로 폴백 판독).
+    """
+    started = now()
+    if before is None or seq_getter is None:
+        return {"changed": False, "seq": before, "polls": 0, "elapsed": 0.0}
+    seq = before
+    polls = 0
+    total = max(1, int(attempts))
+    for i in range(total):
+        polls += 1
+        try:
+            cur = seq_getter()
+        except Exception:
+            cur = None
+        if cur is not None:
+            seq = cur
+            if cur != before:
+                return {"changed": True, "seq": cur, "polls": polls, "elapsed": now() - started}
+        if i < total - 1:
+            sleep(float(interval))
+    return {"changed": False, "seq": seq, "polls": polls, "elapsed": now() - started}
+
+
+def capture_clipboard_via_ctrl_c(read_clipboard, *, seq_getter=None, wait_released=None,
+                                 send_ctrl_c=None, now=time.monotonic, sleep=time.sleep) -> dict:
+    """Alt+4 1회 동작 — 시퀀스 기록 → 수식어 해제 대기 → Ctrl+C 1회 → 시퀀스 변경 대기 → 클립보드 1회 읽기.
+
+    read_clipboard: 텍스트를 돌려주는 0인자 콜러블(Tk 클립보드 읽기 등 · 예외 나면 빈 문자열).
+    wait_released() -> bool(수식어 모두 해제) · send_ctrl_c(release_modifiers=bool) -> bool.
+    반환: text·sent·released·changed·seq_before·seq_after·polls·elapsed.
+    """
+    started = now()
+    seq_getter = seq_getter or clipboard_sequence_number
+    try:
+        seq_before = seq_getter()
+    except Exception:
+        seq_before = None
+
+    if wait_released is None:
+        wait_released = lambda: wait_modifiers_released(now=now, sleep=sleep)
+    if send_ctrl_c is None:
+        send_ctrl_c = lambda release_modifiers=False: send_ctrl_c_once(release_modifiers=release_modifiers)
+
+    try:
+        released = bool(wait_released())
+    except Exception:
+        released = True
+
+    try:
+        sent = bool(send_ctrl_c(release_modifiers=not released))
+    except Exception:
+        sent = False
+
+    changed, seq_after, polls = False, seq_before, 0
+    if sent:
+        poll = wait_for_clipboard_change(seq_before, seq_getter=seq_getter, now=now, sleep=sleep)
+        changed, seq_after, polls = poll["changed"], poll["seq"], poll["polls"]
+
+    try:
+        text = read_clipboard()
+    except Exception:
+        text = ""
+    if text is None:
+        text = ""
+    return {
+        "text": str(text), "sent": sent, "released": released, "changed": changed,
+        "seq_before": seq_before, "seq_after": seq_after, "polls": polls,
+        "elapsed": now() - started,
+    }
 
 
 def _pos_number(v) -> float | None:
@@ -1217,13 +1438,13 @@ def main() -> None:
                 f"[낚시] {hk} 매수 대기 창 (1위 제치기 계산)",
                 f"{sk} 즉각 매도벽 창 (사자마자 던질 가격)",
                 f"호가창 담기 {ak} · 올리기 {uk} · 비우기 {ck}",
-                f"경로석 판독 {wk} (경로석 위 Ctrl+C → {wk})",
+                f"경로석 판독 {wk} (경로석 위에 마우스만 올리고 {wk} 1번)",
                 f"공유 [공유] · 편집 {ek} · 초기화 {rk} · 종료 {xk}",
             ])
         return "\n".join([
             f"{hk} 매수 · {sk} 매도",
             f"호가창 담기 {ak} · 올리기 {uk} · 비우기 {ck}",
-            f"경로석 판독 {wk} (경로석 위 Ctrl+C → {wk})",
+            f"경로석 판독 {wk} (경로석 위에 마우스만 올리고 {wk} 1번)",
             f"숨김 {settings['toggle_hotkey'].upper()} · 편집 {ek} · 초기화 {rk} · 종료 {xk}",
         ])
 
@@ -2451,7 +2672,7 @@ def main() -> None:
 
         threading.Thread(target=worker, daemon=True).start()
 
-    # ---- 경로석 0.1초 판독 (Alt+4 · 클립보드 1회 읽기 · 백그라운드 감시 없음) ----
+    # ---- 경로석 0.1초 판독 (Alt+4 1번 → 자동 Ctrl+C 1회 → 클립보드 1회 읽기 · 백그라운드 감시 없음) ----
     def _waystone_color(heat: str) -> str:
         if heat == "error":
             return "#ef4444"
@@ -2476,20 +2697,22 @@ def main() -> None:
         fit_window()
 
     def on_waystone_hotkey() -> None:
-        """Alt+4: 누른 이 순간 클립보드를 딱 1회만 읽어 경로석 가치를 판정한다.
+        """Alt+4 1번: 수식어가 떼이길 잠깐(최대 0.15초) 기다렸다가 Ctrl+C 1회를 자동 전송하고,
+        클립보드 시퀀스 번호가 바뀌면 즉시(최대 ~0.26초) 클립보드를 딱 1회만 읽어 경로석 가치를 판정한다.
 
-        GGG 약관 준수 — 백그라운드 클립보드 폴링/감시 없음. 유저가 Alt+4를 누른 1회만 읽는다.
-        상세는 콘솔 로그로, 오버레이에는 2줄 압축만 표시한다.
+        GGG 약관 준수 — 수동 단축키 1회 → 단일 Ctrl+C 1회 → 클립보드 1회 읽기.
+        백그라운드 클립보드 폴링/감시 없음. 상세는 콘솔 로그로, 오버레이에는 2줄 압축만 표시한다.
         """
-        try:
-            text = root.clipboard_get()
-        except Exception:
-            text = ""
-        res = waystone_grader.analyze_clipboard(text)
+        cap = capture_clipboard_via_ctrl_c(lambda: root.clipboard_get())
+        res = waystone_grader.analyze_clipboard(cap.get("text") or "")
         try:
             print(waystone_grader.format_console_detail(res), flush=True)
         except Exception:
             pass
+        if cap.get("sent") and not cap.get("changed"):
+            print("[v3/경로석] ⚠ 클립보드 시퀀스 변경 감지 안 됨 — 현재 클립보드로 폴백 판독", flush=True)
+        elif os.name == "nt" and not cap.get("sent"):
+            print("[v3/경로석] ⚠ Ctrl+C 자동 전송 실패 — 게임이 관리자 권한이면 overlay도 관리자 권한으로 실행해 주세요.", flush=True)
         reveal_for_capture()
         vis.touch(time.time())
         render_waystone_result(res)

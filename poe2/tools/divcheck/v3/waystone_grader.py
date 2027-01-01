@@ -6,8 +6,8 @@
   - DANGER_RULES   : 🔴 위험 6종 · 🟡 주의 6종 옵션 감지
   - grade_waystone : 실측 조건표 매칭 → 최고 보통가(P50) / 최고 하한가(P10) · 매칭 상위 3개 · 추천 액션
 
-overlay.py `Alt+4` 단축키가 이 모듈을 호출한다 — 유저가 Alt+4를 누른 그 1회에만 클립보드를 읽는다
-(백그라운드 클립보드 감시 없음 · GGG 약관 준수).
+overlay.py `Alt+4` 단축키가 이 모듈을 호출한다 — 게임에서 경로석 위에 마우스만 올리고 Alt+4 1번:
+overlay 가 Ctrl+C 1회를 대신 보내고 클립보드를 딱 1회만 읽는다(백그라운드 클립보드 감시 없음 · GGG 약관 준수).
 
 이 모듈은 Tk/클립보드에 의존하지 않는 순수 로직이라 단위 테스트가 그대로 가능하다.
 """
@@ -462,8 +462,8 @@ def analyze_text(text) -> list[dict]:
 
 
 # ================================================================ 클립보드 1회 판독 · 액션 추천
-NOT_WAYSTONE_MSG = "경로석이 아니에요 — 게임에서 경로석 위에 마우스를 두고 Ctrl+C → Alt+4"
-EMPTY_CLIPBOARD_MSG = "클립보드가 비어 있어요 — 게임에서 경로석 위에 마우스를 두고 Ctrl+C → Alt+4"
+NOT_WAYSTONE_MSG = "경로석이 아니에요 — 경로석 위에 마우스를 두고 Alt+4 1번"
+EMPTY_CLIPBOARD_MSG = "클립보드가 비어 있어요 — 경로석 위에 마우스를 두고 Alt+4 1번"
 
 
 def looks_like_waystone(text) -> bool:
@@ -555,7 +555,7 @@ def format_overlay_compact(result: dict) -> list[str]:
     if not result or not result.get("ok"):
         msg = (result or {}).get("message") or NOT_WAYSTONE_MSG
         head, _, tail = msg.partition(" — ")
-        return ["⚠ " + (head or "경로석 판독 실패"), tail or "경로석 위 Ctrl+C → Alt+4"]
+        return ["⚠ " + (head or "경로석 판독 실패"), tail or "경로석 위에 마우스를 두고 Alt+4 1번"]
 
     item = result["item"]
     judge = result["judge"]

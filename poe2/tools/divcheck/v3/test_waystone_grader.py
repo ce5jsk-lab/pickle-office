@@ -353,8 +353,9 @@ class TestNonWaystoneAndClipboard(unittest.TestCase):
         compact = wg.format_overlay_compact(res)
         self.assertEqual(len(compact), 2)
         self.assertIn("경로석이 아니에요", compact[0])
-        self.assertIn("Ctrl+C", compact[1])
         self.assertIn("Alt+4", compact[1])
+        self.assertIn("마우스", compact[1])
+        self.assertNotIn("Ctrl+C", compact[1])   # 이제 Ctrl+C는 오버레이가 대신 1회 보낸다
         self.assertIn("경로석이 아니에요", wg.format_console_detail(res))
 
     def test_empty_clipboard(self):
@@ -433,6 +434,197 @@ class TestOverlayAlt4Wiring(unittest.TestCase):
         self.assertIn("print(", hsrc)
         self.assertIn("render_waystone_result(res)", hsrc)
         self.assertNotIn("after(", hsrc)   # 폴링 예약 없음
+        # 자동 Ctrl+C 1회 연동 — 핸들러는 capture_clipboard_via_ctrl_c 하나만 호출한다
+        self.assertIn("capture_clipboard_via_ctrl_c(lambda: root.clipboard_get())", hsrc)
+        full = inspect.getsource(overlay)
+        for needle in ("def clipboard_sequence_number", "GetClipboardSequenceNumber",
+                       "def wait_modifiers_released", "GetAsyncKeyState",
+                       "def send_ctrl_c_once", "SendInput",
+                       "def wait_for_clipboard_change", "def capture_clipboard_via_ctrl_c"):
+            self.assertIn(needle, full)
+
+
+class TestAlt4AutoCtrlC(unittest.TestCase):
+    """Alt+4 1번 → 수식어 해제 대기 → 자동 Ctrl+C 1회 → 시퀀스 변경 대기 → 클립보드 1회 읽기 (모킹)."""
+
+    @staticmethod
+    def _clock():
+        state = {"t": 0.0}
+        def now():
+            return state["t"]
+        def sleep(s):
+            state["t"] += s
+        return state, now, sleep
+
+    def test_send_ctrl_c_once_non_windows_is_safe_false(self):
+        import overlay
+        self.assertFalse(overlay.send_ctrl_c_once(is_windows=False))
+
+    def test_send_ctrl_c_once_calls_sender_exactly_once(self):
+        import overlay
+        calls = []
+        def sender(release_modifiers=False):
+            calls.append(release_modifiers)
+            return True
+        self.assertTrue(overlay.send_ctrl_c_once(sender=sender))
+        self.assertEqual(calls, [False])
+        self.assertTrue(overlay.send_ctrl_c_once(release_modifiers=True, sender=sender))
+        self.assertEqual(calls, [False, True])   # 호출 1회 = Ctrl+C 1회
+
+    def test_wait_modifiers_released_polls_until_up(self):
+        import overlay
+        _st, now, sleep = self._clock()
+        states = iter([True, True, False])
+        checks = []
+        def is_down(vk):
+            v = next(states)
+            checks.append(v)
+            return v
+        ok = overlay.wait_modifiers_released(is_down=is_down, max_wait=0.15, interval=0.005,
+                                             now=now, sleep=sleep)
+        self.assertTrue(ok)
+        self.assertEqual(len(checks), 3)      # 세 번째 확인에서 Alt 해제
+        self.assertAlmostEqual(now(), 0.010, places=6)
+
+    def test_wait_modifiers_released_times_out(self):
+        import overlay
+        _st, now, sleep = self._clock()
+        ok = overlay.wait_modifiers_released(is_down=lambda vk: True, max_wait=0.15,
+                                             interval=0.005, now=now, sleep=sleep)
+        self.assertFalse(ok)
+        self.assertGreaterEqual(now(), 0.15)
+        self.assertLessEqual(now(), 0.156)
+
+    def test_wait_for_clipboard_change_detects_change_immediately(self):
+        import overlay
+        _st, now, sleep = self._clock()
+        seq = iter([10, 11])
+        res = overlay.wait_for_clipboard_change(10, seq_getter=lambda: next(seq, 11),
+                                                interval=0.02, attempts=14, now=now, sleep=sleep)
+        self.assertTrue(res["changed"])
+        self.assertEqual(res["seq"], 11)
+        self.assertEqual(res["polls"], 2)       # 검사 2번째에 바뀜 → 즉시 진행
+        self.assertAlmostEqual(res["elapsed"], 0.02, places=6)
+
+    def test_wait_for_clipboard_change_timeout_returns_unchanged(self):
+        import overlay
+        _st, now, sleep = self._clock()
+        res = overlay.wait_for_clipboard_change(7, seq_getter=lambda: 7, interval=0.02, attempts=14,
+                                                now=now, sleep=sleep)
+        self.assertFalse(res["changed"])
+        self.assertEqual(res["polls"], 14)
+        self.assertEqual(res["seq"], 7)
+        self.assertAlmostEqual(res["elapsed"], 13 * 0.02, places=6)   # 마지막 검사 뒤 sleep 없음
+        self.assertLessEqual(res["elapsed"], 0.35)                     # 브리프 최대 0.25~0.35초
+
+    def test_wait_for_clipboard_change_none_seq_skips_polling(self):
+        import overlay
+        res = overlay.wait_for_clipboard_change(None, seq_getter=lambda: 1)
+        self.assertFalse(res["changed"])
+        self.assertEqual(res["polls"], 0)
+
+    def test_capture_sends_single_ctrl_c_then_reads_clipboard_once(self):
+        import overlay
+        _st, now, sleep = self._clock()
+        events = []
+        seqs = iter([100, 100, 101])
+        reads = []
+        def read_clipboard():
+            reads.append(1)
+            events.append(("read",))
+            return "아이템 종류: 경로석\n경로석 (15등급)"
+        def seq_getter():
+            v = next(seqs, 101)
+            events.append(("seq", v))
+            return v
+        def wait_released():
+            events.append(("wait_released",))
+            return True
+        def sender(release_modifiers=False):
+            events.append(("send", release_modifiers))
+            return True
+        cap = overlay.capture_clipboard_via_ctrl_c(
+            read_clipboard, seq_getter=seq_getter, wait_released=wait_released,
+            send_ctrl_c=sender, now=now, sleep=sleep)
+        self.assertTrue(cap["sent"])
+        self.assertTrue(cap["released"])
+        self.assertTrue(cap["changed"])
+        self.assertEqual(cap["seq_before"], 100)
+        self.assertEqual(cap["seq_after"], 101)
+        self.assertEqual(cap["polls"], 2)
+        self.assertIn("경로석 (15등급)", cap["text"])
+        self.assertEqual(len(reads), 1)          # 클립보드 읽기 딱 1회
+        sends = [e for e in events if e[0] == "send"]
+        self.assertEqual(sends, [("send", False)])   # Ctrl+C 딱 1회 · 수식어 이미 해제
+        # 순서: 시퀀스 기록 → 수식어 해제 대기 → Ctrl+C 1회 → 시퀀스 확인 → 클립보드 읽기
+        kinds = [e[0] for e in events]
+        self.assertEqual(kinds[0], "seq")
+        self.assertEqual(kinds[1], "wait_released")
+        self.assertEqual(kinds[2], "send")
+        self.assertEqual(kinds[-1], "read")
+        self.assertEqual(kinds.count("send"), 1)
+        self.assertEqual(kinds.count("read"), 1)
+
+    def test_capture_timed_out_modifiers_forces_keyup_before_ctrl_c(self):
+        import overlay
+        _st, now, sleep = self._clock()
+        send_args = []
+        def sender(release_modifiers=False):
+            send_args.append(release_modifiers)
+            return True
+        seqs = iter([50, 51])
+        cap = overlay.capture_clipboard_via_ctrl_c(
+            lambda: "텍스트", seq_getter=lambda: next(seqs, 51),
+            wait_released=lambda: False, send_ctrl_c=sender, now=now, sleep=sleep)
+        self.assertFalse(cap["released"])
+        self.assertEqual(send_args, [True])       # Alt 안 떼지면 key-up 먼저 보내고 Ctrl+C
+        self.assertTrue(cap["changed"])
+
+    def test_capture_unchanged_sequence_falls_back_to_current_clipboard(self):
+        import overlay
+        _st, now, sleep = self._clock()
+        reads = []
+        def read_clipboard():
+            reads.append(1)
+            return "현재 클립보드 그대로"
+        cap = overlay.capture_clipboard_via_ctrl_c(
+            read_clipboard, seq_getter=lambda: 555, wait_released=lambda: True,
+            send_ctrl_c=lambda release_modifiers=False: True, now=now, sleep=sleep)
+        self.assertTrue(cap["sent"])
+        self.assertFalse(cap["changed"])
+        self.assertEqual(cap["polls"], overlay.WAYSTONE_CLIP_POLL_ATTEMPTS)
+        self.assertEqual(cap["seq_after"], 555)
+        self.assertEqual(cap["text"], "현재 클립보드 그대로")
+        self.assertEqual(len(reads), 1)
+        self.assertAlmostEqual(cap["elapsed"], 13 * 0.02, places=6)
+
+    def test_capture_no_sequence_number_non_windows_reads_once(self):
+        import overlay
+        _st, now, sleep = self._clock()
+        reads = []
+        def read_clipboard():
+            reads.append(1)
+            return "이미 복사된 텍스트"
+        cap = overlay.capture_clipboard_via_ctrl_c(
+            read_clipboard, seq_getter=lambda: None, wait_released=lambda: True,
+            send_ctrl_c=lambda release_modifiers=False: False, now=now, sleep=sleep)
+        self.assertFalse(cap["sent"])
+        self.assertFalse(cap["changed"])
+        self.assertEqual(cap["polls"], 0)
+        self.assertEqual(cap["text"], "이미 복사된 텍스트")
+        self.assertEqual(len(reads), 1)
+
+    def test_capture_clipboard_read_error_gives_empty_text(self):
+        import overlay
+        _st, now, sleep = self._clock()
+        def read_clipboard():
+            raise RuntimeError("TclError: no clipboard")
+        cap = overlay.capture_clipboard_via_ctrl_c(
+            read_clipboard, seq_getter=lambda: None, wait_released=lambda: True,
+            send_ctrl_c=lambda release_modifiers=False: False, now=now, sleep=sleep)
+        self.assertEqual(cap["text"], "")
+        res = wg.analyze_clipboard(cap["text"])
+        self.assertEqual(res["kind"], "empty")
 
 
 if __name__ == "__main__":
