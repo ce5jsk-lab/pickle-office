@@ -1,280 +1,137 @@
 {
-  "generated_at": "2027-01-02T11:58:23+09:00",
-  "generated_at_kst": "2027-01-02 11:58 KST",
-  "count": 4,
+  "generated_at": "2027-01-02T12:10:27+09:00",
+  "generated_at_kst": "2027-01-02 12:10 KST",
+  "count": 2,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "카오스 오브",
-      "hold_item": "완벽한 유동체",
-      "pair": "카오스 오브 ← 완벽한 유동체",
-      "captured_at": "2027-01-02T11:58:01+09:00",
-      "captured_at_unix": 1798858681.7215896,
+      "request_item": "보라나의 공성",
+      "hold_item": "신성한 오브",
+      "pair": "보라나의 공성 ← 신성한 오브",
+      "captured_at": "2027-01-02T12:10:20+09:00",
+      "captured_at_unix": 1798859420.6016953,
       "asks": [
         {
-          "ratio": "517:1",
-          "stock": 1
+          "ratio": "1:17",
+          "stock": 419
         },
         {
-          "ratio": "519:1",
-          "stock": 1
+          "ratio": "1:17.50",
+          "stock": 4
         },
         {
-          "ratio": "520:1",
-          "stock": 2
+          "ratio": "1:18",
+          "stock": 317
         },
         {
-          "ratio": "528:1",
-          "stock": 1
+          "ratio": "1:19",
+          "stock": 10
         },
         {
-          "ratio": "529:1",
-          "stock": 1
+          "ratio": "1:20",
+          "stock": 82
         },
         {
-          "ratio": "529:1",
-          "stock": 32,
-          "is_gt": true
+          "ratio": "1:20",
+          "stock": 766,
+          "is_lt": true
         }
       ],
       "bids": [
         {
-          "ratio": "471:1",
-          "stock": 471
+          "ratio": "1:16.60",
+          "stock": 332
         },
         {
-          "ratio": "470:1",
-          "stock": 940
+          "ratio": "1:16.50",
+          "stock": 1584
         },
         {
-          "ratio": "469:1",
-          "stock": 1407
+          "ratio": "1:16",
+          "stock": 15920
         },
         {
-          "ratio": "467:1",
-          "stock": 934
+          "ratio": "1:15",
+          "stock": 465
         },
         {
-          "ratio": "449:1",
-          "stock": 1796
+          "ratio": "1:14",
+          "stock": 56
         },
         {
-          "ratio": "449:1",
-          "stock": 3453,
-          "is_lt": true
+          "ratio": "1:14",
+          "stock": 2012,
+          "is_gt": true
         }
       ],
-      "market_rates": "1디=342.3엑 · 1디=18.24카 · 1카=20.47엑",
+      "market_rates": "1디=346.3엑 · 1디=17.98카 · 1카=20.67엑",
       "gold_fees": {
-        "item_name": "완벽한 유동체",
-        "item_fee": 5000,
-        "currency_name": "카오스 오브",
-        "currency_fee": 160
+        "item_name": "보라나의 공성",
+        "item_fee": 1000,
+        "currency_name": "신성한 오브",
+        "currency_fee": 800
       }
     },
     {
       "index": 2,
-      "request_item": "신성한 오브",
-      "hold_item": "완벽한 유동체",
-      "pair": "신성한 오브 ← 완벽한 유동체",
-      "captured_at": "2027-01-02T11:58:06+09:00",
-      "captured_at_unix": 1798858686.8783562,
+      "request_item": "카오스 오브",
+      "hold_item": "보라나의 공성",
+      "pair": "카오스 오브 ← 보라나의 공성",
+      "captured_at": "2027-01-02T12:10:25+09:00",
+      "captured_at_unix": 1798859425.7152662,
       "asks": [
         {
-          "ratio": "28:1",
+          "ratio": "334:1",
           "stock": 1
         },
         {
-          "ratio": "28.50:1",
-          "stock": 8
+          "ratio": "335:1",
+          "stock": 1
         },
         {
-          "ratio": "29:1",
-          "stock": 15
+          "ratio": "336:1",
+          "stock": 1
         },
         {
-          "ratio": "29.50:1",
-          "stock": 6
-        },
-        {
-          "ratio": "30:1",
-          "stock": 176
-        },
-        {
-          "ratio": "30:1",
-          "stock": 413,
-          "is_gt": true
+          "ratio": "337:1",
+          "stock": 1
         }
       ],
       "bids": [
         {
-          "ratio": "27.50:1",
-          "stock": 935
+          "ratio": "280:1",
+          "stock": null
         },
         {
-          "ratio": "27:1",
-          "stock": 621
+          "ratio": "280:1",
+          "stock": 280
         },
         {
-          "ratio": "26:1",
-          "stock": 598
+          "ratio": "267:1",
+          "stock": 267
         },
         {
-          "ratio": "25:1",
-          "stock": 725
+          "ratio": "266:1",
+          "stock": 532
         },
         {
-          "ratio": "24:1",
-          "stock": 192
+          "ratio": "264:1",
+          "stock": 264
         },
         {
-          "ratio": "24:1",
-          "stock": 741,
+          "ratio": "258:1",
+          "stock": 516
+        },
+        {
+          "ratio": "258:1",
+          "stock": 3203,
           "is_lt": true
         }
       ],
-      "market_rates": "1디=342.3엑 · 1디=18.24카 · 1카=20.47엑",
+      "market_rates": "1디=346.3엑 · 1디=17.98카 · 1카=20.67엑",
       "gold_fees": {
-        "item_name": "완벽한 유동체",
-        "item_fee": 5000,
-        "currency_name": "신성한 오브",
-        "currency_fee": 800
-      }
-    },
-    {
-      "index": 3,
-      "request_item": "절사의 징조",
-      "hold_item": "신성한 오브",
-      "pair": "절사의 징조 ← 신성한 오브",
-      "captured_at": "2027-01-02T11:58:14+09:00",
-      "captured_at_unix": 1798858694.5209706,
-      "asks": [
-        {
-          "ratio": "1:5.75",
-          "stock": 128
-        },
-        {
-          "ratio": "1:5.78",
-          "stock": 45
-        },
-        {
-          "ratio": "1:5.79",
-          "stock": 48
-        },
-        {
-          "ratio": "1:5.79",
-          "stock": 493
-        },
-        {
-          "ratio": "1:5.80",
-          "stock": 1335
-        },
-        {
-          "ratio": "1:5.80",
-          "stock": 26212,
-          "is_lt": true
-        }
-      ],
-      "bids": [
-        {
-          "ratio": "1:5.70",
-          "stock": 399
-        },
-        {
-          "ratio": "1:5.69",
-          "stock": 91
-        },
-        {
-          "ratio": "1:5.68",
-          "stock": 500
-        },
-        {
-          "ratio": "1:5.68",
-          "stock": 3339
-        },
-        {
-          "ratio": "1:5.67",
-          "stock": 5117
-        },
-        {
-          "ratio": "1:5.67",
-          "stock": 75774,
-          "is_gt": true
-        }
-      ],
-      "market_rates": "1디=342.3엑 · 1디=18.24카 · 1카=20.47엑",
-      "gold_fees": {
-        "item_name": "절사의 징조",
-        "item_fee": 800,
-        "currency_name": "신성한 오브",
-        "currency_fee": 800
-      }
-    },
-    {
-      "index": 4,
-      "request_item": "절사의 징조",
-      "hold_item": "카오스 오브",
-      "pair": "절사의 징조 ← 카오스 오브",
-      "captured_at": "2027-01-02T11:58:21+09:00",
-      "captured_at_unix": 1798858701.7636118,
-      "asks": [
-        {
-          "ratio": "1:103.33",
-          "stock": 6
-        },
-        {
-          "ratio": "1:103.75",
-          "stock": 4
-        },
-        {
-          "ratio": "1:104",
-          "stock": 46
-        },
-        {
-          "ratio": "1:104.33",
-          "stock": 3
-        },
-        {
-          "ratio": "1:105",
-          "stock": 31
-        },
-        {
-          "ratio": "1:105",
-          "stock": 1262,
-          "is_lt": true
-        }
-      ],
-      "bids": [
-        {
-          "ratio": "1:103",
-          "stock": 721
-        },
-        {
-          "ratio": "1:102",
-          "stock": 102
-        },
-        {
-          "ratio": "1:101",
-          "stock": 11514
-        },
-        {
-          "ratio": "1:100",
-          "stock": 16600
-        },
-        {
-          "ratio": "1:99.50",
-          "stock": 199
-        },
-        {
-          "ratio": "1:99.50",
-          "stock": 6704,
-          "is_gt": true
-        }
-      ],
-      "market_rates": "1디=342.3엑 · 1디=18.24카 · 1카=20.47엑",
-      "gold_fees": {
-        "item_name": "절사의 징조",
-        "item_fee": 800,
+        "item_name": "보라나의 공성",
+        "item_fee": 1000,
         "currency_name": "카오스 오브",
         "currency_fee": 160
       }
