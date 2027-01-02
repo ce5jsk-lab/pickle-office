@@ -1,137 +1,73 @@
 {
-  "generated_at": "2027-01-02T12:10:27+09:00",
-  "generated_at_kst": "2027-01-02 12:10 KST",
-  "count": 2,
+  "generated_at": "2027-01-02T20:27:44+09:00",
+  "generated_at_kst": "2027-01-02 20:27 KST",
+  "count": 1,
   "orderbooks": [
     {
       "index": 1,
-      "request_item": "보라나의 공성",
-      "hold_item": "신성한 오브",
-      "pair": "보라나의 공성 ← 신성한 오브",
-      "captured_at": "2027-01-02T12:10:20+09:00",
-      "captured_at_unix": 1798859420.6016953,
+      "request_item": "날l 소한 드디스로긛디 14",
+      "hold_item": "카오스 오브",
+      "pair": "날l 소한 드디스로긛디 14 ← 카오스 오브",
+      "captured_at": "2027-01-02T20:27:38+09:00",
+      "captured_at_unix": 1798889258.583989,
       "asks": [
         {
-          "ratio": "1:17",
-          "stock": 419
+          "ratio": "1:2",
+          "stock": 146
         },
         {
-          "ratio": "1:17.50",
-          "stock": 4
+          "ratio": "1:2.33",
+          "stock": 3
         },
         {
-          "ratio": "1:18",
-          "stock": 317
+          "ratio": "1:2.40",
+          "stock": 5
         },
         {
-          "ratio": "1:19",
-          "stock": 10
+          "ratio": "1:2.50",
+          "stock": 154
         },
         {
-          "ratio": "1:20",
-          "stock": 82
+          "ratio": "1:2.89",
+          "stock": 38
         },
         {
-          "ratio": "1:20",
-          "stock": 766,
+          "ratio": "1:2.89",
+          "stock": 810,
           "is_lt": true
         }
       ],
       "bids": [
         {
-          "ratio": "1:16.60",
-          "stock": 332
+          "ratio": "1:1.80",
+          "stock": 119
         },
         {
-          "ratio": "1:16.50",
-          "stock": 1584
+          "ratio": "1:1.70",
+          "stock": 17
         },
         {
-          "ratio": "1:16",
-          "stock": 15920
+          "ratio": "1:1.60",
+          "stock": 304
         },
         {
-          "ratio": "1:15",
-          "stock": 465
+          "ratio": "1:1.57",
+          "stock": 11
         },
         {
-          "ratio": "1:14",
-          "stock": 56
+          "ratio": "1:1.56",
+          "stock": 28
         },
         {
-          "ratio": "1:14",
-          "stock": 2012,
+          "ratio": "1:1.56",
+          "stock": 1854,
           "is_gt": true
         }
       ],
-      "market_rates": "1디=346.3엑 · 1디=17.98카 · 1카=20.67엑",
+      "market_rates": "1디=337.2엑 · 1디=17.82카 · 1카=20.18엑",
       "gold_fees": {
-        "item_name": "보라나의 공성",
-        "item_fee": 1000,
-        "currency_name": "신성한 오브",
-        "currency_fee": 800
-      }
-    },
-    {
-      "index": 2,
-      "request_item": "카오스 오브",
-      "hold_item": "보라나의 공성",
-      "pair": "카오스 오브 ← 보라나의 공성",
-      "captured_at": "2027-01-02T12:10:25+09:00",
-      "captured_at_unix": 1798859425.7152662,
-      "asks": [
-        {
-          "ratio": "334:1",
-          "stock": 1
-        },
-        {
-          "ratio": "335:1",
-          "stock": 1
-        },
-        {
-          "ratio": "336:1",
-          "stock": 1
-        },
-        {
-          "ratio": "337:1",
-          "stock": 1
-        }
-      ],
-      "bids": [
-        {
-          "ratio": "280:1",
-          "stock": null
-        },
-        {
-          "ratio": "280:1",
-          "stock": 280
-        },
-        {
-          "ratio": "267:1",
-          "stock": 267
-        },
-        {
-          "ratio": "266:1",
-          "stock": 532
-        },
-        {
-          "ratio": "264:1",
-          "stock": 264
-        },
-        {
-          "ratio": "258:1",
-          "stock": 516
-        },
-        {
-          "ratio": "258:1",
-          "stock": 3203,
-          "is_lt": true
-        }
-      ],
-      "market_rates": "1디=346.3엑 · 1디=17.98카 · 1카=20.67엑",
-      "gold_fees": {
-        "item_name": "보라나의 공성",
-        "item_fee": 1000,
+        "item_name": "날l 소한 드디스로긛디 14",
+        "item_fee": null,
         "currency_name": "카오스 오브",
         "currency_fee": 160
       }
