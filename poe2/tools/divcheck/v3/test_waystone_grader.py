@@ -5,6 +5,7 @@
   - parse_waystone (Ctrl+C / Ctrl+Alt+C 양쪽 호환) · DANGER_RULES(🔴6 / 🟡6) · grade_waystone
   - 오버레이 초슬림 2줄(format_overlay_compact) · 콘솔 상세(format_console_detail) · 비경로석 안내
   - overlay Alt+4 단축키 배선 (클립보드 1회 읽기 · 백그라운드 감시 없음)
+  - Alt 꾹 누른 채 숫자 키 연타(트리거 키 엣지 폴링 · Alt 임시 up→Ctrl+C→복구) 검증
 
 실행: python -m unittest test_waystone_grader -v
 """
@@ -438,10 +439,22 @@ class TestOverlayAlt4Wiring(unittest.TestCase):
         self.assertIn("capture_clipboard_via_ctrl_c(lambda: root.clipboard_get())", hsrc)
         full = inspect.getsource(overlay)
         for needle in ("def clipboard_sequence_number", "GetClipboardSequenceNumber",
+                       "def held_ctrl_c_blocking_modifiers", "def build_ctrl_c_events",
                        "def wait_modifiers_released", "GetAsyncKeyState",
                        "def send_ctrl_c_once", "SendInput",
-                       "def wait_for_clipboard_change", "def capture_clipboard_via_ctrl_c"):
+                       "def wait_for_clipboard_change", "def capture_clipboard_via_ctrl_c",
+                       "def hotkey_uses_edge_poll", "class HotkeyTriggerGate",
+                       "class HotkeyEdgeWatcher", "HOTKEY_EDGE_POLL_INTERVAL"):
             self.assertIn(needle, full)
+        # Alt 꾹 누른 채 연타 — Alt/Ctrl/Shift 조합은 트리거 키 엣지 폴링으로도 감지하고,
+        # WM_HOTKEY 와 엣지 폴링이 같은 물리 입력 1번을 두 번 발동하지 않게 게이트를 거친다
+        for needle in ("if hotkey_uses_edge_poll(hk_str):",
+                       "HotkeyEdgeWatcher(edge_bindings)",
+                       "gate.accept(hk_key)"):
+            self.assertIn(needle, src)
+        # 경로석 핸들러는 수식어(Alt) 해제를 기다리지 않는다 — Alt 꾹 눌러도 즉시 발동
+        self.assertNotIn("wait_released", hsrc)
+        self.assertNotIn("wait_modifiers_released", hsrc)
 
 
 class TestAlt4AutoCtrlC(unittest.TestCase):
@@ -463,13 +476,91 @@ class TestAlt4AutoCtrlC(unittest.TestCase):
     def test_send_ctrl_c_once_calls_sender_exactly_once(self):
         import overlay
         calls = []
-        def sender(release_modifiers=False):
-            calls.append(release_modifiers)
+        def sender():
+            calls.append(1)
             return True
         self.assertTrue(overlay.send_ctrl_c_once(sender=sender))
-        self.assertEqual(calls, [False])
-        self.assertTrue(overlay.send_ctrl_c_once(release_modifiers=True, sender=sender))
-        self.assertEqual(calls, [False, True])   # 호출 1회 = Ctrl+C 1회
+        self.assertEqual(calls, [1])             # 호출 1회 = Ctrl+C 1회
+
+    def test_send_ctrl_c_event_order_alt_held_temp_up_then_restore(self):
+        import overlay
+        held = {overlay.VK_LMENU}
+        emitted = []
+        ok = overlay._send_ctrl_c_win32(is_down=lambda vk: vk in held,
+                                        emit=lambda ev: emitted.append(list(ev)) or True)
+        self.assertTrue(ok)
+        self.assertEqual(len(emitted), 1)        # SendInput 한 배치
+        self.assertEqual(emitted[0], [
+            (overlay.VK_LMENU, overlay.KEYEVENTF_KEYUP),     # 1) 눌린 Alt 임시 key-up
+            (overlay.VK_LCONTROL, 0),
+            (overlay.VK_C, 0),
+            (overlay.VK_C, overlay.KEYEVENTF_KEYUP),
+            (overlay.VK_LCONTROL, overlay.KEYEVENTF_KEYUP),  # 2) Ctrl+C 1회
+            (overlay.VK_LMENU, 0),                          # 3) 물리 Alt 아직 눌려 있음 → 복구
+        ])
+
+    def test_send_ctrl_c_no_modifier_held_is_plain_ctrl_c(self):
+        import overlay
+        emitted = []
+        ok = overlay._send_ctrl_c_win32(is_down=lambda vk: False,
+                                        emit=lambda ev: emitted.append(list(ev)) or True)
+        self.assertTrue(ok)
+        self.assertEqual(emitted[0], [
+            (overlay.VK_LCONTROL, 0),
+            (overlay.VK_C, 0),
+            (overlay.VK_C, overlay.KEYEVENTF_KEYUP),
+            (overlay.VK_LCONTROL, overlay.KEYEVENTF_KEYUP),
+        ])
+
+    def test_send_ctrl_c_alt_released_before_restore_does_not_restore(self):
+        import overlay
+        calls = {"lmenu": 0}
+        def is_down(vk):
+            if vk == overlay.VK_LMENU:
+                calls["lmenu"] += 1
+                return calls["lmenu"] == 1    # 첫 확인 땐 눌림, 복구 확인 때땐 이미 뗌
+            return False
+        emitted = []
+        ok = overlay._send_ctrl_c_win32(is_down=is_down,
+                                        emit=lambda ev: emitted.append(list(ev)) or True)
+        self.assertTrue(ok)
+        self.assertEqual(emitted[0], [
+            (overlay.VK_LMENU, overlay.KEYEVENTF_KEYUP),
+            (overlay.VK_LCONTROL, 0),
+            (overlay.VK_C, 0),
+            (overlay.VK_C, overlay.KEYEVENTF_KEYUP),
+            (overlay.VK_LCONTROL, overlay.KEYEVENTF_KEYUP),
+        ])                                       # Alt 가 이미 뗌 → key-down 복구 안 함(늘어붙음 방지)
+
+    def test_send_ctrl_c_right_alt_and_shift_release_and_restore_reversed(self):
+        import overlay
+        held = {overlay.VK_RMENU, overlay.VK_LSHIFT}
+        emitted = []
+        ok = overlay._send_ctrl_c_win32(is_down=lambda vk: vk in held,
+                                        emit=lambda ev: emitted.append(list(ev)) or True)
+        self.assertTrue(ok)
+        self.assertEqual(emitted[0], [
+            (overlay.VK_RMENU, overlay.KEYEVENTF_KEYUP),
+            (overlay.VK_LSHIFT, overlay.KEYEVENTF_KEYUP),
+            (overlay.VK_LCONTROL, 0),
+            (overlay.VK_C, 0),
+            (overlay.VK_C, overlay.KEYEVENTF_KEYUP),
+            (overlay.VK_LCONTROL, overlay.KEYEVENTF_KEYUP),
+            (overlay.VK_LSHIFT, 0),
+            (overlay.VK_RMENU, 0),
+        ])
+
+    def test_build_ctrl_c_events_restores_only_still_held(self):
+        import overlay
+        events, released, restored = overlay.build_ctrl_c_events(
+            [overlay.VK_LMENU, overlay.VK_LSHIFT],
+            still_held=lambda vk: vk == overlay.VK_LMENU)
+        self.assertEqual(released, [overlay.VK_LMENU, overlay.VK_LSHIFT])
+        self.assertEqual(restored, [overlay.VK_LMENU])
+        self.assertEqual(events[0], (overlay.VK_LMENU, overlay.KEYEVENTF_KEYUP))
+        self.assertEqual(events[1], (overlay.VK_LSHIFT, overlay.KEYEVENTF_KEYUP))
+        self.assertEqual(events[-1], (overlay.VK_LMENU, 0))
+        self.assertEqual(len(events), 7)          # 수식어 2 up + Ctrl+C 4 + 복구 1
 
     def test_wait_modifiers_released_polls_until_up(self):
         import overlay
@@ -537,17 +628,13 @@ class TestAlt4AutoCtrlC(unittest.TestCase):
             v = next(seqs, 101)
             events.append(("seq", v))
             return v
-        def wait_released():
-            events.append(("wait_released",))
-            return True
-        def sender(release_modifiers=False):
-            events.append(("send", release_modifiers))
+        def sender():
+            events.append(("send",))
             return True
         cap = overlay.capture_clipboard_via_ctrl_c(
-            read_clipboard, seq_getter=seq_getter, wait_released=wait_released,
+            read_clipboard, seq_getter=seq_getter,
             send_ctrl_c=sender, now=now, sleep=sleep)
         self.assertTrue(cap["sent"])
-        self.assertTrue(cap["released"])
         self.assertTrue(cap["changed"])
         self.assertEqual(cap["seq_before"], 100)
         self.assertEqual(cap["seq_after"], 101)
@@ -555,30 +642,31 @@ class TestAlt4AutoCtrlC(unittest.TestCase):
         self.assertIn("경로석 (15등급)", cap["text"])
         self.assertEqual(len(reads), 1)          # 클립보드 읽기 딱 1회
         sends = [e for e in events if e[0] == "send"]
-        self.assertEqual(sends, [("send", False)])   # Ctrl+C 딱 1회 · 수식어 이미 해제
-        # 순서: 시퀀스 기록 → 수식어 해제 대기 → Ctrl+C 1회 → 시퀀스 확인 → 클립보드 읽기
+        self.assertEqual(sends, [("send",)])     # Ctrl+C 딱 1회
+        # 순서: 시퀀스 기록 → Ctrl+C 1회 → 시퀀스 확인 → 클립보드 읽기 (수식어 해제 대기 없음)
         kinds = [e[0] for e in events]
         self.assertEqual(kinds[0], "seq")
-        self.assertEqual(kinds[1], "wait_released")
-        self.assertEqual(kinds[2], "send")
+        self.assertEqual(kinds[1], "send")
         self.assertEqual(kinds[-1], "read")
         self.assertEqual(kinds.count("send"), 1)
         self.assertEqual(kinds.count("read"), 1)
 
-    def test_capture_timed_out_modifiers_forces_keyup_before_ctrl_c(self):
+    def test_capture_sends_ctrl_c_immediately_without_waiting_for_alt_release(self):
         import overlay
         _st, now, sleep = self._clock()
-        send_args = []
-        def sender(release_modifiers=False):
-            send_args.append(release_modifiers)
-            return True
+        events = []
         seqs = iter([50, 51])
+        def sender():
+            events.append("send")
+            return True
         cap = overlay.capture_clipboard_via_ctrl_c(
             lambda: "텍스트", seq_getter=lambda: next(seqs, 51),
-            wait_released=lambda: False, send_ctrl_c=sender, now=now, sleep=sleep)
-        self.assertFalse(cap["released"])
-        self.assertEqual(send_args, [True])       # Alt 안 떼지면 key-up 먼저 보내고 Ctrl+C
+            send_ctrl_c=sender, now=now, sleep=sleep)
+        self.assertTrue(cap["sent"])
         self.assertTrue(cap["changed"])
+        self.assertEqual(events, ["send"])
+        # 예전 0.15초 Alt 해제 대기 없이 곧바로 전송·감지 (시퀀스 첫 확인에 바로 바뀜 → 추가 sleep 0)
+        self.assertEqual(cap["elapsed"], 0.0)
 
     def test_capture_unchanged_sequence_falls_back_to_current_clipboard(self):
         import overlay
@@ -588,8 +676,8 @@ class TestAlt4AutoCtrlC(unittest.TestCase):
             reads.append(1)
             return "현재 클립보드 그대로"
         cap = overlay.capture_clipboard_via_ctrl_c(
-            read_clipboard, seq_getter=lambda: 555, wait_released=lambda: True,
-            send_ctrl_c=lambda release_modifiers=False: True, now=now, sleep=sleep)
+            read_clipboard, seq_getter=lambda: 555,
+            send_ctrl_c=lambda: True, now=now, sleep=sleep)
         self.assertTrue(cap["sent"])
         self.assertFalse(cap["changed"])
         self.assertEqual(cap["polls"], overlay.WAYSTONE_CLIP_POLL_ATTEMPTS)
@@ -606,8 +694,8 @@ class TestAlt4AutoCtrlC(unittest.TestCase):
             reads.append(1)
             return "이미 복사된 텍스트"
         cap = overlay.capture_clipboard_via_ctrl_c(
-            read_clipboard, seq_getter=lambda: None, wait_released=lambda: True,
-            send_ctrl_c=lambda release_modifiers=False: False, now=now, sleep=sleep)
+            read_clipboard, seq_getter=lambda: None,
+            send_ctrl_c=lambda: False, now=now, sleep=sleep)
         self.assertFalse(cap["sent"])
         self.assertFalse(cap["changed"])
         self.assertEqual(cap["polls"], 0)
@@ -620,11 +708,168 @@ class TestAlt4AutoCtrlC(unittest.TestCase):
         def read_clipboard():
             raise RuntimeError("TclError: no clipboard")
         cap = overlay.capture_clipboard_via_ctrl_c(
-            read_clipboard, seq_getter=lambda: None, wait_released=lambda: True,
-            send_ctrl_c=lambda release_modifiers=False: False, now=now, sleep=sleep)
+            read_clipboard, seq_getter=lambda: None,
+            send_ctrl_c=lambda: False, now=now, sleep=sleep)
         self.assertEqual(cap["text"], "")
         res = wg.analyze_clipboard(cap["text"])
         self.assertEqual(res["kind"], "empty")
+
+
+class TestAltHeldEdgeTrigger(unittest.TestCase):
+    """Alt 를 꾹 누른 채 트리거 키만 down→up→down 반복해도 매번 1회씩 즉시 발동하는지 (GetAsyncKeyState 모킹)."""
+
+    @staticmethod
+    def _world(hotkeys=(('alt+1', None),)):
+        import overlay
+        clock = {"t": 0.0}
+        keys = {overlay.VK_LMENU: True, 0x31: False}
+        def is_down(vk):
+            return bool(keys.get(vk, False))
+        def now():
+            return clock["t"]
+        fired = []
+        bindings = [(hk, (lambda h=hk: fired.append(h))) for hk, _ in hotkeys]
+        watcher = overlay.HotkeyEdgeWatcher(bindings, is_down=is_down, now=now)
+
+        def tick():
+            for cb in watcher.poll_once():
+                cb()
+
+        return overlay, clock, keys, fired, tick
+
+    def test_alt_held_trigger_tap_fires_each_time(self):
+        overlay, clock, keys, fired, tick = self._world()
+        ALT, ONE = overlay.VK_LMENU, 0x31
+        # Alt 꾹 누른 상태에서 1만 톡 누름
+        keys[ONE] = True
+        clock["t"] = 0.000
+        tick()
+        self.assertEqual(fired, ["alt+1"])
+        # 1을 꾹 누르고 있어도(키 반복) 추가 발동 없음
+        for _ in range(5):
+            clock["t"] += 0.012
+            tick()
+        self.assertEqual(fired, ["alt+1"])
+        # 1만 뗌 — Alt 는 그대로 눌림
+        keys[ONE] = False
+        clock["t"] += 0.012
+        tick()
+        self.assertEqual(fired, ["alt+1"])
+        self.assertTrue(keys[ALT])
+        # Alt 는 꾹 누른 채 1만 다시 누름 → 즉시 2번째 발동
+        keys[ONE] = True
+        clock["t"] += 0.06
+        tick()
+        self.assertEqual(fired, ["alt+1", "alt+1"])
+        # 한 번 더: 또 떼었다 눌러도 3번째 발동
+        keys[ONE] = False
+        clock["t"] += 0.012
+        tick()
+        keys[ONE] = True
+        clock["t"] += 0.06
+        tick()
+        self.assertEqual(fired, ["alt+1", "alt+1", "alt+1"])
+
+    def test_trigger_held_long_fires_only_once(self):
+        overlay, clock, keys, fired, tick = self._world()
+        keys[0x31] = True
+        for _ in range(100):          # 1.2초 동안 꾹 누름(12ms 틱 100번)
+            tick()
+            clock["t"] += 0.012
+        self.assertEqual(fired, ["alt+1"])     # 무한 연사 없음 — 1회만
+
+    def test_trigger_without_alt_does_not_fire(self):
+        overlay, clock, keys, fired, tick = self._world()
+        keys[overlay.VK_LMENU] = False
+        keys[0x31] = True
+        clock["t"] = 0.0
+        tick()
+        self.assertEqual(fired, [])              # Alt 없이 1만 누르면 발동 안 됨
+        keys[overlay.VK_LMENU] = True            # 나중에 Alt 를 눌러도 새 엣지가 아니라 발동 안 됨
+        clock["t"] += 0.02
+        tick()
+        self.assertEqual(fired, [])
+        keys[0x31] = False                       # 1을 뗐다가
+        clock["t"] += 0.02
+        tick()
+        keys[0x31] = True                        # Alt 누른 채 다시 누르면 발동
+        clock["t"] += 0.02
+        tick()
+        self.assertEqual(fired, ["alt+1"])
+
+    def test_extra_modifier_held_blocks_hotkey(self):
+        overlay, clock, keys, fired, tick = self._world()
+        keys[0x31] = True
+        keys[overlay.VK_LCONTROL] = True         # alt+1 에 없는 Ctrl 이 같이 눌림
+        tick()
+        self.assertEqual(fired, [])
+        keys[overlay.VK_LCONTROL] = False
+        clock["t"] += 0.02
+        keys[0x31] = False
+        tick()
+        keys[0x31] = True
+        clock["t"] += 0.02
+        tick()
+        self.assertEqual(fired, ["alt+1"])
+
+    def test_fast_double_edge_within_cooldown_is_debounced(self):
+        overlay, clock, keys, fired, tick = self._world()
+        keys[0x31] = True
+        clock["t"] = 0.0
+        tick()
+        keys[0x31] = False
+        clock["t"] = 0.005
+        tick()
+        keys[0x31] = True
+        clock["t"] = 0.010                       # 쿨다운(40ms) 안의 재입력 → 무시
+        tick()
+        self.assertEqual(fired, ["alt+1"])
+        keys[0x31] = False
+        clock["t"] = 0.020
+        tick()
+        keys[0x31] = True
+        clock["t"] = 0.100                       # 쿨다운 지난 입력 → 발동
+        tick()
+        self.assertEqual(fired, ["alt+1", "alt+1"])
+
+    def test_multiple_alt_digit_bindings_fire_independently(self):
+        overlay, clock, keys, fired, tick = self._world(
+            hotkeys=(('alt+1', None), ('alt+4', None)))
+        keys[0x31] = True                         # Alt+1
+        clock["t"] = 0.0
+        tick()
+        keys[0x31] = False
+        clock["t"] = 0.02
+        tick()
+        keys[0x34] = True                         # Alt+4 (Alt 꾹 누른 채)
+        clock["t"] = 0.04
+        tick()
+        self.assertEqual(fired, ["alt+1", "alt+4"])
+
+    def test_trigger_gate_dedups_wm_hotkey_and_edge_poll_same_press(self):
+        import overlay
+        clock = {"t": 0.0}
+        gate = overlay.HotkeyTriggerGate(dedup_sec=0.06, now=lambda: clock["t"])
+        self.assertTrue(gate.accept("alt+1"))     # WM_HOTKEY 가 먼저 발동
+        clock["t"] = 0.012                       # 12ms 뒤 엣지 폴링이 같은 입력을 감지
+        self.assertFalse(gate.accept("alt+1"))    # 두 번 발동 방지
+        clock["t"] = 0.150                       # 다음 실제 탭은 통과
+        self.assertTrue(gate.accept("alt+1"))
+        clock["t"] = 0.150
+        self.assertTrue(gate.accept("alt+4"))     # 다른 키는 독립
+
+    def test_hotkey_uses_edge_poll_only_for_modifier_hotkeys(self):
+        import overlay
+        for hk in ("alt+1", "alt+4", "ctrl+s", "shift+2"):
+            self.assertTrue(overlay.hotkey_uses_edge_poll(hk), hk)
+        for hk in ("f2", "f3", "f6", "f10", "f11"):
+            self.assertFalse(overlay.hotkey_uses_edge_poll(hk), hk)
+        self.assertFalse(overlay.hotkey_uses_edge_poll("alt+"))   # 해석 불가
+
+    def test_edge_watcher_ignores_unparseable_binding(self):
+        import overlay
+        w = overlay.HotkeyEdgeWatcher([("alt+", lambda: None)], is_down=lambda vk: True)
+        self.assertEqual(w.poll_once(), [])
 
 
 if __name__ == "__main__":

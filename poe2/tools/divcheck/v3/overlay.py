@@ -16,11 +16,12 @@
                최신으로 교체, 최대 15건
   Alt+2        호가창 묶음 올리기 ([올리기]) — orderbook-inbox 브랜치 latest_orderbooks.md 덮어쓰기, 성공 시 큐 비움
   Alt+3        호가창 큐 비우기 ([비우기])
-  Alt+4        경로석(Waystone) 0.1초 가치 판독 — 게임에서 경로석 위에 마우스만 올리고 Alt+4 1번:
-               수식어(Alt) 해제 대기 → 자동 Ctrl+C 1회 전송 → 클립보드 시퀀스 변경 감지(최대 ~0.26초,
-               변경 없으면 현재 클립보드 폴백) → 클립보드를 딱 1회만 읽어 waystone_grader 로 실측 72규칙 판정
-               → 오버레이에 초슬림 2줄(배지+위험 키워드 · 5대 수치)만, 아이템명·매칭 규칙·주의 옵션 전체는
-               콘솔 로그에 출력 (백그라운드 클립보드 감시 없음)
+  Alt+4        경로석(Waystone) 0.1초 가치 판독 — 게임에서 경로석 위에 마우스만 올리고 Alt+4 1번
+               (Alt 를 꾹 누른 채 숫자 키만 떼고 다시 눌러도 매번 즉시 판독 · 설정에서 Alt+1 등으로 변경 가능):
+               곧바로 자동 Ctrl+C 1회 전송(눌린 Alt 는 같은 배치 안에서 잠시 올렸다 복구) → 클립보드 시퀀스
+               변경 감지(최대 ~0.26초, 변경 없으면 현재 클립보드 폴백) → 클립보드를 딱 1회만 읽어
+               waystone_grader 로 실측 72규칙 판정 → 오버레이에 초슬림 2줄(배지+위험 키워드 · 5대 수치)만,
+               아이템명·매칭 규칙·주의 옵션 전체는 콘솔 로그에 출력 (백그라운드 클립보드 감시 없음)
   (호가창 인박스 상세·파일 포맷·토큰 설정은 orderbook_inbox.py · README.md 참고)
 
 [낚시] 모드 (편집 모드에서 하단 상시 바의 [낚시] 버튼으로 전환):
@@ -605,14 +606,16 @@ def validate_hotkey(hotkey: str) -> str | None:
     return None
 
 
+MOD_ALT, MOD_CONTROL, MOD_SHIFT = 0x0001, 0x0002, 0x0004
+MOD_NOREPEAT = 0x4000
+
+
 def parse_win_hotkey(hk: str) -> tuple[int, int] | None:
     """'f2' · 'ctrl+s' · 'alt+1' 같은 단축키 문자열 → (mods, vk) (Windows RegisterHotKey용).
 
     F1~F12 = VK_F1(0x70) + (n-1) → F2=0x71, F3=0x72.
-    Alt+1/2/3 = MOD_ALT(0x0001) + VK_1/2/3(0x31/0x32/0x33). 해석 불가면 None.
+    Alt+1/2/3/4 = MOD_ALT(0x0001) + VK_1/2/3/4(0x31/0x32/0x33/0x34). 해석 불가면 None.
     """
-    MOD_ALT, MOD_CONTROL, MOD_SHIFT = 0x0001, 0x0002, 0x0004
-    MOD_NOREPEAT = 0x4000
     parts = [p for p in normalize_hotkey(hk).split("+") if p]
     mods = MOD_NOREPEAT
     vk = None
@@ -634,16 +637,33 @@ def parse_win_hotkey(hk: str) -> tuple[int, int] | None:
     return (mods, vk) if vk is not None else None
 
 
-# ---- Alt+4 자동 Ctrl+C 1회 (경로석 판독 전용 · 백그라운드 감시 없음) ----
-# 흐름: 클립보드 시퀀스 기록 → Alt 등 수식어 해제 대기 → Win32 SendInput Ctrl+C 딱 1회
-#       → 시퀀스 번호 변경 대기(최대 ~0.26초) → 클립보드 1회 읽기 → waystone_grader.analyze_clipboard.
-# 상시 폴링/타이머 감시 없음 — Alt+4 핸들러가 실행되는 동안에만 짧게 확인한다.
-WAYSTONE_MOD_RELEASE_WAIT = 0.15    # Alt 등 수식어가 떼질 때까지 최대 대기(초)
-WAYSTONE_MOD_POLL_INTERVAL = 0.005
+# ---- 경로석 자동 Ctrl+C 1회 + Alt 꾹 누른 채 연타 지원 (경로석 판독 전용) ----
+# 흐름: 클립보드 시퀀스 기록 → Win32 SendInput 한 배치로 [눌린 Alt/Shift/Win 임시 key-up →
+#       Ctrl+C 1회 → 물리적으로 아직 눌려 있으면 key-down 복구] → 시퀀스 번호 변경 대기(최대 ~0.26초)
+#       → 클립보드 1회 읽기 → waystone_grader.analyze_clipboard.
+# Alt 조합 단축키(alt+1·alt+4 …)는 기존 RegisterHotKey(WM_HOTKEY)에 더해 트리거 키 down 엣지
+# 폴링(HotkeyEdgeWatcher)으로도 감지한다 — Alt 를 꾹 누른 채 숫자 키만 떼고 다시 눌러도 매번 1회씩
+# 즉시 발동하고, 같은 물리 입력 1번은 HotkeyTriggerGate 로 두 번 발동하지 않는다.
+# 상시 클립보드 폴링/감시 없음 — 핸들러가 실행되는 동안에만 클립보드 시퀀스를 짧게 확인한다.
 WAYSTONE_CLIP_POLL_INTERVAL = 0.02  # 20ms 간격
 WAYSTONE_CLIP_POLL_ATTEMPTS = 14    # 최대 14회 ≈ 0.26초
-VK_MODIFIER_DOWN = (0xA4, 0xA5, 0xA2, 0xA3, 0xA0, 0xA1, 0x5B, 0x5C)  # L/R Alt·Ctrl·Shift·Win
-VK_LCONTROL, VK_C = 0xA2, 0x43
+KEYEVENTF_KEYUP = 0x0002
+VK_C = 0x43
+VK_LCONTROL, VK_RCONTROL = 0xA2, 0xA3
+VK_LMENU, VK_RMENU = 0xA4, 0xA5
+VK_LSHIFT, VK_RSHIFT = 0xA0, 0xA1
+VK_LWIN, VK_RWIN = 0x5B, 0x5C
+VK_ALT_KEYS = (VK_LMENU, VK_RMENU)
+VK_CTRL_KEYS = (VK_LCONTROL, VK_RCONTROL)
+VK_SHIFT_KEYS = (VK_LSHIFT, VK_RSHIFT)
+VK_WIN_KEYS = (VK_LWIN, VK_RWIN)
+# Ctrl+C 의 의미를 바꾸는 수식어 (Ctrl+Alt+C = 상세 옵션 복사로 새는 것 방지) — Ctrl 자체는 그대로 둔다
+VK_CTRL_C_BLOCKING_MODIFIERS = (VK_LMENU, VK_RMENU, VK_LSHIFT, VK_RSHIFT, VK_LWIN, VK_RWIN)
+
+# Alt 조합 단축키 트리거 키 엣지 폴링 (Windows 전용)
+HOTKEY_EDGE_POLL_INTERVAL = 0.012   # 12ms 간격으로 트리거 키·수식어의 물리 상태 확인
+HOTKEY_EDGE_COOLDOWN = 0.04         # 같은 키 최소 재발동 간격(초) — 꾹 누름 반복 방지용 최소 디바운스
+HOTKEY_TRIGGER_DEDUP_SEC = 0.06     # WM_HOTKEY 와 엣지 폴링이 같은 물리 입력 1번을 두 번 내지 않게
 
 
 def _win_key_down(vk: int) -> bool:
@@ -668,14 +688,59 @@ def clipboard_sequence_number() -> int | None:
         return None
 
 
-def wait_modifiers_released(*, is_down=None, max_wait: float = WAYSTONE_MOD_RELEASE_WAIT,
-                            interval: float = WAYSTONE_MOD_POLL_INTERVAL,
-                            now=time.monotonic, sleep=time.sleep,
-                            vks=VK_MODIFIER_DOWN) -> bool:
-    """Alt/Ctrl/Shift/Win 수식어가 실제로 떼질 때까지 아주 짧게 대기한다.
+def held_ctrl_c_blocking_modifiers(*, is_down=None) -> list[int]:
+    """지금 물리적으로 눌려 있는 Ctrl+C 방해 수식어(Alt/Shift/Win L·R) VK 목록."""
+    if is_down is None:
+        is_down = _win_key_down
+    held: list[int] = []
+    for vk in VK_CTRL_C_BLOCKING_MODIFIERS:
+        try:
+            if is_down(vk):
+                held.append(vk)
+        except Exception:
+            pass
+    return held
 
-    Alt가 눌린 채 Ctrl+C를 보내면 게임에 Ctrl+Alt+C로 들어가 씹힐 수 있어서다.
-    모두 떼면 True, max_wait 초과면 False (호출부가 강제 key-up을 먼저 보내고 진행).
+
+def build_ctrl_c_events(held_modifiers=(), still_held=None) -> tuple[list[tuple[int, int]], list[int], list[int]]:
+    """Ctrl+C 1회를 위한 (vk, flags) 키 이벤트 목록을 만든다.
+
+    순서: [눌린 방해 수식어 key-up] → Ctrl down → C down → C up → Ctrl up
+          → [still_held(vk) 가 True 인 수식어만 key-down 복구(누른 순서 역순)].
+    still_held=None 이면 눌렸던 수식어를 모두 복구한다.
+    반환: (events, released, restored).
+    """
+    released = [int(vk) for vk in held_modifiers]
+    events: list[tuple[int, int]] = [(vk, KEYEVENTF_KEYUP) for vk in released]
+    events.extend([
+        (VK_LCONTROL, 0),
+        (VK_C, 0),
+        (VK_C, KEYEVENTF_KEYUP),
+        (VK_LCONTROL, KEYEVENTF_KEYUP),
+    ])
+    if still_held is None:
+        restored = list(released)
+    else:
+        restored = []
+        for vk in released:
+            try:
+                if still_held(vk):
+                    restored.append(vk)
+            except Exception:
+                restored.append(vk)
+    for vk in reversed(restored):
+        events.append((vk, 0))
+    return events, released, restored
+
+
+def wait_modifiers_released(*, is_down=None, max_wait: float = 0.15,
+                            interval: float = 0.005,
+                            now=time.monotonic, sleep=time.sleep,
+                            vks=VK_CTRL_C_BLOCKING_MODIFIERS) -> bool:
+    """(호환용) Alt/Shift/Win 수식어가 실제로 떼질 때까지 짧게 대기한다.
+
+    이제 경로석 핸들러는 이 대기를 쓰지 않는다 — 발신부가 같은 SendInput 배치 안에서
+    눌린 Alt 를 잠시 올렸다가 Ctrl+C 뒤 복구하므로 Alt 를 꾹 누른 채로도 즉시 발동한다.
     """
     if is_down is None:
         if os.name != "nt":
@@ -694,24 +759,37 @@ def wait_modifiers_released(*, is_down=None, max_wait: float = WAYSTONE_MOD_RELE
         sleep(min(float(interval), remaining))
 
 
-def send_ctrl_c_once(*, release_modifiers: bool = False, sender=None,
-                     is_windows: bool | None = None) -> bool:
+def send_ctrl_c_once(*, sender=None, is_windows: bool | None = None) -> bool:
     """Ctrl+C 키 이벤트를 딱 1회 전송한다 (Windows SendInput · 비Windows는 안전하게 False).
 
-    release_modifiers=True면 아직 눌려 있는 Alt/Shift/Win/Ctrl의 key-up을 먼저 보내
-    Ctrl+Alt+C로 잘못 들어가지 않게 한다. 1회 호출 = Ctrl down → C down → C up → Ctrl up.
+    물리 Alt 가 눌려 있어도 같은 SendInput 배치 안에서 Alt 를 잠시 key-up 했다가 Ctrl+C 뒤에
+    다시 key-down 복구하므로 Ctrl+Alt+C(상세 옵션 복사)로 새지 않고, Alt 를 꾹 누른 상태도 유지된다.
+    1회 호출 = Ctrl+C 1회 (Ctrl down → C down → C up → Ctrl up).
     """
     if sender is not None:
-        return bool(sender(release_modifiers=release_modifiers))
+        return bool(sender())
     if is_windows is None:
         is_windows = os.name == "nt"
     if not is_windows:
         return False
-    return _send_ctrl_c_win32(release_modifiers=release_modifiers)
+    return _send_ctrl_c_win32()
 
 
-def _send_ctrl_c_win32(*, release_modifiers: bool = False) -> bool:
-    """Win32 SendInput 으로 Ctrl+C 1회 전송. 구조체 크기는 Windows 헤더와 동일해야 한다."""
+def _send_ctrl_c_win32(*, is_down=None, emit=None) -> bool:
+    """Win32 SendInput 으로 Ctrl+C 1회 전송. 구조체 크기는 Windows 헤더와 동일해야 한다.
+
+    순서: [눌린 Alt/Shift/Win key-up] → Ctrl+C down/up → [아직 눌려 있으면 key-down 복구].
+    is_down(vk)→bool · emit(events)→bool 은 테스트 주입구다(기본은 GetAsyncKeyState · SendInput).
+    """
+    if is_down is None:
+        is_down = _win_key_down
+    held = held_ctrl_c_blocking_modifiers(is_down=is_down)
+    events, _released, _restored = build_ctrl_c_events(held, still_held=is_down)
+    if emit is not None:
+        try:
+            return bool(emit(events))
+        except Exception:
+            return False
     try:
         import ctypes
         from ctypes import wintypes
@@ -746,7 +824,6 @@ def _send_ctrl_c_win32(*, release_modifiers: bool = False) -> bool:
             _fields_ = [("type", wintypes.DWORD), ("u", _INPUTUNION)]
 
         INPUT_KEYBOARD = 1
-        KEYEVENTF_KEYUP = 0x0002
 
         def _vsc(vk: int) -> int:
             try:
@@ -754,17 +831,8 @@ def _send_ctrl_c_win32(*, release_modifiers: bool = False) -> bool:
             except Exception:
                 return 0
 
-        events: list[tuple[int, int]] = []  # (vk, flags)
-        if release_modifiers:
-            for vk in VK_MODIFIER_DOWN:
-                if _win_key_down(vk):
-                    events.append((vk, KEYEVENTF_KEYUP))
-        events.extend([
-            (VK_LCONTROL, 0),
-            (VK_C, 0),
-            (VK_C, KEYEVENTF_KEYUP),
-            (VK_LCONTROL, KEYEVENTF_KEYUP),
-        ])
+        # events: [(vk, flags), ...] — build_ctrl_c_events 가 만든 순서 그대로 한 배치로 보낸다
+        # (Alt key-up → Ctrl+C → 아직 눌려 있으면 Alt key-down 복구)
         arr = (INPUT * len(events))()
         for i, (vk, flags) in enumerate(events):
             arr[i].type = INPUT_KEYBOARD
@@ -805,13 +873,17 @@ def wait_for_clipboard_change(before, *, seq_getter=None,
     return {"changed": False, "seq": seq, "polls": polls, "elapsed": now() - started}
 
 
-def capture_clipboard_via_ctrl_c(read_clipboard, *, seq_getter=None, wait_released=None,
+def capture_clipboard_via_ctrl_c(read_clipboard, *, seq_getter=None,
                                  send_ctrl_c=None, now=time.monotonic, sleep=time.sleep) -> dict:
-    """Alt+4 1회 동작 — 시퀀스 기록 → 수식어 해제 대기 → Ctrl+C 1회 → 시퀀스 변경 대기 → 클립보드 1회 읽기.
+    """경로석 단축키 1회 동작 — 시퀀스 기록 → Ctrl+C 1회 → 시퀀스 변경 대기 → 클립보드 1회 읽기.
+
+    Alt 를 꾹 누른 채 단축키를 눌러도 0.15초를 기다리지 않고 곧바로 Ctrl+C 를 보낸다 —
+    발신부(send_ctrl_c_once)가 눌려 있는 Alt/Shift/Win 을 같은 SendInput 배치 안에서 잠시
+    key-up 했다가 Ctrl+C 뒤 복구하므로 Ctrl+Alt+C(상세 옵션 복사)로 새지 않는다.
 
     read_clipboard: 텍스트를 돌려주는 0인자 콜러블(Tk 클립보드 읽기 등 · 예외 나면 빈 문자열).
-    wait_released() -> bool(수식어 모두 해제) · send_ctrl_c(release_modifiers=bool) -> bool.
-    반환: text·sent·released·changed·seq_before·seq_after·polls·elapsed.
+    send_ctrl_c() -> bool.
+    반환: text·sent·changed·seq_before·seq_after·polls·elapsed.
     """
     started = now()
     seq_getter = seq_getter or clipboard_sequence_number
@@ -820,18 +892,11 @@ def capture_clipboard_via_ctrl_c(read_clipboard, *, seq_getter=None, wait_releas
     except Exception:
         seq_before = None
 
-    if wait_released is None:
-        wait_released = lambda: wait_modifiers_released(now=now, sleep=sleep)
     if send_ctrl_c is None:
-        send_ctrl_c = lambda release_modifiers=False: send_ctrl_c_once(release_modifiers=release_modifiers)
+        send_ctrl_c = send_ctrl_c_once
 
     try:
-        released = bool(wait_released())
-    except Exception:
-        released = True
-
-    try:
-        sent = bool(send_ctrl_c(release_modifiers=not released))
+        sent = bool(send_ctrl_c())
     except Exception:
         sent = False
 
@@ -847,10 +912,112 @@ def capture_clipboard_via_ctrl_c(read_clipboard, *, seq_getter=None, wait_releas
     if text is None:
         text = ""
     return {
-        "text": str(text), "sent": sent, "released": released, "changed": changed,
+        "text": str(text), "sent": sent, "changed": changed,
         "seq_before": seq_before, "seq_after": seq_after, "polls": polls,
         "elapsed": now() - started,
     }
+
+
+def hotkey_uses_edge_poll(hk: str) -> bool:
+    """Windows 에서 RegisterHotKey 와 함께 트리거 키 down 엣지 폴링을 쓸 단축키인가.
+
+    Alt/Ctrl/Shift 조합(alt+1·alt+4 …)은 수식어를 꾹 누른 채 트리거 키만 떼고 다시 눌러도 매번
+    즉시 발동해야 하므로 물리 키 상태(GetAsyncKeyState)의 down 엣지로도 감지한다.
+    수식어 없는 펑션키(f2·f6·f10 등)는 기존 RegisterHotKey 만 쓴다.
+    """
+    parsed = parse_win_hotkey(hk)
+    if not parsed:
+        return False
+    mods, _vk = parsed
+    return bool(mods & (MOD_ALT | MOD_CONTROL | MOD_SHIFT))
+
+
+class HotkeyTriggerGate:
+    """같은 물리 입력 1번(WM_HOTKEY · 엣지 폴링)이 두 번 발동하지 않게 하는 최소 디바운스 게이트."""
+
+    def __init__(self, dedup_sec: float = HOTKEY_TRIGGER_DEDUP_SEC, now=time.monotonic):
+        self._dedup = float(dedup_sec)
+        self._now = now
+        self._last: dict[str, float] = {}
+        self._lock = threading.Lock()
+
+    def accept(self, key: str) -> bool:
+        """직전에 발동한 지 dedup_sec 안이면 False(무시), 아니면 기록하고 True."""
+        with self._lock:
+            t = self._now()
+            last = self._last.get(key)
+            if last is not None and (t - last) < self._dedup:
+                return False
+            self._last[key] = t
+            return True
+
+
+class HotkeyEdgeWatcher:
+    """물리 키 상태(GetAsyncKeyState)의 '트리거 키 down 엣지'로 단축키를 감지한다.
+
+    - 트리거 키가 눌리는 순간(prev_down False → down True)에 핫키의 수식어가 모두 눌려 있고
+      핫키에 없는 수식어(Ctrl/Shift/Win)가 눌려 있지 않으면 1회 발동한다.
+    - Alt 를 꾹 누른 채 트리거 키만 떼었다가(down → up → down) 다시 누르면 매번 즉시 발동한다.
+    - 트리거 키를 꾹 누르고 있어도(키 반복) 다시 발동하지 않는다 — 떼었다가 눌러야 다음 발동.
+    - 수식어(Alt)가 떼져 있으면 발동하지 않는다.
+    - 같은 키의 재발동은 최소 cooldown(디바운스) 안에서만 무시한다.
+    """
+
+    def __init__(self, bindings, *, is_down=None, cooldown: float = HOTKEY_EDGE_COOLDOWN,
+                 now=time.monotonic):
+        # bindings: [(hotkey_str, callback), ...]
+        self._items: list[dict] = []
+        for hk_str, cb in bindings:
+            parsed = parse_win_hotkey(hk_str)
+            if not parsed:
+                continue
+            mods, vk = parsed
+            self._items.append({
+                "hotkey": normalize_hotkey(hk_str), "mods": mods & ~MOD_NOREPEAT,
+                "vk": vk, "cb": cb, "prev_down": False, "last_fire": None,
+            })
+        self._is_down = is_down if is_down is not None else _win_key_down
+        self._cooldown = float(cooldown)
+        self._now = now
+
+    @staticmethod
+    def _modifiers_match(down, mods: int) -> bool:
+        alt_down = any(down(vk) for vk in VK_ALT_KEYS)
+        ctrl_down = any(down(vk) for vk in VK_CTRL_KEYS)
+        shift_down = any(down(vk) for vk in VK_SHIFT_KEYS)
+        win_down = any(down(vk) for vk in VK_WIN_KEYS)
+        return (alt_down == bool(mods & MOD_ALT)
+                and ctrl_down == bool(mods & MOD_CONTROL)
+                and shift_down == bool(mods & MOD_SHIFT)
+                and not win_down)
+
+    def poll_once(self) -> list:
+        """키 상태를 한 번 읽어 이번 틱에 발동할 콜백 목록을 돌려준다."""
+        fired = []
+        cache: dict[int, bool] = {}
+
+        def down(vk: int) -> bool:
+            if vk not in cache:
+                try:
+                    cache[vk] = bool(self._is_down(vk))
+                except Exception:
+                    cache[vk] = False
+            return cache[vk]
+
+        t = self._now()
+        for it in self._items:
+            trig = down(it["vk"])
+            prev = it["prev_down"]
+            it["prev_down"] = trig
+            if not trig or prev:
+                continue                      # 떼져 있거나 꾹 누른 상태(키 반복) — 발동 안 함
+            if not self._modifiers_match(down, it["mods"]):
+                continue
+            if it["last_fire"] is not None and (t - it["last_fire"]) < self._cooldown:
+                continue                      # 최소 디바운스
+            it["last_fire"] = t
+            fired.append(it["cb"])
+        return fired
 
 
 def _pos_number(v) -> float | None:
@@ -2697,8 +2864,9 @@ def main() -> None:
         fit_window()
 
     def on_waystone_hotkey() -> None:
-        """Alt+4 1번: 수식어가 떼이길 잠깐(최대 0.15초) 기다렸다가 Ctrl+C 1회를 자동 전송하고,
-        클립보드 시퀀스 번호가 바뀌면 즉시(최대 ~0.26초) 클립보드를 딱 1회만 읽어 경로석 가치를 판정한다.
+        """Alt+4(또는 사용자 설정 Alt+숫자) 1번: 곧바로 Ctrl+C 1회를 자동 전송하고(눌린 Alt 는 같은
+        배치 안에서 잠시 올렸다 복구), 클립보드 시퀀스 번호가 바뀌면 즉시(최대 ~0.26초) 클립보드를
+        딱 1회만 읽어 경로석 가치를 판정한다. Alt 를 꾹 누른 채 숫자 키만 떼고 다시 눌러도 매번 판독.
 
         GGG 약관 준수 — 수동 단축키 1회 → 단일 Ctrl+C 1회 → 클립보드 1회 읽기.
         백그라운드 클립보드 폴링/감시 없음. 상세는 콘솔 로그로, 오버레이에는 2줄 압축만 표시한다.
@@ -2763,6 +2931,8 @@ def main() -> None:
         set_edit_mode(not state["edit"])
 
     # 단축키 등록: Windows 순정 RegisterHotKey (저수준 훅 0개 → 게임 Ctrl+클릭/입력 0% 간섭!)
+    # + Alt/Ctrl/Shift 조합(alt+1·alt+4 …)은 트리거 키 down 엣지 폴링을 같이 돌린다 — Alt 를 꾹 누른 채
+    #   숫자 키만 떼고 다시 눌러도 매번 1회씩 즉시 발동(RegisterHotKey 는 수식어 상태가 꼬이면 놓친다).
     # 다른 OS에서는 fallback으로 keyboard(suppress=False) 사용
     hk_stop = [None]
 
@@ -2778,25 +2948,49 @@ def main() -> None:
         ok_flag = [False]
         failed_box: list[str] = []
         tid_box = [0]
+        stop_edge = threading.Event()
+        gate = HotkeyTriggerGate()
+
+        def _fire(hk_key: str, cb) -> None:
+            # WM_HOTKEY 와 엣지 폴링이 같은 물리 입력 1번을 두 번 발동하지 않게 최소 디바운스
+            if gate.accept(hk_key):
+                root.after(0, cb)
 
         def loop():
             tid_box[0] = kernel32.GetCurrentThreadId()
             registered = []
             callbacks = {}
+            edge_bindings: list[tuple[str, object]] = []
             failed: list[str] = []
             for hid, hk_str, cb in bindings:
                 parsed = parse_win_hotkey(hk_str)
                 if not parsed:
                     failed.append(f"{hk_str}(형식 오류)")
                     continue
+                hk_key = normalize_hotkey(hk_str)
+                if hotkey_uses_edge_poll(hk_str):
+                    edge_bindings.append((hk_key, (lambda c=cb, k=hk_key: _fire(k, c))))
                 mods, vk = parsed
                 if user32.RegisterHotKey(None, hid, mods, vk):
                     registered.append(hid)
-                    callbacks[hid] = cb
+                    callbacks[hid] = (hk_key, cb)
                 else:
                     failed.append(hk_str.upper())
+            if edge_bindings:
+                watcher = HotkeyEdgeWatcher(edge_bindings)  # 기본 is_down: GetAsyncKeyState
+
+                def edge_loop():
+                    while not stop_edge.is_set():
+                        try:
+                            for cb in watcher.poll_once():
+                                cb()
+                        except Exception:
+                            pass
+                        stop_edge.wait(HOTKEY_EDGE_POLL_INTERVAL)
+
+                threading.Thread(target=edge_loop, daemon=True).start()
             failed_box.extend(failed)
-            ok_flag[0] = bool(registered)
+            ok_flag[0] = bool(registered) or bool(edge_bindings)
             ready.set()
             if not registered:
                 return
@@ -2804,7 +2998,8 @@ def main() -> None:
             try:
                 while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
                     if msg.message == WM_HOTKEY and msg.wParam in callbacks:
-                        root.after(0, callbacks[msg.wParam])
+                        hk_key, cb = callbacks[msg.wParam]
+                        _fire(hk_key, cb)
             finally:
                 for hid in registered:
                     user32.UnregisterHotKey(None, hid)
@@ -2812,7 +3007,16 @@ def main() -> None:
         t = threading.Thread(target=loop, daemon=True)
         t.start()
         ready.wait(timeout=1.0)
-        hk_stop[0] = lambda: (user32.PostThreadMessageW(tid_box[0], WM_QUIT, 0, 0) if tid_box[0] else None)
+
+        def _stop():
+            stop_edge.set()
+            try:
+                if tid_box[0]:
+                    user32.PostThreadMessageW(tid_box[0], WM_QUIT, 0, 0)
+            except Exception:
+                pass
+
+        hk_stop[0] = _stop
         return ok_flag[0], list(failed_box)
 
     def apply_hotkeys() -> None:
