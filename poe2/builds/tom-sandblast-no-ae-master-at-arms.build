@@ -1,0 +1,1037 @@
+{
+  "description": "[단점 · 남은 숙제 — 먼저 읽기]\n1. 생명력 2,413 (Lv 89 · poe.ninja 2027-01-02 13:00 갱신, 전일 2,351) vs @stero2d 3,709 → 아직 약 1,300 부족. 목표 3,000+.\n   반지(Glyph Coil·Pain Knot)·장화 생명력, '방원피' 갑옷 교체, 저주·카저 정리부터.\n2. 카오스 저항 13% — 원소 75/75/75는 찼고 카저만 남았다. 목표 40%+ (최대 75%). 반지·장화 접미어, 투구 룬 +13% 외에 갑옷/모리오르 소켓 카저(+10~13%)로 채운다.\n3. 방원피(방어도의 N%를 원소 피해에도 적용) 갑옷 — 아직 없다. 지금은 패시브 armour46~49(방어도의 5/5/5/15%가 원소 피해에도 적용)로 버틴다. 방원피 갑옷으로 바꾸면 원소 최대 타격이 크게 줄어든다.\n4. 방어도 5,881 (감쇠 38% · 원소 8/8/8%) · 회피 0(고철 반사 전환) · EHP 6.4k · 물리 최대 타격 3.1k · 카오스 최대 타격 2.9k — 물리·카오스에 약하다.\n   Berserk 유지 중 생명력 -73/s(재생 역전) → 전투 후 끄거나 재생·흡수로 메운다.\n5. 정신력 155(기본 100 + 장비 55). 기본 100만으로도 세트별 예약은 들어간다:\n   세트 1+3 = 긴요한 시기 30 + 강심장 15 + 활력 I 20 + 압도적인 존재감 30 = 95/100 · 세트 2 = 광폭 30 + 재의 전령 30 = 60/100.\n   지금처럼 전부 동시에 켜면 155가 필요하다 — 장비 정신력을 줄이면 세트 1+3·세트 2로 나눠 켠다.\n6. 기절: 시네 아이쿠오(축적 100% 대신 50%에서 고정, 고정된 적 상대 피해 30~50% 증폭)는 아직 미착용(현재 Hypnotic Palm).\n   장착 전에는 세트 2의 stun16·stun20·stun22 3칸([선택/여유])을 그대로 쓰고, 장착 후에는 이 3칸부터 환불한다.\n   장갑을 바꾸면 룬 수호(현재 132)와 영광 생성 +50%(Hypnotic Palm 룬) 출처가 사라지니 다른 부위 룬으로 대체 확인.\n7. 인게임 Build Planner 로드 테스트는 이 환경에서 못 했다(미검증).\n\n[방폭 제거판 — 이 파일이 원본과 다른 점]\n· 원본(제리 개조 .build)의 공용 중복 34건 + 세트 목록과 겹쳐 적힌 18건 = 53건을 걷어내 고유 노드 178개로 정리.\n· 여기서 방어구 약화 3칸(방파)과 그 3칸에만 붙어 있던 고립 보석 소켓 1칸을 빼고 → 효과 범위(area_attacks15) · 생명력(life_regeneration25 → life_regeneration17_ 'Hard to Kill') · 공격 피해(glory17_) 4칸으로 대체,\n  현재 캐릭터의 세트 1 와크라이 4칸을 더해 최종 182칸 = 공용 119(승천 9 포함) + 세트 1 5 + 세트 2 31([선택/여유] 3 포함) + 세트 3 27.\n· 보석 소켓이 3 → 2칸이 되었다 — 끼고 있던 주얼 3개 중 1개는 창고행 또는 다른 소켓 확인.\n· 사구의 모래 4홈 = 보라나의 공성 + 중량 + 처형 II + 모래 폭풍 (2027-01-02 현재 캐릭터와 동일).\n· 오라 = 압도적인 존재감 Lv 18 (타락 퀄리티 +23% 보유) — 무기 세트 1+3에서 켠다(정신력 30 예약).\n· 스킬 15칸과 보조 젬은 poe.ninja 2027-01-02 캐릭터 내보내기(.build)와 같은 구성.\n· 무기 세트(패드 순서): 1 = 초록엄니 2자루(교전·함성) · 2 = 양손대검 2자루 Loath Stinger + Entropy Scalpel(모래돌풍 전용) · 3 = 단검 Seske's Spoon + 스발린(연막·방패).\n· 승천 무기 숙련 3종은 세트별 배치: 세트 1 Pinpoint · 세트 2 Ruin · 세트 3 Consideration (현재 캐릭터와 동일).\n· 노드 id는 GGG 1.0 스킬트리 export, 스킬·보조 id는 poe.ninja 내보내기로 실존 확인. 공용 트리(시작 duelist597)와 세트 1·2·3 각각의 연결 확인.\n· weapon_set: 패시브 공용=생략, 세트 1/2/3=1/2/3. 스킬의 weapon_set은 확장 필드(공식 스키마에는 없음 — 클라이언트가 무시해도 무방)이고, 인게임 안내는 additional_text로 읽는다.\n· 세트 1+3 공용 스킬(긴요한 시기·압도적인 존재감)은 weapon_set 1로 적고 본문에 1+3이라 명시했다.\n",
+  "author": "톰 (Phylaris 원작 · 제리 개조본 재정리 · poe.ninja 2027-01-02 실캐릭터 대조)",
+  "link": "https://mobalytics.gg/poe-2/builds/phylaris-duelist-swords",
+  "ascendancy": "Duelist1",
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "unique_name": "Greentusk",
+      "additional_text": "초록엄니 (한손 검 · Sanctuary Sword) — 무기 세트 1 주 손\n주 손: 명중이 흘려보내기 디버프를 지우지 않고, 모든 명중이 흘려보내기 '소모'로 간주 → 교전 폭발·격분 충전.\n현재 캐릭터는 초록엄니 2자루를 세트 1 양손에 낀다. 고유 옵션: 흘려보내기 +2초, 물리 12~14 추가, 공속 10~15%, 민첩 +10~20."
+    },
+    {
+      "inventory_id": "Offhand1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "unique_name": "Greentusk",
+      "additional_text": "초록엄니 2번째 자루 — 무기 세트 1 보조 손\n보조 손: 교전이 명중 시 흘려보내기 적용 (Engage applies Parried on Hit while in Off-hand)."
+    },
+    {
+      "inventory_id": "Weapon2",
+      "slot_x": 0,
+      "slot_y": 0,
+      "additional_text": "Loath Stinger (희귀 대검 · Greatsword) — 무기 세트 2 주 손 (모래돌풍 전용)\n현재 캐릭터 착용. iLvl 74 · 퀄 20 · 룬: 상급 철 룬 ×2 (+물리 피해).\n필수 옵션: '모든 공격 스킬 레벨 +3'(완벽한 전투의 에센스) · 물리 피해% · 물리 추가 · 공격 속도.\n거대한 핏줄(Giant's Blood)로 양손대검을 한 손에 들어 대검 2자루를 쌍수로 쓴다."
+    },
+    {
+      "inventory_id": "Offhand2",
+      "slot_x": 0,
+      "slot_y": 0,
+      "additional_text": "Entropy Scalpel (희귀 대검 · Greatsword) — 무기 세트 2 보조 손\n현재 캐릭터 착용. iLvl 79 · 퀄 20 · 룬: 아스트리드의 창의성(제작 접미어 +1) + 상급 철 룬.\n흡혈 옵션(모래 원반 흡혈 / 생명력 흡수)을 한 자루에 몰아준다."
+    },
+    {
+      "inventory_id": "Weapon3",
+      "slot_x": 0,
+      "slot_y": 0,
+      "unique_name": "Seske's Spoon",
+      "additional_text": "Seske's Spoon (고유 단검 · Crone Knife) — 무기 세트 3 주 손 (연막)\n현재 캐릭터 착용. 연막(Shroud)은 단검 필수. 치명타·처치 시 마나 회복 계열."
+    },
+    {
+      "inventory_id": "Offhand3",
+      "slot_x": 0,
+      "slot_y": 0,
+      "unique_name": "Svalinn",
+      "additional_text": "스발린 (고유 방패 · Crucible Tower Shield) — 무기 세트 3 보조 손\n현재 캐릭터 착용. 방어도 639 · 룬 수호 79 · 룬 수호 최대치 +50~100 · 방어도 200~300% 증가 · 막기 확률에 행운.\n부여 스킬: 방패 들기, Level 18 막기 시 시전. 막아낸 명중 피해의 0~20%를 받는다."
+    },
+    {
+      "inventory_id": "Helm1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "unique_name": "Constricting Command",
+      "additional_text": "목 죄이는 명령 (고유 투구 · Runemastered Viper Cap) — 빌드의 축\n현재 캐릭터 착용: 최대 생명력 +80~120 · 모든 능력치 +10~15 · 1초마다 생명력 8~12 재생 · 포위에 필요한 적 2~4명 감소.\n룬: 타카티의 영혼 핵(+13% 카오스 저항). '포위' 판정이 쉬워져 포위 계열 노드(being_surrounded…)가 상시 켜진다."
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "additional_text": "Kraken Skin (희귀 갑옷 · Tournament Mail) — 현재 캐릭터 착용\n생명력 · 방어도/회피% · 정신력 · 화염/번개/냉기 저항 계열.\n남은 숙제: '방원피(방어도의 N%가 원소 피해에도 적용)' 갑옷 또는 모리오르 인빅투스(소켓마다 생명력·정신력·카저)로 교체."
+    },
+    {
+      "inventory_id": "Gloves1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "unique_name": "Sine Aequo",
+      "additional_text": "시네 아이쿠오 (고유 장갑 · Grand Manchettes) — 교체 예정\n축적 100% 대신 50%에서 적 고정 · 고정된 적 상대 피해 30~50% 증가 · 스킬 속도 10~15% 증가 · 방어도·회피·에너지 보호막 150~200% 증가.\n지금 착용 중인 희귀 장갑 Hypnotic Palm(Engraved Bracers, 룬: 명성의 룬 — 영광 생성 +50%)을 대체.\n⚠ 바꾸면 룬 수호(현재 132)·영광 생성 +50%가 빠진다 — 다른 부위 룬으로 룬 수호를 유지하고, 세트 2 기절 3칸([선택/여유])부터 환불."
+    },
+    {
+      "inventory_id": "Boots1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "additional_text": "Woe Tread (희귀 장화 · Blacksteel Sabatons) — 현재 캐릭터 착용\n이동 속도 30% 증가 · 생명력 · 화염/번개/냉기 저항 · 방어도/회피% · 룬: 상급 사막 룬(+20 생명력·+20 마나·화염 저항 +18%)."
+    },
+    {
+      "inventory_id": "Amulet1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "additional_text": "Armageddon Braid (희귀 목걸이 · Azure Amulet) — 현재 캐릭터 착용\n전역 근접 스킬 젬 레벨 +1 · 최대 생명력 · 능력치 · 에너지 보호막 / 물리 피해 감소% 계열.\n성유: 흉포한 격노(Bestial Rage — 근접 명중 시 격노 1)."
+    },
+    {
+      "inventory_id": "Ring1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "additional_text": "Glyph Coil (희귀 반지 · Unset Ring) — 현재 캐릭터 왼손\n홈 +1(스킬 슬롯 추가) · 추가 냉기 피해 · 모든 원소 저항 · 희귀도 · 지능.\n남은 숙제: 생명력·카오스 저항 접미어로 교체 여지."
+    },
+    {
+      "inventory_id": "Ring2",
+      "slot_x": 0,
+      "slot_y": 0,
+      "additional_text": "Pain Knot (희귀 반지 · Prismatic Ring) — 현재 캐릭터 오른손\n모든 원소 저항 · 마나 · 생명력 · 회피 · 마나 흡수."
+    },
+    {
+      "inventory_id": "Belt1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "unique_name": "Mageblood",
+      "additional_text": "마법사의 피 (고유 허리띠 · Utility Belt) — 현재 캐릭터 착용\n호신부 칸 2 · 플라스크 회복의 20% 즉시 적용 · 유황 3 + 금 1 (Mage's Legacy).\n2027-01-01 획득. 고강도 맵핑은 헤드헌터로 교체 여지."
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "additional_text": "Simmering Ultimate Life Flask of the Wide — 현재 캐릭터 생명력 플라스크\n회복의 20~23% 즉시 적용 · 추가 충전."
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 1,
+      "slot_y": 0,
+      "additional_text": "Seething Transcendent Mana Flask of the Apprentice — 현재 캐릭터 마나 플라스크\n즉시 회복(회복량 50% 감소) · 충전 소모 감소."
+    },
+    {
+      "inventory_id": "Charm1",
+      "slot_x": 0,
+      "slot_y": 0,
+      "unique_name": "Sanguis Heroum",
+      "additional_text": "호신부 1 — Sanguis Heroum (Staunching Charm, 고유)\n출혈 시 사용 · 사용 시 성화 지대 생성 · 초당 충전 획득."
+    },
+    {
+      "inventory_id": "Charm1",
+      "slot_x": 1,
+      "slot_y": 0,
+      "additional_text": "호신부 2 — Investigator's Thawing Charm of the Constant (해빙의 호신부)\n동결 시 사용 · 지속시간 16~20% 증가."
+    },
+    {
+      "inventory_id": "Charm1",
+      "slot_x": 2,
+      "slot_y": 0,
+      "unique_name": "Ngamahu's Chosen",
+      "additional_text": "호신부 3 — Ngamahu's Chosen (Ruby Charm, 고유)\n화염 피해를 받으면 사용 · 사용 시 최대 격노까지 격노 획득."
+    }
+  ],
+  "name": "톰과제리의모험 — 사구의 모래 방폭 제거판 (Lv 89~98 · 마스터 앳 암즈)",
+  "passives": [
+    {
+      "id": "armour_and_evasion2"
+    },
+    {
+      "id": "strength34"
+    },
+    {
+      "id": "strength33_"
+    },
+    {
+      "id": "strength32"
+    },
+    {
+      "id": "strength35"
+    },
+    {
+      "id": "strength36"
+    },
+    {
+      "id": "strength38"
+    },
+    {
+      "id": "strength39_"
+    },
+    {
+      "id": "strength40_"
+    },
+    {
+      "id": "strength50"
+    },
+    {
+      "id": "strength79"
+    },
+    {
+      "id": "strength76"
+    },
+    {
+      "id": "attributes18"
+    },
+    {
+      "id": "attributes17_"
+    },
+    {
+      "id": "attributes85"
+    },
+    {
+      "id": "strength85"
+    },
+    {
+      "id": "strength84"
+    },
+    {
+      "id": "attributes7"
+    },
+    {
+      "id": "sword1"
+    },
+    {
+      "id": "sword7_"
+    },
+    {
+      "id": "sword8"
+    },
+    {
+      "id": "sword11_"
+    },
+    {
+      "id": "jewel_slot1974",
+      "additional_text": "보석 소켓 — 현재 희귀 주얼: Blasting Ruby of Raging · Vicious Ruby of Frenzy · Rancorous Ruby of Raging (poe.ninja 2027-01-02). 방어구 약화 클러스터에만 붙어 있던 세 번째 소켓은 그 3칸을 빼면 고립되어 함께 제거했다 — 남는 주얼 1개는 창고행 또는 다른 소켓 확인."
+    },
+    {
+      "id": "sword4"
+    },
+    {
+      "id": "sword6"
+    },
+    {
+      "id": "sword14"
+    },
+    {
+      "id": "strength83"
+    },
+    {
+      "id": "strength81"
+    },
+    {
+      "id": "attributes107"
+    },
+    {
+      "id": "attributes103"
+    },
+    {
+      "id": "attributes101"
+    },
+    {
+      "id": "attributes100_"
+    },
+    {
+      "id": "dexterity77"
+    },
+    {
+      "id": "attributes8_"
+    },
+    {
+      "id": "area_attacks62"
+    },
+    {
+      "id": "area_attacks60"
+    },
+    {
+      "id": "fire61"
+    },
+    {
+      "id": "dexterity76"
+    },
+    {
+      "id": "dexterity75"
+    },
+    {
+      "id": "attack_speed9"
+    },
+    {
+      "id": "attack_speed23"
+    },
+    {
+      "id": "attack_speed24"
+    },
+    {
+      "id": "attack_speed20"
+    },
+    {
+      "id": "jewel_slot1987"
+    },
+    {
+      "id": "passive_keystone_iron_reflexes_"
+    },
+    {
+      "id": "life_leech25"
+    },
+    {
+      "id": "life_leech28_"
+    },
+    {
+      "id": "life_leech16"
+    },
+    {
+      "id": "being_surrounded15"
+    },
+    {
+      "id": "being_surrounded21"
+    },
+    {
+      "id": "strength71"
+    },
+    {
+      "id": "attributes6"
+    },
+    {
+      "id": "strength70"
+    },
+    {
+      "id": "strength69"
+    },
+    {
+      "id": "attributes71"
+    },
+    {
+      "id": "strength67"
+    },
+    {
+      "id": "strength68"
+    },
+    {
+      "id": "attributes48"
+    },
+    {
+      "id": "strength61_"
+    },
+    {
+      "id": "duration1_"
+    },
+    {
+      "id": "duration3"
+    },
+    {
+      "id": "duration5"
+    },
+    {
+      "id": "attributes58"
+    },
+    {
+      "id": "passive_keystone_giants_blood"
+    },
+    {
+      "id": "armour47"
+    },
+    {
+      "id": "armour46"
+    },
+    {
+      "id": "armour48"
+    },
+    {
+      "id": "armour49"
+    },
+    {
+      "id": "rage3"
+    },
+    {
+      "id": "rage2"
+    },
+    {
+      "id": "rage1"
+    },
+    {
+      "id": "rage6"
+    },
+    {
+      "id": "being_surrounded5"
+    },
+    {
+      "id": "being_surrounded6"
+    },
+    {
+      "id": "being_surrounded7"
+    },
+    {
+      "id": "being_surrounded2"
+    },
+    {
+      "id": "being_surrounded1"
+    },
+    {
+      "id": "being_surrounded22"
+    },
+    {
+      "id": "being_surrounded10"
+    },
+    {
+      "id": "duelist_mercenary_notable1"
+    },
+    {
+      "id": "attributes37"
+    },
+    {
+      "id": "vampire2"
+    },
+    {
+      "id": "vampire1"
+    },
+    {
+      "id": "vampire3"
+    },
+    {
+      "id": "vampire9_"
+    },
+    {
+      "id": "vampire21_"
+    },
+    {
+      "id": "vampire22"
+    },
+    {
+      "id": "vampire23_"
+    },
+    {
+      "id": "vampire12"
+    },
+    {
+      "id": "AscendancyDuelist1Style1Choice1Small2"
+    },
+    {
+      "id": "AscendancyDuelist1StyleSelection1"
+    },
+    {
+      "id": "AscendancyDuelist1Style1Choice2Small2"
+    },
+    {
+      "id": "AscendancyDuelist1Style3Choice2Notable3",
+      "additional_text": "Take Abundance (풍요: 초과 생명력 흡수)"
+    },
+    {
+      "id": "AscendancyDuelist1Style1Choice2Small1"
+    },
+    {
+      "id": "AscendancyDuelist1StyleSelection3",
+      "additional_text": "Take Vaal Artefacts (바알 유물: 요구치 -30% + 화염 피해 생명력 흡수)"
+    },
+    {
+      "id": "AscendancyDuelist1Style1Choice1Small3"
+    },
+    {
+      "id": "AscendancyDuelist1ThreeWeaponSetsNode_"
+    },
+    {
+      "id": "attributes72"
+    },
+    {
+      "id": "strength78_"
+    },
+    {
+      "id": "strength87"
+    },
+    {
+      "id": "dexterity64"
+    },
+    {
+      "id": "dexterity82_"
+    },
+    {
+      "id": "dexterity81"
+    },
+    {
+      "id": "attributes19"
+    },
+    {
+      "id": "strength64"
+    },
+    {
+      "id": "attributes9"
+    },
+    {
+      "id": "dexterity55"
+    },
+    {
+      "id": "attributes20-"
+    },
+    {
+      "id": "dexterity80"
+    },
+    {
+      "id": "dexterity30_"
+    },
+    {
+      "id": "dexterity79"
+    },
+    {
+      "id": "strength82"
+    },
+    {
+      "id": "strength65_"
+    },
+    {
+      "id": "strength37"
+    },
+    {
+      "id": "AscendancyDuelist1Style3Choice1Notable1",
+      "additional_text": "Vaal Artefacts (바알 유물)"
+    },
+    {
+      "id": "area_attacks15",
+      "additional_text": "[방파 대체 ① 효과 범위] Attack Area — 공격 효과 범위 6% 증가. 원본의 방어구 약화 3칸 중 1칸에서 이동 (strength83 옆)."
+    },
+    {
+      "id": "life_regeneration25",
+      "additional_text": "[방파 대체 ② 생명력] Life Regeneration — 1초마다 최대 생명력 0.2% 재생. 바로 옆 life_regeneration17_(Hard to Kill)로 이어진다 (strength36 옆)."
+    },
+    {
+      "id": "life_regeneration17_",
+      "additional_text": "[방파 대체 ② 생명력 · 주목] Hard to Kill — 플라스크 생명력 회복 속도 40% 증가 + 1초마다 최대 생명력 0.75% 재생. 고립된 보석 소켓 몫을 여기로 돌렸다 — 지금 플라스크(궁극의 생명력 플라스크)와 재생 -73/s를 메운다."
+    },
+    {
+      "id": "glory17_",
+      "additional_text": "[방파 대체 ③ 공격 피해] Attack Damage — 공격 피해 10% 증가. (attributes71 옆)"
+    },
+    {
+      "id": "warcries9",
+      "weapon_set": 1,
+      "additional_text": "[무기 세트 1 = 초록엄니 ×2] 지금 캐릭터의 세트 1 패시브 그대로 — 와크라이 클러스터 4칸(강화 공격 피해 16% ×3 + warcries12: 함성이 공격 1회 추가 강화). 지옥불 함성·교전(세트 1)과 함께 쓴다."
+    },
+    {
+      "id": "warcries7_",
+      "weapon_set": 1
+    },
+    {
+      "id": "warcries8",
+      "weapon_set": 1
+    },
+    {
+      "id": "warcries12",
+      "weapon_set": 1,
+      "additional_text": "[무기 세트 1] Warcry: 함성이 강화하는 공격 1회 추가."
+    },
+    {
+      "id": "AscendancyDuelist1Style1Choice1Notable3",
+      "weapon_set": 1,
+      "additional_text": "[무기 세트 1 무기 숙련] Weapon Mastery: Pinpoint — 점화 지속시간 20% 증폭 · 재사용 대기시간 회복 속도 20% 증가 · 이동 중 스킬 이동속도 페널티 20% 감소. (poe.ninja 실캐릭터: 세트 1 = Pinpoint)"
+    },
+    {
+      "id": "boss_slaying2_",
+      "weapon_set": 2,
+      "additional_text": "[무기 세트 2 = 양손대검 2자루 (Loath Stinger + Entropy Scalpel) · 모래돌풍 전용] 원본 무기 세트 2의 피해 클러스터 30칸 그대로. 마지막 3칸(stun16·stun20·stun22)은 [선택/여유]."
+    },
+    {
+      "id": "attack21",
+      "weapon_set": 2
+    },
+    {
+      "id": "being_surrounded13",
+      "weapon_set": 2
+    },
+    {
+      "id": "life_leech26",
+      "weapon_set": 2
+    },
+    {
+      "id": "boss_slaying10",
+      "weapon_set": 2
+    },
+    {
+      "id": "two_handed17",
+      "weapon_set": 2
+    },
+    {
+      "id": "two_handed7",
+      "weapon_set": 2
+    },
+    {
+      "id": "attack38_",
+      "weapon_set": 2
+    },
+    {
+      "id": "life_leech27",
+      "weapon_set": 2
+    },
+    {
+      "id": "slow_attacks2_",
+      "weapon_set": 2
+    },
+    {
+      "id": "slow_attacks10",
+      "weapon_set": 2
+    },
+    {
+      "id": "being_surrounded14",
+      "weapon_set": 2
+    },
+    {
+      "id": "two_handed18",
+      "weapon_set": 2
+    },
+    {
+      "id": "two_handed6",
+      "weapon_set": 2
+    },
+    {
+      "id": "slow_attacks3",
+      "weapon_set": 2
+    },
+    {
+      "id": "boss_slaying4",
+      "weapon_set": 2
+    },
+    {
+      "id": "slow_attacks5",
+      "weapon_set": 2
+    },
+    {
+      "id": "two_handed14",
+      "weapon_set": 2
+    },
+    {
+      "id": "two_handed5_",
+      "weapon_set": 2
+    },
+    {
+      "id": "two_handed20",
+      "weapon_set": 2
+    },
+    {
+      "id": "being_surrounded24",
+      "weapon_set": 2
+    },
+    {
+      "id": "boss_slaying7",
+      "weapon_set": 2
+    },
+    {
+      "id": "azmerianimals32",
+      "weapon_set": 2
+    },
+    {
+      "id": "azmerianimals37",
+      "weapon_set": 2
+    },
+    {
+      "id": "azmerianimals68",
+      "weapon_set": 2
+    },
+    {
+      "id": "azmerianimals61",
+      "weapon_set": 2
+    },
+    {
+      "id": "azmerianimals67",
+      "weapon_set": 2
+    },
+    {
+      "id": "stun16",
+      "weapon_set": 2,
+      "additional_text": "[선택/여유] Perfect Opportunity — 기절 축적 30% 증가 + 무거운 기절 적에게 명중 피해 행운. 시네 아이쿠오(축적 50%에서 고정)를 차면 과한 3칸 중 하나. 장착 전에는 그대로 쓰고, 장착 후 여기부터 환불. (Lv 98~100 여유 구간 표시)",
+      "level_interval": [
+        98,
+        100
+      ]
+    },
+    {
+      "id": "stun20",
+      "weapon_set": 2,
+      "additional_text": "[선택/여유] 기절 축적 15% — 시네 아이쿠오 착용 후 환불 대상 3칸 중 하나. (Lv 98~100 여유 구간 표시)",
+      "level_interval": [
+        98,
+        100
+      ]
+    },
+    {
+      "id": "stun22",
+      "weapon_set": 2,
+      "additional_text": "[선택/여유] 기절 축적 15% — 시네 아이쿠오 착용 후 환불 대상 3칸 중 하나. (Lv 98~100 여유 구간 표시)",
+      "level_interval": [
+        98,
+        100
+      ]
+    },
+    {
+      "id": "AscendancyDuelist1Style1Choice1Notable2",
+      "weapon_set": 2,
+      "additional_text": "[무기 세트 2 무기 숙련] Weapon Mastery: Ruin — 타격이 근접 분할 피해 · 처치 시 영광 1 생성 · 함성이 강화하는 공격 1회 추가. (poe.ninja 실캐릭터: 세트 2 = Ruin)"
+    },
+    {
+      "id": "cooldowns18",
+      "weapon_set": 3,
+      "additional_text": "[무기 세트 3 = 단검(Seske's Spoon) + 스발린 · 연막·방패] 원본의 '무기 세트 1' 이동·공속·둔화·포위 방어 클러스터 26칸을 패드 순서에 맞춰 세트 3으로 옮겼다(dexterity73 포함)."
+    },
+    {
+      "id": "movement_speed11",
+      "weapon_set": 3
+    },
+    {
+      "id": "being_surrounded23",
+      "weapon_set": 3
+    },
+    {
+      "id": "cooldowns17",
+      "weapon_set": 3
+    },
+    {
+      "id": "attack_speed42",
+      "weapon_set": 3
+    },
+    {
+      "id": "attack_speed4",
+      "weapon_set": 3
+    },
+    {
+      "id": "cooldowns19",
+      "weapon_set": 3
+    },
+    {
+      "id": "attack_speed33",
+      "weapon_set": 3
+    },
+    {
+      "id": "being_surrounded19",
+      "weapon_set": 3
+    },
+    {
+      "id": "slow_mitigation5",
+      "weapon_set": 3
+    },
+    {
+      "id": "slow_mitigation3",
+      "weapon_set": 3
+    },
+    {
+      "id": "attack_speed29",
+      "weapon_set": 3
+    },
+    {
+      "id": "movement_speed6",
+      "weapon_set": 3
+    },
+    {
+      "id": "attack_speed43",
+      "weapon_set": 3
+    },
+    {
+      "id": "cooldowns13",
+      "weapon_set": 3
+    },
+    {
+      "id": "being_surrounded17_",
+      "weapon_set": 3
+    },
+    {
+      "id": "attack_speed13_",
+      "weapon_set": 3
+    },
+    {
+      "id": "slow_mitigation8",
+      "weapon_set": 3
+    },
+    {
+      "id": "being_surrounded18",
+      "weapon_set": 3
+    },
+    {
+      "id": "movement_speed8_",
+      "weapon_set": 3
+    },
+    {
+      "id": "attack_speed28",
+      "weapon_set": 3
+    },
+    {
+      "id": "attack_speed45",
+      "weapon_set": 3
+    },
+    {
+      "id": "companions58",
+      "weapon_set": 3
+    },
+    {
+      "id": "companions59",
+      "weapon_set": 3
+    },
+    {
+      "id": "companions54",
+      "weapon_set": 3
+    },
+    {
+      "id": "dexterity73",
+      "weapon_set": 3
+    },
+    {
+      "id": "AscendancyDuelist1Style1Choice2Notable3",
+      "weapon_set": 3,
+      "additional_text": "[무기 세트 3 무기 숙련] Weapon Mastery: Consideration — 막기 확률 +15% · 정신력 10% 증가 · 균열이 1회 추가 분기. (poe.ninja 실캐릭터: 세트 3 = Consideration)"
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemAscendancySandOfTheSlums",
+      "weapon_set": 2,
+      "additional_text": "<gold>{사구의 모래 — 승천 부여 스킬 · 무기 세트 2 전용 · Lv 25}\n4홈: 보라나의 공성 + 중량 + 처형 II + 모래 폭풍 (현재 캐릭터와 같은 구성).\n모래 원반: 반경 3m · 10초 지속 · 0.15초마다 명중. 원반 만료 시 세트 2 대검의 '피 웅덩이'가 발동한다.\n보라나의 공성 = 효과 범위 35% 증가 + 고립된 대상 명중 피해 25% 증폭 · 중량 = 최대 물리 명중 피해 30% 증폭 · 모래 폭풍 = 원반 피해의 30%를 추가 번개 피해로.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemHeft"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemExecuteTwo"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemVoranasSiege"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemSandstorm"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "weapon_set": 2,
+      "level_interval": [
+        52,
+        100
+      ],
+      "additional_text": "<gold>{모래돌풍 — 주력 딜 · 무기 세트 2(양손대검) 전용 · Lv 27/20}\n보조 5: 기절 II + 격노벼림 II + 광장 + 추격 III + 제르피의 악명.\n영광 100에서 모래 원반 생성(공격 명중으로 영광 축적). 세트 1에서 교전·함성으로 영광을 모은 뒤 세트 2로 바꿔 쓴다. 현재 133k DPS(poe.ninja 2027-01-02).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemOverpowerTwo"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemRageforgedTwo"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemExpanse"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemPursuitThree"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemZerphisLegacy"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemEviscerate",
+      "weapon_set": 2,
+      "level_interval": [
+        41,
+        100
+      ],
+      "additional_text": "<gold>{내장 적출 — 보스 마무리 · 무기 세트 2 전용 · Lv 27/20}\n보조 5: 중량 + 기세 + 빠른 공격 II + 근접 전투 II + 라키아타의 흐름.\n격분 충전 1 소모 순간이동 타격, 최후의 일격 시 대상 해체. 현재 919k DPS(poe.ninja 2027-01-02).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemHeft"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMomentum"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemRakiatasFlow"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemShockAndAwe",
+      "weapon_set": 2,
+      "level_interval": [
+        52,
+        100
+      ],
+      "additional_text": "<gold>{충격과 경외 — 영광 축적 버프 · 무기 세트 2 전용 · Lv 24/20}\n보조 5: 찬란한 학살 + 퇴각 III + 도미누스의 장악 + 하이리의 당기기 + 원소 병기 II.\n영광 50 소모, 10초 동안 무기에 번개 버프 — 근접 명중 시 충전된 볼트 발동.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemGloriousCarnage"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemRetreatThree"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemPietysMercy"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemHyrrisDraw"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+      "weapon_set": 2,
+      "level_interval": [
+        10,
+        100
+      ],
+      "additional_text": "<gold>{재의 전령 — 무기 세트 2 전용 · Lv 18/20 · 정신력 30 예약}\n보조 5: 이글거리는 화염 III + 화염 노출 + 범위 확대 II + 도깨비불 + 연소.\n과잉살상 처치 시 폭발·점화. 세트 2 예약 합계 = 광폭 30 + 재의 전령 30 = 60 (기본 정신력 100 안).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemSearingFlameThree"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemFireExposure"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemWildfire"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCombustion"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemBerserk",
+      "weapon_set": 2,
+      "level_interval": [
+        58,
+        100
+      ],
+      "additional_text": "<gold>{광폭 — 무기 세트 2 전용 · Lv 18/20 · 정신력 30 예약}\n보조 없음. 격노 효과 53~59% 증가, 대신 격노를 잃지 않는 동안 격노 1당 초당 생명력 0.1% 상실(현재 생명력 재생 -73/s의 원인).\n반드시 세트 2에만 둔다 — 다른 세트에 옮기면 세트 2 밖에서도 생명력을 잃는다."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemTriggeredSandDiskBloodGround",
+      "weapon_set": 2,
+      "additional_text": "<gold>{피 웅덩이 — 모래 원반 만료 시 발동(대검 옵션) · 무기 세트 2 · Lv 16}\n보조 4: 고통 격화 II + 잠식하는 지대 + 신랄 + 순수한 잔인성.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemSwiftAfflictionTwo"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemSuffuse"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemAcrimony"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutalityThree"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemTriggeredFleshChunksOnKill",
+      "weapon_set": 2,
+      "additional_text": "<gold>{살점 덩어리 — 처치 시 발동 · 무기 세트 2 · Lv 24}\n보조 없음. poe.ninja 2027-01-02 스냅샷에 그대로 들어 있는 발동 스킬(내장 적출의 해체·처치 계열)."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemEngage",
+      "weapon_set": 1,
+      "additional_text": "<gold>{교전 — 영광·격분 수집 · 무기 세트 1(초록엄니) 전용 · Lv 26/20}\n보조 5: 격노 III + 선대의 우위 + 유예 + 선대의 부름 II + 빠른 공격 II.\n초록엄니를 주 손에 들면 모든 명중이 흘려보내기 소모로 간주 → 교전 폭발 + 격분 충전 1개. 선대의 우위로 다음 타격 1회 증폭.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemRageThree"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemAncestralAdvantage"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemReprieve"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemAncestralCallTwo"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemInfernalCry",
+      "weapon_set": 1,
+      "level_interval": [
+        6,
+        100
+      ],
+      "additional_text": "<gold>{지옥불 함성 — 무기 세트 1(초록엄니) 전용 · Lv 24/20}\n보조 5: 지옥불의 강화 + 생명력 전환 + 메아리치는 함성 + 재사용 대기시간 회복 II + 격노하는 함성.\n다음 근접 공격을 강화(화염 전환·발화). 세트 1의 와크라이 패시브 4칸과 짝.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemInfernalEmpowerment"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemLifetap"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemEchoingCry"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemIngenuityTwo"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemRagingCry"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemTimeOfNeed",
+      "weapon_set": 1,
+      "level_interval": [
+        26,
+        100
+      ],
+      "additional_text": "<gold>{긴요한 시기 — 무기 세트 1+3 공용 · Lv 18/20 · 정신력 30 예약}\n보조 3: 재사용 대기시간 회복 II + 강심장(+15 정신력) + 활력 I(+20 정신력).\n주기적으로 생명력 회복 + 저주·원소 상태 이상 제거. 세트 1과 세트 3 스킬바 양쪽에 올린다 — 세트 1+3 예약 = 긴요한 시기 30 + 강심장 15 + 활력 I 20 + 압도적인 존재감 30 = 95 ≤ 기본 정신력 100.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemIngenuityTwo"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemStrongHearted"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemVitality"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemOverwhelmingPresence",
+      "weapon_set": 1,
+      "level_interval": [
+        26,
+        100
+      ],
+      "additional_text": "<gold>{압도적인 존재감 — 오라 · Lv 18 · 타락 퀄리티 +23% 보유 · 정신력 30 예약}\n무기 세트 1+3 공용(초록엄니·단검 세트). 가까운 적의 기절 한계치 (19~25)% 감폭 · 원소 상태 이상 한계치 (18~24)% 감폭.\n세트 1+3 예약 합계 = 95 ≤ 기본 정신력 100 (현재 캐릭터는 장비 포함 정신력 155로 전부 동시에 켜 둔 상태)."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemShroud",
+      "weapon_set": 3,
+      "additional_text": "<gold>{연막 — 이동기 · 무기 세트 3(단검) 전용 · Lv 3/20}\n보조 4: 음흉한 음영 + 새로운 활력 III + 죽음포식자 + 빠른 공격 II.\n단검 필수. 은신 진입 시 시신을 소모해 생명력·마나를 회복한다(죽음포식자).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBeguilingShades"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemSecondWindThree"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemDeatheater"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemCastOnBlock",
+      "weapon_set": 3,
+      "additional_text": "<gold>{막기 시 시전 — 스발린 부여(Level 18) · 무기 세트 3 전용}\n막아낼 때 에너지 획득, 최대치에서 발동. 발동 대상 스킬: 방패 들기(아래 항목). 스발린 부여 스킬이라 정신력 예약 없음."
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemShieldBlock",
+      "weapon_set": 3,
+      "additional_text": "<gold>{방패 들기 — 스발린 부여 · 막기 시 시전의 발동 대상 · Lv 21}\n무기 세트 3(단검+스발린) 전용."
+    }
+  ]
+}

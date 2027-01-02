@@ -38,6 +38,7 @@
 ## 기준 빌드 · 빌드 가이드 — `poe2/builds/`
 - `poe2/builds/comet-baseline-190.md` — Spark Comet Stormweaver 190판 해킹 기준 (2026-12-22)
 - `poe2/builds/tom-radiant-grief-ritualist.build` — [톰] 리추얼리스트 광휘 오토봄버 SC 18~100렙 `.build` (2026-12-23)
+- `poe2/builds/tom-sandblast-no-ae-master-at-arms.build` — [톰] 톰과제리의모험(마스터 앳 암즈) 사구의 모래 방폭 제거판 `.build` · 2027-01-02 재정리 (중복 53건 제거, 세트 1/2/3 순서 반영)
 - `poe2/builds/sheri-ice-shot-sc-43-100.build` / `poe2/builds/sheri-ice-shot-sc-43-100-close.build` / `poe2/builds/sheri-ice-shot-sc-43-100-long.build` — 셰리 아이스샷 `.build` 3종
 - 가이드: `poe2/builds/jerry-grasp-blood-mage-guide.md` · `poe2/builds/sheri-ice-shot-guide.md` · `poe2/builds/sheri-lich-guide.md` · `poe2/builds/toodles-ice-snipe-guide.md` · `poe2/builds/toodles-spinehail-guide.md` · `poe2/builds/tom-talisman-wolf-heatshiver-guide.md`
 
