@@ -131,643 +131,807 @@
   "name": "톰과제리의모험 — 사구의 모래 방폭 제거판 (Lv 89~98 · 마스터 앳 암즈)",
   "passives": [
     {
-      "id": "armour_and_evasion2"
+      "id": "armour_and_evasion2",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength34"
+      "id": "strength34",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength33_"
+      "id": "strength33_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength32"
+      "id": "strength32",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength35"
+      "id": "strength35",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength36"
+      "id": "strength36",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength38"
+      "id": "strength38",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength39_"
+      "id": "strength39_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength40_"
+      "id": "strength40_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength50"
+      "id": "strength50",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength79"
+      "id": "strength79",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength76"
+      "id": "strength76",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes18"
+      "id": "attributes18",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes17_"
+      "id": "attributes17_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes85"
+      "id": "attributes85",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength85"
+      "id": "strength85",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength84"
+      "id": "strength84",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes7"
+      "id": "attributes7",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "sword1"
+      "id": "sword1",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "sword7_"
+      "id": "sword7_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "sword8"
+      "id": "sword8",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "sword11_"
+      "id": "sword11_",
+      "additional_text": "<white>{[공용]}"
     },
     {
       "id": "jewel_slot1974",
-      "additional_text": "보석 소켓 — 현재 희귀 주얼: Blasting Ruby of Raging · Vicious Ruby of Frenzy · Rancorous Ruby of Raging (poe.ninja 2027-01-02). 방어구 약화 클러스터에만 붙어 있던 세 번째 소켓은 그 3칸을 빼면 고립되어 함께 제거했다 — 남는 주얼 1개는 창고행 또는 다른 소켓 확인."
+      "additional_text": "<white>{[공용]}\n보석 소켓 — 현재 희귀 주얼: Blasting Ruby of Raging · Vicious Ruby of Frenzy · Rancorous Ruby of Raging (poe.ninja 2027-01-02). 방어구 약화 클러스터에만 붙어 있던 세 번째 소켓은 그 3칸을 빼면 고립되어 함께 제거했다 — 남는 주얼 1개는 창고행 또는 다른 소켓 확인."
     },
     {
-      "id": "sword4"
+      "id": "sword4",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "sword6"
+      "id": "sword6",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "sword14"
+      "id": "sword14",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength83"
+      "id": "strength83",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength81"
+      "id": "strength81",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes107"
+      "id": "attributes107",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes103"
+      "id": "attributes103",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes101"
+      "id": "attributes101",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes100_"
+      "id": "attributes100_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "dexterity77"
+      "id": "dexterity77",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes8_"
+      "id": "attributes8_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "area_attacks62"
+      "id": "area_attacks62",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "area_attacks60"
+      "id": "area_attacks60",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "fire61"
+      "id": "fire61",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "dexterity76"
+      "id": "dexterity76",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "dexterity75"
+      "id": "dexterity75",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attack_speed9"
+      "id": "attack_speed9",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attack_speed23"
+      "id": "attack_speed23",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attack_speed24"
+      "id": "attack_speed24",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attack_speed20"
+      "id": "attack_speed20",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "jewel_slot1987"
+      "id": "jewel_slot1987",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "passive_keystone_iron_reflexes_"
+      "id": "passive_keystone_iron_reflexes_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "life_leech25"
+      "id": "life_leech25",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "life_leech28_"
+      "id": "life_leech28_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "life_leech16"
+      "id": "life_leech16",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "being_surrounded15"
+      "id": "being_surrounded15",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "being_surrounded21"
+      "id": "being_surrounded21",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength71"
+      "id": "strength71",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes6"
+      "id": "attributes6",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength70"
+      "id": "strength70",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength69"
+      "id": "strength69",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes71"
+      "id": "attributes71",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength67"
+      "id": "strength67",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength68"
+      "id": "strength68",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes48"
+      "id": "attributes48",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength61_"
+      "id": "strength61_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "duration1_"
+      "id": "duration1_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "duration3"
+      "id": "duration3",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "duration5"
+      "id": "duration5",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes58"
+      "id": "attributes58",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "passive_keystone_giants_blood"
+      "id": "passive_keystone_giants_blood",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "armour47"
+      "id": "armour47",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "armour46"
+      "id": "armour46",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "armour48"
+      "id": "armour48",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "armour49"
+      "id": "armour49",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "rage3"
+      "id": "rage3",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "rage2"
+      "id": "rage2",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "rage1"
+      "id": "rage1",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "rage6"
+      "id": "rage6",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "being_surrounded5"
+      "id": "being_surrounded5",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "being_surrounded6"
+      "id": "being_surrounded6",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "being_surrounded7"
+      "id": "being_surrounded7",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "being_surrounded2"
+      "id": "being_surrounded2",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "being_surrounded1"
+      "id": "being_surrounded1",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "being_surrounded22"
+      "id": "being_surrounded22",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "being_surrounded10"
+      "id": "being_surrounded10",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "duelist_mercenary_notable1"
+      "id": "duelist_mercenary_notable1",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes37"
+      "id": "attributes37",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "vampire2"
+      "id": "vampire2",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "vampire1"
+      "id": "vampire1",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "vampire3"
+      "id": "vampire3",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "vampire9_"
+      "id": "vampire9_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "vampire21_"
+      "id": "vampire21_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "vampire22"
+      "id": "vampire22",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "vampire23_"
+      "id": "vampire23_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "vampire12"
+      "id": "vampire12",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "AscendancyDuelist1Style1Choice1Small2"
+      "id": "AscendancyDuelist1Style1Choice1Small2",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "AscendancyDuelist1StyleSelection1"
+      "id": "AscendancyDuelist1StyleSelection1",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "AscendancyDuelist1Style1Choice2Small2"
+      "id": "AscendancyDuelist1Style1Choice2Small2",
+      "additional_text": "<white>{[공용]}"
     },
     {
       "id": "AscendancyDuelist1Style3Choice2Notable3",
-      "additional_text": "Take Abundance (풍요: 초과 생명력 흡수)"
+      "additional_text": "<white>{[공용]}\nTake Abundance (풍요: 초과 생명력 흡수)"
     },
     {
-      "id": "AscendancyDuelist1Style1Choice2Small1"
+      "id": "AscendancyDuelist1Style1Choice2Small1",
+      "additional_text": "<white>{[공용]}"
     },
     {
       "id": "AscendancyDuelist1StyleSelection3",
-      "additional_text": "Take Vaal Artefacts (바알 유물: 요구치 -30% + 화염 피해 생명력 흡수)"
+      "additional_text": "<white>{[공용]}\nTake Vaal Artefacts (바알 유물: 요구치 -30% + 화염 피해 생명력 흡수)"
     },
     {
-      "id": "AscendancyDuelist1Style1Choice1Small3"
+      "id": "AscendancyDuelist1Style1Choice1Small3",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "AscendancyDuelist1ThreeWeaponSetsNode_"
+      "id": "AscendancyDuelist1ThreeWeaponSetsNode_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes72"
+      "id": "attributes72",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength78_"
+      "id": "strength78_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength87"
+      "id": "strength87",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "dexterity64"
+      "id": "dexterity64",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "dexterity82_"
+      "id": "dexterity82_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "dexterity81"
+      "id": "dexterity81",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes19"
+      "id": "attributes19",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength64"
+      "id": "strength64",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes9"
+      "id": "attributes9",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "dexterity55"
+      "id": "dexterity55",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "attributes20-"
+      "id": "attributes20-",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "dexterity80"
+      "id": "dexterity80",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "dexterity30_"
+      "id": "dexterity30_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "dexterity79"
+      "id": "dexterity79",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength82"
+      "id": "strength82",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength65_"
+      "id": "strength65_",
+      "additional_text": "<white>{[공용]}"
     },
     {
-      "id": "strength37"
+      "id": "strength37",
+      "additional_text": "<white>{[공용]}"
     },
     {
       "id": "AscendancyDuelist1Style3Choice1Notable1",
-      "additional_text": "Vaal Artefacts (바알 유물)"
+      "additional_text": "<white>{[공용]}\nVaal Artefacts (바알 유물)"
     },
     {
       "id": "area_attacks15",
-      "additional_text": "[방파 대체 ① 효과 범위] Attack Area — 공격 효과 범위 6% 증가. 원본의 방어구 약화 3칸 중 1칸에서 이동 (strength83 옆)."
+      "additional_text": "<white>{[공용]}\n[방파 대체 ① 효과 범위] Attack Area — 공격 효과 범위 6% 증가. 원본의 방어구 약화 3칸 중 1칸에서 이동 (strength83 옆)."
     },
     {
       "id": "life_regeneration25",
-      "additional_text": "[방파 대체 ② 생명력] Life Regeneration — 1초마다 최대 생명력 0.2% 재생. 바로 옆 life_regeneration17_(Hard to Kill)로 이어진다 (strength36 옆)."
+      "additional_text": "<white>{[공용]}\n[방파 대체 ② 생명력] Life Regeneration — 1초마다 최대 생명력 0.2% 재생. 바로 옆 life_regeneration17_(Hard to Kill)로 이어진다 (strength36 옆)."
     },
     {
       "id": "life_regeneration17_",
-      "additional_text": "[방파 대체 ② 생명력 · 주목] Hard to Kill — 플라스크 생명력 회복 속도 40% 증가 + 1초마다 최대 생명력 0.75% 재생. 고립된 보석 소켓 몫을 여기로 돌렸다 — 지금 플라스크(궁극의 생명력 플라스크)와 재생 -73/s를 메운다."
+      "additional_text": "<white>{[공용]}\n[방파 대체 ② 생명력 · 주목] Hard to Kill — 플라스크 생명력 회복 속도 40% 증가 + 1초마다 최대 생명력 0.75% 재생. 고립된 보석 소켓 몫을 여기로 돌렸다 — 지금 플라스크(궁극의 생명력 플라스크)와 재생 -73/s를 메운다."
     },
     {
       "id": "glory17_",
-      "additional_text": "[방파 대체 ③ 공격 피해] Attack Damage — 공격 피해 10% 증가. (attributes71 옆)"
+      "additional_text": "<white>{[공용]}\n[방파 대체 ③ 공격 피해] Attack Damage — 공격 피해 10% 증가. (attributes71 옆)"
     },
     {
       "id": "warcries9",
       "weapon_set": 1,
-      "additional_text": "[무기 세트 1 = 초록엄니 ×2] 지금 캐릭터의 세트 1 패시브 그대로 — 와크라이 클러스터 4칸(강화 공격 피해 16% ×3 + warcries12: 함성이 공격 1회 추가 강화). 지옥불 함성·교전(세트 1)과 함께 쓴다."
+      "additional_text": "<green>{[세트1 · 초록엄니]}\n[무기 세트 1 = 초록엄니 ×2] 지금 캐릭터의 세트 1 패시브 그대로 — 와크라이 클러스터 4칸(강화 공격 피해 16% ×3 + warcries12: 함성이 공격 1회 추가 강화). 지옥불 함성·교전(세트 1)과 함께 쓴다."
     },
     {
       "id": "warcries7_",
-      "weapon_set": 1
+      "weapon_set": 1,
+      "additional_text": "<green>{[세트1 · 초록엄니]}"
     },
     {
       "id": "warcries8",
-      "weapon_set": 1
+      "weapon_set": 1,
+      "additional_text": "<green>{[세트1 · 초록엄니]}"
     },
     {
       "id": "warcries12",
       "weapon_set": 1,
-      "additional_text": "[무기 세트 1] Warcry: 함성이 강화하는 공격 1회 추가."
+      "additional_text": "<green>{[세트1 · 초록엄니]}\n[무기 세트 1] Warcry: 함성이 강화하는 공격 1회 추가."
     },
     {
       "id": "AscendancyDuelist1Style1Choice1Notable3",
       "weapon_set": 1,
-      "additional_text": "[무기 세트 1 무기 숙련] Weapon Mastery: Pinpoint — 점화 지속시간 20% 증폭 · 재사용 대기시간 회복 속도 20% 증가 · 이동 중 스킬 이동속도 페널티 20% 감소. (poe.ninja 실캐릭터: 세트 1 = Pinpoint)"
+      "additional_text": "<green>{[세트1 · 초록엄니]}\n[무기 세트 1 무기 숙련] Weapon Mastery: Pinpoint — 점화 지속시간 20% 증폭 · 재사용 대기시간 회복 속도 20% 증가 · 이동 중 스킬 이동속도 페널티 20% 감소. (poe.ninja 실캐릭터: 세트 1 = Pinpoint)"
     },
     {
       "id": "boss_slaying2_",
       "weapon_set": 2,
-      "additional_text": "[무기 세트 2 = 양손대검 2자루 (Loath Stinger + Entropy Scalpel) · 모래돌풍 전용] 원본 무기 세트 2의 피해 클러스터 30칸 그대로. 마지막 3칸(stun16·stun20·stun22)은 [선택/여유]."
+      "additional_text": "<red>{[세트2 · 양손대검]}\n[무기 세트 2 = 양손대검 2자루 (Loath Stinger + Entropy Scalpel) · 모래돌풍 전용] 원본 무기 세트 2의 피해 클러스터 30칸 그대로. 마지막 3칸(stun16·stun20·stun22)은 [선택/여유]."
     },
     {
       "id": "attack21",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "being_surrounded13",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "life_leech26",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "boss_slaying10",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "two_handed17",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "two_handed7",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "attack38_",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "life_leech27",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "slow_attacks2_",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "slow_attacks10",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "being_surrounded14",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "two_handed18",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "two_handed6",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "slow_attacks3",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "boss_slaying4",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "slow_attacks5",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "two_handed14",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "two_handed5_",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "two_handed20",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "being_surrounded24",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "boss_slaying7",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "azmerianimals32",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "azmerianimals37",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "azmerianimals68",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "azmerianimals61",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "azmerianimals67",
-      "weapon_set": 2
+      "weapon_set": 2,
+      "additional_text": "<red>{[세트2 · 양손대검]}"
     },
     {
       "id": "stun16",
       "weapon_set": 2,
-      "additional_text": "[선택/여유] Perfect Opportunity — 기절 축적 30% 증가 + 무거운 기절 적에게 명중 피해 행운. 시네 아이쿠오(축적 50%에서 고정)를 차면 과한 3칸 중 하나. 장착 전에는 그대로 쓰고, 장착 후 여기부터 환불. (Lv 98~100 여유 구간 표시)",
       "level_interval": [
         98,
         100
-      ]
+      ],
+      "additional_text": "<yellow>{[세트2 · 선택/여유]}\n[선택/여유] Perfect Opportunity — 기절 축적 30% 증가 + 무거운 기절 적에게 명중 피해 행운. 시네 아이쿠오(축적 50%에서 고정)를 차면 과한 3칸 중 하나. 장착 전에는 그대로 쓰고, 장착 후 여기부터 환불. (Lv 98~100 여유 구간 표시)"
     },
     {
       "id": "stun20",
       "weapon_set": 2,
-      "additional_text": "[선택/여유] 기절 축적 15% — 시네 아이쿠오 착용 후 환불 대상 3칸 중 하나. (Lv 98~100 여유 구간 표시)",
       "level_interval": [
         98,
         100
-      ]
+      ],
+      "additional_text": "<yellow>{[세트2 · 선택/여유]}\n[선택/여유] 기절 축적 15% — 시네 아이쿠오 착용 후 환불 대상 3칸 중 하나. (Lv 98~100 여유 구간 표시)"
     },
     {
       "id": "stun22",
       "weapon_set": 2,
-      "additional_text": "[선택/여유] 기절 축적 15% — 시네 아이쿠오 착용 후 환불 대상 3칸 중 하나. (Lv 98~100 여유 구간 표시)",
       "level_interval": [
         98,
         100
-      ]
+      ],
+      "additional_text": "<yellow>{[세트2 · 선택/여유]}\n[선택/여유] 기절 축적 15% — 시네 아이쿠오 착용 후 환불 대상 3칸 중 하나. (Lv 98~100 여유 구간 표시)"
     },
     {
       "id": "AscendancyDuelist1Style1Choice1Notable2",
       "weapon_set": 2,
-      "additional_text": "[무기 세트 2 무기 숙련] Weapon Mastery: Ruin — 타격이 근접 분할 피해 · 처치 시 영광 1 생성 · 함성이 강화하는 공격 1회 추가. (poe.ninja 실캐릭터: 세트 2 = Ruin)"
+      "additional_text": "<red>{[세트2 · 양손대검]}\n[무기 세트 2 무기 숙련] Weapon Mastery: Ruin — 타격이 근접 분할 피해 · 처치 시 영광 1 생성 · 함성이 강화하는 공격 1회 추가. (poe.ninja 실캐릭터: 세트 2 = Ruin)"
     },
     {
       "id": "cooldowns18",
       "weapon_set": 3,
-      "additional_text": "[무기 세트 3 = 단검(Seske's Spoon) + 스발린 · 연막·방패] 원본의 '무기 세트 1' 이동·공속·둔화·포위 방어 클러스터 26칸을 패드 순서에 맞춰 세트 3으로 옮겼다(dexterity73 포함)."
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}\n[무기 세트 3 = 단검(Seske's Spoon) + 스발린 · 연막·방패] 원본의 '무기 세트 1' 이동·공속·둔화·포위 방어 클러스터 26칸을 패드 순서에 맞춰 세트 3으로 옮겼다(dexterity73 포함)."
     },
     {
       "id": "movement_speed11",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "being_surrounded23",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "cooldowns17",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "attack_speed42",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "attack_speed4",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "cooldowns19",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "attack_speed33",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "being_surrounded19",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "slow_mitigation5",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "slow_mitigation3",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "attack_speed29",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "movement_speed6",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "attack_speed43",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "cooldowns13",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "being_surrounded17_",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "attack_speed13_",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "slow_mitigation8",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "being_surrounded18",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "movement_speed8_",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "attack_speed28",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "attack_speed45",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "companions58",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "companions59",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "companions54",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "dexterity73",
-      "weapon_set": 3
+      "weapon_set": 3,
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}"
     },
     {
       "id": "AscendancyDuelist1Style1Choice2Notable3",
       "weapon_set": 3,
-      "additional_text": "[무기 세트 3 무기 숙련] Weapon Mastery: Consideration — 막기 확률 +15% · 정신력 10% 증가 · 균열이 1회 추가 분기. (poe.ninja 실캐릭터: 세트 3 = Consideration)"
+      "additional_text": "<blue>{[세트3 · 단검+스발린]}\n[무기 세트 3 무기 숙련] Weapon Mastery: Consideration — 막기 확률 +15% · 정신력 10% 증가 · 균열이 1회 추가 분기. (poe.ninja 실캐릭터: 세트 3 = Consideration)"
     }
   ],
   "skills": [
